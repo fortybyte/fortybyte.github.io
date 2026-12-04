@@ -27,7 +27,7 @@ function launch(){
  return fig(W,225,'Three simultaneous inward pulses from half, one and one and a quarter reference lengths away.',v);
 }
 // Screen distance is proper separation from mark 2. Ink labels are comoving.
-function walkingRuler(minutes, light=false) {
+function walkingRuler(minutes, light=false, showTime=true) {
  const W=dimension(), mobile=narrow(), queenX=mobile?46:74;
  const cm=(W-queenX-(mobile?37:68))/20;
  const scale=2**minutes;
@@ -37,7 +37,7 @@ function walkingRuler(minutes, light=false) {
  const time=minutes.toFixed(2);
  let v=label(queenX,33,'Mira',24,C.teal,'middle');
  v+=queenAnt(queenX,51);
- if(!light) v+=label(W-8,31,time+' min',22,C.white,'end');
+ if(!light && showTime) v+=label(W-8,31,time+' min',22,C.white,'end');
  v+=`<rect x="${x(2)-12}" y="${top}" width="${x(12)-x(2)+24}" height="${bottom-top}" rx="3" fill="${tan}"/>`;
  for(let mark=2;mark<=12;mark++){
   const px=x(mark);

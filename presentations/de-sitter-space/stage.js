@@ -3,12 +3,30 @@ const display=document.querySelector('#composition'),screenArea=document.querySe
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let current=-1,notes=null,anim=null,previousStart=null,elapsed=0,running=false,inFlight=0,demoValue=0;
 const durations={ants:6400,rays:4300,future:4800,spectrum:2200,cell:3300};
-let rulerSnapshot=1;
+let rulerSnapshot=1,manualCellScale=null;
+let derivationLines=[],derivationStep=0;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function stopFrame(){cancelAnimationFrame(inFlight);running=false;previousStart=null;}
+function showDerivationStep(step){
+ derivationStep=step;
+ derivationLines.forEach((line,index)=>line.setAttribute('aria-hidden',String(index>step)));
+ const slice=display.querySelector('.millennium-slice');
+ if(slice)slice.classList.toggle('late-epoch',step>0);
+ const density=display.querySelector('#cell-density');
+ if(density)density.style.visibility=step===derivationLines.length-1?'visible':'hidden';
+}
+function advance(direction){
+ const step=derivationStep+direction;
+ if(step>=0 && step<derivationLines.length){
+  showDerivationStep(step);
+  noteUpdate();
+ }else{
+  go(current+direction,false,direction<0);
+ }
+}
 function noteUpdate(){
  if(!notes||notes.closed||current<0)return;
- const s=scenes[current];notes.postMessage({type:'lecture-cue',place:`De Sitter space · ${current+1} of ${scenes.length}`,title:s.title,notes:s.notes,tex:''},'*');
+ const s=scenes[current];notes.postMessage({type:'lecture-cue',place:`De Sitter space · ${current+1} of ${scenes.length}`+(derivationLines.length?` · Step ${derivationStep+1} of ${derivationLines.length}`:''),title:s.title,notes:s.notes,tex:''},'*');
 }
 function drawMotion(){
  if(!anim)return;
@@ -16,9 +34,10 @@ function drawMotion(){
  if(!target)return;
  if(['ants-ready','ants','light-launch'].includes(anim)){
   const light=anim==='light-launch';
-  target.innerHTML=walkingRuler(light?rulerSnapshot:demoValue,light);
+  target.innerHTML=walkingRuler(light?rulerSnapshot:demoValue,light,anim==='ants-ready');
   if(anim==='ants'){
    document.querySelector('#demo').value=demoValue;
+   display.querySelector('#walk-time').value=demoValue.toFixed(2)+' min';
    const reading=document.querySelector('#walk-reading');
    const completedDoubling=demoValue>=1;
    const message=completedDoubling?'Even with unlimited time, a worker can cross only about 4.33 original tick intervals.' : '';
@@ -28,13 +47,11 @@ function drawMotion(){
  }
  if(anim==='cell'){
   const a=1+demoValue,kind=target.dataset.kind;
-  const exponent={matter:-3,radiation:-4,vacuum:0}[kind];
+  const exponent={radiation:-4,vacuum:0}[kind];
   target.innerHTML=doubledCube(kind,a);
   display.querySelector('#demo').value=demoValue;
   display.querySelector('#cell-scale').textContent=a.toFixed(2);
-  display.querySelector('#cell-density').textContent='Energy density · '+(100*a**exponent).toLocaleString('en-US',{maximumFractionDigits:2})+'% of its starting value';
-  const conclusion=display.querySelector('.cell-conclusion');
-  conclusion.style.visibility=demoValue>=1?'visible':'hidden';
+  display.querySelector('#cell-density').textContent='ε / ε₀ = '+(100*a**exponent).toLocaleString('en-US',{maximumFractionDigits:2})+'%';
  }
  if(anim==='spectrum'){
   const layer=target.querySelector('.type-ia-reference');
@@ -65,13 +82,13 @@ function startMotion(startFraction=0,holdFraction=false){
  if(slider){
   const takeOver=()=>stopFrame();
   slider.addEventListener('pointerdown',takeOver);
-  slider.addEventListener('input',()=>{takeOver();demoValue=Number(slider.value);elapsed=demoValue*durations[anim];drawMotion();});
+  slider.addEventListener('input',()=>{takeOver();demoValue=Number(slider.value);if(anim==='cell')manualCellScale=demoValue;elapsed=demoValue*durations[anim];drawMotion();});
  }
  if(holdFraction){drawMotion();return;}
  if(reduce.matches){elapsed=durations[anim];demoValue=1;drawMotion();return;}
  drawMotion();if(startFraction<1){running=true;inFlight=requestAnimationFrame(tick);}
 }
-function go(i,force=false){
+function go(i,force=false,showLast=false){
  const dest=clamp(Math.round(i),0,scenes.length-1);
  if(dest===current&&!force)return;
  const prev=current,oldGroup=scenes[prev]?.group;
@@ -79,12 +96,16 @@ function go(i,force=false){
  if(anim==='ants'&&nextMotion)rulerSnapshot=demoValue;
  if(nextMotion&&oldGroup!=='rubber')rulerSnapshot=1;
  const returningFromLight=anim==='light-launch'&&dest<prev;
- const keepCell=anim==='cell'&&scenes[dest].group==='cell'&&dest!==prev;
- const startFraction=keepCell?demoValue:(returningFromLight?rulerSnapshot:0);
- const holdFraction=keepCell&&!running;
+ const nextGroup=scenes[dest].group;
+ if(force || (nextGroup!=='cell' && !nextGroup.startsWith('pressure-')))manualCellScale=null;
+ const holdCell=nextGroup==='cell' && manualCellScale!==null;
+ const startFraction=holdCell?manualCellScale:(returningFromLight?rulerSnapshot:0);
+ const holdFraction=holdCell;
  stopFrame();current=dest;
  const s=scenes[current];display.dataset.group=s.group;display.innerHTML=s.body();
  for(const node of display.querySelectorAll('[data-tex]'))katex.render(node.dataset.tex,node,{displayMode:true,output:'htmlAndMathml',throwOnError:true,trust:false});
+ derivationLines=Array.from(display.querySelectorAll('.derivation > .formula'));
+ showDerivationStep(showLast && derivationLines.length?derivationLines.length-1:0);
  if(oldGroup!==s.group&&prev!==-1&&!reduce.matches){
   display.getAnimations().forEach(a=>a.cancel());
   display.animate([{transform:'translateX('+((dest>=prev)?14:-14)+'px)',opacity:.65},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'ease-out'});
@@ -98,8 +119,8 @@ function openNotes(){
  if(notes)notes.focus();
 }
 function keys(k){
- if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k))go(current+1);
- else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k))go(current-1);
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k))advance(1);
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k))advance(-1);
  else if(k==='Home')go(0);else if(k==='End')go(scenes.length-1);
  else if(k.toLowerCase()==='n')openNotes();
  else if(k.toLowerCase()==='r')go(current,true);
@@ -121,10 +142,10 @@ screenArea.addEventListener('pointerup',e=>{
  if(!pointer)return;let [x,y]=pointer;pointer=null;
  if(e.target.closest('input,a,label'))return;
  let dx=e.clientX-x,dy=e.clientY-y;
- if(Math.abs(dx)>48&&Math.abs(dx)>1.4*Math.abs(dy)){go(current+(dx<0?1:-1));return;}
+ if(Math.abs(dx)>48&&Math.abs(dx)>1.4*Math.abs(dy)){advance(dx<0?1:-1);return;}
  if(Math.abs(dx)+Math.abs(dy)>16)return;
- if(x>innerWidth*2/3)go(current+1);
- else if(x<innerWidth/3)go(current-1);
+ if(x>innerWidth*2/3)advance(1);
+ else if(x<innerWidth/3)advance(-1);
 });
 window.addEventListener('hashchange',()=>go((parseInt(location.hash.slice(1),10)||1)-1));
 let mobile=narrow();
