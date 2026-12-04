@@ -103,3 +103,9 @@
 .fluid-example .control input { width:min(56%,295px); }
 .fluid-example .control output { font-variant-numeric:tabular-nums; min-width:3em; }
 .cell-conclusion { display:grid; gap:.65em; }
+
+.einstein-opening { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:5vw; align-items:center; }
+.equation-scans,.field-copy { display:grid; gap:clamp(14px,2.5vh,28px); }
+.equation-scans img { display:block; width:100%; height:auto; }
+.history-choices { display:grid; grid-template-columns:1fr 1fr; gap:5vw; }
+.history-choices>div { display:grid; align-content:start; gap:.7em; }
