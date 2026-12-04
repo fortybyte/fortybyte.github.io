@@ -11,10 +11,10 @@ function renderInstrument(spec,value){
     if(!el.querySelector('.spectrum-panel'))el.innerHTML=absorberFigure(value);
     el.querySelector('.isotope-label').setAttribute('opacity',value);
   }
-  else if(spec.id==='cell'){el.innerHTML=cell(value,spec.partition)}
+  else if(spec.id==='cell'){el.innerHTML=cell(value,spec.partition,spec.sweep)}
   else if(spec.id==='closed'||spec.id==='open'){
     const p=curved(spec.id,value);
-    el.innerHTML=graph([spec.id],{...spec.axes,end:value,mark:p})+gauge(p.a,p.tau,2);
+    el.innerHTML=graph([spec.id],{...spec.axes,end:value,mark:p})+gauge(p.a,p.tau,2,spec.axes.showToday);
     el.className='compound';
   }else el.innerHTML=gauge(value,model[spec.id].tau(value));
 }

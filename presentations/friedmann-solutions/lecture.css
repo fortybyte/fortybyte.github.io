@@ -17,3 +17,5 @@
 /* Keep the ruler and clock readable through a turnaround. Show the endpoint
    algebra once the moving tracer arrives at the indicated parameter value. */
 #stage:is([data-instrument="closed"],[data-instrument="open"])[data-moving="true"] .column:nth-child(2) :is(.math,.claim){visibility:hidden}
+
+.plate text.force-caption{font-size:15px;fill:var(--ink);paint-order:stroke;stroke:#111;stroke-width:2px}
