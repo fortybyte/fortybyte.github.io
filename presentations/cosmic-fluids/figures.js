@@ -19,18 +19,103 @@ function spectrum(){
   for(const [wn,I] of firas)s+=dot(xx(wn*29.9792458),yy(I),3.6,cool);
   return svg(520,355,'COBE/FIRAS sky-average spectrum with a peak near 160 GHz.',s);
 }
-function sample(){
-  // Equal-energy markers in a projected two-dimensional sample.
-  let s='';const inside=[];
-  for(let i=0;i<270;i++){
-    let x=22+((i*173+i*i*13)%479), y=22+((i*131+i*i*3)%277);
-    const sel=x>=158&&x<=358&&y>=70&&y<=260;
-    if(sel)inside.push(i);
-    s+=dot(x,y,sel?3.7:2.5,sel?cool:'#666d6a');
+// One repeatable realization of a uniform field. Both samples have the same depth.
+const tracers=(()=>{
+  let seed=56;
+  function random(){
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+    return seed/4294967296;
   }
-  s+=`<rect x="158" y="70" width="200" height="190" stroke="${cool}" fill="none" stroke-width="2"/>`;
-  s+=label(258,289,inside.length+' equal-energy tracers in the cell',18,'middle',ink);
-  return svg(520,324,'Projected toy sample. Only tracers inside the marked cell are counted.',s);
+  return Array.from({length:500},()=>[12+random()*496,24+random()*224]);
+})();
+// The sample windows, close-up and heated sample share this coordinate system.
+const sampleCenters=[144,376], sampleY=135, fullSide=136;
+const inWindow=([x,y],cx,side)=>Math.abs(x-cx)<side/2&&Math.abs(y-sampleY)<side/2;
+const anchorId=tracers.findIndex(point=>inWindow(point,144,26));
+const leftIds=tracers.map((point,id)=>inWindow(point,144,fullSide)?id:-1).filter(id=>id>=0);
+
+// Choose well-separated representatives, including the ringed tracer. The paired
+// velocity components are illustrative projected km/s at 300 K, with zero mean.
+const vectorIds=[anchorId];
+while(vectorIds.length<12){
+  const candidates=leftIds.filter(id=>inWindow(tracers[id],144,110)&&!vectorIds.includes(id));
+  const separation=id=>Math.min(...vectorIds.map(j=>Math.hypot(tracers[id][0]-tracers[j][0],tracers[id][1]-tracers[j][1])));
+  vectorIds.push(candidates.reduce((best,id)=>separation(best)>separation(id)?best:id));
+}
+const thermalPairs=[[1.16,-.46],[.44,.72],[-.88,1.03],[.37,-1.19],[.70,.13],[-.43,-.61]];
+function segment(v,start,end){return Math.min(1,Math.max(0,(v-start)/(end-start)));}
+function smooth(t){return t*t*(3-2*t);}
+
+function particlePlate(){
+  const points=tracers.map(([x,y],id)=>`<circle data-particle="${id}" cx="${x}" cy="${y}"/>`);
+  const inside=new Set(leftIds);
+  const [ax,ay]=tracers[anchorId];
+  const windows=sampleCenters.map((cx,i)=>`<g data-window="${i}"><rect fill="none" stroke="${cool}" stroke-width="2"/>${line(cx,0,cx,251,cool,1,'stroke-dasharray="2 5"')}${label(cx,278,'',21,'middle',ink)}</g>`).join('');
+  const vectors=vectorIds.map((id,i)=>{
+    const [vx,vy]=thermalPairs[Math.floor(i/2)], sign=i%2?-1:1;
+    const [x,y]=tracers[id];
+    return `<g data-velocity="${id}" transform="translate(${x} ${y})"><g class="velocity-length"><path d="M0 0L${vx*sign*10} ${vy*sign*10}" fill="none" stroke="${ink}" stroke-width="1.25" marker-end="url(#speed-tip)"/></g></g>`;
+  }).join('');
+  const gauges=label(301,59,'Temperature',16)+label(301,88,'',25,'start',cool)+label(301,128,'Absolute pressure',16)+label(301,157,'',24,'start',ink)+line(301,195,319.0,195,ink,2)+label(328,200,'1 km/s',15)+label(301,237,'1 mol He · 25 L',17,'start',ink);
+  return svg(520,300,'Sampling windows and a magnified view of the left sample.',`<defs><marker id="speed-tip" viewBox="0 0 5 5" refX="4" refY="2.5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L5 2.5L0 5" fill="${ink}"/></marker></defs><g id="particle-camera"><g id="outside-cell">${points.filter((_,id)=>!inside.has(id)).join('')}</g><g id="inside-cell">${leftIds.map(id=>points[id]).join('')}</g><g id="velocity-vectors">${vectors}</g><circle data-anchor="sample" cx="${ax}" cy="${ay}" r="6.2" fill="none" stroke="${warm}" stroke-width="1.6"/>${windows}</g><g id="gas-readout">${gauges}</g>`);
+}
+
+function updateParticles(holder,phase){
+  if(!holder.firstChild)holder.innerHTML=particlePlate();
+  const side=26+110*Math.min(phase,1), counts=[0,0];
+  if(holder.dataset.side!==String(side)){
+    for(const node of holder.querySelectorAll('[data-particle]')){
+      const point=tracers[Number(node.dataset.particle)];
+      const i=sampleCenters.findIndex(cx=>inWindow(point,cx,side));
+      if(i>=0)counts[i]++;
+      node.setAttribute('fill',i>=0?cool:'#777c78');
+      node.setAttribute('r',i>=0?2.65:1.9);
+    }
+    holder.querySelectorAll('[data-window]').forEach((g,i)=>{
+      const rect=g.querySelector('rect');
+      for(const [key,number] of Object.entries({x:sampleCenters[i]-side/2,y:sampleY-side/2,width:side,height:side}))rect.setAttribute(key,number);
+      g.querySelector('line').setAttribute('y1',sampleY+side/2);
+      g.querySelector('text').textContent=counts[i]+(counts[i]===1?' particle':' particles');
+    });
+    holder.dataset.side=side;
+  }
+  const camera=smooth(segment(phase,1.06,1.41)), scale=1+.8*camera;
+  // Map the left box (76,67) to (25,23), at 1.8x. No particle is re-sampled.
+  holder.querySelector('#particle-camera').setAttribute('transform',`translate(${(25-76*1.8)*camera} ${(23-67*1.8)*camera}) scale(${scale})`);
+  const contextOpacity=1-camera;
+  for(const node of holder.querySelectorAll('#outside-cell,[data-window="1"],[data-window="0"] line,[data-window="0"] text'))node.setAttribute('opacity',contextOpacity);
+  const vectorOpacity=smooth(segment(phase,1.445,1.56));
+  holder.querySelector('#velocity-vectors').setAttribute('opacity',vectorOpacity);
+  const heating=segment(phase,2,3), speed=Math.sqrt(1+heating);
+  if(holder.dataset.speed!==String(speed)){
+    for(const node of holder.querySelectorAll('.velocity-length'))node.setAttribute('transform',`scale(${speed})`);
+    holder.dataset.speed=speed;
+  }
+  const readout=holder.querySelector('#gas-readout');
+  readout.setAttribute('opacity',smooth(segment(phase,1.82,2)));
+  const labels=readout.querySelectorAll('text');
+  const kelvin=300*(1+heating);
+  labels[1].textContent=Math.round(kelvin)+' K';
+  labels[3].textContent=Math.round(8.314462618*kelvin/.025/1000)+' kPa';
+}
+function crossings(){
+  let s=line(255,15,255,225,'#c9c9bf',2,'stroke-dasharray="5 6"');
+  s+=label(255,256,'Imaginary plane in the gas',19,'middle',ink);
+  s+=arrow(161,76,150,0,cool)+dot(161,76,7,cool);
+  s+=arrow(350,158,-150,0,warm)+dot(350,158,7,warm);
+  s+=label(160,52,'Rightward momentum',17,'middle',cool);
+  s+=label(350,192,'Leftward momentum',17,'middle',warm);
+  return svg(510,280,'A right-moving particle crosses the plane toward the right. An equal left-moving particle crosses toward the left.',s);
+}
+// Keep OpenStax figure 2.9 in its native coordinates; the ring follows its printed arrows.
+function collision(phase){
+  const incoming=phase<=1;
+  const [ax,ay,bx,by]=incoming?[257,343,175,212]:[175,212,253,179];
+  const u=incoming?phase:phase-1;
+  const x=ax+(bx-ax)*u, y=ay+(by-ay)*u;
+  let body='<image href="wall-collision.jpg" x="0" y="0" width="311" height="501"/>';
+  body+=`<circle data-anchor="atom" cx="${x}" cy="${y}" r="10.5" fill="#184b60" fill-opacity=".2" stroke="#153c52" stroke-width="3.8"/>`;
+  return svg(311,501,'OpenStax elastic wall collision. The dark ring traces the incoming molecule, contact, and the outgoing molecule.',body);
 }
 function arrow(cx,cy,dx,dy,color){
   const len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,tx=cx+dx,ty=cy+dy;
@@ -52,7 +137,7 @@ function rays(beams=false){
   s+=dot(cx,cy,5,ink)+label(cx,301,beams?'Two equally intense photon beams':'Equal photon energy along three pairs of directions',17,'middle',ink);
   return svg(510,320,beams?'Two photon beams point in opposite x directions.':'Illustrative equal weights in the positive and negative x, y and z directions.',s);
 }
-function cube(r){
+function cube(r,mode='markers'){
   const proj=(x,y,z)=>[217+(x+.41*z)*91,249-(y+.32*z)*91];
   let s='';
   function frame(k,color,stroke,dash){
@@ -64,10 +149,28 @@ function cube(r){
   }
   s+=frame(r,cool,2,'');
   if(r>1.01)s+=frame(1,'#a6a8a2',1.45,'stroke-dasharray="5 5"');
+  // Fixed comoving coordinates. The origin and every point use one scale factor.
+  const points=[[.24,.19,.23],[.65,.2,.57],[.22,.76,.42],[.57,.56,.18],[.74,.73,.67],[.08,.36,.76]];
+  if(mode==='vacuum'||mode==='answer'){
+    for(const face of [[0,1,0],[0,0,1],[1,0,0]]){
+      const d=face.indexOf(1), a=(d+1)%3,b=(d+2)%3;
+      for(const k of [a,b]){
+        const u=face.map(v=>v*r);u[k]=r/2;const v=[...u];v[k===a?b:a]=r;
+        s+=line(...proj(...u),...proj(...v),cool,1.3);
+      }
+    }
+  }
+  points.forEach(([x,y,z],i)=>{
+    const [cx,cy]=proj(r*x,r*y,r*z);
+    s+=`<circle data-tracer="${i}" cx="${cx}" cy="${cy}" r="${i===3?4.5:3.2}" fill="${i===3?warm:ink}"/>`;
+  });
+  s+='<g data-anchor="corner">'+dot(...proj(0,0,0),5,warm)+'</g>';
+  s+=label(217,273,'O',16,'middle',warm);
+  s+=label(107,43,'Comoving markers',16,'middle')+label(107,68,'6',21,'middle',ink);
   s+=label(117,108,'Side length',18,'middle')+label(117,142,r.toFixed(2)+' ×',30,'middle',ink);
   s+=label(117,205,'Volume',18,'middle')+label(117,240,(r**3).toFixed(2)+' ×',30,'middle',warm);
-  s+=label(254,285,'Relative to the initial patch',18,'middle');
-  return svg(510,306,'A comoving cube grows with the scale factor. Dashed lines show its initial size.',s);
+  s+=label(336,295,mode==='answer'?'Vacuum energy   8 ×':mode==='vacuum'?'Vacuum energy   ?':'Lengths measured from O',17,'middle',mode==='answer'?warm:ink);
+  return svg(510,306,'A comoving cube grows with the scale factor. The orange origin is fixed and six comoving markers follow the patch. Dashed lines show its initial size.',s);
 }
 function thermometer(observed){
   const xx=v=>65+(v-4.85)*860;
@@ -77,6 +180,7 @@ function thermometer(observed){
   const pred=2.725*(1+.88582);
   s+=line(xx(pred),85,xx(pred),212,cool,2,'stroke-dasharray="5 5"')+dot(xx(pred),85,6,cool)+label(xx(pred),70,'5.14 K predicted',19,'middle',cool);
   if(observed){
+    s+=label(xx(5.08),186,'PKS 1830−211 · 68% interval',16,'middle',warm);
     s+=line(xx(4.98),157,xx(5.18),157,warm,4)+line(xx(4.98),148,xx(4.98),166,warm,2)+line(xx(5.18),148,xx(5.18),166,warm,2)+dot(xx(5.08),157,7,warm)+label(xx(5.08),136,'5.08 ± 0.10 K inferred',18,'middle',warm);
   }
   return svg(530,275,'Temperature ruler showing the predicted temperature'+(observed?' and the 68% uncertainty interval from molecular absorption.':'.'),s);

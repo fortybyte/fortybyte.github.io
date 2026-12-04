@@ -119,7 +119,24 @@ function openScene(index,animate=true){
    el('words').animate([{opacity:0,transform:'translateY(25px)'},{opacity:1,transform:'translateY(-3px)',offset:.8},{opacity:1,transform:'none'}],{duration:540,easing:'cubic-bezier(.26,.86,.44,.985)'});
    el('visual').animate([{opacity:.15,transform:'translateX('+Math.sign(index-prev)*35+'px)'},{opacity:1,transform:'none'}],{duration:520,easing:'cubic-bezier(.26,.86,.44,.985)'});
  }
- const moving=['planck','added-volume','history','same-rate','geometry','verdict'].includes(s.key)&&motion&&index===prev+1;
+ // These three stops share the measured points. A second keypress continues
+ // the model trace or inset reveal from the frame already on the projector.
+ if(s.spectrumStep!==undefined){
+   const target=s.spectrumStep;
+   const from=motion&&old?.spectrumStep!==undefined?phase:target;
+   phase=from;draw();notes();
+   if(from!==target){
+     const start=performance.now(),duration=Math.abs(target-from)*1300;
+     function advanceSpectrum(now){
+       const t=Math.max(0,Math.min(1,(now-start)/duration));
+       phase=t===1?target:from+(target-from)*t;draw();
+       if(t<1)animation=requestAnimationFrame(advanceSpectrum);
+     }
+     animation=requestAnimationFrame(advanceSpectrum);
+   }
+   return;
+ }
+ const moving=['added-volume','history','same-rate','geometry','verdict'].includes(s.key)&&motion&&index===prev+1;
  phase=moving?0:1;draw();notes();
  if(moving){const start=performance.now();function tick(now){const t=Math.min(1,(now-start)/1450);phase=t*t*(3-2*t);draw();if(t<1)animation=requestAnimationFrame(tick);}animation=requestAnimationFrame(tick);}
 }
@@ -148,6 +165,6 @@ visual.onpointerdown=e=>{if(e.button===0){touch=[e.clientX,e.clientY,e.pointerId
 visual.onpointercancel=()=>touch=null;
 visual.onpointerup=e=>{if(!touch||e.pointerId!==touch[2])return;const dx=e.clientX-touch[0],dy=e.clientY-touch[1];touch=null;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.35)openScene(at+(dx<0?1:-1));else if(Math.hypot(dx,dy)<9){if(scenes[at].film&&!filmFinished)toggleFilm();else openScene(at+1);}};
 const resize=new ResizeObserver(()=>{fitMath();draw();});resize.observe(visual);resize.observe(el('words'));
-reduced.addEventListener('change',()=>{if(reduced.matches){stopSweep();cancelAnimationFrame(animation);phase=1;draw();document.getAnimations().forEach(a=>a.cancel());if(scenes[at].film)filmStill();}});
+reduced.addEventListener('change',()=>{if(reduced.matches){stopSweep();cancelAnimationFrame(animation);phase=scenes[at].spectrumStep??1;draw();document.getAnimations().forEach(a=>a.cancel());if(scenes[at].film)filmStill();}});
 window.addEventListener('pagehide',()=>{if(speaker&&!speaker.closed)speaker.close();});
 openScene(0,false);

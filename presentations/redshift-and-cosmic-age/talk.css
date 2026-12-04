@@ -16,3 +16,5 @@ nav{position:fixed;bottom:15px;right:2vw;display:flex;gap:7px}button{font:20px F
 .math .katex-html{width:max-content}
 
 .spectrum{display:grid;grid-template-rows:auto minmax(5.2em,auto);align-items:center}
+.observation{max-width:1180px}.tracking-stage{width:100%;max-height:65vh;display:block;overflow:visible}.observation #stretch-result{height:3.4em}.observation .math{margin:0 auto}.tracking-stage text{font-size:18px}
+@media(max-width:650px){.tracking-stage text{font-size:16px}.observation #stretch-result{height:3em}}

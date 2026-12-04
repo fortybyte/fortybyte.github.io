@@ -11,3 +11,39 @@ figure svg{display:block;width:100%;height:auto}.wide{width:min(100%,1080px);mar
 @media(max-width:700px){.refs{grid-template-columns:1fr;gap:12px}.ledger>div{grid-template-columns:1fr 1.3fr;gap:6px}.ledger .math{font-size:.8em}.exposures{gap:6px}.exposures figcaption{font-size:12px}.dates{gap:.9em;flex-wrap:wrap}.control{gap:.5em}.control input{width:40vw}.math.hero{font-size:clamp(19px,5.7vw,38px)}}
 
 @media(min-width:701px){#composition[data-group="sky"] .exposures{width:min(100%,130vh);max-width:1000px}}
+.opening-question{font-size:clamp(33px,4.8vw,77px);max-width:22em}.opening-figure{width:min(100%,1120px)}.opening-figure svg{max-height:48vh}.opening-figure figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3em 2em;font-size:clamp(16px,1.65vw,24px)}.plot-key{display:flex;gap:1.3em;font-size:.9em}
+#composition[data-group=history]{gap:clamp(8px,1.7vh,18px)}
+.history-question{font-weight:600;letter-spacing:-.03em;font-size:clamp(23px,3.5vw,48px);line-height:1.08}
+.history-figure{width:min(100%,1100px)}.history-figure>svg{max-height:60vh}
+.history-figure figcaption{margin-top:6px;color:var(--muted);font-size:clamp(14px,1.45vw,22px)}
+.history-readout{display:flex;flex-wrap:wrap;gap:4px 1.8em;font-size:clamp(17px,2.25vw,34px);font-variant-numeric:tabular-nums}
+
+@media(max-width:700px){.history-readout{gap:4px 12px}.history-figure>svg{max-height:54vh}}
+
+#composition[data-group=history]:not(.opening-hold) .history-question{visibility:hidden}
+.density-bars figcaption{margin:0 0 .8em;color:var(--muted);font-size:clamp(16px,1.55vw,24px)}
+
+#composition[data-group=balance]{gap:clamp(10px,2vh,22px)}
+.linked-curve svg{width:100%;max-height:34vh}
+.balance-controls{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1em}
+.balance-controls .control{margin:0}.balance-controls output{min-width:4ch}
+.balance-controls input{width:min(22vw,215px)}
+#composition:not(.interactive-balance) .balance-controls input{display:none}
+.balance-answer{color:var(--amber);font-size:clamp(17px,2vw,29px);visibility:hidden}
+.show-balance-answer .balance-answer{visibility:visible;animation:answer-in .35s ease-out}
+@keyframes answer-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.show-balance-answer .balance-answer{animation:none}}
+@media(max-width:700px){.balance-controls{grid-template-columns:auto auto;justify-content:start}.balance-controls .control{flex-wrap:wrap}.balance-controls input{width:32vw}.linked-curve svg{max-height:30vh}}
+
+.sn-measurement{visibility:hidden}.sn-measurement.measured{visibility:visible;animation:answer-in .35s ease-out}
+@media(prefers-reduced-motion:reduce){.sn-measurement.measured{animation:none}}
+
+.regimes{width:min(100%,940px);border-collapse:collapse;font-size:clamp(18px,2.2vw,34px);font-variant-numeric:tabular-nums}
+.regimes caption{text-align:left;width:fit-content;margin-bottom:.55em;font-size:.75em;color:var(--muted)}
+.regimes th,.regimes td{text-align:right;padding:.19em .45em;font-weight:400}
+.regimes th:first-child{text-align:left;padding-left:0}.regimes small{color:var(--muted);font-size:.64em}
+.regimes thead small{display:block}.regimes thead th{font-weight:600;vertical-align:bottom}
+.regimes tbody th .katex-display{display:inline-block}.regimes tbody th small{margin-left:.6em}
+.regimes thead,.regimes tbody tr:nth-child(2),.regimes tbody tr:nth-child(4){border-bottom:1px solid var(--line)}
+.regimes tbody tr:nth-last-child(-n+2) td{color:var(--amber)}
+@media(max-width:700px){.regimes{font-size:clamp(16px,4.5vw,23px)}.regimes td,.regimes th{padding:.4em .15em}#composition[data-group=pair]>.math{font-size:clamp(12px,3.5vw,21px)}}

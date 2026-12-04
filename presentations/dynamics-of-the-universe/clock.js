@@ -24,14 +24,31 @@
     credit.setAttribute('paint-order','stroke');credit.setAttribute('stroke','#111');credit.setAttribute('stroke-width','3');
   }
   function luminosity(svg,w,h,p) {
-    const narrow=w<600, left=narrow?0:w*.40;
-    const star=image(svg,'media/m4.webp',0,narrow?0:h*.10*p,narrow?w:w*(1-.65*p),narrow?h:h*(1-.20*p),'xMidYMid slice');
-    if(narrow)star.setAttribute('opacity',1-p);
-    const plot=image(svg,'media/m4-luminosity.png',left,5,w-left,h-(narrow?61:55));
-    plot.setAttribute('opacity',p);if(p<.98)return;
-    const cx=left+(w-left)/2;
-    if(narrow){label(svg,cx,h-34,'●  Stars per magnitude bin',14,palette.muted,'middle');label(svg,cx,h-12,'─  Cooling models in Gyr: 10, 12.5, 15',14,palette.muted,'middle');}
-    else label(svg,cx,h-14,'●  Stars per magnitude bin      ─  Models (Gyr): 10, 12.5, 15',16,palette.muted,'middle');
+    // The film and its still share this 16:9 field. Move their DOM container
+    // so the source pixels and all of its cyan circles keep their registration.
+    const narrow=w<630, aspect=16/9;
+    const originalWidth=Math.min(w,h*aspect);
+    const fieldWidth=narrow?Math.min(w*.82,h*.29*aspect):Math.min(w*.45,h*.62*aspect);
+    const fieldHeight=fieldWidth/aspect;
+    const fieldX=narrow?w/2:w*.235, fieldY=narrow?h*.17:h*.45;
+    const phase=(begin,end)=>{
+      const t=Math.max(0,Math.min(1,(p-begin)/(end-begin)));
+      return t*t*(3-2*t);
+    };
+    const focus=phase(.12,.63), scale=1+(fieldWidth/originalWidth-1)*focus;
+    const stage=document.getElementById('film-stage');
+    stage.style.transform='translate('+((fieldX-w/2)*focus)+'px,'+((fieldY-h/2)*focus)+'px) scale('+scale+')';
+    document.getElementById('film-still').style.opacity=stage.dataset.skipped==='true'?phase(0,.12):1;
+    document.getElementById('rail').style.setProperty('--age-opacity',phase(1.15,2));
+    const marks=phase(.66,.99);
+    if(!marks)return;
+    const panel=el(svg,'g',{opacity:marks});
+    const x=narrow?0:w*.49, top=narrow?fieldY+fieldHeight/2+9:0;
+    const width=w-x, bottom=narrow?h-48:h;
+    const plotHeight=bottom-top-28;
+    image(panel,'media/m4-luminosity.png',x,top,width,plotHeight);
+    const key=label(panel,x+width/2,bottom-7,'●  Stars per V bin    ─  Cooling models (Gyr)',narrow?13:17,palette.muted,'middle');
+    key.setAttribute('aria-label','Dots show counts per V magnitude bin. Lines show cooling models labeled in billions of years.');
   }
   function localRate(svg,w,h,p,bending) {
     const small=w<550,l=small?39:68,r=w-(small?55:130),u=38,b=h-52;
@@ -76,8 +93,9 @@
   }
   window.openingScenes=[
     {key:'m4-field',title:'A clock inside Messier 4',tex:'',notes:'Begin with the whole cluster. Ask where to look for its oldest surviving clocks. The next advance takes us into the observed Hubble field. In this cluster some remnants have been cooling for billions of years. How old would our model universe have to be to contain them? No individual point in this image yields an age by itself. This opening adds an observational test to Wrase’s section 2.2.',draw:opening},
-    {key:'m4-film',title:'Find the faint white dwarfs',film:true,full:true,notes:'This 16-second excerpt starts on Messier 4 and moves off-center into the Hubble field. Wait for the cyan circles: these are the faint cooling white dwarfs. Press P to pause or resume. The film holds its ending until you advance. NASA and B. Preston (STScI and Max-Q Digital), 2002. Next we move from identifying stars to counting them by brightness.',draw:()=>{}},
-    {key:'m4-clock',title:'How an age is inferred',tex:R`t_{\rm M4}=12.7\pm0.7\ {\rm Gyr}\quad(2\sigma_{\rm stat})`,notes:'Each dot in the published plot is a count in a brightness bin. Follow the buildup toward fainter magnitudes; the overlaid lines come from different cooling ages. The shaded final bin was excluded for incompleteness. Hansen and colleagues fit the luminosity function and report 12.7 ± 0.7 Gyr for M4, with two-sigma statistical errors conditional on their white-dwarf models. This historical estimate puts a lower bound on a viable cosmic age. Keep it in mind while we build one.',draw:luminosity}
+    {key:'m4-film',title:'Find the faint white dwarfs',film:true,full:true,m4Phase:0,notes:'Let the 16-second NASA zoom run into the off-center Hubble field. At the end, point to the cyan circles and pause. These mark examples of faint cooling white dwarfs. Press P to pause or replay. Ask how the brightnesses of a population could give it an age. Next the same marked field stays in view beside the published counts.',draw:luminosity},
+    {key:'m4-counts',title:'Read the white-dwarf luminosity function',full:true,m4Phase:1,notes:'Follow the same cyan circles as the film frame makes room for Hansen et al., Fig. 4. The connection is the M4 white-dwarf population. Each plotted dot counts a brightness bin, and the film identifies example members. There is no individual crossmatch. V magnitude increases toward the faint end on the right. Compare the measured counts and their uncertainties with the three cooling models labeled by age. The authors excluded the shaded final bin for incompleteness. Pause for the audience to compare the curves before revealing the fit.',draw:luminosity},
+    {key:'m4-clock',title:'How an age is inferred',full:true,m4Phase:2,tex:R`t_{\rm M4}=12.7\pm0.7\ {\rm Gyr}\quad(2\sigma_{\rm stat})`,notes:'Hansen and colleagues fit the luminosity function and report 12.7 ± 0.7 Gyr for M4, with two-sigma statistical errors conditional on their white-dwarf models. The field and published bins stay fixed while the fit appears. This historical estimate puts a lower bound on a viable cosmic age. Keep it in mind while we build one.',draw:luminosity}
   ];
   window.lawScenes=[
     {key:'expansion-rate',title:'What sets the shared tangent?',tex:R`H\equiv\frac{\dot a}{a},\qquad H^2+\frac{K}{a^2}=\frac{8\pi G}{3}\rho`,notes:'Use Wrase’s convention c = 1. The Friedmann constraint fixes the magnitude of H from the total density and curvature; choose the expanding branch. The marked point normalizes three separate spatially flat, pure-fluid models to the same scale, density and positive H at a reference epoch. A short tangent cannot tell them apart. Wrase equations 1 and 4.',draw:(s,w,h)=>localRate(s,w,h,1,false)},

@@ -15,7 +15,7 @@ window.addEventListener('message',e=>{
 });
 window.addEventListener('keydown',e=>{
  if(!audience||e.ctrlKey||e.metaKey||e.altKey)return;
- if(!['ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' ','p','P','n','N','Escape'].includes(e.key))return;
+ if(!['ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' ','p','P','r','R','n','N','Escape'].includes(e.key))return;
  e.preventDefault();audience.postMessage({type:'lecture-key',key:e.key},'*');
 });
 audience?.postMessage({type:'lecture-notes-ready'},'*');

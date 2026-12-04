@@ -2,6 +2,8 @@
 const display=document.querySelector('#composition'),screenArea=document.querySelector('#screen'),progress=document.querySelector('#progress');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let current=-1,notes=null,anim=null,previousStart=null,elapsed=0,running=false,inFlight=0,demoValue=0;
+const durations={ants:6400,rays:4300,future:4800};
+let rulerSnapshot=1;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function stopFrame(){cancelAnimationFrame(inFlight);running=false;previousStart=null;}
 function noteUpdate(){
@@ -12,36 +14,58 @@ function drawMotion(){
  if(!anim)return;
  const target=document.querySelector('#motion');
  if(!target)return;
- if(anim==='ruler'){target.innerHTML=ruler(demoValue);document.querySelector('#demo').value=demoValue;}
- if(anim==='rays'){target.innerHTML=rayplot(1.5*clamp(elapsed/4300,0,1));const p=display.querySelector('.take');p.style.visibility=elapsed>=4300?'visible':'hidden';}
+ if(['ants-ready','ants','light-launch'].includes(anim)){
+  const light=anim==='light-launch';
+  target.innerHTML=walkingRuler(light?rulerSnapshot:demoValue,light);
+  if(anim==='ants'){
+   document.querySelector('#demo').value=demoValue;
+   const reading=document.querySelector('#walk-reading');
+   const completedDoubling=demoValue>=1;
+   const message=completedDoubling?'Even with unlimited time, a worker can cross only about 4.33 original tick intervals.':'Follow the worker from 4 toward mark 2.';
+   if(reading.textContent!==message)reading.textContent=message;
+   reading.classList.toggle('after-mark',completedDoubling);
+  }
+ }
+ if(anim==='rays'||anim==='future'){
+  const fraction=clamp(elapsed/durations[anim],0,1);
+  target.innerHTML=anim==='rays'?rayplot(1.5*fraction):future(.46+(3.2-.46)*fraction);
+  const result=display.querySelector('.result');
+  result.classList.toggle('settled',fraction>=1);
+  result.setAttribute('aria-hidden',String(fraction<1));
+ }
 }
 function tick(now){
  if(!running)return;
  if(previousStart!==null)elapsed+=now-previousStart;
  previousStart=now;
- const duration=anim==='ruler'?2800:4300;
- if(anim==='ruler')demoValue=clamp(elapsed/duration,0,1);
+ const duration=durations[anim];
+ if(anim==='ants')demoValue=clamp(elapsed/duration,0,1);
  drawMotion();
  if(elapsed>=duration){stopFrame();return;}
  inFlight=requestAnimationFrame(tick);
 }
-function startMotion(){
+function startMotion(startFraction=0){
  anim=display.querySelector('#motion')?.dataset.motion??null;
- elapsed=0;demoValue=0;
+ demoValue=startFraction;elapsed=startFraction*(durations[anim]??0);
  if(!anim)return;
+ if(anim==='ants-ready'||anim==='light-launch'){drawMotion();return;}
  const slider=display.querySelector('#demo');
  if(slider){
   const takeOver=()=>stopFrame();
   slider.addEventListener('pointerdown',takeOver);
-  slider.addEventListener('input',()=>{takeOver();demoValue=Number(slider.value);elapsed=demoValue*2800;drawMotion();});
+  slider.addEventListener('input',()=>{takeOver();demoValue=Number(slider.value);elapsed=demoValue*durations.ants;drawMotion();});
  }
- if(reduce.matches){elapsed=anim==='ruler'?2800:4300;demoValue=1;drawMotion();return;}
- drawMotion();running=true;inFlight=requestAnimationFrame(tick);
+ if(reduce.matches){elapsed=durations[anim];demoValue=1;drawMotion();return;}
+ drawMotion();if(startFraction<1){running=true;inFlight=requestAnimationFrame(tick);}
 }
 function go(i,force=false){
  const dest=clamp(Math.round(i),0,scenes.length-1);
  if(dest===current&&!force)return;
  const prev=current,oldGroup=scenes[prev]?.group;
+ const nextMotion=scenes[dest].group==='rubber';
+ if(anim==='ants'&&nextMotion)rulerSnapshot=demoValue;
+ if(nextMotion&&oldGroup!=='rubber')rulerSnapshot=1;
+ const returningFromLight=anim==='light-launch'&&dest<prev;
  stopFrame();current=dest;
  const s=scenes[current];display.dataset.group=s.group;display.innerHTML=s.body();
  for(const node of display.querySelectorAll('[data-tex]'))katex.render(node.dataset.tex,node,{displayMode:true,output:'htmlAndMathml',throwOnError:true,trust:false});
@@ -50,7 +74,7 @@ function go(i,force=false){
   display.animate([{transform:'translateX('+((dest>=prev)?14:-14)+'px)',opacity:.65},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'ease-out'});
  }
  progress.max=scenes.length-1;progress.value=current;progress.style.setProperty('--pc',(100*current/(scenes.length-1))+'%');progress.setAttribute('aria-valuetext',s.title);
- screenArea.scrollTop=0;history.replaceState(null,'','#'+(current+1));startMotion();noteUpdate();
+ screenArea.scrollTop=0;history.replaceState(null,'','#'+(current+1));startMotion(returningFromLight?rulerSnapshot:0);noteUpdate();
 }
 function openNotes(){
  if(notes&&!notes.closed){notes.close();notes=null;return;}
@@ -63,7 +87,7 @@ function keys(k){
  else if(k==='Home')go(0);else if(k==='End')go(scenes.length-1);
  else if(k.toLowerCase()==='n')openNotes();
  else if(k.toLowerCase()==='r')go(current,true);
- else if(k.toLowerCase()==='p'&&anim){if(running)stopFrame();else if(!reduce.matches&&elapsed<(anim==='ruler'?2800:4300)){running=true;inFlight=requestAnimationFrame(tick);}}
+ else if(k.toLowerCase()==='p'&&durations[anim]){if(running)stopFrame();else if(!reduce.matches&&elapsed<(durations[anim])){running=true;inFlight=requestAnimationFrame(tick);}}
  else if(k==='Escape'&&notes&&!notes.closed){notes.close();notes=null;}
  else return false;return true;
 }

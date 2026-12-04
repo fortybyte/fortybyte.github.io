@@ -6,7 +6,6 @@
 <link rel="stylesheet" href="katex/projection.css">
 <link rel="preload" as="image" href="media/m4-zoom-start.jpg">
 <link rel="preload" as="image" href="media/m4-zoom-marked.jpg">
-<link rel="preload" as="image" href="media/m4.webp">
 <link rel="preload" as="image" href="media/m4-luminosity.png">
 <link rel="preload" as="image" href="media/wmap-nine-year-sky.webp">
 <link rel="preload" as="image" href="media/uds10wil-host.jpg">
@@ -47,7 +46,11 @@ main.paired #math{font-size:clamp(20px,2.1vw,32px)}
  #claim{font-size:clamp(22px,4.8vw,30px);margin:.48em auto 0;max-width:24em;padding-left:.45em;border-width:3px}
  main.paired #math{font-size:clamp(17px,3.5vw,22px)}
 }
-#film-stage{grid-column:1;grid-row:1/3;min-height:0;height:100%;width:100%}#film-stage>*{width:100%;height:100%;object-fit:contain}
+#film-stage{grid-column:1;grid-row:1/3;min-height:0;height:100%;width:100%}#film-stage{position:relative;pointer-events:none}main[data-scene="m4-film"] #film-stage{pointer-events:auto}
+#film-stage>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+main:is([data-scene="m4-counts"],[data-scene="m4-clock"]) #rail{grid-row:1/3;align-self:start;position:relative;top:80%;width:47%;opacity:var(--age-opacity,1)}
+main:is([data-scene="m4-counts"],[data-scene="m4-clock"]) #math{font-size:clamp(16px,1.7vw,27px)}
+@media(max-width:699px){main:is([data-scene="m4-counts"],[data-scene="m4-clock"]) #rail{width:100%;align-self:end;top:auto;height:44px}}
 main #refs{overflow:auto;max-height:100%;padding:.5em;overscroll-behavior:contain}#refs p{font-size:clamp(15px,1.33vw,20px);margin:.72em 0}#refs h1{margin:0 0 .5em}
 main.opening #plate{grid-column:1}
 #position{--read:0%;appearance:none;-webkit-appearance:none;margin:0;position:fixed;inset:auto 0 0;width:100%;height:11px;z-index:5;cursor:pointer;background:linear-gradient(to right,#e7ad52 var(--read),#34322e var(--read)) bottom/100% 3px no-repeat}
@@ -64,9 +67,8 @@ main.opening #plate{grid-column:1}
 <div id="film-stage" hidden><video id="film" muted playsinline preload="metadata" poster="media/m4-zoom-start.jpg" src="media/m4-white-dwarf-zoom.mp4" aria-label="Zoom into Messier 4, ending on the circled white dwarfs"></video><img id="film-still" hidden src="media/m4-zoom-marked.jpg" alt="White dwarfs marked in the observed Hubble field"></div>
 <section id="refs"  hidden aria-labelledby="ref-heading"><h1 id="ref-heading">References</h1>
 <p>Timm Wrase. <a href="https://www.lehigh.edu/~tiw419/files/2019S-Lecture-02.pdf">Dynamics of the universe</a>. Lecture 2, pp. 1–9. Equations and figures adapted into computed sequences.</p>
-<p>NASA and H. Richer (University of British Columbia). <a href="https://science.nasa.gov/image-detail/idl-tiff-file-20/">Hubble image of the Messier 4 white-dwarf field</a>. Field beside the luminosity function.</p>
 <p>Hansen et al. (2002). <a href="https://arxiv.org/abs/astro-ph/0205087">The White Dwarf Cooling Sequence of the Globular Cluster Messier 4</a>. Figure 4, cropped with grayscale reversed, and the authors’ reported cluster age.</p>
-<p>NASA and B. Preston (STScI and Max-Q Digital). <a href="https://science.nasa.gov/asset/hubble/animation-zoom-into-m4-globular-cluster/">Zoom into M4</a>. Final 16 seconds and stills from the 2002 release.</p>
+<p>NASA and B. Preston (STScI and Max-Q Digital). <a href="https://science.nasa.gov/asset/hubble/animation-zoom-into-m4-globular-cluster/">Zoom into M4</a>. Final 16 seconds and stills from the 2002 release. Its marked final field accompanies the cluster luminosity function.</p>
 <p>NASA / WMAP Science Team. <a href="https://science.nasa.gov/mission/wmap/wmap-overview/">Nine-year microwave sky</a>. Foreground-cleaned temperature deviations. Full sky retained. Muller et al. (2013). <a href="https://doi.org/10.1051/0004-6361/201220613">Molecular excitation temperature toward PKS 1830−211</a>.</p>
 <p>NASA, ESA, A. Riess, D. Jones and S. Rodney. Hubble exposures of SN UDS10Wil: <a href="https://science.nasa.gov/asset/hubble/sn-uds10wils-host-galaxy/">host template</a>, <a href="https://science.nasa.gov/asset/hubble/sn-uds10wil-with-host-galaxy/">discovery</a> and <a href="https://science.nasa.gov/asset/hubble/sn-uds10wil-with-host-galaxy-subtracted/">subtraction</a>. Jones et al. (2013). <a href="https://doi.org/10.1088/0004-637X/768/2/166">Classification and distance analysis</a>.</p>
 </section>

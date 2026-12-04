@@ -23,7 +23,7 @@
     if(['density-scaling','energy-in-the-cell'].includes(key))return 'fluids';
     if(['dust-age','dust-clock','mixed-clock'].includes(key))return 'ages';
     if(['static-instability'].includes(key))return 'stability';
-    if(['m4-field','m4-film','m4-clock'].includes(key))return 'm4';
+    if(['m4-field','m4-film','m4-counts','m4-clock'].includes(key))return 'm4';
     if(['dust-curvature','dust-turnaround'].includes(key))return 'curvature';
     if(['dust-potential','einstein-static'].includes(key))return 'potential';
     if(['euclidean-light-path','periodic-boundary','periodic-light-path'].includes(key))return 'topology';

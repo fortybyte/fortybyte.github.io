@@ -23,15 +23,49 @@ function launch(){
  });
  return fig(W,225,'Three simultaneous inward pulses from half, one and one and a quarter reference lengths away.',v);
 }
-function ruler(u){
- const W=dimension(),L=39,R=W-32,w=(R-L)/2.25,y=111;
- let v=label(L,30,narrow()?'Equal-time separation':'Separation on a cosmic-time slice',21,C.white)+line(L,y+38,R,y+38);
- for(let k=0;k<10;k++) v+=line(L+k*w/4,y+34,L+k*w/4,y+45,C.grid,1.5);
- const reach=L+w*2**u; 
- for(let j=0;j<=4;j++)v+=dot(L+(reach-L)*j/4,y, j===0||j===4?7:4,j===0||j===4?C.teal:C.soft);
- v+=line(L,y,reach,y,C.teal,2)+label(L,y+79,'0',18)+label(L+w,y+79,'1',18,C.soft,'middle')+label(L+w*2,y+79,'2',18,C.soft,'middle');
- v+=label(L,y-31,'receiver',19)+label(reach,y-31,'marker',19,C.teal,'middle')+label(R,27,'a = '+(2**u).toFixed(2),23,C.teal,'end');
- return fig(W,222,'Expanding equal-time ruler, normalized to the initial separation.',v);
+// Screen distance is proper separation from mark 2. Ink labels are comoving.
+function walkingRuler(minutes, light=false) {
+ const W=dimension(), mobile=narrow(), queenX=mobile?46:74;
+ const cm=(W-queenX-(mobile?37:68))/20;
+ const scale=2**minutes;
+ const x=mark=>queenX+(mark-2)*scale*cm;
+ const crossed=3*(-Math.expm1(-Math.LN2*minutes))/Math.LN2;
+ const top=67, bottom=205, tan='#c6a575', ink='#31281c';
+ const time=minutes.toFixed(2);
+ let v=label(queenX,33,light?'Mira':'Queen',24,C.teal,'middle');
+ v+=light?radio(queenX,52,C.teal):antGlyph(queenX,51,C.teal,1.1);
+ if(!light) v+=label(W-8,31,time+' min',22,C.white,'end');
+ v+=`<rect x="${x(2)-12}" y="${top}" width="${x(12)-x(2)+24}" height="${bottom-top}" rx="3" fill="${tan}"/>`;
+ for(let mark=2;mark<=12;mark++){
+  const px=x(mark);
+  v+=line(px,top+2,px,bottom,ink,1,'opacity=".22"');
+  v+=line(px,bottom-9,px,bottom,ink,2);
+  if([2,4,7,12].includes(mark)) v+=label(px,bottom+26,mark,21,mark===2?C.teal:C.white,'middle');
+ }
+ v+=line(queenX,top-4,queenX,bottom,C.ink,3)+line(queenX,top-4,queenX,bottom,C.teal,1.6);
+ if(light){
+  for(const [mark,id,y] of [[6,'A',94],[10,'B',139],[12,'C',182]]){
+   const px=x(mark);
+   v+=dot(px,y,5,ink)+path(`M${px-8} ${y} h-20 m6 -5 l-6 5 6 5`,ink,2);
+   v+=label(px-1,y-9,id,19,ink,'middle');
+  }
+ }else{
+  for(const [start,y] of [[4,94],[7,137],[12,180]]){
+   const px=x(Math.max(2,start-crossed));
+   v+=antGlyph(px,y,ink,1);
+   const right=start!==12;
+   const name=start===4 && start-crossed<=2 ? 'from 4 · arrived' : 'from '+start;
+   v+=label(px+(right?17:-17),y-7,name,18,ink,right?'start':'end');
+  }
+ }
+ return fig(W,250,light?'Mira receives at mark 2. Three signals at marks 6, 10 and 12 point toward her.':
+  'At '+time+' minutes the queen stays at mark 2. Workers from 4, 7 and 12 are at marks '+
+  [4,7,12].map(start=>Math.max(2,start-crossed).toFixed(2)).join(', ')+'.',v);
+}
+function antGlyph(x,y,color,size){
+ return `<g transform="translate(${x} ${y}) scale(${size})" fill="${color}">`+
+  path('M-3 -2 l-4 -5 -4 1 M0 -2 l1 -6 3 -1 M3 -2 l6 -4 3 1 M-3 2 l-4 5 -4 -1 M0 2 l1 6 3 1 M3 2 l6 4 3 -1 M-9 -1 l-4 -4 M-9 1 l-4 4',color,1.3)+
+  '<circle cx="-7" r="3.3"/><circle cx="-1" r="2.8"/><ellipse cx="6" rx="5.5" ry="3.8"/></g>';
 }
 function budget(k){
  const W=dimension(),x=q=>38+(W-75)*q,y=100;
@@ -39,23 +73,44 @@ function budget(k){
  for(let i=0;i<Math.min(k,3);i++){
   let a=1-2**(-i),b=1-2**(-i-1),mid=x((a+b)/2);
   v+=line(x(a)+2,y,x(b)-2,y,i%2===0?C.teal:C.white,12)+label(mid,y-23,['½','¼','⅛'][i],25,i%2===0?C.teal:C.white,'middle');
+  if(i===k-1) v+=label(mid,y+43,'a = '+2**i+' → '+2**(i+1),19,C.soft,'middle');
  }
  if(k>=4)v+=line(x(.875)+2,y,x(1),y,C.fire,5,dashed);
  [0,.5,.75,.875,1].forEach(q=>v+=line(x(q),y+12,x(q),y+20,C.soft,1.5));
  v+=label(x(0),y+56,'0',20)+label(x(1),y+56,'1',20,C.soft,'end');
  return fig(W,184,'Distance on a fixed comoving ruler in successive scale-factor doublings. Each segment is half the preceding length.',v);
 }
-function rayplot(t){
- const W=dimension(),L=59,R=W-60,T=55,B=291,x=q=>L+q*(R-L)/1.5,y=d=>B-d*(B-T)/2.25;
- let v=label(L,23,'Distance to receiver / ℓ',21,C.white)+line(L,T,L,B)+line(L,B,R,B);
- [0,.5,1,1.5,2].forEach(q=>v+=line(L-4,y(q),R,y(q),q===1?C.soft:C.grid,q===1?1.6:1,q===1?dashed:'')+label(L-12,y(q)+6,String(q),16,C.soft,'end'));
- [0,.5,1,1.5].forEach(q=>v+=line(x(q),B,x(q),B+6,C.soft,1)+label(x(q),B+27,String(q),16,C.soft,'middle'));
- v+=label(R,B+54,'Elapsed time × H',18,C.soft,'end');
- for(const [q,name,col] of [[.5,'A',C.teal],[1,'B',C.white],[1.25,'C',C.fire]]){
-  const until=Math.min(t,q<1?-Math.log1p(-q):Infinity),f=u=>[x(u),y(1+(q-1)*Math.exp(u))],end=f(until);
-  v+=curve(samples(f,0,until),col,4)+dot(...end,6,col)+label(end[0]+9,end[1]-7,name,18,col);
+// The launch ruler stays at t=0. Traces accumulate below it in cosmic time.
+function rayplot(t=null){
+ const W=dimension(),L=narrow()?51:82,R=W-24,T=92,B=300;
+ const x=d=>L+d*(R-L)/2.25,y=u=>T+u*(B-T)/1.5;
+ const rays=[[.5,'A',C.teal],[1,'B',C.white],[1.25,'C',C.fire]];
+ let v=label(L,22,'Distance from Mira / ℓ',21,C.white);
+ v+=line(L,T,R,T,C.soft,2)+label(L,T-12,'Mira',19,C.white,'middle');
+ for(const d of [0,.5,1,1.25,2]){
+  v+=line(x(d),T-4,x(d),T+4,C.soft,2)+label(x(d),T-29,String(d),16,C.soft,'middle');
  }
- return fig(W,353,'Worldlines of the three inward photons on equal-time proper-distance slices.',v);
+ if(t!==null){
+  v+=line(L,T,L,B,C.soft,2);
+  for(const u of [.5,1,1.5]){
+   v+=line(L-5,y(u),R,y(u),C.grid,1)+label(L-10,y(u)+5,String(u),16,C.soft,'end');
+  }
+  v+=label(L,B+29,'Elapsed time × H  ↓',18,C.soft);
+ }
+ for(const [q,name,col] of rays){
+  v+=dot(x(q),T,5,col)+label(x(q),T-10,name,17,col,'middle');
+  if(t===null){
+   v+=path(`M${x(q)-8} ${T} h-17 m5 -4 -5 4 5 4`,col,2);
+   continue;
+  }
+  const arrived=q<1 && t>=Math.LN2;
+  const until=q<1?Math.min(t,Math.LN2):t;
+  const point=u=>[x(Math.max(0,1+(q-1)*Math.exp(u))),y(u)];
+  const [px,py]=point(until);
+  v+=curve(samples(point,0,until),col,3.5)+dot(px,py,5,col);
+  if(arrived) v+=`<circle cx="${px}" cy="${py}" r="10" stroke="${col}" fill="none" stroke-width="2"/>`+label(px+15,py+5,'A reaches Mira',18,col);
+ }
+ return fig(W,342,t===null?'A, B and C emit light toward Mira, from distances 0.5, 1 and 1.25 horizon radii.':'Proper distance increases to the right, elapsed cosmic time increases downwards. The curves begin at the same three launch marks.'+(t>=Math.LN2?' A has arrived at Mira.':''),v);
 }
 function paperGeometry(planar=false){
  const name=planar?'planar':'global';
@@ -79,6 +134,7 @@ function clocks(showDrift){
  v+=line(source,y,center,y,C.teal,3)+path(`M${center+35} ${y-6} l-10 6 10 6`,C.teal,3);
  v+=dot(center,y,6,C.white)+dot(source,y,7,C.teal);
  v+=label(center-8,y+27,'Mira',21,C.white,'end')+label(source+4,y-18,'held clock',20,C.teal);
+ v+=label(source+4,y-43,'r = ½ ℓ',21,C.teal);
  v+=label(center+3,y+54,'inward light',19,C.teal,'middle')+label(center,329,'horizon',20,C.fire,'middle');
  if(showDrift){
   v+=path(`M${source+8} ${y} h68 m-9 -6 9 6 -9 6`,C.white,3);
@@ -94,20 +150,34 @@ function response(){
  v+=curve(samples(q=>[x(q),y(Math.exp(-q))],0,4),C.teal,4)+dot(x(1),y(Math.exp(-1)),6,C.fire)+label(x(1)+13,y(Math.exp(-1))-10,'0.37',19,C.fire)+label(R,B+50,'Energy gap / thermal energy',18,C.soft,'end');
  return fig(W,248,'Ideal equilibrium detector response. The ratio of upward to downward transitions is exp(−energy gap / thermal energy).',v);
 }
-function future(reveal){
+function future(end=.46){
  const W=dimension(),L=55,R=W-29,T=49,B=258,x=u=>L+(R-L)*u/3.2,y=q=>B-(B-T)*q/1.8;
  let v=label(L,21,'Comoving distance crossed / ℓ',20,C.white)+line(L,T,L,B)+line(L,B,R,B);
  [0,.5,1,1.25,1.5].forEach(q=>v+=line(L,y(q),R,y(q),q===1.25?C.fire:C.grid,1.2,q===1.25?dashed:'')+label(L-7,y(q)+6,String(q),15,q===1.25?C.fire:C.soft,'end'));
  [0,1,2,3].forEach(u=>v+=label(x(u),B+24,String(u),16,C.soft,'middle'));
  v+=label(R,B+48,'Elapsed time × initial H',17,C.soft,'end');
- const de=u=>1-Math.exp(-u),dust=u=>2*((1+1.5*u)**(1/3)-1),end=reveal?3.2:.46;
+ const de=u=>1-Math.exp(-u),dust=u=>2*((1+1.5*u)**(1/3)-1);
  v+=curve(samples(u=>[x(u),y(de(u))],0,end),C.teal,4)+curve(samples(u=>[x(u),y(dust(u))],0,end),C.white,3,'stroke-dasharray="8 5"');
- if(reveal){let hit=((1+.625)**3-1)/1.5;v+=dot(x(hit),y(1.25),7,C.fire)+label(x(3.08),y(de(3.08))+25,'de Sitter',18,C.teal,'end')+label(x(3.1),y(dust(3.1))-11,'matter',18,C.white,'end')}
+ const hit=((1+.625)**3-1)/1.5;
+ v+=label(R,y(1.25)-10,'C · 1¼ ℓ',18,C.fire,'end');
+ if(end>=hit){
+  v+=dot(x(hit),y(1.25),6,C.fire)+label(x(hit)-10,y(1.25)-9,'C reaches Mira',18,C.fire,'end');
+ }
+
  return fig(W,317,'Integrated reach of light in two model futures with identical initial scale factor and expansion rate.',v);
 }
 function photo(){
- const ids=[[9,'CTIO · February'],[432,'CTIO · March'],[854,'Hubble · April/May']];
- return '<div class="photo">'+ids.map(([a,s])=>`<figure><figcaption>${s}</figcaption><div class="cutout"><img src="sn1997ap.jpg" style="left:-${100*a/380}%" alt="${s}, 1997 observation of the supernova field"></div></figure>`).join('')+'</div><p class="credit"><a href="https://esahubble.org/images/opo9802h/" target="_blank" rel="noopener">S. Perlmutter (Lawrence Berkeley National Laboratory) and NASA/ESA</a></p>';
+ const panels=[
+  [9,203,'CTIO 4-m · February 1997','Before discovery'],
+  [432,628,'CTIO 4-m · March 1997','Discovery exposure'],
+  [854,null,'HST/WFPC2 · April–May 1997','Follow-up with inset']
+ ];
+ const photos=panels.map(([left,center,date,description])=>{
+  const zoom=narrow()&&center!==null;
+  const view=zoom?`${center-80} 363 160 116`:`${left} 234 380 380`;
+  return `<figure><figcaption>${date}</figcaption><svg viewBox="${view}" role="img" aria-label="${description} of SN 1997ap"><image href="sn1997ap.jpg" width="1280" height="898"/></svg></figure>`;
+ }).join('');
+ return '<div class="photo">'+photos+'</div><p class="credit"><a href="#31">Image credit and source</a></p>';
 }
 function echoDiagram(showReply){
  const W=dimension(),L=narrow()?60:128,R=W-(narrow()?53:118),B=282,T=64,mid=(T+B)/2;
@@ -129,7 +199,9 @@ function echoDiagram(showReply){
  v+=leg(L,B,R,mid,C.teal)+dot(L,B,6,C.teal)+dot(R,mid,7,C.teal)+label(R-5,mid+29,'reflected',19,C.teal,'end');
  if(showReply){
   v+=leg(R,mid,L,T,C.fire,dashed)+`<circle cx="${L}" cy="${T}" r="6" fill="${C.ink}" stroke="${C.fire}" stroke-width="2.5"/>`;
-  v+=label((L+R)/2,(T+mid)/2-15,'return light',19,C.fire,'middle');
+  const thirdX=L+(R-L)/4,thirdY=tickY(3);
+  v+=line(L+3,thirdY,thirdX,thirdY,C.soft,1.5,dashed)+dot(thirdX,thirdY,5,C.fire);
+  v+=label(thirdX+9,thirdY-9,'¼ of return left',17,C.fire);
  }
  return fig(W,355,'Conformal time increases upward. Equal intervals of cosmic proper time, one doubling each, occupy successively half the height. Mira and mirror A have fixed comoving separation of half a horizon unit.'+(showReply?' The inward ray points toward an open endpoint at future infinity.':''),v);
 }

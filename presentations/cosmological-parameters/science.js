@@ -52,17 +52,49 @@ function blackbody(nuGHz){
  const nu=nuGHz*1e9;
  return 2*6.62607015e-34*nu**3/(299792458**2*Math.expm1(6.62607015e-34*nu/(1.380649e-23*2.725)))*1e20;
 }
-function spectrum(s,w,h,mode,p){
- const residual=mode==='residual';
- const {X,Y,r,top,f}=axes(s,w,h,{xmax:660,ymin:residual?-750:0,ymax:residual?200:420,xt:[0,150,300,450,600],yt:residual?[-600,-400,-200,0,200]:[0,100,200,300,400],xname:'Frequency (GHz)',yname:residual?'Residual intensity (kJy/sr)':'Intensity (MJy/sr)'});
+// The archive tabulates the small residual separately from its rounded intensity.
+const highChannel=firas[firas.length-1];
+function channelInset(s,plot,anchor,progress){
+ const {r,top,b,f,X}=plot;
+ const [x,y]=anchor;
+ const left=Math.max(X(327),r-270),right=r;
+ const header=top+Math.min(38,(b-top)*.13);
+ const zero=header+f+6, span=Math.max(1,Math.min(122,(b-zero)*.61));
+ const ordinate=residual=>zero-residual/750*span;
+ const [,,delta,sigma]=highChannel;
+ const whiskerY=ordinate(delta);
+ const layer=svgNode(s,'g',{opacity:Math.min(1,progress/.24)});
+ line(layer,x,y-9,x,ordinate(-750)+7,art.blue,1.3,'3 4');
+ const panel=svgNode(layer,'g',{});
+ svgNode(panel,'rect',{x:left,y:header-f-5,width:right-left,height:ordinate(-750)-header+f+12,fill:'#171a20'});
+ label(panel,left+8,header,'Residual ± 1σ (kJy/sr)',f,art.ink);
+ line(panel,left+7,zero,right-7,zero,art.gold,1.3,'4 3');
+ label(panel,right-8,zero-3,'0',f,art.gold,'end');
+ const marks=svgNode(panel,'g',{opacity:Math.max(0,Math.min(1,(progress-.27)/.38))});
+ line(marks,x,ordinate(delta-sigma),x,ordinate(delta+sigma),art.blue,2.5);
+ for(const value of [delta-sigma,delta+sigma])line(marks,x-5,ordinate(value),x+5,ordinate(value),art.blue,2.5);
+ dot(marks,x,whiskerY,4,art.blue);
+ label(marks,x-12,whiskerY+f*.33,`−${Math.abs(delta)} ± ${sigma}`,f,art.ink,'end');
+}
+function spectrum(s,w,h,step,residual=false){
+ const plot=axes(s,w,h,{xmax:660,ymin:residual?-750:0,ymax:residual?200:420,xt:[0,150,300,450,600],yt:residual?[-600,-400,-200,0,200]:[0,100,200,300,400],xname:'Frequency (GHz)',yname:residual?'Residual intensity (kJy/sr)':'Intensity (MJy/sr)'});
+ const {X,Y,r,top,f}=plot;
  if(residual)line(s,X(0),Y(0),r,Y(0),art.gold,2);
- if(mode==='fit')path(s,Array.from({length:141},(_,i)=>[X(i*660/140*p),Y(blackbody(i*660/140*p))]),art.gold,3.4);
+ if(!residual&&step>0){
+   const extent=660*Math.min(1,step);
+   path(s,Array.from({length:141},(_,i)=>[X(i*extent/140),Y(blackbody(i*extent/140))]),art.gold,3.4);
+   label(s,r,top-16,'2.725 K blackbody',f,art.gold,'end');
+ }
  for(const [k,intensity,delta,sigma] of firas){
    const x=X(k*29.9792458);
    if(residual){line(s,x,Y(delta-sigma),x,Y(delta+sigma),art.blue,1.3);dot(s,x,Y(delta),2.6,art.ink);}
    else dot(s,x,Y(intensity),w<450?2.1:3.2,art.ink);
  }
- if(mode==='fit')label(s,r,top+14,'2.725 K blackbody',f,art.gold,'end');
+ const [k,intensity,delta]=highChannel;
+ const GHz=k*29.9792458,x=X(GHz),y=Y(residual?delta:intensity);
+ if(!residual&&step>1)channelInset(s,plot,[x,y],step-1);
+ svgNode(s,'circle',{cx:x,cy:y,r:7.5,fill:'none',stroke:art.blue,'stroke-width':2});
+ label(s,x-11,y-(residual?13:28),Math.round(GHz)+' GHz',f,art.blue,'end');
 }
 function chamber(s,w,h,p){
  const l=w*.12,start=w*.54,end=w*.85,wall=start+(end-start)*p,top=h*.28,base=h*.72;
