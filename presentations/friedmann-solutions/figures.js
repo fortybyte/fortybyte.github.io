@@ -65,7 +65,10 @@ function cell(a,partition=false,sweep=null){
         for(let i=0;i<4;i++){const j=(i+1)%4;slab+=surface([corners[i],corners[j],outer[j],outer[i]],color,.62)}
         return '<g data-slab-axis="'+axis+'">'+slab+'</g>';
       }
-      if(sweep==='three'){s+=sweptFace(2,teal)+sweptFace(1,teal)}
+      if(sweep==='three'){
+        s+=sweptFace(2,'#acadd7')+sweptFace(1,teal);
+        s+=edge(fixed(0,1,1),fixed(1,1,1),'#252731',1.6,'class="slab-seam"');
+      }
       s+=sweptFace(0,gold);
       // Normal to B's face, in the same +x direction as its displacement.
       const [fx,fy]=fixed(1+extension,.52,.34);
