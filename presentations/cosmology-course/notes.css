@@ -1,0 +1,18 @@
+:root { color-scheme:dark; background:#151515; color:#f4f1e9; font:17px/1.5 system-ui,sans-serif; }
+* { box-sizing:border-box; }
+body { max-width:52rem; margin:0 auto; padding:clamp(16px,4vw,38px); }
+[hidden] { display:none !important; }
+h1 { margin:.25rem 0 1.25rem; line-height:1.14; font-size:clamp(23px,4.8vw,37px); letter-spacing:-.03em; }
+h2, label, #place, #keys { font-size:.8rem; color:#c5c3bd; font-weight:500; }
+h2 { color:#efb684; margin:0; }
+nav { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:.7rem; }
+select, button { color:inherit; background:#212221; border:1px solid #51524f; font:inherit; padding:.45rem .6rem; border-radius:.3rem; }
+select { width:100%; margin-top:.3rem; font-size:.9rem; }
+#handoff { border-left:2px solid #e8a775; padding-left:.9rem; margin:1.5rem 0; }
+#bridge { margin:.3rem 0; }
+#cue { white-space:pre-line; font-size:1.07rem; }
+#up-next { color:#9ad6cf; }
+#actions { display:flex; flex-wrap:wrap; gap:.45rem; }
+button { cursor:pointer; }
+button:disabled { opacity:.45; }
+@media(max-width:480px) { nav { grid-template-columns:1fr; } }
