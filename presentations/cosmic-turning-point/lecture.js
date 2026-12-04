@@ -88,13 +88,16 @@ beat('speed','Why H can fall while expansion accelerates',
 ()=>'<div class="ledger"><div><span>At the turn</span><span>5,919 km/s across 61.3 Mpc</span></div><div><span>Today</span><span>6,740 km/s across 100 Mpc</span></div></div>'+math(M`H=\frac{\dot D}{D}=\frac{\dot a}{a}`)+sub('From the turn to today, separation grew faster in percentage terms than recession speed.'));
 beat('observations','Test the model with supernovae',
 'Return to the method illustrated by SN 1997ap. This numerical result comes from a separate team and sample. Riess et al. (1998) compared the standardized luminosity distances of distant SNe Ia with a low-density, Λ = 0 universe with Ωm = 0.2. The average excess was about 10–15%. Greater distance at fixed redshift makes a standardized explosion appear fainter. Under FLRW assumptions, luminosity distance depends on the integrated expansion history and geometry. The 1998 result is an inference from many events, with luminosity calibration, dust and selection effects to check.',
-()=>'<div class="grid"><div><div class="stat">10–15%</div><p>farther than predicted, on average</p></div>'+para('At the same redshift, distant Type Ia supernovae appeared fainter than a low-density universe with matter alone predicted.')+'</div>'+sub('Comparison model with matter fraction 0.2 and Λ = 0'));
-beat('observations','Looking farther back',
-'The team combined 16 Hubble discoveries with earlier measurements. The higher-redshift HST sample probed light emitted during the earlier decelerating era. The change in the shape of the distance–redshift relation supplied evidence for past deceleration preceding recent acceleration. In a simple kinematic parameterization Riess et al. inferred z = 0.46 ± 0.13 for the turn. This is a different fit from the worked flat ΛCDM calculation. Supernova observations constrain expansion history; the microscopic identity of dark energy and why its density takes this value remain open.',
-()=>verdict('Supernova distances beyond redshift 1 reveal an earlier era when expansion was slowing.'));
-beat('end','What remains open',
-'Close by distinguishing mechanism within the model from a microscopic explanation of the model parameter. Observations establish the expansion history within stated assumptions. They do not explain the numerical value of Λ or establish that its behavior is exactly constant at all times. If dark energy evolves, its pressure and density histories enter the same acceleration equation in GR.',
-()=>para('A positive cosmological constant explains how the acceleration changed sign. Why dark energy has its measured density, and whether it is exactly constant, remain open questions.'));
+()=>'<div class="discovery"><p class="eyeline">1998 discovery sample · 16 distant Type Ia supernovae</p><p class="discovery-result"><strong>10–15% farther</strong> than predicted, on average.</p><p class="key">Compared with a matter-only universe with Ωₘ = 0.2.</p></div>');
+beat('residual','Predict the high-redshift measurements',
+'Switch to the 2004 gold compilation. The zero line is now the empty, coasting Milne universe. Positive residuals mean farther and fainter than coasting at the same redshift. Show the four bins below redshift one and ask for a prediction. Each point is an inverse-variance-weighted mean of the published Table 5 distances after subtracting the baseline for each object. Redshift is weighted the same way. The common zero point uses the 66 gold events below z = 0.1. The remaining 91 make up the plotted bins.',
+residualFigure,'near');
+beat('residual','Read the nine high-redshift observations',
+'The three new bins contain 3, 4 and 2 objects. From lower to higher redshift their residuals are −0.12 ± 0.16, +0.08 ± 0.11 and −0.29 ± 0.19 mag. The highest bin combines SN 2003ak and SN 1997ff. Its negative residual means nearer than the empty-universe prediction. Whiskers combine the formal weighted-mean error with the shared 0.026-mag local zero-point uncertainty. That calibration term is correlated across bins. The scatter and overlap matter. A single bin cannot date the change of acceleration.',
+residualFigure,'far');
+beat('residual','Compare the measured turnover with the expansion history',
+'The curve is the earlier worked model, projected into luminosity distance and referenced to the same coasting baseline and low-redshift anchor. It uses the lecture parameters without a new fit. Distances integrate the expansion history, so crossing zero residual does not give the redshift where acceleration changed sign. The full 2004 analysis found evidence for earlier deceleration before recent acceleration. The observed distances leave the microscopic origin and evolving or constant nature of dark energy open.',
+residualFigure,'model');
 const ref=(url,name,desc)=>`<p><a target="_blank" rel="noopener" href="${url}">${name}</a><small>${desc}</small></p>`;
 beat('refs','Galaxy photographs and their use in cosmology',
 'The observed portraits identify two real supernova host galaxies. The displayed motion, separation and speed belong to an ideal comoving pair. Cepheid distances to both hosts calibrated the Type Ia supernova luminosities used in the Hubble constant measurement. Both Hubble composites are resized and edge-masked.',
@@ -111,7 +114,7 @@ ref('https://arxiv.org/pdf/1211.2616#page=16','Busca et al. (2013)','Expansion r
 ref('https://esahubble.org/images/opo9802h/','SN 1997ap exposures','S. Perlmutter (Lawrence Berkeley National Laboratory) and NASA/ESA. CTIO 4 m and HST/WFPC2. Three cropped panels, CC BY 4.0.'),
 ref('https://arxiv.org/abs/astro-ph/9712212','Perlmutter et al. (1998)','Spectroscopy and photometry of SN 1997ap.'),
 ref('https://arxiv.org/abs/astro-ph/9805201','Riess et al. (1998)','Distant supernova luminosity distances and late acceleration.'),
-ref('https://arxiv.org/abs/astro-ph/0402512','Riess et al. (2004)','High-redshift Hubble supernovae and evidence for earlier deceleration.'),
+ref('https://arxiv.org/abs/astro-ph/0402512','Riess et al. (2004)','Table 5 gold distances and errors, rebinned here. Fig. 7 coasting baseline.'),
 ref('https://arxiv.org/abs/1807.06209','Planck Collaboration (2018 results)','Cosmological parameters for the curve and time axis.'),
 ref('https://ned.ipac.caltech.edu/level5/Carroll2/Carroll2_2.html','Carroll, The Cosmological Constant','Friedmann dynamics and the changing relative weight of matter and vacuum.'),
 ].join('')+'</div>');

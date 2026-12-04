@@ -137,7 +137,9 @@ function rays(beams=false){
   s+=dot(cx,cy,5,ink)+label(cx,301,beams?'Two equally intense photon beams':'Equal photon energy along three pairs of directions',17,'middle',ink);
   return svg(510,320,beams?'Two photon beams point in opposite x directions.':'Illustrative equal weights in the positive and negative x, y and z directions.',s);
 }
-function cube(r,mode='markers'){
+function cube(r,mode='markers',phase=0){
+  const dilution=mode==='dilution', blend=smooth(segment(phase,.05,.45));
+  const wavelengthRatio=1+smooth(segment(phase,1.20,1.73));
   const proj=(x,y,z)=>[217+(x+.41*z)*91,249-(y+.32*z)*91];
   let s='';
   function frame(k,color,stroke,dash){
@@ -151,7 +153,8 @@ function cube(r,mode='markers'){
   if(r>1.01)s+=frame(1,'#a6a8a2',1.45,'stroke-dasharray="5 5"');
   // Fixed comoving coordinates. The origin and every point use one scale factor.
   const points=[[.24,.19,.23],[.65,.2,.57],[.22,.76,.42],[.57,.56,.18],[.74,.73,.67],[.08,.36,.76]];
-  if(mode==='vacuum'||mode==='answer'){
+  if(mode==='vacuum'||mode==='answer'||dilution){
+    s+='<g opacity="'+(dilution?1-blend:1)+'">';
     for(const face of [[0,1,0],[0,0,1],[1,0,0]]){
       const d=face.indexOf(1), a=(d+1)%3,b=(d+2)%3;
       for(const k of [a,b]){
@@ -159,17 +162,35 @@ function cube(r,mode='markers'){
         s+=line(...proj(...u),...proj(...v),cool,1.3);
       }
     }
+    s+='</g>';
   }
   points.forEach(([x,y,z],i)=>{
     const [cx,cy]=proj(r*x,r*y,r*z);
     s+=`<circle data-tracer="${i}" cx="${cx}" cy="${cy}" r="${i===3?4.5:3.2}" fill="${i===3?warm:ink}"/>`;
   });
+  if(dilution&&phase>0){
+    // One crest-to-crest interval on the same physical length scale as the cube edge.
+    const length=91*wavelengthRatio;
+    const left=217, right=left+length, crestY=231;
+    const wave=Array.from({length:81},(_,j)=>{
+      const u=j/80;
+      return (j?'L':'M')+(left+length*u).toFixed(2)+' '+(crestY+13*(1-Math.cos(2*Math.PI*u))).toFixed(2);
+    }).join(' ');
+    s+=`<g opacity="${blend}" data-wavelength="${wavelengthRatio}"><path d="${wave}" fill="none" stroke="${warm}" stroke-width="2.5"/>`;
+    s+=`<path data-crest-span d="M${left} 222v-7H${right}v7" fill="none" stroke="${warm}" stroke-width="2.2"/>`;
+    s+=`<circle data-crest="first" cx="${left}" cy="${crestY}" r="5.6" fill="#111" stroke="${warm}" stroke-width="2.8"/>`;
+    s+=`<path data-crest="next" d="M${right} ${crestY-6.5}l6.5 6.5-6.5 6.5-6.5-6.5Z" fill="${warm}" stroke="#111" stroke-width="1.4"/>`;
+    s+='</g>';
+  }
   s+='<g data-anchor="corner">'+dot(...proj(0,0,0),5,warm)+'</g>';
   s+=label(217,273,'O',16,'middle',warm);
-  s+=label(107,43,'Comoving markers',16,'middle')+label(107,68,'6',21,'middle',ink);
+  s+='<g opacity="'+(dilution?1-blend:1)+'">'+label(107,43,'Comoving markers',16,'middle')+label(107,68,'6',21,'middle',ink)+'</g>';
+  if(dilution&&phase>0)s+='<g opacity="'+blend+'">'+label(107,43,'Wavelength',16,'middle')+label(107,68,wavelengthRatio.toFixed(2)+' ×',21,'middle',warm)+'</g>';
   s+=label(117,108,'Side length',18,'middle')+label(117,142,r.toFixed(2)+' ×',30,'middle',ink);
   s+=label(117,205,'Volume',18,'middle')+label(117,240,(r**3).toFixed(2)+' ×',30,'middle',warm);
-  s+=label(336,295,mode==='answer'?'Vacuum energy   8 ×':mode==='vacuum'?'Vacuum energy   ?':'Lengths measured from O',17,'middle',mode==='answer'?warm:ink);
+  const footer=label(336,295,(mode==='answer'||dilution)?'Vacuum energy   8 ×':mode==='vacuum'?'Vacuum energy   ?':'Lengths measured from O',17,'middle',(mode==='answer'||dilution)?warm:ink);
+  s+='<g opacity="'+(dilution?1-blend:1)+'">'+footer+'</g>';
+  if(dilution&&phase>0)s+='<g opacity="'+blend+'">'+label(337,295,'One photon wavelength',17,'middle',warm)+'</g>';
   return svg(510,306,'A comoving cube grows with the scale factor. The orange origin is fixed and six comoving markers follow the patch. Dashed lines show its initial size.',s);
 }
 function thermometer(observed){

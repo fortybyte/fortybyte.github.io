@@ -27,15 +27,34 @@ function rateChart(){
   const timePerGrowth=(a,m)=>hubbleTime*Math.sqrt(a)/Math.sqrt(m+(1-m)*a**3);
   function curve(m){return sampledPath(a=>[x(a),y(timePerGrowth(a,m))]);}
   const dusty=curve(1), mixed=curve(matter);
-  marks+=`<defs><clipPath id="area-clip"><rect id="age-interval" data-left="${l}" data-width="${r-l}" y="${top}" height="${bottom-top}"/></clipPath></defs>`;
-  marks+='<g clip-path="url(#area-clip)">';
-  for(const [shape,color] of [[mixed,amber],[dusty,blue]]){
-    marks+=`<path d="${shape} L${r} ${bottom} L${l} ${bottom} Z" fill="${color}" opacity=".27"/>`;
-  }
-  marks+='</g>';
-  marks+=path(mixed,amber)+path(dusty,blue,3,'stroke-dasharray="8 4"')+dot(r,y(hubbleTime),5,'#fff');
-  marks+=label(x(.39),y(17.9),'Matter + Λ','middle','hot')+label(x(.57),y(7.3),'Matter only','middle','cold');
-  return svg(w,310,'Time per unit of scale factor for two flat models with the same present expansion rate. The matter and vacuum curve lies higher for the entire past.',marks);
+  const aEmit=1/(1+quasarZ), at=x(aEmit), epochY=y(timePerGrowth(aEmit,matter));
+  const closed=shape=>`${shape} L${r} ${bottom} L${l} ${bottom} Z`;
+  marks+=`<defs>
+    <clipPath id="area-clip"><rect id="age-interval" data-left="${l}" data-width="${r-l}" y="${top}" height="${bottom-top}"/></clipPath>
+    <clipPath id="after-emission"><rect x="${at}" y="${top}" width="${r-at}" height="${bottom-top}"/></clipPath>
+    <pattern id="time-hatching" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M-2 2L2 -2 M0 8L8 0 M6 10L10 6" stroke="${blue}" stroke-width="1"/></pattern>
+  </defs>`;
+  marks+=`<g clip-path="url(#area-clip)"><path d="${closed(mixed)}" fill="${amber}" opacity=".27"/>
+    <path id="dust-fill" d="${closed(dusty)}" fill="${blue}" opacity=".27"/></g>`;
+  marks+=`<g id="lookback-fill" clip-path="url(#after-emission)"><path d="${closed(mixed)}" fill="#254453"/><path d="${closed(mixed)}" fill="url(#time-hatching)"/></g>`;
+  marks+=path(mixed,amber)+`<g id="dust-curve">${path(dusty,blue,3,'stroke-dasharray="8 4"')}${label(x(.57),y(7.3),'Matter only','middle','cold')}</g>`+
+    dot(r,y(hubbleTime),5,'#fff')+label(x(.39),y(17.9),'Matter + Λ','middle','hot');
+  const side=76, photoY=-86;
+  marks+=`<g id="quasar-epoch">
+    <image href="quasar.jpg" x="${at-side/2}" y="${photoY}" width="${side}" height="${side*696/705}"/>
+    <circle cx="${at}" cy="${photoY+side*.493}" r="5" stroke="${amber}" fill="none"/>
+    ${label(at-side/2-10,photoY+31,'3C 273 · Hubble','end','light')}
+    ${label(at-side/2-10,photoY+56,'z = 0.158  →  a = '+aEmit.toFixed(3),'end')}
+    ${line(at,photoY+side,at,epochY,amber,'stroke-dasharray="3 4"')}
+    ${line(at,epochY,at,bottom,'#ffe3c3','stroke-width="2"')}${dot(at,epochY,4,amber)}</g>`;
+  const leftLabel=x(.30),rightLabel=at-15,low=y(7.2);
+  marks+='<g id="time-regions">'+label(leftLabel,y(4.5),'Before emission','middle','light')+
+    label(rightLabel,low,'Lookback time','end','light')+
+    line(rightLabel+4,low-4,x(.936),low-4,blue)+dot(x(.936),low-4,3,blue)+'</g>';
+  marks+='<g id="time-values">'+label(leftLabel,y(4.5)+22,emitted.toFixed(2)+' Gyr','middle','hot')+
+    label(rightLabel,low+22,(total-emitted).toFixed(2)+' Gyr','end','cold')+'</g>';
+  return `<svg class="plot age-plot" viewBox="0 -90 ${w} 400" role="img" aria-label="Cosmic time per unit of scale factor. Under the matter and dark energy curve, the emission epoch of 3C 273 separates time before emission from light-travel time.">${marks}</svg>`;
+
 }
 // Dimensionless luminosity distance H0 D_L / c in a flat model. Midpoint quadrature.
 function scaledDistance(z,m) {

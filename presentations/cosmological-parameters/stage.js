@@ -1,6 +1,6 @@
 'use strict';
 const el=id=>document.getElementById(id);
-const frame=el('frame'),svg=el('drawing'),photo=el('photo'),film=el('film'),bar=el('progress'),equation=el('equation'),fraction=el('fraction');
+const frame=el('frame'),svg=el('drawing'),film=el('film'),bar=el('progress'),equation=el('equation'),fraction=el('fraction');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let at=-1,animation=0,phase=1,speaker=null;
 const sources=[
@@ -67,10 +67,27 @@ function notes(){
  if(!speaker||speaker.closed)return;
  const s=scenes[at];speaker.postMessage({type:'lecture-cue',title:s.title||s.alt||s.key,place:(at+1)+' / '+scenes.length,notes:s.notes,tex:s.tex},'*');
 }
-function setPhoto(name,alt){
- photo.hidden=!name;if(!name)return;const path='media/'+name;
- if(photo.getAttribute('src')!==path)photo.src=path;
- photo.alt=alt||'';
+let photo=el('photo'),photoRequest=0;
+function setPhoto(name,alt,caption=''){
+ const token=++photoRequest,label=el('label');
+ photo.hidden=true;label.hidden=true;label.textContent='';
+ if(!name)return;
+ const url='media/'+name;
+ function show(decoded){
+   if(token!==photoRequest)return;
+   if(decoded!==photo){
+     decoded.id='photo';photo.replaceWith(decoded);photo=decoded;
+   }
+   photo.alt=alt||'';photo.hidden=false;
+   label.textContent=caption;label.hidden=!caption;
+ }
+ if(photo.getAttribute('src')===url&&photo.complete&&photo.naturalWidth){show(photo);return;}
+ // Decode on a different element so a caption cannot be painted over old pixels.
+ const next=new Image();next.src=url;
+ next.decode().then(()=>show(next)).catch(()=>{
+   if(next.complete&&next.naturalWidth){show(next);return;}
+   if(token===photoRequest){label.textContent=alt||caption;label.hidden=!label.textContent;}
+ });
 }
 let filmShown=false,filmFinished=false;
 function filmStill(){
@@ -88,7 +105,7 @@ function toggleFilm(){if(!scenes[at].film||filmFinished)return;if(film.paused)fi
 const sequenceLayouts={
  'spectrum-fit':'spectrum-stage', thermal:'pair', 'thermal-count':'readout',
  budget:'ledger', chamber:'workbench', acceleration:'pair', eras:'pair',
- 'budget-proof':'history-plot', cross:'readout', age:'readout', flux:'clocks',
+ 'budget-proof':'spectrum-stage', cross:'readout', age:'readout', flux:'clocks',
  distance:'pair', geometry:'pair', test:'readout', return:'cover'
 };
 function openScene(index,animate=true){
@@ -102,7 +119,7 @@ function openScene(index,animate=true){
  el('title').hidden=!s.title;el('title').textContent=s.title||'';
  el('claim').hidden=!s.claim;el('claim').innerHTML=s.claim||'';
  equation.hidden=!s.tex;equation.replaceChildren();if(s.tex){katex.render(s.tex,equation,{displayMode:true,throwOnError:true});fitMath();document.fonts.ready.then(fitMath);}
- setPhoto(s.image,s.alt);el('label').hidden=!s.label;el('label').textContent=s.label||'';
+ setPhoto(s.image,s.alt,s.label);
  el('readings').hidden=!s.read;el('knob').hidden=!s.slider;readings();demonstrateSlider(s);
  const budget=el('budget');budget.hidden=!s.budget;
  if(s.budget){budget.dataset.step=s.budget;el('relative-flux').textContent=((universe.distance(.83,1)/universe.distance(.83,.3))**2).toFixed(2)+' ×';}

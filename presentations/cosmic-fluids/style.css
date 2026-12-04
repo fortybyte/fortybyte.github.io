@@ -22,3 +22,11 @@
   .particle-copy{align-items:start}
   .particle-copy>[data-caption]{gap:1.6vh}
 }
+.dilution-copy{display:grid;align-items:center}
+.dilution-copy>[data-dilution]{grid-area:1/1;display:grid;gap:2.2vh;visibility:hidden}
+.dilution-copy .math{font-size:clamp(20px,2.35vw,38px)}
+@media(max-width:680px) and (orientation:portrait){
+  .dilution-copy{align-items:start}
+  .dilution-copy>[data-dilution]{gap:1.6vh}
+  .dilution-copy .math{font-size:clamp(18px,4.7vw,28px)}
+}

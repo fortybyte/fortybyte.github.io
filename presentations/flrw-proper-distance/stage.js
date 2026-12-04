@@ -15,6 +15,7 @@ const near=(a,b)=>Math.abs(a-b)<.000001;
 function targetFor(kind){
  if(!kind)return {length:0,time:1,ray:0};
  const length=({origin:0,frame:.025,'local-ruler':.025,cell:1/16})[kind]??1;
+ if(kind==='redshift-flight'||kind==='swap-bounds')return {length,time:1,ray:1};
  if(['trace','bounds','result'].includes(kind))return {length,time:.125,ray:1};
  if(kind==='ruler'||kind==='rate')return {length,time:selectedScale**1.5,ray:0};
  return {length,time:1,ray:0};
@@ -40,6 +41,12 @@ function drawMotion(){
   const equations=world.parentElement.querySelector('.eqs');
   equations.style.opacity=opacity;
   equations.style.visibility=opacity===0?'hidden':'visible';
+ }
+ if(mode==='redshift-flight'||mode==='swap-bounds'){
+  const arrived=state.time===1&&state.ray===1;
+  const settled=reduce.matches?Infinity:elapsed-chartDuration;
+  world.parentElement.classList.toggle('awaiting-arrival',!arrived||settled<300);
+  world.parentElement.classList.toggle('awaiting-swap',!arrived||settled<1500);
  }
  const ruler=display.querySelector('#motion');
  if(ruler){
@@ -101,9 +108,10 @@ function startMotion(prev,force){
  motionStart={...state};motionGoal=targetFor(mode);
  if(mode==='ruler'&&prev===current+1&&!replay)motionGoal={...state};
  const moving=Object.keys(state).some(k=>!near(state[k],motionGoal[k]));
- if(reduce.matches||(!moving&&!localStroke)){state={...motionGoal};drawMotion();return;}
- chartDuration=moving?(mode==='trace'?4200:mode==='ruler'?2800:mode==='sum'?2200:1200):0;
- duration=chartDuration+(localStroke?1930:0);
+ const signHold=mode==='redshift-flight'?380:mode==='swap-bounds'?1580:0;
+ if(reduce.matches||(!moving&&!localStroke&&!signHold)){state={...motionGoal};drawMotion();return;}
+ chartDuration=moving?(mode==='trace'||mode==='redshift-flight'||mode==='swap-bounds'?4200:mode==='ruler'?2800:mode==='sum'?2200:1200):0;
+ duration=chartDuration+(localStroke?1930:signHold);
  anim=mode;
  drawMotion();running=true;inFlight=requestAnimationFrame(tick);
 }

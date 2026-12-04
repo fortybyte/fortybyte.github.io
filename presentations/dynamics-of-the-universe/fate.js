@@ -133,39 +133,27 @@
     }
   }
 
-  // Constrained, outward-going branches at the critical parameters. The factored
-  // square root avoids cancellation around the double root x=3/2.
-  const velocity=x=>(x-1.5)*Math.sqrt((4*x+12)/(27*x));
-  function perturbedHistory(initial) {
-    let x=initial;
-    const duration=3, steps=240, dt=duration/steps;
-    const points=[[0,x]];
-    for(let i=1;i<=steps;i++){
-      const v1=velocity(x), v2=velocity(x+dt*v1/2);
-      const v3=velocity(x+dt*v2/2), v4=velocity(x+dt*v3);
-      x+=dt*(v1+2*v2+2*v3+v4)/6;
-      points.push([i*dt,x]);
-    }
-    return points;
-  }
-  const neighbors=[perturbedHistory(1.55),perturbedHistory(1.45)];
-  function instability(svg,w,h,p) {
+  window.drawStabilityHistory=function(svg,w,h,model,inwardProgress){
     const g=chart(svg,w,h,{
-      access:'Two closed critical-universe solutions, one initially five hundredths above equilibrium moving outward and another below moving inward. Their separation grows with time.',
-      domain:[0,3],range:[1.03,1.93],xTicks:[[0,'0'],[1,'1'],[2,'2'],[3,'3']],
-      yTicks:[[1.1,'1.1'],[1.3,'1.3'],[1.5,'1.5'],[1.7,'1.7'],[1.9,'1.9']],
-      ordinate:'Scale factor  a / cₘ',abscissa:'Time since perturbation  Δt / cₘ   (c = 1)'
+      access:'Scale-factor histories for the critical closed universe.',
+      domain:[0,model.duration],range:[0,2.55],xTicks:[[0,'0'],[1.5,'1.5'],[3,'3'],[4.5,'4.5']],
+      yTicks:[[0,'0'],[.5,'0.5'],[1,'1'],[1.5,'1.5'],[2,'2'],[2.5,'2.5']],
+      ordinate:'Scale factor  a / cₘ',abscissa:'Time since perturbation  Δt / cₘ'
     });
+    const marker=(t,x,color)=>add(svg,'circle',{cx:g.X(t),cy:g.Y(x),r:Math.max(4,g.f*.31),fill:color,stroke:'#111','stroke-width':1.3});
     line(svg,g.left,g.Y(1.5),g.right,g.Y(1.5),gray,'3 4');
-    label(svg,g.right+g.f*.4,g.Y(1.5)+g.f*.28,'Static',g.f*.88);
-    neighbors.forEach((points,i)=>{
-      const count=1+Math.floor((points.length-1)*clamp(p));
-      const visible=points.slice(0,count), [t,x]=visible[count-1];
-      plot(g,visible,vacuum,i?'6 4':'');
-      dot(svg,g.X(t),g.Y(x),vacuum,g.f*.22);
-      if(p>.89) label(svg,g.X(t)+g.f*.4,g.Y(x)+g.f*.28,i?'Shrinks':'Grows',g.f*.88,vacuum);
-    });
-  }
+    label(svg,g.right+g.f*.28,g.Y(1.5)+g.f*.28,'Static',g.f*.88);
+    plot(g,model.outward,dust);
+    const [lastTime,lastX]=model.outward[model.outward.length-1];
+    marker(lastTime,lastX,dust);
+    label(svg,g.right+Math.max(8,g.f*.48),g.Y(lastX)+g.f*.28,lastX.toFixed(2),g.f*.9,dust);
+    if(inwardProgress<=0)return;
+    const t=model.crunch*clamp(inwardProgress);
+    const path=model.inward.filter(([time])=>time<t);
+    const x=model.inwardSize(t);
+    path.push([t,x]);plot(g,path,vacuum,'6 4');marker(t,x,vacuum);
+    if(inwardProgress===1)label(svg,g.X(t)-g.f*.35,g.Y(0)-g.f*.70,'Crunch',g.f*.88,vacuum,'end');
+  };
 
   window.fateScenes=[
     {key:'dust-curvature',title:'Give the same dust three curvatures',
@@ -183,10 +171,6 @@
     {key:'einstein-static',title:'A static closed universe sits at the summit',
       tex:String.raw`V=-\frac{c_m}{2a}-\frac{\Lambda a^2}{6},\qquad a_E=\Lambda^{-1/2}`,
       notes:'Wrase, Eqs. (11)–(13), Figure 5. Introduce positive vacuum energy and zoom the axes to the closed level. Keep cₘ fixed and choose Λcₘ² = 4/9. The displayed potential then reaches −1/2 at its maximum, a_E/cₘ = 3/2. Here the constraint permits zero speed and the force, minus the slope, vanishes. The matter density equals twice the vacuum density. The closed universe can remain at that size.\n\nTrace a small displacement to either side and predict the direction of acceleration. The maximum allows a static solution while also making it sensitive to homogeneous perturbations.',
-      draw:staticPotential},
-    {key:'static-instability',title:'Nearby allowed histories separate',
-      tex:String.raw`\delta\ddot a=\Lambda\,\delta a\quad\text{(linear order)}`,
-      notes:'Return to cosmic time; the central horizontal line carries the static summit into this view. Wrase, Eq. (13) and Figure 5. Keep the same curvature, matter constant and cosmological constant. Start at a/cₘ = 1.55 and 1.45 with the allowed small velocities pointing away from equilibrium. These histories integrate the full Friedmann constraint. Their time origin is the chosen neighboring initial state. No curve departs spontaneously from the exactly static solution.\n\nThe acceleration has the same sign as the displacement: above the balance point vacuum drives further expansion, below it matter accelerates contraction. Linearization gives the displayed equation, which admits an exponentially growing mode. An arbitrarily close allowed initial state can therefore leave the neighborhood of the static solution.',
-      draw:instability}
+      draw:staticPotential}
   ];
 })();

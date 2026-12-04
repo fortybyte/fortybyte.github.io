@@ -47,3 +47,8 @@ figure svg{display:block;width:100%;height:auto}.wide{width:min(100%,1080px);mar
 .regimes thead,.regimes tbody tr:nth-child(2),.regimes tbody tr:nth-child(4){border-bottom:1px solid var(--line)}
 .regimes tbody tr:nth-last-child(-n+2) td{color:var(--amber)}
 @media(max-width:700px){.regimes{font-size:clamp(16px,4.5vw,23px)}.regimes td,.regimes th{padding:.4em .15em}#composition[data-group=pair]>.math{font-size:clamp(12px,3.5vw,21px)}}
+
+.discovery{display:grid;gap:1em;max-width:56em}.discovery-result{font-size:clamp(30px,4.7vw,75px);line-height:1.15}.discovery-result strong{color:var(--amber)}
+#composition[data-group=residual]{gap:clamp(15px,3vh,32px)}
+.residual-figure{width:min(100%,127vh,1100px);margin-inline:auto}.residual-figure figcaption{font-size:clamp(17px,1.9vw,29px);margin-bottom:.6em}
+.residual-key{display:flex;flex-wrap:wrap;gap:.3em 1.45em;font-size:clamp(15px,1.6vw,24px);color:var(--muted);margin-top:.45em}.residual-caption{width:min(100%,127vh,1100px);margin-inline:auto;display:grid}.residual-caption p{grid-area:1/1;font-size:clamp(20px,2.3vw,35px);align-self:center}.residual-caption p,.distance-model,[data-far]{opacity:0}

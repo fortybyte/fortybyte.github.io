@@ -8,19 +8,27 @@
   // Integrate dτ/dx = sqrt(27x/(4x+12))/(x−3/2) on the outgoing x>3/2 branch.
   function flightPrimitive(x) {
     const u = Math.sqrt(x / (x + 3)), v = Math.sqrt(3) * u;
-    return 3 * Math.sqrt(3) * Math.atanh(u) + 1.5 * Math.log((v - 1) / (v + 1));
+    return 3 * Math.sqrt(3) * Math.atanh(u) + 1.5 * Math.log(Math.abs((v - 1) / (v + 1)));
   }
-  const initialTime = flightPrimitive(displaced);
-  function position(tau) {
-    if (tau === 0) return displaced;
-    let left = displaced, right = xMax;
-    for (let i = 0; i < 45; i++) {
-      const mid = (left + right) / 2;
-      if (flightPrimitive(mid) - initialTime < tau) left = mid;
-      else right = mid;
+  const below=1.45, crunch=-flightPrimitive(below);
+  function position(tau,initial=displaced) {
+    if(tau===0)return initial;
+    const outward=initial>equilibrium;
+    if(!outward&&tau>=crunch)return 0;
+    let left=outward?initial:0, right=outward?xMax:initial;
+    const target=flightPrimitive(initial)+tau;
+    for(let i=0;i<45;i++){
+      const mid=(left+right)/2;
+      if((flightPrimitive(mid)<target)===outward)left=mid;
+      else right=mid;
     }
-    return (left + right) / 2;
+    return (left+right)/2;
   }
+  const sample=(end,initial)=>Array.from({length:241},(_,i)=>{
+    const time=end*i/240;return [time,position(time,initial)];
+  });
+  const history={duration:runTime,crunch,outward:sample(runTime,displaced),
+    inward:sample(crunch,below),inwardSize:time=>position(time,below)};
   function el(parent, tag, attrs, value) {
     const n = document.createElementNS(NS, tag);
     for (const [k,v] of Object.entries(attrs)) n.setAttribute(k,v);
@@ -119,12 +127,41 @@
     el(svg,'ellipse',{cx:cx-r*.30,cy:cy-r*1.24,rx:r*.15,ry:r*.073,fill:'#fff9df','fill-opacity':.8});
   }
 
+  function phase(p,from,to){
+    const t=Math.max(0,Math.min(1,(p-from)/(to-from)));return t*t*(3-2*t);
+  }
+  function board(svg,w,h,p){
+    const narrow=w<650, move=phase(p,1,1.65), zoom=1-(narrow?.36:.62)*move;
+    const cx=w*(.5+(narrow?0:-.30)*move),cy=h*(.5+(narrow?-.36:-.14)*move);
+    const ridge=el(svg,'g',{transform:'translate('+cx+' '+cy+') scale('+zoom+') translate('+(-w/2)+' '+(-h/2)+')'});
+    const elapsed=runTime*phase(p,0,1);
+    draw(ridge,w,h,elapsed/runTime,p>0);
+    if(p>0){
+      const H=Math.min(h,w*(w/h<1.12?1.03:.65));
+      const ty=cy+H*.42*zoom+14;
+      el(svg,'text',{x:cx,y:ty,fill:'#ffc77a','text-anchor':'middle','font-size':narrow?13:19},
+        'Δt/cₘ = '+elapsed.toFixed(2)+'   ·   a/cₘ = '+position(elapsed).toFixed(2));
+    }
+    document.getElementById('rail').style.setProperty('--evidence-opacity',phase(p,3.08,4));
+    const opacity=phase(p,1.65,1.99);if(!opacity)return;
+    const gx=narrow?0:w*.4, gy=narrow?h*.35:0;
+    const graph=el(svg,'g',{transform:'translate('+gx+' '+gy+')',opacity});
+    window.drawStabilityHistory(graph,w-gx,h-gy-(narrow?55:0),history,phase(p,2,3));
+  }
+
   window.interludeScenes=[
-    {key:'balance-table',title:'Can the scale factor balance here?',tex:'',
+    {key:'balance-table',title:'Can the scale factor balance here?',full:true,track:'ridge',phase:0,
       notes:'The preceding potential maximum has become a tactile relief. Read horizontal distance as scale factor x = a/cₘ and the height as V(x) = −1/(2x) − 2x²/27. The width of the relief only gives a view of the profile. It has no cosmological meaning. The camera, zero point, and vertical exaggeration stay fixed. Wrase, Eq. (13), Figure 5.\n\nThe gold marker rests at x = 1.50, the exact static solution for K = +1 and Λcₘ² = 4/9. Its velocity and acceleration are both zero. Leave it here as long as desired. Ask what would happen in a universe prepared just to its right with the small outward speed allowed by the same energy.',
-      draw:(svg,w,h,p)=>draw(svg,w,h,p,false)},
-    {key:'balance-departure',title:'A nearby universe moves away from the summit',tex:'',duration:5000,
-      notes:'A separate neighboring solution starts at x = 1.55 with positive dx/dτ and the same energy −1/2. The crest mark stays at 1.50. A five-second reveal spans Δτ = 4.5 in matter-length units τ = t/cₘ, with c = 1. The display eases playback near the endpoints. The gold trace holds each visited position. Look for increasing displacement from the crest and a drop in potential. Wrase, Eq. (13), Figure 5.\n\nThe marker follows the Friedmann energy constraint using the exact outgoing speed (x−3/2)√[(4x+12)/(27x)] and inversion of its analytic time integral. It represents a cosmic scale factor. No rolling inertia, friction, or motion along the width enters the calculation. The next time plot follows this same outward initial condition and its inward neighbor.',
-      draw:(svg,w,h,p)=>draw(svg,w,h,p,true)}
+      draw:board},
+    {key:'balance-departure',title:'A nearby universe moves away from the summit',full:true,track:'ridge',phase:1,duration:5000,
+      notes:'A separate neighboring solution starts at x = 1.55 with positive dx/dτ and the same energy −1/2. The crest mark stays at 1.50. A five-second reveal spans Δτ = 4.5 in matter-length units τ = t/cₘ, with c = 1. The display eases playback near the endpoints. The gold trace holds each visited position. Look for increasing displacement from the crest and a drop in potential. Wrase, Eq. (13), Figure 5.\n\nThe marker follows the Friedmann energy constraint using the exact outgoing speed (x−3/2)√[(4x+12)/(27x)] and inversion of its analytic time integral. It represents a cosmic scale factor. No rolling inertia, friction, or motion along the width enters the calculation. The next time plot keeps the outward endpoint at precisely this time. Pause there before adding the inward neighbor.',
+      draw:board},
+    {key:'balance-history',title:'Locate the ridge endpoint in cosmic time',full:true,track:'ridge',phase:2,
+      notes:'Follow the amber ball into the inset. On the graph find the matching amber point at Δt/cₘ = 4.50, a/cₘ = 2.36. The full curve uses exactly the same outward trajectory from 1.55 as the moving ball. The horizontal dashed level is the stationary solution at 1.50. Ask what the other side of the ridge predicts before advancing.',draw:board},
+    {key:'static-instability',title:'Try a small inward displacement',full:true,track:'ridge',phase:3,duration:2100,
+      notes:'Keep the gold outward orbit and its endpoint fixed. The dashed mint orbit starts at 1.45 with the inward velocity allowed by the same Friedmann energy. The same exact time integral gives the opposite branch. It ends at a = 0 at finite time, before the 4.50 endpoint of the outward solution. The model ends at that singularity. The exactly static solution stays at 1.50.',draw:board},
+    {key:'static-instability-reading',title:'Why the static solution is unstable',full:true,track:'ridge',phase:4,
+      tex:String.raw`\delta\ddot a=\Lambda\,\delta a\quad\text{(linear order)}`,
+      notes:'The acceleration perturbation has the sign of the displacement near equilibrium. The linearized equation has a growing mode. The plotted curves solve the full nonlinear constraint, including well beyond the linear regime. Wrase, Equation 13 and Figure 5.',draw:board}
   ];
 })();

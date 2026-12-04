@@ -16,6 +16,17 @@ function scalingTable(){
   ];
   return '<table class="table"><thead><tr><th>Component</th><th>Pressure ratio <i>w</i></th><th>Energy density</th><th>Fraction left when<br>length doubles</th></tr></thead><tbody>'+rows.map(([name,w,power,frac])=>'<tr><td>'+name+'</td><td>'+smallMath(w)+'</td><td>'+smallMath(power)+'</td><td>'+smallMath(frac)+'</td></tr>').join('')+'</tbody></table>';
 }
+function dilutionScene(){
+  const stages=[
+    eq(raw`\mathrm dE=\varepsilon\,\mathrm dV=-p\,\mathrm dV`)+eq(raw`p=-\varepsilon`)+p('Negative pressure is tension in every direction.'),
+    eq(raw`n_\gamma=\frac{N_\gamma}{V}`)+p('Now fill the same patch with radiation. Expansion conserves the mean photon count in this comoving volume.'),
+    eq(raw`\frac{n_{\gamma,2}}{n_{\gamma,1}}=\frac{V_1}{V_2}=\frac18`)+eq(raw`E_\gamma=\frac{hc}{\lambda}`)+p('The ring and diamond mark successive crests. Their separation is one wavelength.'),
+    eq(raw`\frac{\langle E_{\gamma,2}\rangle}{\langle E_{\gamma,1}\rangle}=\frac{\lambda_1}{\lambda_2}=\frac12`)+
+    eq(raw`\frac{\varepsilon_{\gamma,2}}{\varepsilon_{\gamma,1}}=\underbrace{\frac18}_{\text{number density}}\,\times\,\underbrace{\frac12}_{\text{photon energy}}`)+
+    '<div data-product>'+eq(raw`\frac{\varepsilon_{\gamma,2}}{\varepsilon_{\gamma,1}}=\color{#ffb06f}{\frac{1}{16}}`)+'</div>'
+  ];
+  return moving('<div class="dilution-copy">'+stages.map((words,i)=>'<div data-dilution="'+i+'">'+words+'</div>').join('')+'</div>');
+}
 function particleScene(){
   const layers=[
     p('Each dot represents an equal share of rest energy. The windows enclose equal volumes.'),
@@ -56,14 +67,20 @@ const scenes=[
  notes:'First picture gas expanding against a slowly moving piston with no heat input. The gas does positive work and loses energy. Now remove the piston. The cube marks freely receding coordinates and has no walls. For a homogeneous, separately conserved component, local stress–energy conservation gives the displayed equation, with E=εV. A photon supplies a concrete example: its wavelength stretches and its energy falls. There is no need for a pressure gradient across the universe or for an external reservoir. Ask what sign of pressure would instead give a gain.'},
  {title:'Predict the energy in a growing vacuum region',group:'volume',motion:[2,2],volumeMode:'vacuum',view:()=>moving(p('Vacuum energy has the same energy per litre as space expands.')),
  notes:'Follow the same comoving region after its volume increases by a factor of eight. Each elementary cube has the same vacuum energy density at both times. The six markers remain coordinate guides throughout; they do not represent vacuum particles. Let the audience count the small cubes in the enlarged volume, predict the energy, then use the work law to predict a sign. The lines are comoving markers and the colors distinguish faces of the diagram only.'},
- {title:'Constant vacuum density requires tension',group:'volume',motion:[2,2],volumeMode:'answer',view:()=>moving(eq(raw`\mathrm dE=\varepsilon\,\mathrm dV=-p\,\mathrm dV`)+eq(raw`p=-\varepsilon`)+p('Negative pressure is tension in every direction.')),
- notes:'The region gains seven initial units of energy as its volume grows by seven units. Positive change in E for positive change in V demands negative p. The sign convention is the same as for stretching a material under tension, which costs energy. Vacuum has no membrane or material lattice. The tension has the same value at neighboring points in this homogeneous vacuum, so its pressure gradient vanishes. Cosmic acceleration is a gravitational response to the stress–energy of spacetime, not a wind pushing on a galaxy. The work equation expresses local conservation and does not assign a globally conserved energy to the whole universe.'},
- {title:'Density changes in two ways',group:'derive',view:()=>'<div class="steps">'+eq(raw`V\,\mathrm d\varepsilon+\varepsilon\,\mathrm dV=-p\,\mathrm dV`)+eq(raw`\mathrm d\varepsilon=-(\varepsilon+p)\frac{\mathrm dV}{V}`)+p('Volume growth spreads the energy out. Pressure also changes the energy that the volume contains.')+'</div>',
- notes:'Where does the density change come from? Expand the product from the previous advance, move the dilution term to the right and divide by the physical volume. Ask which term remains for slowly moving matter. The symbol ε always means energy per physical volume, including rest energy. The result also yields the continuity equation dε/dt = −3H(ε+p), with H the fractional expansion rate.'},
- {title:'The equation of state sets the dilution rate',group:'derive',view:()=>'<div class="steps">'+eq(raw`w\equiv\frac p\varepsilon,\qquad \frac{\mathrm dV}{V}=3\frac{\mathrm da}{a}`)+eq(raw`\frac{\mathrm d\varepsilon}{\varepsilon}=-3(1+w)\frac{\mathrm da}{a}`)+densityLaw+'<p class="capt">For a separately conserved component with constant w.</p></div>',
- notes:'Keep the reference patch. The factor of three comes from its three edges. With constant w, integrate the previous line between two scale factors to obtain the power law. An equation of state supplies the missing relation between density and pressure. If components exchange energy, their individual conservation equations need source terms; total stress–energy still obeys the conservation law. Ask the room to predict the first row when w is zero.'},
- {title:'Matter, radiation and vacuum energy',group:'cases',view:()=>densityLaw+scalingTable()+p('Photons lose an extra factor of two because expansion doubles each wavelength and halves each photon’s energy.'),
- notes:'Cold nonrelativistic dark matter and ordinary matter with negligible thermal pressure are dust to this accuracy: eight times the volume, essentially the same rest energy. Isotropic ultrarelativistic particles have p=ε/3. Conserved photons dilute in number as a⁻³ and redshift in energy as a⁻¹. A cosmological constant has p=−ε: the work law increases energy in the comoving region precisely enough to keep its density constant. These are fractions relative to each component’s own starting density.'},
+ {title:'Constant vacuum density requires tension',group:'dilution',motion:[0,0],view:dilutionScene,
+ notes:'The doubled cube contains eight initial units of vacuum energy. The work equation gives negative pressure. Tension is isotropic and uniform in a homogeneous vacuum. O and the six dots remain comoving coordinate guides. Hold the vacuum comparison before replacing the component with photons.'},
+ {title:'Read the volume factor from the patch',group:'dilution',motion:[0,1],view:dilutionScene,
+ notes:'Hold O and the outer cube fixed. Switch from vacuum to an ideal homogeneous photon bath with no emission or absorption. Photons cross the patch boundaries, but the mean count in a fixed comoving volume is conserved. Identify the dashed initial cube and the final cube. The orange wave marks one initial crest spacing along the original edge, drawn to scale with the edge. It is a schematic of a representative wavelength; the dots still mark coordinates. Ask how many photons per litre remain if the edge doubles. Hold for the audience to divide by eight before advancing.'},
+ {title:'Separate the volume factor from the photon energy',group:'dilution',motion:[1,2],view:dilutionScene,
+ notes:'Confirm one eighth of the initial number per litre. Replay the stretching of one wavelength against the initial and final edge rulers. The fixed outer cube is a final-size reference. The moving crest traces the change in wavelength, not the path of an individual photon. All wavelengths acquire this same scale factor. Ask the audience to use E=hc/λ to predict the energy fraction. Leave the doubled wavelength on screen until someone supplies one half.'},
+ {title:'Multiply the independently measured factors',group:'dilution',motion:[2,3],view:dilutionScene,
+ notes:'The crest stays on the doubled edge. Each photon has half the initial energy. For a spectrum each photon redshifts by the same factor, so the mean energy halves as well. Point to the two labeled factors before the product appears. Energy per physical volume is number density times mean photon energy. Let the room read one sixteenth and compare with the less severe dilution expected for conserved cold particles.'},
+ {title:'Cold matter keeps its rest energy',group:'matter',view:()=>split(eq(raw`V\,\mathrm d\varepsilon=-(\varepsilon+p)\,\mathrm dV`)+eq(raw`p\simeq 0\quad\Rightarrow\quad\varepsilon V\simeq\mathrm{constant}`)+p('The same rest energy occupies eight times the volume.')+eq(raw`\frac{\varepsilon_{\rm m,2}}{\varepsilon_{\rm m,1}}\simeq\frac18`),cube(2)),
+ notes:'Return to the same edge and corner with the photon overlay removed. Expand d(εV)=−p dV and collect terms. Ask which of the two radiation factors survives for nonrelativistic matter. Rest energy per conserved particle is essentially fixed. The dominant rest-energy density falls by the volume factor alone. Hold here before comparing with the vacuum.'},
+ {title:'Vacuum energy keeps its density',group:'vacuumCompare',view:()=>split(eq(raw`w=\frac p\varepsilon,\qquad V\propto a^3`)+eq(raw`\frac{\mathrm d\varepsilon}{\varepsilon}=-3(1+w)\frac{\mathrm da}{a}`)+eq(raw`w=-1\quad\Rightarrow\quad\mathrm d\varepsilon=0`)+p('Every litre retains the same vacuum energy density.'),cube(2,'answer')),
+ notes:'The divided cube recalls the vacuum experiment. Substitute p=wε and dV/V=3 da/a in the work law. For vacuum the dilution and pressure contributions cancel. Eight times the energy in eight times the volume leaves a density fraction of one. Ask for the three fractions aloud before showing the table.'},
+ {title:'Compare the three density fractions',group:'cases',view:()=>densityLaw+scalingTable()+'<p class="capt">Each component is separately conserved and has constant w.</p>',
+ notes:'Integrate the previous differential equation for constant w. Check the three independent comparisons: cold matter gives one eighth, radiation one sixteenth and a positive cosmological constant one. Each fraction uses the initial density of that component as its denominator. Interactions require source terms in the individual conservation equations.'},
  {title:'Pressure also changes the expansion',group:'dynamics',view:()=>'<div class="steps">'+eq(raw`\frac{\ddot a}{a}=-\frac{4\pi G}{3c^2}\big(\varepsilon_{\rm tot}+3p_{\rm tot}\big)`)+p('Homogeneous pressure has no gradient. It still contributes to gravity.')+result('For positive vacuum energy alone, the bracket is negative and expansion accelerates.')+'</div>',
  notes:'This is the FLRW acceleration equation in general relativity. Here c is explicit and ε is energy per volume. Vacuum energy is already included on the right, so there is no separate Λ term. The sum includes every component. Matter gives ε and radiation gives 2ε inside the parentheses; a positive cosmological constant contributes −2ε. Density and pressure alone determine this acceleration at background level. Curvature and initial data also enter the expansion history through the Friedmann constraint.'},
  {title:'Predict an earlier microwave temperature',group:'thermo',view:()=>split(eq(raw`\varepsilon_\gamma\propto a^{-4},\qquad \varepsilon_\gamma\propto T^4`)+eq(raw`T(z)=T_0(1+z)`)+p('Today’s blackbody temperature is 2.725 K. Quasar light passes through a molecular cloud at redshift 0.886.'),thermometer(false)),
@@ -106,6 +123,19 @@ function draw(valueNow){
     // The projection, including the edge indicator, starts on the last painted frame.
     progress.value=Math.round(value+1);
     progress.style.setProperty('--pct',100*(value+1)/(scenes.length-1)+'%');
+  }else if(scene.group==='dilution'){
+    holder.innerHTML=cube(2,'dilution',value);
+    const fade=(a,b)=>smooth(segment(value,a,b));
+    const opacity=[1-fade(.02,.25),fade(.27,.49)*(1-fade(1.01,1.16)),fade(1.17,1.35)*(1-fade(2.01,2.14)),fade(2.16,2.30)];
+    stage.querySelectorAll('[data-dilution]').forEach((node,i)=>{
+      node.style.opacity=opacity[i];
+      node.style.visibility=opacity[i]===0?'hidden':'visible';
+    });
+    const product=stage.querySelector('[data-product]');
+    product.style.visibility=value>2.88?'visible':'hidden';
+    product.style.opacity=fade(2.88,3);
+    progress.value=Math.round(15+value);
+    progress.style.setProperty('--pct',100*(15+value)/(scenes.length-1)+'%');
   }else holder.innerHTML=drawMotion[scene.group](value,scene.volumeMode);
   if(scene.revealAfterMotion){
     const copy=stage.querySelector('.copy');
@@ -121,10 +151,12 @@ function stopMotion(){
 // The zoom has a longer dwell than the growth and heating segments. Mapping
 // through one clock keeps the same pace when pausing, reversing or skipping.
 function motionTime(v){
+  if(scenes[current].group==='dilution')return v*3000;
   if(scenes[current].group!=='particles')return 2200*v;
   return 2200*v+1000*segment(v,1,2);
 }
 function motionValue(ms){
+  if(scenes[current].group==='dilution')return ms/3000;
   if(scenes[current].group!=='particles'||ms<=2200)return ms/2200;
   if(ms<=5400)return 1+(ms-2200)/3200;
   return 2+(ms-5400)/2200;
@@ -157,11 +189,12 @@ function show(i,replay=false,direct=false){
   const s=scenes[dest],different=s.group!==scenes[current]?.group;
   const previousValue=value, previousIndex=current;
   current=dest;
-  const retain=s.group==='particles'&&!different;
+  const continuous=s.group==='particles'||s.group==='dilution';
+  const retain=continuous&&!different;
   if(!retain){
-    const fixedFigure=['thermo','beam','arrows'].includes(s.group);
+    const fixedFigure=['thermo','beam','arrows','matter','vacuumCompare'].includes(s.group);
     const tracked=s.motion||fixedFigure?' tracked '+s.group:'';
-    const enter=different&&!fixedFigure&&s.group!=='particles'&&!direct?' enter':'';
+    const enter=different&&!fixedFigure&&!continuous&&!direct?' enter':'';
     stage.innerHTML='<section class="scene'+tracked+enter+'" aria-label="'+s.title+'">'+s.view()+'</section>';
     stage.querySelectorAll('[data-tex]').forEach(el=>katex.render(el.dataset.tex,el,{displayMode:!el.hasAttribute('data-inline'),throwOnError:true}));
   }else{
@@ -176,7 +209,7 @@ function show(i,replay=false,direct=false){
     control.addEventListener('input',()=>{stopMotion();draw(Number(control.value));});
   }
   if(s.motion){
-    const jump=direct||(!replay&&s.group==='particles'&&(Math.abs(dest-previousIndex)>1||(different&&dest<previousIndex)));
+    const jump=direct||(!replay&&continuous&&(Math.abs(dest-previousIndex)>1||(different&&dest<previousIndex)));
     const from=jump?s.motion[1]:different||replay?s.motion[0]:previousValue;
     runMotion(from,s.motion[1]);
   }

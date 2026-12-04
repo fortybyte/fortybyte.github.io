@@ -111,5 +111,14 @@ function drawAgeAreaStep(p){
   const width=Number(clip.dataset.width),left=Number(clip.dataset.left);
   clip.setAttribute('x',left+first*width);
   clip.setAttribute('width',(last-first)*width);
+  const comparison=1-blend(p,2,2.42);
+  appear('dust-curve',comparison);
+  document.getElementById('dust-fill').setAttribute('opacity',.27*comparison);
+  revealText('compare-caption',comparison);
   revealText('age-totals',portion(p,1));
+  appear('quasar-epoch',blend(p,2.12,2.65));
+  appear('lookback-fill',blend(p,2.45,2.86));
+  appear('time-regions',blend(p,2.62,3));
+  appear('time-values',blend(p,3.12,3.78));
+  revealText('age-benchmark',blend(p,3.72,4));
 }

@@ -42,3 +42,7 @@ figure svg{display:block;width:100%;height:auto}.wide{width:min(100%,1080px);mar
 
 .tracked.building-cell .eqs>.math:last-child,.tracked.ray-origin .eqs>.math:nth-child(2){visibility:hidden}
 .local-cone{outline:1px dashed var(--muted);outline-offset:3px}
+
+.tracked.awaiting-arrival #world[data-mode="redshift-flight"]+.evidence .math:nth-child(n+2),
+.tracked.awaiting-arrival #world[data-mode="swap-bounds"]+.evidence .math,
+.tracked.awaiting-swap #world[data-mode="swap-bounds"]+.evidence .math:nth-child(n+2){visibility:hidden}

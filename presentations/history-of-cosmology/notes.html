@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Presenter notes · History of cosmology</title>
+<style>@font-face{font-family:Fira;src:url(fonts/FiraSans-Regular.ttf)}*{box-sizing:border-box}body{font:19px/1.55 Fira,sans-serif;background:#191919;color:#eee9df;margin:clamp(18px,5vw,42px)}header,small{color:#eeb873}h1{font-size:1.65em;line-height:1.15}p{white-space:pre-line}select,button{font:inherit;background:#262623;color:#ecebe6;border:1px solid #68665f;padding:8px;border-radius:4px}select{width:100%;font-size:16px}button{cursor:pointer}nav{display:flex;gap:12px;margin:1em 0}small{font-size:15px}</style></head>
+<body><header id="position"></header><h1>Presenter notes</h1><p id="cue">Open this window with N from the lecture.</p><nav><button id="prev">← Back</button><button id="next">Next →</button></nav><select aria-label="Jump to an advance"></select><p><small>Arrow keys advance the projection. R replays the current reveal.</small></p>
+<script>
+const sent=(type,fields={})=>window.opener?.postMessage({type,...fields},'*');
+const select=document.querySelector('select');
+window.onmessage=e=>{
+  if(e.source!==window.opener||e.data?.type!=='history-cue')return;
+  const c=e.data;document.querySelector('header').textContent=c.episode+' · '+(c.position+1)+' / '+c.total;
+  document.querySelector('h1').textContent=c.name;document.querySelector('#cue').textContent=c.notes;
+  if(!select.options.length)c.entries.forEach((name,i)=>select.add(new Option((i+1)+'. '+name,i)));
+  select.value=c.position;
+};
+select.onchange=()=>sent('history-go',{target:Number(select.value)});
+document.querySelector('#prev').onclick=()=>sent('history-key',{key:'ArrowLeft'});
+document.querySelector('#next').onclick=()=>sent('history-key',{key:'ArrowRight'});
+document.onkeydown=e=>{if(e.target===select||e.metaKey||e.altKey||e.ctrlKey)return;if(['ArrowLeft','ArrowRight','PageDown','PageUp','Home','End','r','R',' '].includes(e.key)){e.preventDefault();sent('history-key',{key:e.key});}};
+sent('history-ready');
+</script></body></html>

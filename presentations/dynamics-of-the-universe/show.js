@@ -30,7 +30,7 @@ function go(i,animate=true){
  main.dataset.scene=scene.key;main.classList.toggle('opening',scene.full||scene.key==='m4-field'||scene.key.startsWith('balance-'));
  const base=scene.baseKey||scene.key, group=compositionFor(base), old=scenes[prev];
  const previousGroup=old && compositionFor(old.baseKey||old.key);
- main.classList.toggle('paired',['fluids','ages','stability'].includes(group)||['cosmic-thermometer','nova-distance'].includes(base));
+ main.classList.toggle('paired',['fluids','ages'].includes(group)||base==='cosmic-thermometer');
  const claim=get('claim');claim.hidden=!scene.claim;claim.replaceChildren();
  if(scene.claim){const emphasis=document.createElement('strong');emphasis.textContent=scene.claim[1];claim.append(scene.claim[0]+' ',emphasis);}
  for(const item of [plate,math,claim])for(const a of item.getAnimations())a.cancel();
@@ -43,26 +43,26 @@ function go(i,animate=true){
  }
  get('refs').hidden=!ref;plate.toggleAttribute('hidden',ref);
  updateFilm(scene,old,animate&&i===prev+1&&!reduced.matches);
- const projectedTex=scene.tex||(scene.m4Phase===1&&progress>1&&old?.m4Phase===2?old.tex:null);
+ const projectedTex=scene.tex||(old?.track&&old.track===scene.track&&old.phase>scene.phase&&progress>scene.phase?old.tex:null);
  math.hidden=ref||!projectedTex;math.replaceChildren();
  if(projectedTex){katex.render(projectedTex,math,{displayMode:true,throwOnError:true});resizeMath();document.fonts.ready.then(resizeMath);}
  get('prev').disabled=i===0;get('next').textContent=ref?'↺':'→';get('next').setAttribute('aria-label',ref?'Replay presentation':'Next slide');
  plate.setAttribute('aria-label',scene.title);syncNotes();
- const inM4=scene.m4Phase!==undefined;
- const target=inM4?scene.m4Phase:1;
+ const continuous=Boolean(scene.track);
+ const target=scene.phase??1;
  const move=animate&&!reduced.matches&&Math.abs(i-prev)===1;
- if(inM4){
-   if(!move||old?.m4Phase===undefined)progress=target;
+ if(continuous){
+   if(!move||old?.track!==scene.track)progress=target;
  }else{
    progress=move&&i>prev&&!scene.still&&!scene.claim&&!ref?0:1;
  }
  render();
  if(progress===target)return;
  const initial=progress,start=performance.now();
- const duration=inM4?Math.abs(target-initial)*1400:scene.duration||900;
+ const duration=continuous?Math.abs(target-initial)*(scene.duration||1400):scene.duration||900;
  function tick(now){
    const t=Math.min(1,(now-start)/duration);
-   progress=initial+(target-initial)*(inM4?t:t*t*(3-2*t));
+   progress=initial+(target-initial)*(continuous?t:t*t*(3-2*t));
    render();if(t<1)frame=requestAnimationFrame(tick);
  }
  frame=requestAnimationFrame(tick);
@@ -70,7 +70,7 @@ function go(i,animate=true){
 const film=get('film'), still=get('film-still'), filmStage=get('film-stage');
 function updateFilm(scene,old,play){
  film.pause();
- filmStage.hidden=scene.m4Phase===undefined;
+ filmStage.hidden=scene.track!=='m4';
  if(filmStage.hidden)return;
  if(scene.film){
    filmStage.dataset.skipped='false';
@@ -83,7 +83,7 @@ function updateFilm(scene,old,play){
    // A presenter may leave while the movie is playing. Hold that frame under
    // the released end still until the circles are visible, before reframing.
    if(old?.film)filmStage.dataset.skipped=String(play&&!film.hidden&&!film.ended);
-   if(old?.m4Phase===undefined)filmStage.dataset.skipped='false';
+   if(old?.track!=='m4')filmStage.dataset.skipped='false';
    film.hidden=filmStage.dataset.skipped!=='true';still.hidden=false;
  }
 }
@@ -122,6 +122,6 @@ plate.addEventListener('pointercancel',()=>down=null);
 plate.addEventListener('pointerup',e=>{if(!down||down[2]!==e.pointerId)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;
  if(Math.abs(dx)>42&&Math.abs(dx)>1.35*Math.abs(dy))go(current+(dx<0?1:-1));else if(Math.hypot(dx,dy)<10)go(current+1);});
 const layoutObserver=new ResizeObserver(()=>{resizeMath();render();});layoutObserver.observe(main);layoutObserver.observe(plate);
-reduced.addEventListener('change',()=>{if(reduced.matches){if(scenes[current].film)updateFilm(scenes[current],null,false);cancelAnimationFrame(frame);progress=scenes[current].m4Phase??1;for(const a of document.getAnimations())a.cancel();render();}});
+reduced.addEventListener('change',()=>{if(reduced.matches){if(scenes[current].film)updateFilm(scenes[current],null,false);cancelAnimationFrame(frame);progress=scenes[current].phase??1;for(const a of document.getAnimations())a.cancel();render();}});
 window.addEventListener('pagehide',()=>{if(notesWindow&&!notesWindow.closed)notesWindow.close();});
 go(0,false);

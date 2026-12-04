@@ -138,6 +138,34 @@ function expansionRates(s,w,h,extent){
    label(s,x+(extent===0?5:-5),axisY-11,extent===0?'SN 1992P':'SN 1997ap',f,art.muted,extent===0?'start':'end');
  }
 }
+function inverseRates(s,w,h){
+ const {X,Y,f}=axes(s,w,h,{xmax:.9,ymax:1.16,xt:[0,.2,.4,.6,.83],yt:[0,.25,.5,.75,1],xname:'Supernova redshift',yname:'Reciprocal expansion rate · 1/E(z)',grid:false});
+ const limit=.83;
+ const curve=matter=>Array.from({length:101},(_,i)=>{
+   const z=limit*i/100;
+   return [X(z),Y(1/universe.E(z,matter))];
+ });
+ const dust=curve(1),mixed=curve(.3),base=Y(0),end=X(limit);
+ function area(points,color){
+   svgNode(s,'polygon',{points:points.map(p=>p.join(',')).join(' '),fill:color,'fill-opacity':.18});
+ }
+ area([[X(0),base],...dust,[end,base]],art.gold);
+ area([...mixed,...dust.slice().reverse()],art.green);
+ line(s,end,base,end,Y(1/universe.E(limit,.3)),art.muted,1.3,'4 4');
+ path(s,dust,art.gold,2.7);path(s,mixed,art.green,2.7);
+ const labels=[[.3,'30% matter',art.green],[1,'Matter only',art.gold]];
+ for(const [matter,name,color] of labels){
+   const y=Y(1/universe.E(limit,matter));
+   dot(s,end,y,4,color);
+   const text=label(s,end-7,y+f+7,name,f,color,'end');
+   if(matter===.3){
+     const leftEdge=end-7-text.getComputedTextLength();
+     const z=limit*(leftEdge-X(0))/(end-X(0));
+     text.setAttribute('y',Y(1/universe.E(z,matter))-8);
+   }
+ }
+ label(s,X(.805),Y(0)-8,'SN 1997ap',f,art.muted,'end');
+}
 function pulse(s,w,h,count){
  const left=w<490?16:w*.055, span=w-2*left, unit=Math.min(78,h*.15);
  const size=w<450?14:20;

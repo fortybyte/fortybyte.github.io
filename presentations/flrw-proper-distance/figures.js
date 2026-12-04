@@ -11,6 +11,11 @@ function spacetime(mode,state){
  const left=95,right=420, x=u=>left+(right-left)*u, y=t=>271-192*t;
  const now=y(1),then=y(.125), time=state.time,clockY=y(time);
  const hasRay=state.ray>0;
+ const following=['bounds','redshift-flight','swap-bounds'].includes(mode);
+ // For dust a=(t/t0)^(2/3); the marked event lies on the same null geodesic
+ // as the existing E–A curve. Its z is relative to reception at A.
+ const eventU=2*(1-Math.cbrt(time));
+ const eventZ=Math.expm1(-2*Math.log(time)/3);
  const frames=['frame','local-ruler','cell','rate','local-light','trace'];
  const showFrame=frames.includes(mode);
  const distanceViews=['ruler','rate','local-light','trace','bounds','result'];
@@ -25,7 +30,7 @@ function spacetime(mode,state){
  }
  if(time<.9999){
   const slice=distanceViews.includes(mode)&&(!hasRay||mode==='result');
-  s+=line(left,clockY,slice?right:x(state.ray||1),clockY,slice?amber:grid,slice?2:1.5,slice?'':'4 4');
+  s+=line(left,clockY,slice?right:x(following?eventU:(state.ray||1)),clockY,slice?amber:grid,slice?2:1.5,slice?'':'4 4');
   if(slice)s+=dot(right,clockY,amber);
  }
  if(hasRay){
@@ -46,14 +51,19 @@ function spacetime(mode,state){
  }
  s+=`<circle data-event="A" cx="${left}" cy="${now}" r="6.1" fill="${reception}" stroke="${ink}" stroke-width="1.4"/>`
    +label(left+21,now-21,'A · reception today',reception,'start',18);
- if(mode==='bounds')s+=label(right-8,then-13,'z = 3',aqua,'end')+label(left+20,now+23,'z = 0',reception);
+ if(following){
+  s+=label(right-8,then+44,'tₑ = t₀/8 · z = 3',aqua,'end')+label(left+28,now+24,'t₀ · z = 0',reception);
+  s+=`<circle class="flight-event" data-z="${eventZ}" data-time="${time}" cx="${x(eventU)}" cy="${clockY}" r="8" fill="none" stroke="${paper}" stroke-width="2.4"/>`;
+  s+=line(left,368,left+20,368,paper,2)+`<circle cx="${left+10}" cy="368" r="5" fill="${ink}" stroke="${paper}" stroke-width="2"/>`
+    +label(left+28,374,'t / t₀ = '+time.toFixed(3)+'     ·     z = '+Math.abs(eventZ).toFixed(2),paper,'start',20);
+ }
  // Keep today's clock tick visible as the guide reads earlier event times.
  if(time<.82)s+=line(left-12,now,left-2,now,muted,1.2)+label(left-20,now+5,'1.000',muted,'end',17);
  const clockColor=hasRay?aqua:paper;
  s+=line(left-12,clockY,left-2,clockY,clockColor,1.6)
    +label(left-20,clockY+5,time.toFixed(3),clockColor,'end',17)
    +label(left-20,clockY-12,'t / t₀',muted,'end',15);
- return svg(490,355,'Observer and galaxy on fixed worldlines. A is reception today. The observer clock shows '+time.toFixed(3)+' of the present cosmic age.',s,'map');
+ return svg(490,following?389:355,'Observer and galaxy on fixed worldlines. A is reception today. The observer clock shows '+time.toFixed(3)+' of the present cosmic age.',s,'map');
 }
 function rulers(a,presentGpc){
  const x0=65,w=505, row=(y,v,color,title)=>{
