@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Private presenter notes · Friedmann solutions</title>
+<link rel="stylesheet" href="lecture.css"><style>body{padding:2rem;overflow:auto;font-size:21px;max-width:42em}h1{font-size:1.5em}button{font:inherit;padding:.35em .6em}#body{white-space:pre-line}small{color:#b2bab8}</style>
+<p class="local" id="place">Private presenter window</p><h1 id="heading"></h1><p id="body"></p><p id="next" class="local"></p><button data-key="ArrowLeft">← Back</button> <button data-key="ArrowRight">Advance →</button><p><small>R replays the current demonstration. P pauses or resumes it. N closes these notes.</small></p>
+<script>
+const send=key=>opener?.postMessage({key},'*');
+window.addEventListener('message',e=>{if(e.source!==opener||e.data?.type!=='friedmann-notes')return;const d=e.data;
+for(const [id,s] of Object.entries({place:'Private notes · '+(d.i+1)+' / '+d.total,heading:d.title,body:d.body,next:'Next · '+d.next}))document.getElementById(id).textContent=s});
+document.addEventListener('click',e=>{if(e.target.dataset.key)send(e.target.dataset.key)});
+document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='n'){close();return}if(['ArrowLeft','ArrowRight','Home','End','PageDown','PageUp','r','p',' '].includes(e.key)){e.preventDefault();send(e.key)}});
+opener?.postMessage('ready','*');
+</script></html>
