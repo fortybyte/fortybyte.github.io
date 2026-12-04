@@ -32,7 +32,7 @@ function walkingRuler(minutes, light=false) {
  const crossed=3*(-Math.expm1(-Math.LN2*minutes))/Math.LN2;
  const top=67, bottom=205, tan='#c6a575', ink='#31281c';
  const time=minutes.toFixed(2);
- let v=label(queenX,33,light?'Mira':'Queen',24,C.teal,'middle');
+ let v=label(queenX,33,'Mira',24,C.teal,'middle');
  v+=light?radio(queenX,52,C.teal):antGlyph(queenX,51,C.teal,1.1);
  if(!light) v+=label(W-8,31,time+' min',22,C.white,'end');
  v+=`<rect x="${x(2)-12}" y="${top}" width="${x(12)-x(2)+24}" height="${bottom-top}" rx="3" fill="${tan}"/>`;
@@ -59,7 +59,7 @@ function walkingRuler(minutes, light=false) {
   }
  }
  return fig(W,250,light?'Mira receives at mark 2. Three signals at marks 6, 10 and 12 point toward her.':
-  'At '+time+' minutes the queen stays at mark 2. Workers from 4, 7 and 12 are at marks '+
+  'At '+time+' minutes Queen Mira stays at mark 2. Workers from 4, 7 and 12 are at marks '+
   [4,7,12].map(start=>Math.max(2,start-crossed).toFixed(2)).join(', ')+'.',v);
 }
 function antGlyph(x,y,color,size){
@@ -177,7 +177,62 @@ function photo(){
   const view=zoom?`${center-80} 363 160 116`:`${left} 234 380 380`;
   return `<figure><figcaption>${date}</figcaption><svg viewBox="${view}" role="img" aria-label="${description} of SN 1997ap"><image href="sn1997ap.jpg" width="1280" height="898"/></svg></figure>`;
  }).join('');
- return '<div class="photo">'+photos+'</div><p class="credit"><a href="#31">Image credit and source</a></p>';
+ return '<div class="photo">'+photos+'</div>';
+}
+// Equal 2.5 nm bins from 620 to 800 nm; each trace independently normalized.
+// Keck II final extraction sn9784_comb_wcrc.asc, and Wells et al. SN 1989B day −5
+// sampled in the observed frame from Perlmutter et al. (1998), Fig. 1.
+const keckFlux=[
+ 0.407, 0.536, 0.421, 0.26, 0.501, 0.613, 0.6, 0.535, 0.714, 0.664, 0.711, 0.524, 0.79,
+ 0.69, 0.66, 0.478, 0.43, 0.708, 0.413, 0.398, 0.399, 0.439, 0.364, 0.334, 0.319, 0.0,
+ 0.326, 0.326, 0.289, 0.367, 0.447, 0.443, 0.312, 0.473, 0.609, 0.739, 0.752, 0.956,
+ 0.74, 0.868, 0.851, 1.0, 0.681, 0.532, 0.669, 0.912, 0.936, 0.901, 0.892, 0.902, 0.832,
+ 0.874, 0.807, 0.796, 0.466, 0.814, 0.056, 0.475, 0.602, 0.66, 0.629, 0.783, 0.465,
+ 0.556, 0.755, 0.19, 0.277, 0.09, 0.656, 0.406, 0.688, 0.541
+];
+const referenceFlux=[
+ 0.436, 0.466, 0.509, 0.575, 0.624, 0.677, 0.666, 0.666, 0.732, 0.763, 0.745, 0.732,
+ 0.74, 0.74, 0.729, 0.668, 0.628, 0.601, 0.52, 0.409, 0.282, 0.173, 0.082, 0.029, 0.0,
+ 0.02, 0.075, 0.115, 0.145, 0.147, 0.159, 0.22, 0.288, 0.384, 0.5, 0.602, 0.681, 0.744,
+ 0.798, 0.824, 0.775, 0.856, 0.772, 0.654, 0.618, 0.61, 0.657, 0.732, 0.812, 0.906,
+ 0.967, 0.987, 1.0, 0.96, 0.872, 0.817, 0.763, 0.744, 0.719, 0.654, 0.573, 0.508, 0.455,
+ 0.399, 0.337, 0.273, 0.23, 0.195, 0.199, 0.253, 0.34, 0.394
+];
+
+function keckSpectrum(){
+ const W=narrow()?460:700,L=12,R=W-22;
+ const x=nm=>L+(nm-620)*(R-L)/180;
+ const bands=[[685,690],[758,770]];
+ // Bins overlapping a telluric band are omitted from both traces.
+ function trace(values,baseline,color){
+  let segments=[],points=[];
+  for(let i=0;i<values.length;i++){
+   const lo=620+i*2.5;
+   if(bands.some(([a,b])=>lo<b && lo+2.5>a)){
+    if(points.length)segments.push(curve(points,color,2.5));
+    points=[];
+   }else points.push([x(lo+1.25),baseline-70*values[i]]);
+  }
+  if(points.length)segments.push(curve(points,color,2.5));
+  return segments.join('');
+ }
+ let v=label(L,22,'SN 1997ap · Keck II',20,C.white);
+ for(const [a,b] of bands){
+  v+=`<rect x="${x(a)}" y="32" width="${x(b)-x(a)}" height="189" fill="#70716c" opacity=".27"/>`;
+ }
+ v+=trace(keckFlux,112,C.white);
+ v+='<g class="type-ia-reference">'+label(L,141,'SN 1989B · shifted Type Ia reference',19,C.teal)+trace(referenceFlux,221,C.teal)+'</g>';
+ v+=line(L,228,R,228,C.soft,1);
+ for(const n of [620,660,700,740,780,800])v+=line(x(n),228,x(n),234,C.soft,1)+label(x(n),253,String(n),16,C.soft,'middle');
+ v+=label((L+R)/2,281,'Observed wavelength (nm)',19,C.white,'middle');
+ return fig(W,290,'Independently scaled flux spectra. Both have a broad depression near 680 nm. Gray bands mark omitted atmospheric oxygen regions.',v);
+}
+function keckScene(showResult){
+ const referenceImage='<figure class="identified-source"><svg viewBox="548 363 160 116" role="img" aria-label="CTIO March discovery exposure, enlarged around SN 1997ap"><image href="sn1997ap.jpg" width="1280" height="898"/></svg><figcaption>CTIO 4-m · March 1997</figcaption></figure>';
+ const spectrum='<div id="motion"'+(showResult?'':' data-motion="spectrum"')+'>'+keckSpectrum()+'</div>';
+ const caption='Relative flux · gray bands omit Earth’s O₂ absorption.';
+ return '<div class="keck-scene">'+sourceIdentifier()+'<div class="keck-pair">'+referenceImage+'<figure>'+spectrum+'<figcaption>'+caption+'</figcaption></figure></div>'+
+  '<div class="keck-reading">'+(showResult?redResult():sub('Keck II · 14 March 1997 UT. Compare the broad trough near 680 nm.'))+'</div></div>';
 }
 function echoDiagram(showReply){
  const W=dimension(),L=narrow()?60:128,R=W-(narrow()?53:118),B=282,T=64,mid=(T+B)/2;

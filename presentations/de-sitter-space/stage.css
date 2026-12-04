@@ -46,7 +46,6 @@
   line-height: 1.25;
 }
 
-.opening-ruler figcaption { color:#423a30; font-size:clamp(13px,1.1vw,17px); margin-top:.4em; }
 .ruler-sequence { width:min(100%,1050px); justify-self:center; display:grid; align-content:start; gap:16px; min-height:min(64vh,550px); }
 .ruler-sequence .visual { max-height:none; }
 .ruler-caption { min-height:3.3em; font-size:clamp(17px,2vw,31px); }
@@ -79,3 +78,28 @@
 .future-legend { display:flex; gap:1.4em; color:var(--paper); font-size:clamp(15px,1.6vw,24px); }
 .future-legend span::before { content:""; display:inline-block; width:1.4em; margin-right:.35em; vertical-align:middle; border-top:3px dashed; }
 .future-legend span:first-child::before { border-top:3px solid var(--mint); }
+
+.keck-scene { display:grid; gap:clamp(12px,2.2vh,22px); }
+.keck-pair { display:grid; grid-template-columns:minmax(140px,1fr) minmax(0,3fr); align-items:center; gap:4vw; }
+.identified-source svg { width:100%; display:block; }
+.keck-pair figcaption { margin-top:.35em; font-size:clamp(13px,1.3vw,19px); color:var(--muted); }
+.keck-reading { min-height:clamp(86px,13vh,135px); }
+.keck-reading .formula { padding-top:0; }
+@media(max-width:680px){
+ .keck-pair { grid-template-columns:1fr; gap:1.2em; }
+ .identified-source { width:55%; }
+ .keck-reading { min-height:94px; }
+}
+
+.fluid-example { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:5vw; align-items:center; }
+.fluid-values { display:grid; gap:clamp(12px,2vh,23px); }
+.fluid-example svg { max-height:49vh; }
+.fluid-ledger { width:min(100%,1000px); border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:clamp(17px,2.2vw,32px); }
+.fluid-ledger caption { text-align:left; color:var(--muted); font-size:.75em; margin-bottom:.8em; }
+.fluid-ledger td,.fluid-ledger th { padding:.4em .6em; border-bottom:1px solid var(--line); text-align:right; }
+.fluid-ledger th:first-child { text-align:left; }
+.fluid-ledger tbody tr:nth-child(2) { color:var(--mint); }
+
+.fluid-example .control input { width:min(56%,295px); }
+.fluid-example .control output { font-variant-numeric:tabular-nums; min-width:3em; }
+.cell-conclusion { display:grid; gap:.65em; }

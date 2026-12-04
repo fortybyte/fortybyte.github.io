@@ -2,7 +2,7 @@
 const display=document.querySelector('#composition'),screenArea=document.querySelector('#screen'),progress=document.querySelector('#progress');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let current=-1,notes=null,anim=null,previousStart=null,elapsed=0,running=false,inFlight=0,demoValue=0;
-const durations={ants:6400,rays:4300,future:4800};
+const durations={ants:6400,rays:4300,future:4800,spectrum:2200,cell:3300};
 let rulerSnapshot=1;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function stopFrame(){cancelAnimationFrame(inFlight);running=false;previousStart=null;}
@@ -26,6 +26,21 @@ function drawMotion(){
    reading.classList.toggle('after-mark',completedDoubling);
   }
  }
+ if(anim==='cell'){
+  const a=1+demoValue,kind=target.dataset.kind;
+  const exponent={matter:-3,radiation:-4,vacuum:0}[kind];
+  target.innerHTML=doubledCube(kind,a);
+  display.querySelector('#demo').value=demoValue;
+  display.querySelector('#cell-scale').textContent=a.toFixed(2);
+  display.querySelector('#cell-density').textContent='Energy density · '+(100*a**exponent).toLocaleString('en-US',{maximumFractionDigits:2})+'% of its starting value';
+  const conclusion=display.querySelector('.cell-conclusion');
+  conclusion.style.visibility=demoValue>=1?'visible':'hidden';
+ }
+ if(anim==='spectrum'){
+  const layer=target.querySelector('.type-ia-reference');
+  layer.style.opacity=clamp((elapsed-1100)/650,0,1);
+  layer.setAttribute('aria-hidden',String(elapsed<=1100));
+ }
  if(anim==='rays'||anim==='future'){
   const fraction=clamp(elapsed/durations[anim],0,1);
   target.innerHTML=anim==='rays'?rayplot(1.5*fraction):future(.46+(3.2-.46)*fraction);
@@ -39,12 +54,12 @@ function tick(now){
  if(previousStart!==null)elapsed+=now-previousStart;
  previousStart=now;
  const duration=durations[anim];
- if(anim==='ants')demoValue=clamp(elapsed/duration,0,1);
+ if(anim==='ants'||anim==='cell')demoValue=clamp(elapsed/duration,0,1);
  drawMotion();
  if(elapsed>=duration){stopFrame();return;}
  inFlight=requestAnimationFrame(tick);
 }
-function startMotion(startFraction=0){
+function startMotion(startFraction=0,holdFraction=false){
  anim=display.querySelector('#motion')?.dataset.motion??null;
  demoValue=startFraction;elapsed=startFraction*(durations[anim]??0);
  if(!anim)return;
@@ -53,8 +68,9 @@ function startMotion(startFraction=0){
  if(slider){
   const takeOver=()=>stopFrame();
   slider.addEventListener('pointerdown',takeOver);
-  slider.addEventListener('input',()=>{takeOver();demoValue=Number(slider.value);elapsed=demoValue*durations.ants;drawMotion();});
+  slider.addEventListener('input',()=>{takeOver();demoValue=Number(slider.value);elapsed=demoValue*durations[anim];drawMotion();});
  }
+ if(holdFraction){drawMotion();return;}
  if(reduce.matches){elapsed=durations[anim];demoValue=1;drawMotion();return;}
  drawMotion();if(startFraction<1){running=true;inFlight=requestAnimationFrame(tick);}
 }
@@ -66,6 +82,9 @@ function go(i,force=false){
  if(anim==='ants'&&nextMotion)rulerSnapshot=demoValue;
  if(nextMotion&&oldGroup!=='rubber')rulerSnapshot=1;
  const returningFromLight=anim==='light-launch'&&dest<prev;
+ const keepCell=anim==='cell'&&scenes[dest].group==='cell'&&dest!==prev;
+ const startFraction=keepCell?demoValue:(returningFromLight?rulerSnapshot:0);
+ const holdFraction=keepCell&&!running;
  stopFrame();current=dest;
  const s=scenes[current];display.dataset.group=s.group;display.innerHTML=s.body();
  for(const node of display.querySelectorAll('[data-tex]'))katex.render(node.dataset.tex,node,{displayMode:true,output:'htmlAndMathml',throwOnError:true,trust:false});
@@ -74,7 +93,7 @@ function go(i,force=false){
   display.animate([{transform:'translateX('+((dest>=prev)?14:-14)+'px)',opacity:.65},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'ease-out'});
  }
  progress.max=scenes.length-1;progress.value=current;progress.style.setProperty('--pc',(100*current/(scenes.length-1))+'%');progress.setAttribute('aria-valuetext',s.title);
- screenArea.scrollTop=0;history.replaceState(null,'','#'+(current+1));startMotion(returningFromLight?rulerSnapshot:0);noteUpdate();
+ screenArea.scrollTop=0;history.replaceState(null,'','#'+(current+1));startMotion(startFraction,holdFraction);noteUpdate();
 }
 function openNotes(){
  if(notes&&!notes.closed){notes.close();notes=null;return;}
