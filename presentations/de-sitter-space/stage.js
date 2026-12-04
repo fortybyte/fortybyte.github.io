@@ -21,7 +21,7 @@ function drawMotion(){
    document.querySelector('#demo').value=demoValue;
    const reading=document.querySelector('#walk-reading');
    const completedDoubling=demoValue>=1;
-   const message=completedDoubling?'Even with unlimited time, a worker can cross only about 4.33 original tick intervals.':'Follow the worker from 4 toward mark 2.';
+   const message=completedDoubling?'Even with unlimited time, a worker can cross only about 4.33 original tick intervals.' : '';
    if(reading.textContent!==message)reading.textContent=message;
    reading.classList.toggle('after-mark',completedDoubling);
   }
@@ -44,9 +44,6 @@ function drawMotion(){
  if(anim==='rays'||anim==='future'){
   const fraction=clamp(elapsed/durations[anim],0,1);
   target.innerHTML=anim==='rays'?rayplot(1.5*fraction):future(.46+(3.2-.46)*fraction);
-  const result=display.querySelector('.result');
-  result.classList.toggle('settled',fraction>=1);
-  result.setAttribute('aria-hidden',String(fraction<1));
  }
 }
 function tick(now){

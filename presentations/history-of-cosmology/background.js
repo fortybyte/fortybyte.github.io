@@ -47,12 +47,22 @@
       .bg-spectral-prompt .bg-small{font-size:clamp(13px,3.5vw,21px)}
     }
     .bg-observers{display:flex;gap:1.3em;align-items:start}.bg-observers figure{margin:0}.bg-observers img{width:clamp(58px,6vw,112px);height:clamp(72px,7.4vw,137px);object-fit:cover;object-position:50% 26%}.bg-observers figcaption{margin-top:.3em;color:#deded8;font-size:clamp(13px,1.22vw,24px)}
+    .bg-horn-photo{position:relative;margin:0}
+    .bg-throat{position:absolute;left:27.6%;top:38.3%;width:7.8%;aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #b4430c;box-shadow:0 0 0 1px #fff9;border-radius:50%}
+    .bg-deposit{width:100%}.bg-deposit blockquote{margin:0;max-width:16em;font-size:clamp(27px,2.7vw,51px);line-height:1.15}
+    .bg-deposit cite{display:block;margin-top:1em;font-size:.78rem;color:var(--muted);font-style:normal}
+    .bg-beat{min-height:1.55em;margin-top:.85em;font-size:clamp(36px,3.8vw,70px);line-height:1.2}.bg-punch{font-weight:600}
   </style>`;
   const small = t => '<div class="bg-small">'+t+'</div>';
   const words = t => '<div class="bg-words">'+t+'</div>';
   const value = t => '<div class="bg-unit">'+t+'</div>';
-  function horn(content) {
-    return style+'<div class="bg-horn"><figure>'+photo+'<figcaption class="bg-photo-date">Photographed in 1962</figcaption></figure><div class="bg-readout">'+content+'</div></div>';
+  function horn(content, markThroat=false) {
+    const location = markThroat ? '<i data-reveal class="bg-throat" aria-label="Narrow end of the horn beside the cab"></i>' : '';
+    return style+'<div class="bg-horn"><figure class="bg-horn-photo">'+photo+location+'</figure><div class="bg-readout">'+content+'</div></div>';
+  }
+  function deposit(reveal) {
+    const answer = reveal ? '<strong data-reveal class="bg-punch">Pigeon poop.</strong>' : '';
+    return horn('<div class="bg-deposit"><blockquote>“a white material familiar to all city dwellers”</blockquote><cite>Robert Wilson, Nobel lecture, 1978</cite><div class="bg-beat">'+answer+'</div></div>',true);
   }
   const observers='<div class="bg-observers"><figure><img src="assets/background-penzias.jpg" alt="1982 portrait of Arno Penzias"><figcaption>Arno Penzias</figcaption></figure><figure><img src="assets/background-wilson.jpg" alt="1982 portrait of Robert Wilson"><figcaption>Robert Wilson</figcaption></figure></div><span class="bg-photo-date">Bell Labs observers · portraits from 1982</span>';
   function budget(resolved) {
@@ -90,18 +100,28 @@
     frames:[
       {
         name:'What is entering this horn?',
-        html:horn(small('Bell Labs, Holmdel · 1964–65')+value('6.7 K')+words('Radio noise looking straight up')+small('One channel at 4.08 GHz')),
-        notes:'Give the room a look at the horn. The satellite-communications instrument was already here. Penzias and Wilson calibrated it by switching to a cold reference load. They measured the total effective antenna temperature at the zenith. This number expresses received radio power in temperature units. Where could that power come from if the sky itself supplied very little? Invite the atmosphere, warm metal and the ground. Ask what should change when the horn tilts through more air.'
+        html:horn(value('6.7 K')+small('Zenith · 4.08 GHz')),
+        notes:'Give the room a look at Bell Labs’ Holmdel horn. The NASA photograph dates from 1962, before these 1964–65 measurements. The satellite-communications instrument was already here. Penzias and Wilson calibrated it by switching to a cold reference load. They measured the total effective antenna temperature at the zenith. This number expresses received radio power in temperature units. Where could that power come from if the sky itself supplied very little? Invite the atmosphere, warm metal and the ground. Ask what should change when the horn tilts through more air.'
       },
       {
         name:'Account for the local noise',
-        html:horn(small('Holmdel · 4.08 GHz')+budget(false)),
+        html:horn(budget(false)),
         notes:'Keep the horn and the measured total in place. The change with elevation gave the atmosphere’s contribution at the zenith. Engineering measurements bounded antenna losses and radiation leaking in from the ground. In the discovery paper the combined allowance was 0.9 K. Let someone do the subtraction aloud. If air or a warm seam explains the rest, what should depend on direction, season or a repair?'
       },
       {
+        name:'A coating in the throat of the horn',
+        html:deposit(false),
+        notes:'Point to the narrow end of the real horn next to the equipment cab. Wilson described finding a coating there. Read his phrase aloud, straight, then give the room a beat to identify it. The 1962 photo locates the throat. The substance itself was inside. The wording comes from his retrospective Nobel lecture in 1978, p. 475.'
+      },
+      {
+        name:'Identify the occupants',
+        html:deposit(true),
+        notes:'Give the room a silent beat to read the two words. Leave the punch line on screen without repeating it aloud. Two pigeons had been roosting in the narrow part. Warm material that absorbs microwaves also emits them, so this was a real instrumental suspect. Ask for a prediction: if the deposits supply the whole excess, what should happen to the reading after eviction and cleaning? Wait for an answer before advancing.'
+      },
+      {
         name:'A surplus that persisted',
-        html:horn(small('Holmdel · 4.08 GHz')+budget(true)+small('The excess persisted across directions and seasons.')+observers),
-        notes:'The residual is 3.5 ± 1.0 K. These 1982 portraits show the two Bell Labs observers. Taping seams left the reading unchanged. Penzias and Wilson reported no measurable polarization or seasonal variation from July 1964 to April 1965 and isotropy within the limits of their observations. These are stronger grounds for a sky signal than subtraction alone. Hold at the gold number. Could a radio observation at one frequency establish where the signal came from?'
+        html:horn(words('Cleaning lowered the reading only slightly.')+budget(true)+observers),
+        notes:'After eviction and cleanup Wilson recalled only a small decrease. A more thorough cleaning and taping of riveted joints in spring 1965 gave only a minor reduction in the overall reading. The 1965 paper separately reports that the seam-taping test produced no observable change. These accounts give no separate before-and-after numerical values for pigeon removal. Return to the published zenith budget. Its residual of 3.5 ± 1.0 K is the 1965 measurement at 4.08 GHz. These 1982 portraits show the two Bell Labs observers. Penzias and Wilson reported no measurable polarization or seasonal variation from July 1964 to April 1965 and isotropy within the limits of their observations. These are stronger grounds for a sky signal than subtraction alone. Hold at the gold number. Could a radio observation at one frequency establish where the signal came from?'
       },
       {
         name:'One radio channel becomes a point',
@@ -145,6 +165,7 @@
       }
     ],
     credits:[
+      {label:'Robert W. Wilson · the two pigeons and the cleaning tests',url:'https://www.nobelprize.org/uploads/2018/06/wilson-lecture-1.pdf#page=13',detail:'The Cosmic Microwave Background Radiation, 1978 Nobel lecture, printed p. 475. Wilson recalls the deposits in the narrow end by the cab, eviction and cleaning, and the subsequent cleaning and joint taping in spring 1965. The temporary ring on the earlier NASA photograph locates the narrow end.'},
       {label:'Holmdel horn photograph',url:'https://commons.wikimedia.org/wiki/File:Horn_Antenna-in_Holmdel,_New_Jersey.jpeg',detail:'NASA Headquarters, June 1962, GPN-2003-00013 (62-Tels-20). Public-domain NASA photograph, shown uncropped. Photographer’s date precedes the radio measurement.'},
       {label:'Penzias portrait · 1982',url:'https://commons.wikimedia.org/wiki/File:32._Tagung_1982_Physiker;_Beim_Studentenabend_Arno_A._Penzias_-_W134Nr.119142_-_Willy_Pragher.jpg',detail:'Landesarchiv Baden-Württemberg, Fotograf: Willy Pragher. Staatsarchiv Freiburg W 134 Nr. 119142. On-screen portrait crop. CC BY 3.0 DE.'},
       {label:'Wilson portrait · 1982',url:'https://commons.wikimedia.org/wiki/File:32._Tagung_1982_Physiker;_Beim_Studentenabend_Robert_Wilson_im_Gespräch_-_W134Nr.119141_-_Willy_Pragher.jpg',detail:'Landesarchiv Baden-Württemberg, Fotograf: Willy Pragher. Staatsarchiv Freiburg W 134 Nr. 119141. On-screen portrait crop. CC BY 3.0 DE.'},

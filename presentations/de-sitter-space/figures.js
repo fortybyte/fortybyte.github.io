@@ -13,11 +13,14 @@ const dashed='stroke-dasharray="6 7"';
 function radio(x,y,color=C.white){
  return dot(x,y,6,color)+path(`M${x-15} ${y+30} L${x} ${y+3} L${x+15} ${y+30} M${x-8} ${y+19} h16`,color,2.3)+path(`M${x-10} ${y-10} q-8 10 0 20 M${x+10} ${y-10} q8 10 0 20`,color,2);
 }
+function queenAnt(x,y){
+ return '<g class="queen-ant">'+antGlyph(x,y,C.teal,1.4)+'</g>';
+}
 function launch(){
  const W=dimension(),s=(W-88)/1.35,x=q=>36+q*s,y=116;
  let v=line(x(0),y+39,x(1.31),y+39);
  for(let q=0;q<=1.3;q+=.125)v+=line(x(q),y+36,x(q),y+45,C.grid,1.7);
- v+=radio(x(0),y,C.white)+label(x(0),y+83,'Mira',20);
+ v+=queenAnt(x(0),y)+label(x(0),y+83,'Mira',20,C.teal,'middle');
  [ [.5,'A','½'],[1,'B','1'],[1.25,'C','1¼'] ].forEach(([q,id,val])=>{
    v+=dot(x(q),y,6,C.fire)+label(x(q),y-30,id,24,C.white,'middle')+label(x(q),y+80,val,22,C.fire,'middle')+path(`M${x(q)-8} ${y} h-23 m7 -5 l-7 5 7 5`,C.fire,2);
  });
@@ -33,7 +36,7 @@ function walkingRuler(minutes, light=false) {
  const top=67, bottom=205, tan='#c6a575', ink='#31281c';
  const time=minutes.toFixed(2);
  let v=label(queenX,33,'Mira',24,C.teal,'middle');
- v+=light?radio(queenX,52,C.teal):antGlyph(queenX,51,C.teal,1.1);
+ v+=queenAnt(queenX,51);
  if(!light) v+=label(W-8,31,time+' min',22,C.white,'end');
  v+=`<rect x="${x(2)-12}" y="${top}" width="${x(12)-x(2)+24}" height="${bottom-top}" rx="3" fill="${tan}"/>`;
  for(let mark=2;mark<=12;mark++){
@@ -85,8 +88,8 @@ function rayplot(t=null){
  const W=dimension(),L=narrow()?51:82,R=W-24,T=92,B=300;
  const x=d=>L+d*(R-L)/2.25,y=u=>T+u*(B-T)/1.5;
  const rays=[[.5,'A',C.teal],[1,'B',C.white],[1.25,'C',C.fire]];
- let v=label(L,22,'Distance from Mira / ℓ',21,C.white);
- v+=line(L,T,R,T,C.soft,2)+label(L,T-12,'Mira',19,C.white,'middle');
+ let v=label(L,22,'Proper distance / ℓ',21,C.white);
+ v+=line(L,T,R,T,C.soft,2)+queenAnt(L,T-11)+label(L-23,T-6,'Mira',18,C.teal,'end');
  for(const d of [0,.5,1,1.25,2]){
   v+=line(x(d),T-4,x(d),T+4,C.soft,2)+label(x(d),T-29,String(d),16,C.soft,'middle');
  }
@@ -123,7 +126,7 @@ function causal(which){
  for(let j=0;j<=20;j++)v+=line(x(j*3.3/20),y-7,x(j*3.3/20),y+7,C.grid,2);
  v+=line(x(0),y,x(3.3),y,C.grid,2)+line(x(center-1),y,x(center+1),y,C.teal,5);
  [center-1,center+1].forEach(q=>v+=line(x(q),y-29,x(q),y+30,C.fire,2,dashed));
- [[1.08,'Mira'],[1.96,'Sol']].forEach(([q,n])=>{v+=radio(x(q),y-43,q===center?C.teal:C.soft)+label(x(q),y-86,n,23,q===center?C.teal:C.soft,'middle')});
+ [[1.08,'Mira'],[1.96,'Sol']].forEach(([q,n])=>{const color=q===center?C.teal:C.soft; v+=(n==='Mira'?queenAnt(x(q),y-25):radio(x(q),y-43,color))+label(x(q),y-86,n,23,n==='Mira'?C.teal:color,'middle')});
  v+=label(x(center),y+68,'One horizon radius each way',20,C.teal,'middle');
  return fig(W,H,'One common spatial slice. The observer’s event horizon is one reference length away in each direction.',v);
 }
@@ -132,8 +135,8 @@ function clocks(showDrift){
  let v='';
  for(const k of [.25,.5,.75,1])v+=`<circle cx="${center}" cy="${y}" r="${radius*k}" stroke="${k===1?C.fire:C.grid}" fill="none" stroke-width="${k===1?2:1}" ${k===1?dashed:''}/>`;
  v+=line(source,y,center,y,C.teal,3)+path(`M${center+35} ${y-6} l-10 6 10 6`,C.teal,3);
- v+=dot(center,y,6,C.white)+dot(source,y,7,C.teal);
- v+=label(center-8,y+27,'Mira',21,C.white,'end')+label(source+4,y-18,'held clock',20,C.teal);
+ v+=queenAnt(center,y)+dot(source,y,7,C.teal);
+ v+=label(center-8,y+30,'Mira',21,C.teal,'end')+label(source+4,y-18,'held clock',20,C.teal);
  v+=label(source+4,y-43,'r = ½ ℓ',21,C.teal);
  v+=label(center+3,y+54,'inward light',19,C.teal,'middle')+label(center,329,'horizon',20,C.fire,'middle');
  if(showDrift){
@@ -216,12 +219,12 @@ function keckSpectrum(){
   if(points.length)segments.push(curve(points,color,2.5));
   return segments.join('');
  }
- let v=label(L,22,'SN 1997ap · Keck II',20,C.white);
+ let v=label(L,22,'SN 1997ap · Keck II · 14 March 1997 UT',20,C.white);
  for(const [a,b] of bands){
   v+=`<rect x="${x(a)}" y="32" width="${x(b)-x(a)}" height="189" fill="#70716c" opacity=".27"/>`;
  }
  v+=trace(keckFlux,112,C.white);
- v+='<g class="type-ia-reference">'+label(L,141,'SN 1989B · shifted Type Ia reference',19,C.teal)+trace(referenceFlux,221,C.teal)+'</g>';
+ v+='<g class="type-ia-reference">'+label(L,141,'SN 1989B · Type Ia reference at fitted shift',19,C.teal)+trace(referenceFlux,221,C.teal)+'</g>';
  v+=line(L,228,R,228,C.soft,1);
  for(const n of [620,660,700,740,780,800])v+=line(x(n),228,x(n),234,C.soft,1)+label(x(n),253,String(n),16,C.soft,'middle');
  v+=label((L+R)/2,281,'Observed wavelength (nm)',19,C.white,'middle');
@@ -230,9 +233,8 @@ function keckSpectrum(){
 function keckScene(showResult){
  const referenceImage='<figure class="identified-source"><svg viewBox="548 363 160 116" role="img" aria-label="CTIO March discovery exposure, enlarged around SN 1997ap"><image href="sn1997ap.jpg" width="1280" height="898"/></svg><figcaption>CTIO 4-m · March 1997</figcaption></figure>';
  const spectrum='<div id="motion"'+(showResult?'':' data-motion="spectrum"')+'>'+keckSpectrum()+'</div>';
- const caption='Relative flux · gray bands omit Earth’s O₂ absorption.';
- return '<div class="keck-scene">'+sourceIdentifier()+'<div class="keck-pair">'+referenceImage+'<figure>'+spectrum+'<figcaption>'+caption+'</figcaption></figure></div>'+
-  '<div class="keck-reading">'+(showResult?redResult():sub('Keck II · 14 March 1997 UT. Compare the broad trough near 680 nm.'))+'</div></div>';
+ return '<div class="keck-scene"><div class="keck-pair">'+referenceImage+'<figure>'+spectrum+'</figure></div>'+
+  '<div class="keck-reading">'+(showResult?redResult():'')+'</div></div>';
 }
 function echoDiagram(showReply){
  const W=dimension(),L=narrow()?60:128,R=W-(narrow()?53:118),B=282,T=64,mid=(T+B)/2;
@@ -244,7 +246,7 @@ function echoDiagram(showReply){
   const y=tickY(n);
   v+=line(L-7,y,L,y,C.soft,1.5)+label(L-12,y+5,String(n),17,C.soft,'end');
  }
- v+=label(L,B+28,'Mira',21,C.white,'middle')+label(R,B+28,'mirror A',21,C.white,'middle');
+ v+=queenAnt(L,B+21)+label(L,B+55,'Mira',21,C.teal,'middle')+label(R,B+28,'mirror A',21,C.white,'middle');
  v+=label((L+R)/2,B+60,'Comoving separation  ½ ℓ',20,C.soft,'middle');
  function leg(x1,y1,x2,y2,color,style=''){
   const dx=x2-x1,dy=y2-y1,angle=Math.atan2(dy,dx)*180/Math.PI;

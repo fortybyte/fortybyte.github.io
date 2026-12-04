@@ -19,3 +19,10 @@
 #stage:is([data-instrument="closed"],[data-instrument="open"])[data-moving="true"] .column:nth-child(2) :is(.math,.claim){visibility:hidden}
 
 .plate text.force-caption{font-size:15px;fill:var(--ink);paint-order:stroke;stroke:#111;stroke-width:2px}
+/* Original birthday invitation. The presenter controls its entrance and exit. */
+.invitation{position:relative;width:min(78%,950px);margin:auto;padding:1.6em 2em 1.75em;background:#f1e5cc;color:#332b27;border:.28em double #68534b;font-size:clamp(22px,2.25vw,40px);transform:rotate(-1.25deg)}
+.invite-line{height:1.8em;border-bottom:1px solid #8c7465;display:flex;justify-content:flex-end;align-items:flex-end}
+.birthday-candle{position:relative;display:block;width:.28em;height:.85em;margin:0 .32em .2em;background:repeating-linear-gradient(-28deg,#a3493e 0 3px,#f1e5cc 3px 6px);border:1px solid #a3493e}
+.birthday-candle::before{content:'';position:absolute;bottom:calc(100% + .08em);left:-.01em;width:.24em;height:.38em;background:#bf8138;border-radius:80% 10% 65% 55%;transform:rotate(12deg)}
+.invite-title{font-family:Georgia,serif;font-style:italic;font-size:2.25em;line-height:1.1;margin:.36em 0 .7em;letter-spacing:-.045em}
+.invite-venue{display:grid;grid-template-columns:auto 1fr;gap:1.4em;align-items:baseline}.invite-venue span{font-size:.66em;text-transform:uppercase;letter-spacing:.13em;color:#764b40}.invite-venue p{font-size:1.08em;line-height:1.28;margin:0}
