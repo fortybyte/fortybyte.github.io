@@ -18,6 +18,12 @@ function fieldStage(view){
  <defs><radialGradient id="edgeFade"><stop offset="53%" stop-color="white"/><stop offset="100%" stop-color="black"/></radialGradient><mask id="edge" maskUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80"><circle r="39" fill="url(#edgeFade)"/></mask>${definitions}</defs>
  ${branches?'':'<use id="roman-field" href="#abell-source" y="-73.5"/>'}
  ${observed?'<text class="field-location" x="62" y="650">Abell 3128</text>':rows+'<text class="field-location" id="model-key" x="68" y="77">Model · two unbound galaxies</text><text id="field-clock" x="1210" y="77" text-anchor="end" fill="#f2f0e9" font-size="27"></text>'}
+ ${view==='arrive'?`<g data-step="1" fill="none" stroke="${C.gold}" stroke-linecap="round">
+  <circle cx="519" cy="381.5" r="44" stroke-width="2.5" stroke-dasharray="1 9"/>
+  <circle cx="672" cy="378.5" r="44" stroke-width="2.5" stroke-dasharray="1 9"/>
+  <line x1="570" y1="380.5" x2="621" y2="379.5" stroke-width="2" stroke-dasharray="1 7"/>
+  <text x="595.5" y="482" text-anchor="middle" stroke="none" fill="#f2f0e9" font-size="26">Every ending of the universe is the story of a gap like this.</text>
+ </g>`:''}
  </svg></div>`;
 }
 function setPair(row,x,y,distance,zoom,dy=0){
