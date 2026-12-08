@@ -3,6 +3,7 @@ const display=document.querySelector('#composition'),screenArea=document.querySe
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let current=-1,notes=null,anim=null,previousStart=null,elapsed=0,running=false,inFlight=0;
 let manualValue=null; // slider takeover value for the active motion
+let filmPlaying=true; // embedded film state, toggled by P
 let derivationLines=[],derivationStep=0;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 
@@ -18,6 +19,7 @@ function humanRemaining(logS){
 }
 let mapStart=0;
 const MOTIONS={
+ observe:{dur:9000,param:f=>f,endValue:1,draw:f=>{const t=display.querySelector('#motion');if(t)t.innerHTML=observeSvg(f);}},
  bubble:{dur:4400,param:f=>f,endValue:1,draw:f=>{
   display.querySelector('#motion').innerHTML=vacuumScene(f);
  }},
@@ -41,7 +43,7 @@ const MOTIONS={
   fromSlider:v=>Number(v)},
  fates:{dur:8500,param:f=>mapStart===0?f:mix(mapStart,1,Math.max(0,(f-.13)/.87)),endValue:1,
   draw(v){display.querySelector('#motion').innerHTML=fateMap(v);}},
- eras:{dur:9000,param:f=>10+96*f,endValue:106,
+ eras:{dur:14000,param:f=>10+96*f,endValue:106,
   draw(v){
    display.querySelector('#motion').innerHTML=eraRuler(v,false);
    const slider=display.querySelector('#demo');if(slider)slider.value=v;
@@ -112,6 +114,7 @@ function prepareFilm(){
  film.play().catch(()=>{if(film.isConnected)hold();});
 }
 function renderScene(s,step){
+ filmPlaying=true;
  display.querySelector('video')?.pause();
  display.dataset.group=s.group;display.innerHTML=s.body();
  for(const node of display.querySelectorAll('[data-tex]'))katex.render(node.dataset.tex,node,{displayMode:true,output:'htmlAndMathml',throwOnError:true,trust:false});
@@ -177,6 +180,10 @@ function keys(k){
   const video=display.querySelector('video');
   if(video.paused)video.play().catch(()=>{});else video.pause();
  }
+ else if(k.toLowerCase()==='p'&&display.querySelector('#film')){
+  display.querySelector('#film').contentWindow.postMessage(JSON.stringify({event:'command',func:filmPlaying?'pauseVideo':'playVideo',args:[]}),'*');
+  filmPlaying=!filmPlaying;
+ }
  else if(k.toLowerCase()==='p'&&MOTIONS[anim]){if(running)stopFrame();else if(!reduce.matches&&manualValue===null&&elapsed<MOTIONS[anim].dur){running=true;inFlight=requestAnimationFrame(tick);}}
  else if(k==='Escape'&&notes&&!notes.closed){notes.close();notes=null;}
  else return false;return true;
@@ -192,9 +199,8 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('message',e=>{if(!notes||e.source!==notes)return;if(e.data?.type==='lecture-notes-ready')noteUpdate();if(e.data?.type==='lecture-key')keys(e.data.key);});
 display.addEventListener('click',e=>{
  const b=e.target.closest('[data-film]');if(!b)return;
- const [s,en]=b.dataset.film.split(',');
  const f=display.querySelector('#film');
- if(f)f.src='https://www.youtube-nocookie.com/embed/L9YcZixOVXc?start='+s+'&end='+en+'&autoplay=1&rel=0';
+ if(f){f.src=FILM(b.dataset.film);filmPlaying=true;}
  for(const x of display.querySelectorAll('[data-film]'))x.classList.toggle('active',x===b);
 });
 let pointer=null;

@@ -139,10 +139,10 @@ function eraRuler(eta=106,extended=false){
  const rowY=r=>bt-28-(r-1)*52;
  for(const[e,row,text]of EVENTS){
   if(e>hi)continue;
-  const passed=e<=eta,y=rowY(row);
-  v+=line(X(e),bt,X(e),y,passed?C.gold:C.grid,2);
-  const end=e>hi-16;
-  v+=label(X(e)+(end?-6:6),y-8,text,20,passed?C.white:'#5c5c56',end?'end':'start');
+  const o=extended?1:Math.max(0,Math.min(1,(eta-e)/1.5)); // labels surface as the cursor passes
+  if(o===0)continue;
+  const y=rowY(row),end=e>hi-16;
+  v+=`<g opacity="${o.toFixed(2)}">`+line(X(e),bt,X(e),y,C.gold,2)+label(X(e)+(end?-6:6),y-8,text,20,C.white,end?'end':'start')+'</g>';
  }
  if(extended){
   const y=rowY(4);
@@ -262,4 +262,33 @@ function vacuumScene(fraction=1){
  v+=dot(cx,cy,4,'#b89ae0')+dot(observer,cy,6,radius>=105?'#b89ae0':C.white);
  v+=label(observer,cy+34,'observer',19,C.soft,'middle')+label(cx,cy+165,'bubble wall',21,'#b89ae0','middle');
  return fig(W,H,'Left: a schematic Higgs potential with our vacuum behind a barrier and a deeper vacuum beyond it. Right: a single bubble wall expands to reach a marked observer.',v);
+}
+
+/* ---- One pointing: Roman takes the Abell 3128 exposure (schematic, not to scale) ---- */
+function observeSvg(f){
+ let v='';
+ for(let i=0;i<110;i++){const x=(i*137.3)%1280,y=(i*211.7)%720,r=0.7+((i*53)%100)/125;
+  v+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="#cfccc5" opacity="${(0.22+((i*29)%50)/130).toFixed(2)}"/>`;}
+ const fade=Math.min(1,f/.15), bob=6*Math.sin(2*Math.PI*f);
+ const ax=879, ay=418+bob*0.56;
+ const u=Math.max(0,Math.min(1,(f-.15)/.2));
+ const img=Math.max(0,Math.min(1,(f-.78)/.22));
+ if(u>0){
+  const p=(tx,ty)=>[(ax+(tx-ax)*u).toFixed(1),(ay+(ty-ay)*u).toFixed(1)];
+  const[p1x,p1y]=p(600,140),[p2x,p2y]=p(600,492);
+  v+=`<polygon points="${ax},${ay.toFixed(1)} ${p1x},${p1y} ${p2x},${p2y}" fill="${C.gold}" opacity="${(0.14-0.09*img).toFixed(3)}"/>`;
+ }
+ let chips='';
+ for(let i=0;i<18;i++){
+  if(f<=.3+.025*i)continue;
+  const r=Math.floor(i/6),c=i%6;
+  const x=94+c*84, y=152+r*110+3*Math.pow(c-2.5,2);
+  chips+=`<rect x="${x}" y="${y.toFixed(1)}" width="74" height="100" rx="3" fill="none" stroke="${C.gold}" stroke-width="1.6"/>`;
+ }
+ if(chips)v+=`<g opacity="${(1-0.75*img).toFixed(2)}">${chips}</g>`;
+ if(img>0)v+=`<g opacity="${img.toFixed(2)}"><use href="#abell-source" transform="translate(80 140) scale(0.40625)"/></g>`;
+ v+=`<g opacity="${fade.toFixed(2)}"><use href="#craft-source" transform="translate(610 ${(210+bob).toFixed(1)}) scale(0.56)"/></g>`;
+ if(img>0)v+=label(80,126,'Abell 3128 · one pointing, eighteen detectors',20,C.soft,'start');
+ v+=label(1250,700,'illustration · not to scale',16,'#6a6a64','end');
+ return `<svg viewBox="0 0 1280 720" role="img" aria-label="Illustration of the Roman spacecraft taking the Abell 3128 exposure: a beam opens onto the eighteen-detector footprint and the real image appears inside it">${v}</svg>`;
 }

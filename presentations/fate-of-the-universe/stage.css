@@ -70,11 +70,23 @@ main{height:100dvh}
 
 .transfer-tracer{position:fixed;z-index:5;pointer-events:none;mask-image:radial-gradient(closest-side,#000 53%,transparent 100%)}
 
-/* Film interlude (embedded YouTube player) */
-.film-scene{width:min(100%,1180px);justify-self:center;display:grid;gap:clamp(10px,2vh,18px)}
-.film-frame{aspect-ratio:16/9;max-height:62vh;width:100%;justify-self:center;background:#000;border:1px solid #2a2d29}
-.film-frame iframe{display:block;width:100%;height:100%;border:0}
-.film-chapters{display:flex;flex-wrap:wrap;gap:10px}
-.film-chapters button{font:inherit;font-size:clamp(13px,1.35vw,20px);color:var(--muted);background:none;border:1px solid #414640;border-radius:999px;padding:.38em 1em;cursor:pointer}
+/* Film interlude (chromeless full-bleed YouTube embed) */
+#composition:has(.film-scene){max-width:none;padding:0;gap:0;height:100%;align-content:stretch}
+.film-scene{position:relative;width:100%;height:100%;min-height:0;display:grid;grid-template-rows:1fr auto;background:#000}
+.film-scene iframe{display:block;width:100%;height:100%;min-height:0;border:0}
+.film-strip{display:flex;justify-content:center;align-items:center;padding:9px 18px;background:#111}
+.film-chapters{display:flex;flex-wrap:wrap;gap:clamp(14px,2.6vw,38px)}
+.film-chapters button{font:inherit;font-weight:600;font-size:clamp(13px,1.3vw,19px);color:var(--muted);background:none;border:0;padding:.25em .1em;cursor:pointer;letter-spacing:.01em}
 .film-chapters button:hover{color:var(--paper)}
-.film-chapters button.active{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+.film-chapters button.active{color:var(--gold)}
+
+/* Roman intro, pointing animation, gallery */
+.craft-intro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:4vw;align-items:center}
+.craft-intro img{width:100%;display:block}
+.craft-facts{display:grid;gap:clamp(8px,1.6vh,16px);font-size:clamp(16px,1.75vw,27px);color:var(--muted)}
+.craft-facts p{margin:0}
+.craft-facts b{color:var(--paper);font-weight:600}
+.roman-gallery{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,1250px);justify-self:center}
+.roman-gallery figure{position:relative;margin:0}
+.roman-gallery img{display:block;width:100%;height:31vh;object-fit:cover}
+.roman-gallery figcaption{position:absolute;left:10px;bottom:8px;font-size:clamp(12px,1.2vw,17px);color:#e8e5de;text-shadow:0 1px 6px #000;background:#111a;padding:.12em .5em}
