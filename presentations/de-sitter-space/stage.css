@@ -133,3 +133,10 @@
 .millennium-slice figcaption { position:absolute; bottom:.6em; left:.6em; padding:.15em .4em; background:#111e; color:var(--paper); font-size:clamp(16px,1.65vw,24px); }
 .millennium-slice:not(.late-epoch) :is(img,span):nth-of-type(2),
 .millennium-slice.late-epoch :is(img,span):first-of-type { visibility:hidden; }
+
+#fullscreen { position:fixed; top:8px; right:8px; z-index:9; width:36px; height:36px; padding:6px; border:0; border-radius:4px; background:var(--ink); color:var(--muted); cursor:pointer; }
+#fullscreen svg { display:block; margin:auto; }
+#fullscreen:hover, #fullscreen:focus-visible { color:var(--paper); }
+:fullscreen #fullscreen:not(:hover):not(:focus-visible) { opacity:0; }
+#fullscreen-status:not(:empty) { position:fixed; top:50px; right:8px; background:var(--ink); color:var(--paper); padding:.5em; }
+#screen:focus { outline:none; }

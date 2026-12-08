@@ -1,5 +1,5 @@
 'use strict';
-const display=document.querySelector('#composition'),screenArea=document.querySelector('#screen'),progress=document.querySelector('#progress');
+const display=document.querySelector('#composition'),screenArea=document.querySelector('#screen');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let current=-1,notes=null,anim=null,previousStart=null,elapsed=0,running=false,inFlight=0;
 let manualValue=null; // slider takeover value for the active motion
@@ -8,17 +8,30 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 
 function humanRemaining(logS){
  const s=10**logS;
- if(s>=3.156e15)return (s/3.156e16).toPrecision(2)+' Gyr';
+ if(s>=3.156e15)return Number((s/3.156e16).toPrecision(2))+' Gyr';
  if(s>=3.156e12)return Math.round(s/3.156e13)+' Myr';
- if(s>=3.156e7)return (s/3.156e7).toPrecision(2)+' yr';
+ if(s>=3.156e7)return Number((s/3.156e7).toPrecision(2))+' yr';
  if(s>=86400)return Math.round(s/86400)+' days';
  if(s>=60)return Math.round(s/60)+' min';
  if(s>=1e-3)return s.toPrecision(2)+' s';
  return '10'+String(Math.round(logS)).split('').map(d=>'⁻-0123456789'.includes(d)?({'-':'⁻'}[d]??'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]):d).join('')+' s';
 }
+let mapStart=0;
 const MOTIONS={
- dial:{dur:5600,
-  param:f=>f<=0.7?-2*(f/0.7):-2+(f-0.7)/0.3,
+ bubble:{dur:4400,param:f=>f,endValue:1,draw:f=>{
+  display.querySelector('#motion').innerHTML=vacuumScene(f);
+ }},
+ arrive:{dur:13000,param:f=>f,endValue:1,draw:arriveField},
+ isolate:{dur:1600,param:f=>f,endValue:1,draw:isolateField},
+ branches:{dur:10500,param:f=>f,endValue:1,draw:expansionBranches},
+ spectrum:{dur:1900,param:f=>f,endValue:1,draw:spectrumCamera},
+ dial:{dur:7000,
+  // dwell at −1 (the hinge) and at −2 (the rising phantom line), then park at −1
+  param:f=>f<=0.28?-(f/0.28)
+   :f<=0.40?-1
+   :f<=0.62?-1-(f-0.40)/0.22
+   :f<=0.74?-2
+   :-2+(f-0.74)/0.26,
   endValue:-1,
   draw(v){
    const target=display.querySelector('#motion');target.innerHTML=dialFigure(v);
@@ -26,7 +39,7 @@ const MOTIONS={
    const out=display.querySelector('#dial-reading');if(out)out.innerHTML=dialReading(v);
   },
   fromSlider:v=>Number(v)},
- fates:{dur:6000,param:f=>f,endValue:1,
+ fates:{dur:8500,param:f=>mapStart===0?f:mix(mapStart,1,Math.max(0,(f-.13)/.87)),endValue:1,
   draw(v){display.querySelector('#motion').innerHTML=fateMap(v);}},
  eras:{dur:9000,param:f=>10+96*f,endValue:106,
   draw(v){
@@ -35,7 +48,7 @@ const MOTIONS={
    const out=display.querySelector('#era-reading');if(out)out.innerHTML=etaReading(v);
   },
   fromSlider:v=>Number(v)},
- rip:{dur:7500,param:f=>f,endValue:1,
+ rip:{dur:10000,param:f=>f**1.6,endValue:1, // ease-in: early casualties get ≥1 s each, the run to atoms accelerates
   draw(v){
    display.querySelector('#motion').innerHTML=ripCountdown(v);
    const out=display.querySelector('#rip-reading');
@@ -50,6 +63,7 @@ const MOTIONS={
 function stopFrame(){cancelAnimationFrame(inFlight);running=false;previousStart=null;}
 function showDerivationStep(step){
  derivationStep=step;
+ navigation.update(offsets[current]+step);
  derivationLines.forEach((line,index)=>line.setAttribute('aria-hidden',String(index>step)));
 }
 function advance(direction){
@@ -88,24 +102,41 @@ function startMotion(){
  if(reduce.matches){manualValue=m.endValue;drawMotion();return;}
  drawMotion();running=true;inFlight=requestAnimationFrame(tick);
 }
+function prepareFilm(){
+ const film=display.querySelector('#observed-m4');
+ if(!film)return;
+ const hold=()=>{film.hidden=true;display.querySelector('#m4-end').hidden=false;};
+ if(reduce.matches){hold();return;}
+ film.addEventListener('ended',hold,{once:true});
+ film.addEventListener('error',hold,{once:true});
+ film.play().catch(()=>{if(film.isConnected)hold();});
+}
 function renderScene(s,step){
+ display.querySelector('video')?.pause();
  display.dataset.group=s.group;display.innerHTML=s.body();
  for(const node of display.querySelectorAll('[data-tex]'))katex.render(node.dataset.tex,node,{displayMode:true,output:'htmlAndMathml',throwOnError:true,trust:false});
  derivationLines=Array.from(display.querySelectorAll('.derivation > .formula'));
  showDerivationStep(clamp(step,0,Math.max(0,derivationLines.length-1)));
+ prepareFilm();
 }
-function go(i,force=false,showLast=false){
+function go(i,force=false,showLast=false,requestedStep=null){
  const dest=clamp(Math.round(i),0,scenes.length-1);
  if(dest===current&&!force)return;
  const prev=current,oldGroup=scenes[prev]?.group;
+ const enteringMap=scenes[dest].group==='map'&&anim==='branches'&&!reduce.matches;
+ const stage=display.querySelector('.field-stage');
+ const tracers=enteringMap?Array.from(stage.querySelectorAll('[data-right]'),node=>{
+   const matrix=node.getScreenCTM();return {x:matrix.e,y:matrix.f,size:78*matrix.a};
+ }):[];
+ mapStart=enteringMap?Number(stage.dataset.time)/26:0;
+ document.querySelectorAll('.transfer-tracer').forEach(node=>node.remove());
  stopFrame();current=dest;
- const s=scenes[current];renderScene(s,showLast?Infinity:0);
- if(oldGroup!==s.group&&prev!==-1&&!reduce.matches){
+ const s=scenes[current];renderScene(s,requestedStep??(showLast?Infinity:0));
+ if(!enteringMap&&oldGroup!==s.group&&prev!==-1&&!reduce.matches){
   display.getAnimations().forEach(a=>a.cancel());
   display.animate([{transform:'translateX('+((dest>=prev)?14:-14)+'px)',opacity:.65},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'ease-out'});
  }
- progress.max=scenes.length-1;progress.value=current;progress.style.setProperty('--pc',(100*current/(scenes.length-1))+'%');progress.setAttribute('aria-valuetext',s.title);
- screenArea.scrollTop=0;history.replaceState(null,'','#'+(current+1));startMotion();noteUpdate();
+ screenArea.scrollTop=0;history.replaceState(null,'','#'+(current+1));startMotion();if(enteringMap)landOnGraph(tracers);noteUpdate();
 }
 function openNotes(){
  if(notes&&!notes.closed){notes.close();notes=null;return;}
@@ -142,6 +173,10 @@ function keys(k){
  else if(k==='Escape' && document.fullscreenElement)toggleFullscreen();
  else if(k.toLowerCase()==='n')openNotes();
  else if(k.toLowerCase()==='r')go(current,true);
+ else if(k.toLowerCase()==='p'&&display.querySelector('video:not([hidden])')){
+  const video=display.querySelector('video');
+  if(video.paused)video.play().catch(()=>{});else video.pause();
+ }
  else if(k.toLowerCase()==='p'&&MOTIONS[anim]){if(running)stopFrame();else if(!reduce.matches&&manualValue===null&&elapsed<MOTIONS[anim].dur){running=true;inFlight=requestAnimationFrame(tick);}}
  else if(k==='Escape'&&notes&&!notes.closed){notes.close();notes=null;}
  else return false;return true;
@@ -150,17 +185,17 @@ document.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return;
  if(e.repeat && e.key.toLowerCase()==='f')return;
  if(e.target===fullscreenButton && (e.key==='Enter'||e.key===' '))return;
- if(e.target.matches('input,a')&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End','Enter',' '].includes(e.key))return;
+ if(e.target.matches('input')&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End','Enter',' '].includes(e.key))return;
+ if(e.target.matches('a,button')&&['Enter',' '].includes(e.key))return;
  if(keys(e.key))e.preventDefault();
 });
 window.addEventListener('message',e=>{if(!notes||e.source!==notes)return;if(e.data?.type==='lecture-notes-ready')noteUpdate();if(e.data?.type==='lecture-key')keys(e.data.key);});
-progress.addEventListener('input',()=>go(Number(progress.value)));
 let pointer=null;
-screenArea.addEventListener('pointerdown',e=>{if(!e.target.closest('input,a,label'))pointer=[e.clientX,e.clientY];});
+screenArea.addEventListener('pointerdown',e=>{if(!e.target.closest('input,a,label,button,iframe'))pointer=[e.clientX,e.clientY];});
 screenArea.addEventListener('pointercancel',()=>pointer=null);
 screenArea.addEventListener('pointerup',e=>{
  if(!pointer)return;let [x,y]=pointer;pointer=null;
- if(e.target.closest('input,a,label'))return;
+ if(e.target.closest('input,a,label,button,iframe'))return;
  let dx=e.clientX-x,dy=e.clientY-y;
  if(Math.abs(dx)>48&&Math.abs(dx)>1.4*Math.abs(dy)){advance(dx<0?1:-1);return;}
  if(Math.abs(dx)+Math.abs(dy)>16)return;
@@ -189,4 +224,14 @@ window.addEventListener('resize',()=>{
  }
 });
 reduce.addEventListener('change',()=>go(current,true));
+const offsets=[];
+const positions=scenes.flatMap((scene,i)=>{
+ offsets.push(i===0?0:offsets[i-1]+scenes[i-1].steps);
+ return Array.from({length:scene.steps},(_,step)=>({i,step}));
+});
+const navigation=ProjectionControls.mount({count:positions.length,replayAtEnd:true,goTo:index=>{
+ const {i,step}=positions[index];
+ if(i===current){showDerivationStep(step);noteUpdate();}
+ else go(i,false,false,step);
+}});
 go((parseInt(location.hash.slice(1),10)||1)-1);

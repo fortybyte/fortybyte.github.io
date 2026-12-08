@@ -27,7 +27,7 @@ function launch(){
  return fig(W,225,'Three simultaneous inward pulses from half, one and one and a quarter reference lengths away.',v);
 }
 // Screen distance is proper separation from mark 2. Ink labels are comoving.
-function walkingRuler(minutes, light=false, showTime=true) {
+function walkingRuler(minutes, light=false) {
  const W=dimension(), mobile=narrow(), queenX=mobile?46:74;
  const cm=(W-queenX-(mobile?37:68))/20;
  const scale=2**minutes;
@@ -37,7 +37,6 @@ function walkingRuler(minutes, light=false, showTime=true) {
  const time=minutes.toFixed(2);
  let v=label(queenX,33,'Mira',24,C.teal,'middle');
  v+=queenAnt(queenX,51);
- if(!light && showTime) v+=label(W-8,31,time+' min',22,C.white,'end');
  v+=`<rect x="${x(2)-12}" y="${top}" width="${x(12)-x(2)+24}" height="${bottom-top}" rx="3" fill="${tan}"/>`;
  for(let mark=2;mark<=12;mark++){
   const px=x(mark);
@@ -72,7 +71,7 @@ function antGlyph(x,y,color,size){
 }
 function budget(k){
  const W=dimension(),x=q=>38+(W-75)*q,y=100;
- let v=label(x(0),26,'Comoving distance crossed per doubling',narrow()?20:25,C.white)+line(x(0),y,x(1),y,C.grid,3);
+ let v=label(x(0),26,'Comoving distance per doubling (units of ℓ)',narrow()?20:25,C.white)+line(x(0),y,x(1),y,C.grid,3);
  for(let i=0;i<Math.min(k,3);i++){
   let a=1-2**(-i),b=1-2**(-i-1),mid=x((a+b)/2);
   v+=line(x(a)+2,y,x(b)-2,y,i%2===0?C.teal:C.white,12)+label(mid,y-23,['½','¼','⅛'][i],25,i%2===0?C.teal:C.white,'middle');
@@ -111,9 +110,9 @@ function rayplot(t=null){
   const point=u=>[x(Math.max(0,1+(q-1)*Math.exp(u))),y(u)];
   const [px,py]=point(until);
   v+=curve(samples(point,0,until),col,3.5)+dot(px,py,5,col);
-  if(arrived) v+=`<circle cx="${px}" cy="${py}" r="10" stroke="${col}" fill="none" stroke-width="2"/>`+label(px+15,py+5,'A reaches Mira',18,col);
+  if(arrived) v+=`<circle cx="${px}" cy="${py}" r="10" stroke="${col}" fill="none" stroke-width="2"/>`+label(px+15,py+5,'A’s flash arrives',18,col);
  }
- return fig(W,342,t===null?'A, B and C emit light toward Mira, from distances 0.5, 1 and 1.25 horizon radii.':'Proper distance increases to the right, elapsed cosmic time increases downwards. The curves begin at the same three launch marks.'+(t>=Math.LN2?' A has arrived at Mira.':''),v);
+ return fig(W,342,t===null?'A, B and C emit light toward Mira, from distances 0.5, 1 and 1.25 horizon radii.':'Proper distance increases to the right, elapsed cosmic time increases downwards. The curves begin at the same three launch marks.'+(t>=Math.LN2?' A’s flash has arrived at Mira.':''),v);
 }
 function paperGeometry(planar=false){
  const name=planar?'planar':'global';
@@ -164,7 +163,7 @@ function future(end=.46){
  const hit=((1+.625)**3-1)/1.5;
  v+=label(R,y(1.25)-10,'C · 1¼ ℓ',18,C.fire,'end');
  if(end>=hit){
-  v+=dot(x(hit),y(1.25),6,C.fire)+label(x(hit)-10,y(1.25)-9,'C reaches Mira',18,C.fire,'end');
+  v+=dot(x(hit),y(1.25),6,C.fire)+label(x(hit)-10,y(1.25)-9,'C’s flash reaches Mira',18,C.fire,'end');
  }
 
  return fig(W,317,'Integrated reach of light in two model futures with identical initial scale factor and expansion rate.',v);

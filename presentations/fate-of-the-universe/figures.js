@@ -14,7 +14,7 @@ const fade='stroke-dasharray="3 8"';
 /* Shared cosmology: flat model, H0 = 67.36 km/s/Mpc (1/H0 = 14.52 Gyr), Om = 0.315. */
 const H0G=1/14.52,OM=0.315,OL=0.685;
 const aLCDM=t=>Math.cbrt(OM/OL)*Math.sinh(1.5*Math.sqrt(OL)*H0G*t)**(2/3); // t in Gyr from the Big Bang
-const T0=Math.asinh(Math.sqrt(OL/OM))/(1.5*Math.sqrt(OL)*H0G); // ~13.96 Gyr
+const T0=Math.asinh(Math.sqrt(OL/OM))/(1.5*Math.sqrt(OL)*H0G); // ~13.81 Gyr
 
 /* Precomputed future histories, t measured in Gyr from today, a(0)=1. */
 const histories={};
@@ -25,7 +25,7 @@ function futures(){
   a+=a*H0G*Math.sqrt(OM/a**3+OL*a**1.5)*0.004;t+=0.004;
   if(a<6&&(t-pts[pts.length-1][0]>=0.05||a-pts[pts.length-1][1]>=0.05))pts.push([t,a]);
  }
- histories.rip=pts;histories.tRip=t; // ~23.3 Gyr
+ histories.rip=pts;histories.tRip=t; // ~22.6 Gyr
  // Toy decaying vacuum: addot/a = H0^2( -Om/2a^3 + OL(1 - t/tau) ), tau tuned so the
  // turnaround lands at the +11 Gyr reported by Luu, Qiu & Tye (2025).
  const tau=2.5;let v=H0G;a=1;t=0;const cr=[[0,1]];let turn=null;
@@ -44,16 +44,12 @@ function futures(){
    wa = 0 at y=97, wa = -3 at y=1130. */
 const WX=w0=>268+1187*(w0+1), WY=wa=>97-wa*(1033/3);
 function desiPanel(stage){
- let v=`<image href="desi-dr2-w0wa.png" width="1600" height="1329"/>`;
+ let v=`<use href="#desi-source"/>`;
  if(stage>=1){
   v+=`<circle cx="${WX(-1)}" cy="${WY(0)}" r="26" fill="none" stroke="#0e7f63" stroke-width="7"/>`;
-  v+=label(WX(-1)+44,WY(0)-30,'Λ: constant for all time → freeze',40,'#0e7f63');
+  v+=label(WX(-1)+44,WY(0)-30,'constant vacuum',40,'#0e7f63');
  }
- if(stage>=2){
-  v+=`<text x="${WX(-1)-24}" y="${WY(-1.35)}" transform="rotate(-90 ${WX(-1)-24} ${WY(-1.35)})" fill="#b3541e" font-size="38" text-anchor="middle">w below −1 for good → rip</text>`;
-  v+=label(WX(-.97),WY(-2.35),'w rising with a → dark energy fades:',38,'#555');
-  v+=label(WX(-.97),WY(-2.49),'expansion coasts on — cold, and with no horizon',38,'#555');
- }
+
  return `<div class="panel"><svg role="img" aria-label="DESI DR2 posterior contours for w0 and wa, with the cosmological-constant point marked where the dashed lines cross" viewBox="0 0 1600 1329">${v}</svg></div>`;
 }
 
@@ -88,19 +84,25 @@ function dialReading(w){
 function fateMap(fraction=1){
  const W=dimension(),H=narrow()?470:520,L=80,R=W-36,Tp=30,B=H-64;
  const h=futures();
- const X=t=>L+(R-L)*(t+14)/40, Y=a=>B-(B-Tp)*a/4.6; // t-t0 in [-14,+26] Gyr, a in [0,4.6]
+ const X=t=>L+(R-L)*(t+14)/40, Y=a=>B-(B-Tp)*a/5.75; // t-t0 in [-14,+26] Gyr, a in [0,4.6]
  let v=line(L,Tp,L,B)+line(L,B,R,B);
  for(const t of [-10,0,10,20])v+=line(X(t),B,X(t),B+7)+label(X(t),B+32,t===0?'now':(t>0?'+':'')+t+' Gyr',20,C.soft,'middle');
- for(const a of [1,2,3,4])v+=line(L-7,Y(a),L,Y(a))+label(L-13,Y(a)+8,String(a),20,C.soft,'end');
- v+=label(L-58,Tp-8,'scale factor a',21,C.soft)+line(L,Y(1),X(0),Y(1),C.grid,1.5,dashed);
+ for(const a of [1,2,3,4,5])v+=line(L-7,Y(a),L,Y(a))+label(L-13,Y(a)+8,String(a),20,C.soft,'end');
+ v+=label(L-58,Tp-8,'Separation (today = 1)',21,C.soft)+line(L,Y(1),X(0),Y(1),C.grid,1.5,dashed);
  const past=[];for(let t=0.15;t<=T0;t+=0.28)past.push([X(t-T0),Y(aLCDM(t))]);
  past.push([X(0),Y(1)]);
  v+=curve(past,C.white,3.5);
  const lim=fraction*26;
  const fr=[];for(let dt=0;dt<=Math.min(lim,26);dt+=0.3)fr.push([X(dt),Y(aLCDM(T0+dt))]);
- v+=curve(fr,C.teal,5);
- v+=curve(h.rip.filter(p=>p[0]<=lim&&p[1]<=4.55).map(([t,a])=>[X(t),Y(a)]),C.fire,5);
- v+=curve(h.crunch.filter(p=>p[0]<=lim).map(([t,a])=>[X(t),Y(a)]),C.gold,5);
+ const rip=h.rip.filter(p=>p[0]<=lim&&p[1]<=5.7).map(([t,a])=>[X(t),Y(a)]);
+ const crunch=h.crunch.filter(p=>p[0]<=lim).map(([t,a])=>[X(t),Y(a)]);
+ for(const [track,col] of [[fr,C.teal],[rip,C.fire],[crunch,C.gold]]){
+  v+=curve(track,col,5);
+  if(lim<=16.01&&track.length){
+   const [x,y]=track[track.length-1];
+   v+=`<circle data-trace cx="${x}" cy="${y}" r="5" fill="${col}"/>`;
+  }
+ }
  v+=dot(X(0),Y(1),8,C.white);
  if(lim>=h.tRip)v+=line(X(h.tRip),Tp,X(h.tRip),B,C.fire,2,dashed)+label(X(h.tRip)-10,Tp+22,'a → ∞',21,C.fire,'end');
  if(lim>=h.tCrunch)v+=label(X(h.tCrunch)+10,Y(0.12),'a → 0',21,C.gold);
@@ -108,28 +110,7 @@ function fateMap(fraction=1){
   v+=label(X(18),Y(aLCDM(T0+18))+34,'keeps doubling',21,C.teal,'middle');
   v+=dot(X(h.turn[0]),Y(h.turn[1]),7,C.gold)+label(X(h.turn[0])-14,Y(h.turn[1])-18,'turnaround',20,C.gold,'middle');
  }
- return fig(W,H,'Scale factor against time: one measured past splits at the present into a mint curve that keeps doubling, an orange curve that diverges at a finite future time, and a gold curve that turns around and falls back to zero.',v);
-}
-
-/* ---- The dimming has begun: Madau & Dickinson fitting function ---- */
-function sfh(){
- const W=dimension(),H=narrow()?430:470,L=86,R=W-36,Tp=34,B=H-66;
- const psi=z=>0.015*(1+z)**2.7/(1+((1+z)/2.9)**5.6);
- const X=t=>L+(R-L)*t/14, Y=p=>B-(B-Tp)*p/0.145;
- let v=line(L,Tp,L,B)+line(L,B,R,B);
- for(const t of [0,5,10,13.8])v+=line(X(t),B,X(t),B+7)+label(X(t),B+32,t===13.8?'today':t+' Gyr',20,C.soft,'middle');
- for(const p of [0.05,0.1])v+=line(L-7,Y(p),L,Y(p))+label(L-13,Y(p)+8,p.toFixed(2),20,C.soft,'end');
- v+=label(L-66,Tp-12,'stars formed · M⊙ per year per Mpc³',21,C.soft);
- const pts=[];
- for(let z=7.8;z>=0;z-=0.04){
-  const t=(2/(3*H0G*Math.sqrt(OL)))*Math.asinh(Math.sqrt(OL/OM)*(1+z)**-1.5);
-  pts.push([X(t),Y(psi(z))]);
- }
- v+=curve(pts,C.white,4);
- const tPeak=(2/(3*H0G*Math.sqrt(OL)))*Math.asinh(Math.sqrt(OL/OM)*(2.87)**-1.5);
- v+=dot(X(tPeak),Y(psi(1.87)),8,C.gold)+label(X(tPeak),Y(psi(1.87))-20,'cosmic noon · z ≈ 1.9',21,C.gold,'middle');
- v+=dot(X(13.8),Y(psi(0)),8,C.teal)+label(X(13.8)-14,Y(psi(0))-20,'today ≈ ¹⁄₉ of the peak',21,C.teal,'end');
- return fig(W,H,'Cosmic star-formation rate against time: a rise to a peak ten billion years ago, then a long decline to about one ninth of the peak today.',v);
+ return fig(W,H,'Scale factor against time: one calculated reference history branches at the present into a mint curve that keeps doubling, an orange curve that diverges at a finite future time, and a gold curve that turns around and falls back to zero.',v);
 }
 
 /* ---- The long ruler: eras of the far future, eta = log10(time in years) ---- */
@@ -173,7 +154,7 @@ function eraRuler(eta=106,extended=false){
  return fig(W,H,'A logarithmic ruler of future time in years, divided into the Stelliferous, Degenerate, Black Hole and Dark eras, with labeled events lighting up as the cursor passes them.',v);
 }
 function etaReading(eta){
- const yrs=eta<12?(10**(eta-9)).toPrecision(2)+' billion years':'10'+String(Math.round(eta)).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')+' years';
+ const yrs=eta<12?Number((10**(eta-9)).toPrecision(2))+' billion years':'10'+String(Math.round(eta)).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')+' years';
  return `η = <b>${eta.toFixed(1)}</b> · ${yrs}`;
 }
 
@@ -211,7 +192,7 @@ function ripCountdown(fraction=1){
   v+=label(x,gy-54,name,20,gone?C.fire:C.soft,'middle');
   v+=label(x,gy-32,when,18,'#7a7a72','middle');
  });
- if(fraction>=1)v+=label(X(-16),B-310,'then space itself outruns light between quarks',21,C.fire,'end');
+ 
  v+=path(`M${X(cursor)} ${B+2} l-9 16 h18 z`,C.fire,2,`fill="${C.fire}"`);
  return fig(W,H,'A countdown axis of time remaining before the Big Rip on shrinking logarithmic steps: clusters, the Milky Way, the Solar System, the Earth and atoms unbind in turn as the cursor sweeps right.',v);
 }
@@ -245,9 +226,15 @@ function crunchScene(fraction=1){
  v+=dot(X(0),Y(1),7,C.white);
  if(lim>=h.turn[0])v+=dot(X(h.turn[0]),Y(h.turn[1]),7,C.gold)+label(X(h.turn[0]),Y(h.turn[1])-20,'turnaround · +11 Gyr',20,C.gold,'middle');
  const cur=seg[seg.length-1]??[0,1];
- if(fraction<1)v+=dot(X(cur[0]),Y(cur[1]),9,C.fire);
- else v+=label(X(h.tCrunch)-14,Y(0.3),'the sky replays the Big Bang in reverse',21,C.fire,'end');
- return fig(W,H,'Scale factor for a toy decaying-dark-energy model: the measured past, a turnaround eleven billion years from now, then contraction back toward zero.',v);
+ v+=dot(X(cur[0]),Y(cur[1]),7,C.fire);
+ // Wien peak per unit wavelength. Its physical wavelength scales with the same a as the curve.
+ const wavelength=1063*cur[1],sx=um=>L+(R-L)*(Math.log10(um)-1)/(Math.log10(2200)-1),sy=H+43;
+ v+=line(L,sy,R,sy,C.grid,2)+label(L,H+14,'CMB peak wavelength',21,C.soft);
+ for(const [um,name] of [[10,'10 μm'],[100,'100 μm'],[1000,'1 mm']]){
+   v+=line(sx(um),sy-7,sx(um),sy+7,C.soft,1.5)+label(sx(um),sy+28,name,18,C.soft,um===10?'start':'middle');
+ }
+ v+=dot(sx(Math.max(10,wavelength)),sy,7,C.teal);
+ return fig(W,H+78,'Scale factor and CMB peak wavelength for a toy decaying-dark-energy model: a reference ΛCDM past, a turnaround eleven billion years from now, then contraction back toward zero.',v);
 }
 function crunchReading(fraction){
  const h=futures(),lim=fraction*h.tCrunch;
@@ -257,7 +244,7 @@ function crunchReading(fraction){
 }
 
 /* ---- Vacuum decay: the potential and the bubble ---- */
-function vacuumScene(){
+function vacuumScene(fraction=1){
  const W=dimension(),H=narrow()?420:440;
  const L=70,mid=W*0.54,Tp=36,B=H-60;
  const X=u=>L+(mid-110-L)*u,Y=p=>B-40-(B-70-Tp)*p;
@@ -269,18 +256,10 @@ function vacuumScene(){
  v+=label(L,B+34,'Higgs field strength →',20,C.soft);
  v+=label(L-14,Tp-10,'energy of empty space',21,C.soft);
  const cx=mid+(W-60-mid)/2,cy=(Tp+B)/2+6;
- for(const[r,op]of[[34,1],[66,0.55],[98,0.3],[130,0.16]])v+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#b89ae0" stroke-width="3.4" opacity="${op}"/>`;
- v+=dot(cx,cy,10,'#b89ae0')+label(cx,cy+170,'a bubble of the new vacuum',21,'#b89ae0','middle')+label(cx,cy+196,'grows at the speed of light — no warning arrives first',19,'#7a7a72','middle');
- return fig(W,H,'Left: a schematic Higgs potential with our vacuum behind a barrier and a deeper vacuum beyond it. Right: rings of an expanding bubble of the new vacuum.',v);
-}
-
-/* ---- The now: Roman's first released images (NASA, December 2026) ---- */
-function romanDeep(){
- return '<figure class="roman-photo"><img src="roman-abell3128.jpg" alt="Roman Space Telescope deep-field image of the galaxy cluster Abell 3128: thousands of galaxies and foreground stars across a field wider than the full Moon." width="1280" height="867"></figure>';
-}
-function romanFornax(){
- return '<figure class="roman-photo"><img src="roman-fornax-a.jpg" alt="Roman single-snapshot panoramic image of the lenticular galaxy Fornax A beside the spiral NGC 1317." width="1536" height="864"></figure>';
-}
-function romanSpectrum(){
- return '<figure class="roman-photo"><img src="roman-abell-spectrum.png" alt="NASA explainer from the Abell 3128 release: an imaged object, the grism rainbow line it becomes, and the extracted spectrum with hydrogen features near 1.2 and 1.6 microns and oxygen near 1.22 microns." width="1600" height="900"></figure>';
+ const radius=4+128*fraction,observer=cx+105;
+ v+=line(cx,cy,observer,cy,C.grid,1,dashed);
+ v+=`<circle cx="${cx}" cy="${cy}" r="${radius}" fill="#b89ae0" fill-opacity=".10" stroke="#b89ae0" stroke-width="3"/>`;
+ v+=dot(cx,cy,4,'#b89ae0')+dot(observer,cy,6,radius>=105?'#b89ae0':C.white);
+ v+=label(observer,cy+34,'observer',19,C.soft,'middle')+label(cx,cy+165,'bubble wall',21,'#b89ae0','middle');
+ return fig(W,H,'Left: a schematic Higgs potential with our vacuum behind a barrier and a deeper vacuum beyond it. Right: a single bubble wall expands to reach a marked observer.',v);
 }

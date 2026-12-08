@@ -95,10 +95,11 @@ function pressureScene(kind){
    eq(tx`dE=\varepsilon\,dV=-p\,dV`,true)+eq(tx`p=-\varepsilon\quad\Rightarrow\quad w=-1`,true));
  }
  const photons=kind==='radiation',color=photons?C.fire:C.teal;
- const directions=[[-74,-48],[-69,22],[-20,-73],[60,-57],[86,10],[32,69],[-44,65],[-90,-10]];
+ // Sample velocity direction independently of position, in opposite pairs.
+ const samples=[[-100,-65,0],[-115,42,-45],[-20,-85,90],[83,-75,135],[94,24,-90],[40,72,180],[-37,77,45],[-137,-10,-135]];
  let sketch='';
- for(const [dx,dy] of directions){
-  const cx=218+dx,cy=136+dy,angle=Math.atan2(dy,dx)*180/Math.PI;
+ for(const [dx,dy,angle] of samples){
+  const cx=218+dx,cy=136+dy;
   const length=photons?47:18;
   sketch+=`<g transform="translate(${cx} ${cy}) rotate(${angle})">`;
   sketch+=photons?path('M-18 0 q3 -7 6 0 t6 0 t6 0',color,2):dot(-5,0,5,color);
@@ -118,7 +119,7 @@ function componentSummary(){
 }
 function addOneComponentScenes(){
  beat('source-count','Does a flash count as a second component?',`Return to the light that left a distant source. If even a single photon exists, how could the universe be called matter-only? Let someone defend both one and two. The dots sample a homogeneous cold fluid. The arrow stands for the one flash we track. Component counts refer to the background Friedmann model.`,()=>sourceCount(false));
- beat('source-count','What earns a place in the expansion equation?',`An exact one-component model keeps one homogeneous stress-energy source. A tracer is calculated in that geometry in the test limit. In a real era one term can dominate while others remain present. Baryons and cold dark matter can be combined for homogeneous expansion when their pressure is negligible and their combined density scales as a⁻³. They behave differently in other experiments. Conversely one species can change its effective pressure as it cools. The count is tied to the calculation. In this comparison take spatial curvature to be zero and include Λ only in the vacuum case.`,()=>sourceCount(true));
+ beat('source-count','What earns a place in the expansion equation?',`An exact one-component model keeps one homogeneous stress-energy source. A homogeneous radiation bath contributes to the expansion rate. The pictured flash carries negligible energy on the scale of this model and acts as a tracer. In a real era one term can dominate while others remain present. Baryons and cold dark matter can be combined for homogeneous expansion when their pressure is negligible and their combined density scales as a⁻³. They behave differently in other experiments. Conversely one species can change its effective pressure as it cools. The count is tied to the calculation. In this comparison take spatial curvature to be zero and include Λ only in the vacuum case.`,()=>sourceCount(true));
  beat('pressure-matter','Why is matter pressureless?',`Take a local rest frame and average over isotropic random velocities. Momentum crossing a plane gives p = n m ⟨v²⟩/3. The energy density is dominated by rest mass. In the dust limit v/c tends to zero. Next, follow this component through an expanding region.`,()=>pressureScene('matter'));
  beat('cell','Matter · count the rest energy',`These are two published time slices from the Virgo Consortium’s Millennium N-body simulation, with a ΛCDM background. Look at the same filament before and after the first advance. The images use the same comoving scale and show dark matter clustering. The density law describes the mean matter density; individual halos can become denser. Between z=1.4 and z=0, a/a₀ grows to 2.4. The same comoving region occupies 13.824 times the proper volume, with about 7.2 percent of its former mean density. Dark matter obeys the dust dilution law even in a mixed universe. The final comparison table uses an exact doubling for all three components.`,
   ()=>componentFigure('matter',
@@ -172,6 +173,6 @@ function addOneComponentScenes(){
   ()=>reference('Flat universe · constant w ≥ −1')+eq(tx`\frac{\Delta\chi_{\max}}{c/H_0}=\int_1^\infty\frac{H_0\,da}{a^2H(a)}=\int_1^\infty a^{n-2}\,da`,true)+eq(tx`\frac{\Delta\chi_{\max}}{c/H_0}=\begin{cases}1/(1-n)&0\le n<1\\ \infty&n\ge1\end{cases}`,true)+sub('Vacuum gives one launch Hubble radius. Matter and radiation have unlimited reach.'));
 }
 function addHorizonTransfer(){
- beat('transfer','Can an accelerating universe receive C?',`Use a fresh one-component test. Keep the flat launch slice, H₀ and C at 1.25 c/H₀. Let w=−2/3 forever. Then n=1/2 and a=(1+u/2)². The proper expansion accelerates, but the available comoving path is two launch Hubble radii. At launch C lies inside that horizon. Integrating to finite time gives Δχ/ℓ₀=2[1−1/(1+u/2)]. C arrives at u=10/3. This separates the existence of a horizon from a particular signal’s fate. Ask for the fate of a source at exactly two radii as a boundary test.`,
-  ()=>reference('One fluid · w = −⅔')+eq(tx`n=\tfrac12,\qquad a(u)=(1+u/2)^2`,true)+eq(tx`D_C=1.25\,c/H_0\quad<\quad D_{\rm eh}=2\,c/H_0`,true)+take('C reaches Mira.'));
+ beat('transfer','Can an accelerating universe receive C?',`Use a fresh one-component test. Keep the flat launch slice, H₀ and C at 1.25 c/H₀. Let w=−2/3 forever. Then n=1/2 and a=(1+u/2)². The proper expansion accelerates, but the available comoving path is two launch Hubble radii. At launch C lies inside that horizon. Integrating to finite time gives Δχ/ℓ₀=2[1−1/(1+u/2)]. C’s flash arrives at u=10/3. This separates the existence of a horizon from a particular signal’s fate. Ask for the fate of a source at exactly two radii as a boundary test.`,
+  ()=>reference('One fluid · w = −⅔')+eq(tx`n=\tfrac12,\qquad a(u)=(1+u/2)^2`,true)+eq(tx`D_C=1.25\,c/H_0\quad<\quad D_{\rm eh}=2\,c/H_0`,true)+take('C’s flash reaches Mira.'));
 }
