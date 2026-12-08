@@ -88,7 +88,7 @@ TALK.add({
     { cue: 'Divide and round. Count what survives. Compare the rebuilt tile.', rd: 1 },
     { cue: 'The quality setting scales the table. Sweep it.', demo: { key: 'q', seq: [50, 95, 8, 50], dur: 6000, round: true } },
   ],
-  controls: [{ key: 'q', label: 'JPEG quality', min: 1, max: 100, x: 1090, y: 800, b: 3 }],
+  controls: [{ key: 'q', label: 'JPEG quality', min: 1, max: 100, x: 880, y: 815, b: 3 }],
   notes: 'This is the only place JPEG throws away brightness information. Each DCT amount is divided by the matching entry of a quantization table and rounded to a whole number. The table is the example luminance table from the JPEG standard (Annex K), scaled by the quality setting the way the widely used IJG library does it. Its entries grow towards the bottom right, so fine detail is divided by large numbers and usually rounds to zero. The decoder multiplies back, so a zero stays a zero: that detail is gone. Point at the rebuilt tile: the edge is still there, a little softer. During the sweep, watch the count of surviving amounts: at quality 95 most survive, at 8 only one or two. Ask: what happens to a tile when only the top-left amount survives? (It becomes flat: blocking.)',
   sources: [['ITU-T T.81 Annex K (example quantization tables)', 'https://www.w3.org/Graphics/JPEG/itu-t81.pdf'], ['Independent JPEG Group libjpeg (quality scaling)', 'https://ijg.org/']],
   html: () =>
