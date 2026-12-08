@@ -36,7 +36,7 @@ const MOTIONS={
    :-2+(f-0.74)/0.26,
   endValue:-1,
   draw(v){
-   const target=display.querySelector('#motion');target.innerHTML=dialFigure(v);
+   const target=display.querySelector('#motion');target.innerHTML=dialFigure(v,true);applyStepVisibility();
    const slider=display.querySelector('#demo');if(slider)slider.value=v;
    const out=display.querySelector('#dial-reading');if(out)out.innerHTML=dialReading(v);
   },
@@ -63,19 +63,23 @@ const MOTIONS={
   }},
 };
 function stopFrame(){cancelAnimationFrame(inFlight);running=false;previousStart=null;}
+function applyStepVisibility(){
+ for(const node of display.querySelectorAll('[data-step]'))node.setAttribute('aria-hidden',String(Number(node.dataset.step)>derivationStep));
+}
 function showDerivationStep(step){
  derivationStep=step;
  navigation.update(offsets[current]+step);
  derivationLines.forEach((line,index)=>line.setAttribute('aria-hidden',String(index>step)));
+ applyStepVisibility();
 }
 function advance(direction){
  const step=derivationStep+direction;
- if(step>=0 && step<derivationLines.length){showDerivationStep(step);noteUpdate();}
+ if(step>=0 && step<scenes[current].steps){showDerivationStep(step);noteUpdate();}
  else go(current+direction,false,direction<0);
 }
 function noteUpdate(){
  if(!notes||notes.closed||current<0)return;
- const s=scenes[current];notes.postMessage({type:'lecture-cue',place:`Fates of the universe · ${current+1} of ${scenes.length}`+(derivationLines.length?` · Step ${derivationStep+1} of ${derivationLines.length}`:''),title:s.title,notes:s.notes,tex:''},'*');
+ const s=scenes[current];notes.postMessage({type:'lecture-cue',place:`Fates of the universe · ${current+1} of ${scenes.length}`+(s.steps>1?` · Step ${derivationStep+1} of ${s.steps}`:''),title:s.title,notes:s.notes,tex:''},'*');
 }
 function drawMotion(){
  const m=MOTIONS[anim];if(!m||!display.querySelector('#motion'))return;
@@ -119,7 +123,7 @@ function renderScene(s,step){
  display.dataset.group=s.group;display.innerHTML=s.body();
  for(const node of display.querySelectorAll('[data-tex]'))katex.render(node.dataset.tex,node,{displayMode:true,output:'htmlAndMathml',throwOnError:true,trust:false});
  derivationLines=Array.from(display.querySelectorAll('.derivation > .formula'));
- showDerivationStep(clamp(step,0,Math.max(0,derivationLines.length-1)));
+ showDerivationStep(clamp(step,0,Math.max(0,s.steps-1)));
  prepareFilm();
 }
 function go(i,force=false,showLast=false,requestedStep=null){

@@ -65,7 +65,11 @@ main{height:100dvh}
 #composition:not(:has(.field-stage,.observed-film,.sky-return,.spectral-stage)){padding-bottom:max(var(--projection-clearance),6vh)}
 .media-library{position:absolute;pointer-events:none}
 .orbit-rule{animation:explain-mark .5s ease-out both}
-.orbit-rule .formula{font-size:clamp(23px,2.4vw,38px);padding:.24em}
+.orbit-rule .formula{font-size:clamp(23px,2.4vw,38px);padding:.24em .55em;background:rgba(9,11,15,.68);border-radius:10px;width:fit-content;margin-inline:auto}
+
+/* Figure elements revealed one advance at a time */
+g[data-step]{transition:opacity .45s ease}
+g[data-step][aria-hidden="true"]{opacity:0}
 @media(prefers-reduced-motion:reduce){.orbit-rule{animation:none}}
 
 .transfer-tracer{position:fixed;z-index:5;pointer-events:none;mask-image:radial-gradient(closest-side,#000 53%,transparent 100%)}

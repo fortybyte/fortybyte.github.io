@@ -54,7 +54,7 @@ function desiPanel(stage){
 }
 
 /* ---- The dial: one exponent decides how dark energy scales ---- */
-function dialFigure(w){
+function dialFigure(w,stepped=false){
  const W=dimension(),H=narrow()?430:470,L=86,R=W-30,Tp=36,B=H-66;
  const X=la=>L+(R-L)*la/3, Y=le=>B-(B-Tp)*(le+12)/19; // log10 a in [0,3], log10 eps in [-12,7]
  let v=line(L,Tp,L,B)+line(L,B,R,B);
@@ -68,8 +68,9 @@ function dialFigure(w){
   return [la,le];
  };
  const seg=(s,col,wd,extra='')=>{const[la,le]=clipEnd(s);return curve([[X(0),Y(0)],[X(la),Y(le)]],col,wd,extra);};
- v+=seg(3,C.white,2.5,dashed)+label(X(2.45),Y(-6.75),'matter a⁻³',21,C.white);
- v+=seg(4,C.soft,2,dashed)+label(X(1.72),Y(-8.35),'radiation a⁻⁴',21,C.soft);
+ const matter=seg(3,C.white,2.5,dashed)+label(X(2.45),Y(-6.75),'matter a⁻³',21,C.white);
+ const radiation=seg(4,C.soft,2,dashed)+label(X(1.72),Y(-8.35),'radiation a⁻⁴',21,C.soft);
+ v+=stepped?`<g data-step="1">${matter}</g><g data-step="2">${radiation}</g>`:matter+radiation;
  const s=3*(1+w),[ea,ee]=clipEnd(s);
  v+=seg(s,C.gold,5)+dot(X(ea),Y(ee),8,C.gold);
  return fig(W,H,'Energy density against scale factor on logarithmic axes: matter falls as a cubed, radiation faster, and the dark-energy line tilts with the chosen w.',v);
