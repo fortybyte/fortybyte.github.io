@@ -179,20 +179,23 @@ function glyph(i,x,y,s,dispersed){
  };
  return parts[i];
 }
+const RIPICONS=['countdown-cluster','countdown-milkyway','countdown-solarsystem','countdown-earth','countdown-atom'];
 function ripCountdown(fraction=1){
- const W=dimension(),H=narrow()?430:420,L=44,R=W-44,B=H-58;
+ const W=dimension(),H=narrow()?460:450,L=44,R=W-44,B=H-58;
  const lo=17.4,hiNeg=-20; // log10 seconds remaining, sweeping left to right
  const X=ls=>L+(R-L)*(lo-ls)/(lo-hiNeg);
  const cursor=lo-fraction*(lo-hiNeg);
- let v=line(L,B,R,B);
+ let v='<defs><clipPath id="ripclip"><circle cx="0" cy="0" r="40"/></clipPath></defs>'+line(L,B,R,B);
  for(const ls of [15,10,5,0,-5,-10,-15])v+=line(X(ls),B,X(ls),B+7,C.grid,1.5)+label(X(ls),B+30,'10'+sup(ls)+'s',18,'#7a7a72','middle');
  v+=label(L,B+54,'time remaining before the rip →',20,C.soft);
  RIPEVENTS.forEach(([ls,name,when],i)=>{
-  const gone=ls>=cursor,x=X(ls),gy=B-100-(i%2)*80;
-  v+=line(x,B,x,gy+24,gone?C.fire:C.grid,2);
-  v+=glyph(i,x,gy,1,gone);
-  v+=label(x,gy-54,name,20,gone?C.fire:C.soft,'middle');
-  v+=label(x,gy-32,when,18,'#7a7a72','middle');
+  const gone=ls>=cursor,x=X(ls),gy=B-112-(i%2)*96;
+  v+=line(x,B,x,gy+44,gone?C.fire:C.grid,2);
+  v+=`<g transform="translate(${x} ${gy})" clip-path="url(#ripclip)"><image href="media/${RIPICONS[i]}.jpg" x="-40" y="-40" width="80" height="80" preserveAspectRatio="xMidYMid slice" opacity="${gone?0.16:1}"/></g>`;
+  v+=`<circle cx="${x}" cy="${gy}" r="40.75" fill="none" stroke="${gone?C.fire:'#3a3a36'}" stroke-width="1.5"/>`;
+  if(gone)v+=glyph(i,x,gy,1,true);
+  v+=label(x,gy-68,name,20,gone?C.fire:C.soft,'middle');
+  v+=label(x,gy-48,when,18,'#7a7a72','middle');
  });
  
  v+=path(`M${X(cursor)} ${B+2} l-9 16 h18 z`,C.fire,2,`fill="${C.fire}"`);
@@ -291,6 +294,5 @@ function observeSvg(f){
  if(img>0)v+=`<g opacity="${img.toFixed(2)}"><use href="#abell-source" transform="translate(80 140) scale(0.40625)"/></g>`;
  v+=`<g opacity="${fade.toFixed(2)}"><use href="#craft-source" transform="translate(610 ${(210+bob).toFixed(1)}) scale(0.56)"/></g>`;
  if(img>0)v+=label(80,126,'Abell 3128 · one pointing, eighteen detectors',20,C.soft,'start');
- v+=label(1250,700,'illustration · not to scale',16,'#6a6a64','end');
  return `<svg viewBox="0 0 1280 720" role="img" aria-label="Illustration of the Roman spacecraft taking the Abell 3128 exposure: a beam opens onto the eighteen-detector footprint and the real image appears inside it">${v}</svg>`;
 }

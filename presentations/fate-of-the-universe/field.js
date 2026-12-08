@@ -22,7 +22,7 @@ function fieldStage(view){
   <circle cx="519" cy="381.5" r="44" stroke-width="2.5" stroke-dasharray="1 9"/>
   <circle cx="672" cy="378.5" r="44" stroke-width="2.5" stroke-dasharray="1 9"/>
   <line x1="570" y1="380.5" x2="621" y2="379.5" stroke-width="2" stroke-dasharray="1 7"/>
-  <text x="595.5" y="482" text-anchor="middle" stroke="none" fill="#f2f0e9" font-size="26">Every ending of the universe is the story of a gap like this.</text>
+  <text x="595.5" y="492" text-anchor="middle" fill="#f2f0e9" font-size="28" stroke="#090b0f" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Every ending of the universe is the story of a gap like this.</text>
  </g>`:''}
  </svg></div>`;
 }
