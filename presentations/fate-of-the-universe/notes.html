@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Presenter notes</title>
+<link rel="stylesheet" href="katex/projection.css"><script src="katex/katex.min.js"></script>
+<style>@font-face{font-family:Fira;src:url(fonts/FiraSans-Regular.ttf)}body{margin:6vh auto;padding:0 2rem;max-width:36rem;background:#171717;color:#eeece6;font:19px/1.55 Fira,sans-serif}h1{font-size:1.6em}small{color:#b5b8b6}#speaker{white-space:pre-line}#formula{font-size:.85em;overflow:auto}</style></head>
+<body><small id="place"></small><p style="font-size:.78em;color:#b5b8b6">← → advance · R replay · P pause/play · N close notes</p><h1 id="heading"></h1><p id="speaker"></p><div id="formula"></div>
+<script>
+const audience=window.opener;
+window.addEventListener('message',e=>{
+ if(!audience||e.source!==audience||e.data?.type!=='lecture-cue')return;
+ const cue=e.data;
+ document.querySelector('#heading').textContent=cue.title;document.querySelector('#place').textContent=cue.place;
+ document.querySelector('#speaker').textContent=cue.notes;
+ const formula=document.querySelector('#formula');formula.replaceChildren();
+ if(cue.tex)katex.render(cue.tex,formula,{displayMode:true});
+});
+window.addEventListener('keydown',e=>{
+ if(!audience||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!['ArrowLeft','ArrowRight','PageUp','PageDown','Home','End',' ','p','P','r','R','n','N','Escape'].includes(e.key))return;
+ e.preventDefault();audience.postMessage({type:'lecture-key',key:e.key},'*');
+});
+audience?.postMessage({type:'lecture-notes-ready'},'*');
+</script></body></html>

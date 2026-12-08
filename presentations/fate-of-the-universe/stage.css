@@ -1,0 +1,48 @@
+@font-face{font-family:Fira;src:url(fonts/FiraSans-Regular.ttf)}@font-face{font-family:Fira;src:url(fonts/FiraSans-SemiBold.ttf);font-weight:600}
+:root{color-scheme:dark;--paper:#eeeae3;--muted:#b6b3ac;--orange:#ffad69;--mint:#8ed8c3;--gold:#f3d277;--line:#50534f;--ink:#111111}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:var(--ink);color:var(--paper);font-family:Fira,Arial,sans-serif;overflow:hidden}main{height:calc(100dvh - 9px);position:relative;overflow:auto;touch-action:pan-y}#composition{margin:auto;max-width:1560px;min-height:100%;display:grid;align-content:center;gap:clamp(12px,2.4vh,27px);padding:clamp(22px,5vh,70px) clamp(20px,6vw,110px)}h1,h2,p,figure{margin:0}h1,h2{font-weight:600;letter-spacing:-.045em;line-height:1.04}h1{font-size:clamp(52px,9.4vw,155px)}h2{font-size:clamp(32px,4.7vw,75px)}.sub{color:var(--muted);font-size:clamp(17px,2vw,31px)}.take{font-size:clamp(20px,2.6vw,43px);line-height:1.18;letter-spacing:-.022em;max-width:32em}.warm{color:var(--orange)}.teal{color:var(--mint)}.visual{width:100%;display:block;overflow:visible;max-height:64vh}.visual text{font-family:Fira,Arial,sans-serif}.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5vw;align-items:center}.copy{display:grid;gap:clamp(12px,2.5vh,28px)}.control{display:flex;gap:1em;align-items:center;color:var(--muted);font-size:clamp(15px,1.6vw,25px)}.control input{width:min(43vw,430px);accent-color:var(--mint);cursor:pointer}.formula{max-width:100%;overflow-x:auto;overflow-y:hidden;text-align:left;font-size:clamp(18px,2.7vw,45px);padding:.25em .12em}.formula .katex-display{margin:0;text-align:left}.formula .katex-display>.katex{text-align:left}.formula.small{font-size:clamp(15px,2.05vw,32px)}.hold{visibility:hidden}.credit{font-size:clamp(12px,1.1vw,16px);color:var(--muted)}a{color:inherit;text-decoration-color:#8e9089;text-underline-offset:3px}.refs{display:grid;grid-template-columns:1fr 1fr;gap:1.1em 4vw;font-size:clamp(15px,1.42vw,22px);line-height:1.25}.refs p{color:var(--muted)}.refs a{display:block;color:var(--paper);margin-bottom:.2em}.refs a:not(:first-child){display:inline;margin:0}.basis{color:var(--mint);font-size:clamp(15px,1.5vw,24px)}.reserve{display:grid;gap:clamp(9px,2vh,20px)}.formula-pair{display:flex;gap:4vw;align-items:center;flex-wrap:wrap}.derivation{display:grid;gap:clamp(4px,1vh,12px)}.derivation > .formula[aria-hidden="true"]{visibility:hidden}
+#progress{--slider-yellow:#f1cc58;--fill-end:max(2px,var(--pc,0%));position:fixed;inset:auto 0 0;width:100%;height:24px;margin:0;border:0;padding:0;z-index:10;appearance:none;cursor:ew-resize;touch-action:none;background:linear-gradient(to right,var(--slider-yellow) var(--fill-end),#393936 var(--fill-end)) bottom / 100% 3px no-repeat}
+#progress::-webkit-slider-runnable-track{height:100%;background:transparent}#progress::-webkit-slider-thumb{appearance:none;width:1px;height:100%;background:transparent}#progress::-moz-range-track,#progress::-moz-range-progress{height:100%;background:transparent}#progress::-moz-range-thumb{width:1px;height:100%;border:0;background:transparent}#progress:focus-visible{outline:1px solid var(--mint)}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--mint)}
+#fullscreen{position:fixed;top:8px;right:8px;z-index:9;width:36px;height:36px;padding:6px;border:0;border-radius:4px;background:var(--ink);color:var(--muted);cursor:pointer}#fullscreen svg{display:block;margin:auto}#fullscreen:hover,#fullscreen:focus-visible{color:var(--paper)}:fullscreen #fullscreen:not(:hover):not(:focus-visible){opacity:0}#fullscreen-status:not(:empty){position:fixed;top:50px;right:8px;background:var(--ink);color:var(--paper);padding:.5em}#screen:focus{outline:none}
+@keyframes explain-mark{from{opacity:0}to{opacity:1}}.after-mark{animation:explain-mark .4s ease-out .38s both}@media(prefers-reduced-motion:reduce){.after-mark{animation:none}}
+.further{display:flex;align-items:baseline;flex-wrap:wrap;gap:.35em 1.15em;font-size:clamp(14px,1.4vw,20px)}
+
+/* Opening measurement panel */
+.measurement{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4.5vw;align-items:center}
+.measurement .panel{background:#fff;padding:clamp(6px,1vw,14px)}
+.measurement .panel svg{display:block;width:100%;height:auto}
+.measurement .copy{align-content:center}
+.opening-question{font-size:clamp(22px,2.5vw,40px);letter-spacing:-.02em;line-height:1.22;font-weight:600}
+.panel-wide{background:#fff;padding:clamp(6px,1vw,14px);width:min(100%,62vh);justify-self:center}
+.panel-wide svg{display:block;width:100%;height:auto}
+@media(max-width:680px){.measurement{grid-template-columns:1fr;gap:18px}.measurement .panel{width:min(100%,46vh);justify-self:center}}
+
+/* Fate map and legend */
+.fate-legend{display:flex;gap:1.6em;flex-wrap:wrap;color:var(--paper);font-size:clamp(15px,1.6vw,24px)}
+.fate-legend span::before{content:"";display:inline-block;width:1.4em;margin-right:.4em;vertical-align:middle;border-top:4px solid}
+.fate-legend .lg-freeze::before{border-color:var(--mint)}
+.fate-legend .lg-rip::before{border-color:var(--orange)}
+.fate-legend .lg-crunch::before{border-color:var(--gold)}
+.fate-legend .lg-past::before{border-color:var(--paper)}
+
+/* Motion scenes */
+.motion-scene{width:min(100%,1120px);justify-self:center;display:grid;gap:clamp(10px,2vh,20px)}
+.motion-scene .visual{max-height:58vh}
+.motion-scene output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scene-caption{min-height:2.6em;font-size:clamp(16px,1.9vw,29px);color:var(--muted)}
+.scene-caption b{color:var(--paper);font-weight:600}
+
+.countdown-reading{font-variant-numeric:tabular-nums;font-size:clamp(19px,2.3vw,37px);min-height:1.5em}
+.countdown-reading b{color:var(--orange);font-weight:600}
+
+.era-reading{display:flex;gap:1.2em;align-items:baseline;font-variant-numeric:tabular-nums;font-size:clamp(17px,2vw,31px);min-height:1.5em}
+.era-reading b{color:var(--gold);font-weight:600}
+
+[data-group="verdict"] .credit,[data-group="return"] .credit,[data-group="now"] .credit{max-width:46em}
+
+/* Roman first-image beats */
+.roman-photo{width:100%}
+.roman-photo img{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;object-position:left center}
+.roman-split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:4vw;align-items:center}
+.roman-split .copy .roman-photo img{max-height:24vh}
+@media(max-width:680px){.roman-split{grid-template-columns:1fr;gap:16px}}
