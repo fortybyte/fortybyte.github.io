@@ -63,6 +63,8 @@ const MOTIONS={
    display.querySelector('#motion').innerHTML=crunchScene(v);
    const out=display.querySelector('#crunch-reading');if(out)out.innerHTML=crunchReading(v);
   }},
+ ascend:{dur:12000,param:f=>f,endValue:1,draw:drawAscend},
+ descend:{dur:13000,param:f=>f,endValue:1,draw:drawDescend},
 };
 function stopFrame(){cancelAnimationFrame(inFlight);running=false;previousStart=null;}
 function applyStepVisibility(){
@@ -126,7 +128,7 @@ function renderScene(s,step){
  for(const node of display.querySelectorAll('[data-tex]'))katex.render(node.dataset.tex,node,{displayMode:true,output:'htmlAndMathml',throwOnError:true,trust:false});
  derivationLines=Array.from(display.querySelectorAll('.derivation > .formula'));
  showDerivationStep(clamp(step,0,Math.max(0,s.steps-1)));
- prepareFilm();
+ prepareFilm();prepareCoda(reduce.matches);
 }
 function go(i,force=false,showLast=false,requestedStep=null){
  const dest=clamp(Math.round(i),0,scenes.length-1);
