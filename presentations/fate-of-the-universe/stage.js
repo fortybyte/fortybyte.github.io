@@ -52,7 +52,9 @@ const MOTIONS={
   fromSlider:v=>Number(v)},
  rip:{dur:10000,param:f=>f**1.6,endValue:1, // ease-in: early casualties get ≥1 s each, the run to atoms accelerates
   draw(v){
-   display.querySelector('#motion').innerHTML=ripCountdown(v);
+   const target=display.querySelector('#motion');
+   if(!target.querySelector('svg'))target.innerHTML=ripCountdown();
+   updateRipCountdown(v);
    const out=display.querySelector('#rip-reading');
    if(out)out.innerHTML=v>=1?'<b>t = t<sub>rip</sub></b> · the scale factor reaches infinity':'time remaining: <b>'+humanRemaining(17.4-37.4*v)+'</b>';
   }},

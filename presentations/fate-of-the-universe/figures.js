@@ -180,26 +180,41 @@ function glyph(i,x,y,s,dispersed){
  return parts[i];
 }
 const RIPICONS=['countdown-cluster','countdown-milkyway','countdown-solarsystem','countdown-earth','countdown-atom'];
-function ripCountdown(fraction=1){
+// Rendered once per visit; updateRipCountdown mutates it each frame so the <image> elements persist (recreating them strobes).
+function ripCountdown(){
  const W=dimension(),H=narrow()?460:450,L=44,R=W-44,B=H-58;
  const lo=17.4,hiNeg=-20; // log10 seconds remaining, sweeping left to right
  const X=ls=>L+(R-L)*(lo-ls)/(lo-hiNeg);
- const cursor=lo-fraction*(lo-hiNeg);
  let v='<defs><clipPath id="ripclip"><circle cx="0" cy="0" r="40"/></clipPath></defs>'+line(L,B,R,B);
  for(const ls of [15,10,5,0,-5,-10,-15])v+=line(X(ls),B,X(ls),B+7,C.grid,1.5)+label(X(ls),B+30,'10'+sup(ls)+'s',18,'#7a7a72','middle');
  v+=label(L,B+54,'time remaining before the rip →',20,C.soft);
  RIPEVENTS.forEach(([ls,name,when],i)=>{
-  const gone=ls>=cursor,x=X(ls),gy=B-112-(i%2)*96;
-  v+=line(x,B,x,gy+44,gone?C.fire:C.grid,2);
-  v+=`<g transform="translate(${x} ${gy})" clip-path="url(#ripclip)"><image href="media/${RIPICONS[i]}.jpg" x="-40" y="-40" width="80" height="80" preserveAspectRatio="xMidYMid slice" opacity="${gone?0.16:1}"/></g>`;
-  v+=`<circle cx="${x}" cy="${gy}" r="40.75" fill="none" stroke="${gone?C.fire:'#3a3a36'}" stroke-width="1.5"/>`;
-  if(gone)v+=glyph(i,x,gy,1,true);
-  v+=label(x,gy-68,name,20,gone?C.fire:C.soft,'middle');
-  v+=label(x,gy-48,when,18,'#7a7a72','middle');
+  const x=X(ls),gy=B-112-(i%2)*96;
+  v+=`<g class="rip-event" data-ls="${ls}">`
+   +`<line class="rip-line" x1="${x}" y1="${B}" x2="${x}" y2="${gy+44}" stroke="${C.grid}" stroke-width="2"/>`
+   +`<g transform="translate(${x} ${gy})" clip-path="url(#ripclip)"><image class="rip-icon" href="media/${RIPICONS[i]}.jpg" x="-40" y="-40" width="80" height="80" preserveAspectRatio="xMidYMid slice"/></g>`
+   +`<circle class="rip-ring" cx="${x}" cy="${gy}" r="40.75" fill="none" stroke="#3a3a36" stroke-width="1.5"/>`
+   +`<g class="rip-debris" style="display:none">${glyph(i,x,gy,1,true)}</g>`
+   +`<text class="rip-name" x="${x}" y="${gy-68}" fill="${C.soft}" font-size="20" text-anchor="middle">${name}</text>`
+   +label(x,gy-48,when,18,'#7a7a72','middle')
+   +'</g>';
  });
- 
- v+=path(`M${X(cursor)} ${B+2} l-9 16 h18 z`,C.fire,2,`fill="${C.fire}"`);
+ v+=`<path id="rip-cursor" data-l="${L}" data-r="${R}" d="M${L} ${B+2} l-9 16 h18 z" fill="${C.fire}" stroke="${C.fire}" stroke-width="2" stroke-linejoin="round"/>`;
  return fig(W,H,'A countdown axis of time remaining before the Big Rip on shrinking logarithmic steps: clusters, the Milky Way, the Solar System, the Earth and atoms unbind in turn as the cursor sweeps right.',v);
+}
+function updateRipCountdown(fraction){
+ const cur=document.getElementById('rip-cursor');if(!cur)return;
+ const L=+cur.dataset.l,R=+cur.dataset.r,lo=17.4,hiNeg=-20;
+ const cursor=lo-fraction*(lo-hiNeg);
+ cur.setAttribute('transform',`translate(${(R-L)*fraction} 0)`);
+ for(const g of document.querySelectorAll('.rip-event')){
+  const gone=+g.dataset.ls>=cursor;
+  g.querySelector('.rip-line').setAttribute('stroke',gone?C.fire:C.grid);
+  g.querySelector('.rip-icon').setAttribute('opacity',gone?0.16:1);
+  g.querySelector('.rip-ring').setAttribute('stroke',gone?C.fire:'#3a3a36');
+  g.querySelector('.rip-debris').style.display=gone?'':'none';
+  g.querySelector('.rip-name').setAttribute('fill',gone?C.fire:C.soft);
+ }
 }
 
 /* ---- The classic crunch: closed matter universe (cycloid) ---- */
