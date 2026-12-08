@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image compression: from PCA to JPEG</title>
+<link rel="stylesheet" href="katex/projection.css">
+<link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="talk.css">
+<script src="projection.js"></script>
+<script src="katex/katex.min.js"></script>
+</head>
+<body>
+<div id="viewport">
+  <main id="stage" aria-roledescription="presentation" aria-live="off">
+    <canvas id="cv" width="1600" height="900" aria-hidden="true"></canvas>
+    <div id="layer"></div>
+    <div id="controls" aria-label="Figure controls"></div>
+  </main>
+</div>
+<p id="srdesc" class="sr" aria-live="polite"></p>
+
+<dialog id="notesDlg" aria-labelledby="notesTitle">
+  <header><h2 id="notesTitle">Presenter notes</h2><button id="closeNotes">Close</button></header>
+  <div id="notesBody"></div>
+</dialog>
+
+<dialog id="tocDlg" aria-labelledby="tocTitle">
+  <header><h2 id="tocTitle">Contents</h2><button id="closeToc">Close</button></header>
+  <div id="tocBody"></div>
+</dialog>
+
+<script src="data/analysis.js"></script>
+<script src="data/astronaut.js"></script>
+<script src="data/figures.js"></script>
+<script src="engine.js"></script>
+<script src="lib.js"></script>
+<script src="slides-1.js"></script>
+<script src="slides-2.js"></script>
+<script src="slides-3.js"></script>
+<script src="slides-4.js"></script>
+<script src="slides-5.js"></script>
+<script src="slides-refs.js"></script>
+<script>
+  IMG.load(() => {
+    TALK.start();
+    if (document.fonts) document.fonts.ready.then(() => TALK.redraw());
+  });
+</script>
+</body>
+</html>
