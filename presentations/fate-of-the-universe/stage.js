@@ -190,6 +190,13 @@ document.addEventListener('keydown',e=>{
  if(keys(e.key))e.preventDefault();
 });
 window.addEventListener('message',e=>{if(!notes||e.source!==notes)return;if(e.data?.type==='lecture-notes-ready')noteUpdate();if(e.data?.type==='lecture-key')keys(e.data.key);});
+display.addEventListener('click',e=>{
+ const b=e.target.closest('[data-film]');if(!b)return;
+ const [s,en]=b.dataset.film.split(',');
+ const f=display.querySelector('#film');
+ if(f)f.src='https://www.youtube-nocookie.com/embed/L9YcZixOVXc?start='+s+'&end='+en+'&autoplay=1&rel=0';
+ for(const x of display.querySelectorAll('[data-film]'))x.classList.toggle('active',x===b);
+});
 let pointer=null;
 screenArea.addEventListener('pointerdown',e=>{if(!e.target.closest('input,a,label,button,iframe'))pointer=[e.clientX,e.clientY];});
 screenArea.addEventListener('pointercancel',()=>pointer=null);
