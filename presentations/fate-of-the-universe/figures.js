@@ -121,7 +121,7 @@ const EVENTS=[ // [eta, row 1..4 above the band, text]
  [14,2,'last stars form, then gutter out'],
  [19.5,3,'galaxies evaporate their stars'],
  [30,4,'central black holes swallow what remains'],
- [37,1,'protons decay — if τₚ ≈ 10³⁷ yr'],
+ [37,1,'protons decay'],
  [65,2,'last stellar black holes evaporate'],
  [98,3,'last galactic black holes evaporate'],
 ];
@@ -140,7 +140,8 @@ function eraRuler(eta=106,extended=false){
  const rowY=r=>bt-28-(r-1)*52;
  for(const[e,row,text]of EVENTS){
   if(e>hi)continue;
-  const o=extended?1:Math.max(0,Math.min(1,(eta-e)/1.5)); // labels surface as the cursor passes
+  const surfaced=Math.max(0,Math.min(1,(eta-e)/1.5)); // labels surface as the cursor passes
+  const o=extended?1:surfaced*(1-0.78*Math.max(0,Math.min(1,(eta-e-3)/6))); // then recede once the cursor moves on
   if(o===0)continue;
   const y=rowY(row),end=e>hi-16;
   v+=`<g opacity="${o.toFixed(2)}">`+line(X(e),bt,X(e),y,C.gold,2)+label(X(e)+(end?-6:6),y-8,text,20,C.white,end?'end':'start')+'</g>';
