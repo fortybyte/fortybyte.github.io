@@ -1,0 +1,104 @@
+@font-face { font-family:"Fira Sans"; src:url(fonts/FiraSans-Regular.ttf) format("truetype"); font-weight:400 }
+@font-face { font-family:"Fira Sans"; src:url(fonts/FiraSans-SemiBold.ttf) format("truetype"); font-weight:600 }
+* { box-sizing:border-box }
+:root {
+  color-scheme:dark;
+  --ground:#111111; --ink:#f2f3f3; --quiet:#b8c1c6; --dim:#7d888f; --rule:#5d676e; --faint:#262a2d;
+  --accent:#ffc581; --teal:#79ddd2; --blue:#a7b9ff; --pink:#ef9fca; --green:#9fd89a; --red:#ff8f87;
+  --sans:"Fira Sans","Helvetica Neue",Arial,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --k:1;
+}
+html,body { margin:0; height:100%; background:var(--ground); color:var(--ink); font-family:var(--sans); overflow:hidden }
+#viewport { position:fixed; inset:0; background:var(--ground) }
+#stage { position:absolute; left:50%; top:50%; width:1600px; height:900px; transform:translate(-50%,-50%) scale(var(--k)); transform-origin:50% 50%; background:var(--ground); overflow:hidden; font-size:30px; line-height:1.3; letter-spacing:-.005em }
+#cv { position:absolute; inset:0; width:1600px; height:900px }
+#layer { position:absolute; inset:0 }
+#layer svg.full { position:absolute; inset:0; width:1600px; height:900px; overflow:visible }
+svg text { fill:var(--quiet); font-family:var(--sans); font-variant-numeric:tabular-nums }
+svg .ink { fill:var(--ink) } svg .acc { fill:var(--accent) } svg .teal { fill:var(--teal) } svg .blue { fill:var(--blue) } svg .pink { fill:var(--pink) } svg .dim { fill:var(--dim) } svg .red { fill:var(--red) } svg .green { fill:var(--green) }
+svg .mono { font-family:var(--mono) }
+.abs { position:absolute }
+.ink { color:var(--ink) } .q { color:var(--quiet) } .dimc { color:var(--dim) } .acc { color:var(--accent) } .teal { color:var(--teal) } .blue { color:var(--blue) } .pink { color:var(--pink) } .red { color:var(--red) } .green { color:var(--green) }
+.mono { font-family:var(--mono); font-size:.92em }
+.small { font-size:24px } .tiny { font-size:21px } .big { font-size:40px } .huge { font-size:60px; font-weight:600; letter-spacing:-.02em }
+.semi { font-weight:600 }
+.take { font-size:32px; color:var(--ink); max-width:1300px }
+.take b { color:var(--accent); font-weight:600 }
+
+/* Reveal: visible when data-b <= beat < data-e. */
+[data-b],[data-e] { transition:opacity .45s ease, transform .6s cubic-bezier(.2,.9,.3,1.12) }
+.off { opacity:0 !important; transform:translateY(16px); pointer-events:none }
+.off.fade { transform:none }
+svg .off { transform:none }
+@media (prefers-reduced-motion: reduce) { [data-b],[data-e] { transition:none } }
+
+/* Projected tables */
+table.t { border-collapse:collapse; font-variant-numeric:tabular-nums }
+table.t th { font-weight:400; color:var(--dim); font-size:24px; text-align:left; padding:0 28px 10px 0; border-bottom:1px solid var(--rule) }
+table.t td { padding:12px 28px 12px 0; border-bottom:1px solid var(--faint); vertical-align:top; color:var(--ink) }
+table.t td.q { color:var(--quiet) }
+table.t tr.hl td { color:var(--accent) }
+table.t td.hl { color:var(--accent) }
+table.t td.num, table.t th.num { text-align:right }
+
+/* Equations */
+.eq { font-size:38px; color:var(--ink) }
+.eq .katex-display { margin:0 }
+.eq.sm { font-size:31px }
+.eq.lg { font-size:46px }
+.katex { color:inherit }
+
+/* Code */
+pre.code { margin:0; font-family:var(--mono); font-size:27px; line-height:1.55; color:var(--ink) }
+pre.code .c { color:var(--dim) } pre.code .k { color:var(--teal) } pre.code .bad { color:var(--red) }
+
+/* Prompt for an exercise or prediction */
+.ask { font-size:31px; color:var(--ink); max-width:640px }
+.ask .lbl { display:block; font-size:21px; color:var(--accent); letter-spacing:.06em; text-transform:uppercase; margin-bottom:8px }
+
+/* In-figure controls */
+#controls { position:absolute; left:0; top:0; width:0; height:0 }
+.ctl { position:absolute; display:flex; align-items:center; gap:18px; font-size:24px; color:var(--quiet) }
+.ctl input[type=range] { width:320px; accent-color:var(--teal) }
+.ctl output { font-variant-numeric:tabular-nums; color:var(--ink); min-width:90px }
+.ctl button { white-space:nowrap }
+.ctl button, .btn { font:inherit; font-size:22px; color:var(--quiet); background:transparent; border:1px solid var(--rule); border-radius:6px; padding:6px 14px; cursor:pointer }
+.ctl button[aria-pressed=true], .btn[aria-pressed=true] { color:var(--ground); background:var(--teal); border-color:var(--teal) }
+button:focus-visible, input:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+
+/* Bottom-edge scrubber */
+#scrub { position:absolute; left:0; right:0; bottom:0; width:1600px; height:18px; margin:0; appearance:none; -webkit-appearance:none; background:transparent; cursor:pointer; z-index:5 }
+#scrub::-webkit-slider-runnable-track { height:5px; margin-top:13px; background:linear-gradient(90deg,var(--accent) var(--p,0%),#2b2f32 var(--p,0%)) }
+#scrub::-moz-range-track { height:5px; background:#2b2f32 }
+#scrub::-moz-range-progress { height:5px; background:var(--accent) }
+#scrub::-webkit-slider-thumb { -webkit-appearance:none; width:5px; height:5px; background:var(--accent); border:0 }
+#scrub::-moz-range-thumb { width:5px; height:5px; background:var(--accent); border:0; border-radius:0 }
+#scrub:hover::-webkit-slider-runnable-track, #scrub:focus-visible::-webkit-slider-runnable-track { height:9px; margin-top:9px }
+
+#nav { position:absolute; right:14px; bottom:22px; display:flex; gap:4px; opacity:0; transition:opacity .3s; z-index:4 }
+#stage:hover #nav, #nav:focus-within { opacity:.6 }
+#nav button { width:46px; height:46px; font-size:24px; color:var(--quiet); background:transparent; border:0; border-radius:6px; cursor:pointer }
+#nav button:hover { background:var(--faint) }
+#nav button:disabled { opacity:.25; cursor:default }
+
+a { color:inherit; text-decoration-color:var(--rule); text-underline-offset:.18em }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0) }
+
+dialog { color:var(--ink); background:#161819; border:1px solid var(--rule); border-radius:8px; padding:22px 26px; width:min(860px,calc(100vw - 30px)); max-height:88vh; font:18px/1.55 var(--sans) }
+dialog::backdrop { background:#000a }
+dialog header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px }
+dialog h2 { margin:0; font-size:22px; font-weight:600 }
+dialog button { font:inherit; color:var(--quiet); background:transparent; border:1px solid var(--rule); border-radius:6px; padding:4px 12px; cursor:pointer }
+#tocBody h3 { font-size:15px; color:var(--dim); font-weight:400; text-transform:uppercase; letter-spacing:.06em; margin:18px 0 6px }
+#tocBody ol { margin:0; padding-left:2.2em }
+#tocBody li button { border:0; padding:3px 6px; text-align:left; color:var(--ink) }
+#tocBody li button:hover { background:var(--faint) }
+#tocBody li.cur button { color:var(--accent) }
+.noanim, .noanim * { transition:none !important }
+.tex-error { color:var(--red) }
+.cell { position:absolute; height:52px; line-height:52px; font-variant-numeric:tabular-nums; transition:opacity .4s }
+.chip { display:inline-block; padding:0 .35em; border-radius:4px }
+ol.refs { margin:0; padding-left:38px; font-size:21px; line-height:1.36; color:var(--quiet) }
+ol.refs li { margin-bottom:5px }
+ol.refs a { color:var(--ink); text-decoration:none; border-bottom:1px solid var(--rule) }
+ol.refs a:hover { color:var(--accent) }

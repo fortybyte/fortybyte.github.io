@@ -1,0 +1,226 @@
+'use strict';
+// Module 3 · PointNet: symmetry, features and gradients
+(() => {
+const { h, svg: S, fmt } = TALK;
+const C = CHAIR;
+
+// ---------- 13 · One shared MLP, applied to every row ----------
+const pick13 = [5, 40, 220, 610, 990, 1500, 2100, 2600, 3050]; // chair rows shown in the matrix
+const RX = 640, RY0 = 170, RH13 = 56;
+const wC = c => 60 + 640 * Math.log2(c) / 10; // drawn width for c channels
+TALK.slide(13, {
+  canvas: true,
+  base: { lc: Math.log2(3), col: 0, head: 0 },
+  beats: [
+    { cue: 'Nine of the 1024 rows, each a chair point: x, y, z.' },
+    { cue: 'The same 3→64→64 map runs on every row. Its weights do not depend on N.', lc: 6, dur: 1200 },
+    { cue: 'Widen to 1024 channels. Every row still belongs to one input point.', lc: 10, dur: 1200 },
+    { cue: 'Which axis disappears? Channelwise max over the points.', col: 1, dur: 1300 },
+    { cue: 'The classifier reads one 1024-vector and emits 40 logits.', head: 1 },
+  ],
+  html: () => S.open() + `<g id="m13"></g>` + S.close +
+    h.at(RX, 100, '<span class="small q" id="lab13"></span>') +
+    h.at(RX, 760, '3 × 64 weights + 64 biases, for any number of points', { cls: 'small q', b: 1, e: 2 }) +
+    h.at(RX, 760, 'B × 1024 × 1024 → B × 1024: the point axis is gone.', { cls: 'take', b: 3, e: 4 }) +
+    h.at(RX, 740, h.table([['global', 'classifier', 'output'], ['1024', '512 → 256 → 40', '40 logits']], { style: 'font-size:27px' }), { b: 4 }),
+  draw(c) {
+    const p = c.p, v = C.view({ ox: 290, oy: 470, scale: 480 }), sel = new Set(pick13);
+    C.drawPoints(c.g, v, q => sel.has(q.i) ? { c: '#ffc581', r: 6 } : { c: '#3d5552', r: 1.8 });
+    const ch = Math.round(2 ** p.lc), w = wC(2 ** p.lc), col = p.col;
+    let s = '';
+    pick13.forEach((pi, r) => {
+      const y = RY0 + r * RH13 * (1 - col) + col * (RY0 + 4 * RH13 - RY0);
+      const [x2, y2] = C.proj(C.pts[pi].p, v);
+      if (col < .05) s += S.line(x2 + 6, y2, RX - 10, y + 22, 'var(--accent)', 1, { attr: ` opacity="${.45 * (1 - col * 20)}"` });
+      s += S.rect(RX, y, w, RH13 - 10, col > .5 && r ? 'none' : 'var(--teal)', { op: col > .02 ? (r ? .9 * (1 - col) : .9) : .85, rx: 3 });
+      if (ch === 3 && col < .5) s += S.text(RX + 14, y + 33, C.pts[pi].p.map(t => t.toFixed(2)).join('  '), { size: 22, fill: '#111', cls: 'mono' });
+    });
+    if (col > .5) { s += S.rect(RX, RY0 + 4 * RH13, w, RH13 - 10, 'var(--accent)', { rx: 3 }); s += S.text(RX + w + 18, RY0 + 4 * RH13 + 34, 'max over N', { size: 25, cls: 'acc' }); }
+    if (p.head > .01) {
+      [512, 256, 40].forEach((k, i) => { s += S.rect(RX + 90 + i * 220, 470 + 30, wC(k) * .25, 40, 'var(--blue)', { op: p.head, rx: 3 }); });
+    }
+    c.q('#m13').innerHTML = s;
+    c.q('#lab13').textContent = col > .5 ? 'one vector per cloud · 1024 channels' : `N rows × ${ch} channels`;
+  },
+});
+
+// ---------- 14 · T-Nets learn alignment, not exact invariance ----------
+const T0 = [800 + 200, 470];
+TALK.slide(14, {
+  base: { a: [1, 0, 0, 1] },
+  beats: [
+    { cue: 'A T-Net predicts a matrix from the set itself; the network multiplies by it.' },
+    { cue: 'The regularizer pushes AAᵀ toward I. At A = I the penalty is zero.' },
+    { cue: 'Stretch one axis: A = diag(2, 1). AAᵀ − I = diag(3, 0); penalty 9.', a: [2, 0, 0, 1], dur: 1200 },
+    { cue: 'A reflection is perfectly orthogonal: penalty 0. And the penalty is soft.', a: [1, 0, 0, -1], dur: 1400 },
+  ],
+  html: () => S.open() + `<g id="t14"></g>` + S.close +
+    h.at(90, 150, h.tex(String.raw`X'=X\,T_{3}\qquad H'=H\,A_{64}`, { cls: 'sm' })) +
+    h.at(90, 240, '<span class="small q">row-vector convention, as in PointNet</span>') +
+    h.at(90, 340, h.tex(String.raw`L_{\text{reg}}=\lVert I-AA^{\top}\rVert_F^{2}`, { cls: 'sm' }), { b: 1 }) +
+    h.at(90, 460, '<span class="q small">penalty</span><div class="huge" id="pen14"></div>', { b: 1 }) +
+    h.at(90, 680, 'Orthogonal still permits reflection,<br>and a soft penalty enforces neither.', { cls: 'take', w: 560, b: 3 }),
+  draw(c) {
+    const [a, b, cc, d] = c.p.a, k = 150;
+    const M = v => [a * v[0] + b * v[1], cc * v[0] + d * v[1]];
+    const sc = v => [T0[0] + v[0] * k, T0[1] - v[1] * k];
+    let s = S.line(T0[0] - 400, T0[1], T0[0] + 400, T0[1], 'var(--faint)', 1.5) + S.line(T0[0], T0[1] - 330, T0[0], T0[1] + 330, 'var(--faint)', 1.5);
+    const circ = [], ref = [];
+    for (let t = 0; t <= 64; t++) { const u = [Math.cos(t / 64 * 6.2832), Math.sin(t / 64 * 6.2832)]; ref.push(sc(u)); circ.push(sc(M(u))); }
+    s += S.path('M' + ref.map(q => q.join(' ')).join('L'), 'var(--rule)', 2, { dash: '6 7' });
+    s += S.path('M' + circ.map(q => q.join(' ')).join('L'), 'var(--teal)', 3.5);
+    // an orientation marker: an "F" drawn in feature space
+    const F = [[[-.3, -.5], [-.3, .5], [.35, .5]], [[-.3, .05], [.2, .05]]];
+    for (const stroke of F) s += S.path('M' + stroke.map(q => sc(M(q)).join(' ')).join('L'), 'var(--accent)', 6);
+    s += S.text(T0[0] + 290, T0[1] + 300, 'feature channels 1, 2', { size: 22, anchor: 'end', cls: 'dim' });
+    c.q('#t14').innerHTML = s;
+    const P = [a * a + b * b - 1, a * cc + b * d, a * cc + b * d, cc * cc + d * d - 1];
+    const el = c.q('#pen14'); if (el) el.textContent = P.reduce((x, y) => x + y * y, 0).toFixed(1);
+  },
+});
+
+// ---------- 15 · Exercise: max pooling and critical points ----------
+const H15 = { A: [1, 4, 0], B: [3, 2, 5], C: [2, 1, 1], D: [9, 0, 0] };
+const names15 = ['A', 'B', 'C', 'D'];
+const MX15 = 180, MY15 = 230, RW = 74, CW15 = 150;
+TALK.slide(15, {
+  fix: [['two in the PointNet lab and one to reveal. The lab has a separate five-point, four-channel example: delete and restore a winner, then create a tie.', 'two letting learners click rows on and off and one to reveal. Clicking a row toggles it; try deleting a winner and restoring it.']],
+  base: { ord: [0, 1, 2, 3], pres: [1, 1, 1, 0], showMax: 0, crit: 0 },
+  beats: [
+    { cue: 'Columns are learned channels, not xyz. Compute the max after reordering, deleting C, deleting B, adding D.' },
+    { cue: 'Reorder to C, A, B. The max does not move.', ord: [1, 2, 0, 3], showMax: 1, dur: 1200 },
+    { cue: 'Delete C: unchanged. C wins nothing.', pres: [1, 1, 0, 0] },
+    { cue: 'Restore C, delete B: (2, 4, 1). B was a winner.', pres: [1, 0, 1, 0] },
+    { cue: 'Restore B, add an outlier D = (9, 0, 0).', pres: [1, 1, 1, 1] },
+    { cue: 'Remove D. One winner per channel: {A, B} is a minimal critical set. Now let learners click rows.', pres: [1, 1, 1, 0], crit: 1 },
+  ],
+  html: () => {
+    let s = S.open() + ['h₁', 'h₂', 'h₃'].map((t, j) => S.text(MX15 + 140 + j * CW15, MY15 - 30, t, { size: 30, anchor: 'middle' })).join('');
+    s += S.line(MX15 - 40, MY15 - 10, MX15 + 140 + 2.6 * CW15, MY15 - 10, 'var(--rule)', 2);
+    s += `<g id="rows15"></g>` + S.close;
+    return s + names15.map((n, i) => `<button class="abs btn" data-i id="tog15${i}" style="width:520px;height:64px;opacity:0" aria-label="Toggle row ${n}"></button>`).join('') +
+      h.ask('Exercise · 8 min', 'Max after ordering C, A, B; delete C; delete B; then add D = (9, 0, 0). Find a minimal critical set.', { x: 1000, y: 150, w: 540 }) +
+      h.at(1000, 440, h.tex(String.raw`g_c=\max_{i} h_{ic}\qquad g(PX)=g(X)`, { cls: 'sm' }), { b: 1 }) +
+      h.at(1000, 560, 'Order never matters.<br><b>Deletion and outliers can.</b>', { cls: 'take', w: 560, b: 3 });
+  },
+  enter(c) {
+    names15.forEach((n, i) => { c.q('#tog15' + i).onclick = e => { e.stopPropagation(); TALK.cur.pres = TALK.cur.pres.map((v, k) => k === i ? (v > .5 ? 0 : 1) : v); TALK.redraw(); }; });
+  },
+  draw(c) {
+    const p = c.p; let s = '';
+    const live = names15.filter((n, i) => p.pres[i] > .5);
+    const mx = [0, 1, 2].map(j => Math.max(...live.map(n => H15[n][j])));
+    const base = [0, 1, 2].map(j => Math.max(H15.A[j], H15.B[j], H15.C[j]));
+    names15.forEach((n, i) => {
+      const y = MY15 + 40 + p.ord[i] * RW, op = n === 'D' ? p.pres[i] : .12 + .88 * p.pres[i];
+      s += S.text(MX15, y, n, { size: 34, cls: n === 'D' ? 'red' : 'ink', attr: ` opacity="${op}"` });
+      H15[n].forEach((v, j) => {
+        const win = p.showMax > .5 && p.pres[i] > .5 && v === mx[j];
+        s += S.text(MX15 + 140 + j * CW15, y, v, { size: 36, anchor: 'middle', cls: win ? 'acc' : 'ink', weight: win ? 600 : 400, attr: ` opacity="${op}"` });
+      });
+      if (p.crit > .5 && (n === 'A' || n === 'B')) s += S.rect(MX15 - 30, y - 42, 530, 60, 'none', { stroke: 'var(--accent)', sw: 2.5, rx: 8 });
+      const bt = c.q('#tog15' + i); if (bt) { bt.style.left = (MX15 - 40) + 'px'; bt.style.top = (y - 46) + 'px'; }
+    });
+    const ym = MY15 + 40 + 4 * RW + 30;
+    s += S.line(MX15 - 40, ym - 52, MX15 + 140 + 2.6 * CW15, ym - 52, 'var(--rule)', 2);
+    s += S.text(MX15, ym, 'max', { size: 30 });
+    mx.forEach((v, j) => s += S.text(MX15 + 140 + j * CW15, ym, p.showMax > .5 ? (live.length ? v : '—') : '?', { size: 42, anchor: 'middle', weight: 600, cls: p.showMax > .5 && v !== base[j] ? 'red' : 'acc' }));
+    c.q('#rows15').innerHTML = s;
+  },
+});
+
+// ---------- 16 · Classification and segmentation need different heads ----------
+const blk = (x, y, w, hh, col, lab, sub, o = {}) => S.g(S.rect(x, y, w, hh, col, { rx: 4, op: .85 }) + S.text(x + w / 2, y + hh + 34, lab, { size: 24, anchor: 'middle', cls: 'ink' }) + (sub ? S.text(x + w / 2, y + hh + 64, sub, { size: 21, anchor: 'middle' }) : ''), o);
+TALK.slide(16, {
+  beats: [
+    { cue: 'Classification: one global vector, one label per set.' },
+    { cue: 'Segmentation keeps a row per point: concatenate local 64 with the broadcast global 1024.' },
+    { cue: 'The released part model is larger: 2880 + 2048 + 16 = 4944. Do not substitute the schematic.' },
+    { cue: 'Permute the input rows and the output labels permute the same way: equivariance.' },
+  ],
+  html: () => S.open() +
+    blk(100, 150, 300, 40, 'var(--accent)', 'global 1024', '') + S.arrow(420, 170, 500, 170, 'var(--quiet)') + blk(520, 150, 220, 40, 'var(--blue)', '512 → 256', '') + S.arrow(760, 170, 840, 170, 'var(--quiet)') + blk(860, 150, 60, 40, 'var(--ink)', 'K', 'one label per set') +
+    S.g(blk(100, 400, 90, 300, 'var(--teal)', 'local', 'N × 64') + S.text(215, 560, '+', { size: 44, anchor: 'middle', cls: 'ink' }) +
+      blk(240, 400, 300, 300, 'var(--accent)', 'global, repeated', 'N × 1024') + S.text(570, 560, '=', { size: 44, anchor: 'middle', cls: 'ink' }) +
+      blk(600, 400, 390, 300, 'var(--quiet)', 'N × 1088', '') + S.arrow(1010, 550, 1090, 550, 'var(--quiet)') +
+      blk(1110, 400, 160, 300, 'var(--blue)', 'shared MLP', '512→256→128→128') + S.arrow(1290, 550, 1370, 550, 'var(--quiet)') +
+      blk(1390, 400, 60, 300, 'var(--ink)', 'N × M', 'label per point'), { b: 1 }) +
+    S.close +
+    h.at(1000, 120, h.table([['Released part model', 'width'], ['local 64,128,128,512,2048', '2880'], ['global descriptor', '2048'], ['object category one-hot', '16'], ['concatenated → 256,256,128 → 50', '4944']], { num: [1], hlRows: [3], style: 'font-size:24px' }), { b: 2, e: 3 }) +
+    h.at(1000, 160, h.tex(String.raw`f(PX)=P\,f(X)`), { b: 3 }) +
+    h.at(1000, 250, 'Each row keeps its own local features,<br>so a shared global vector does not<br>give every point the same label.', { cls: 'small q', b: 3 }),
+});
+
+// ---------- 17 · Max routes gradients; shared weights accumulate ----------
+const G17 = { A: [0, 2, 0], B: [1, 0, 3], C: [0, 0, 0] };
+const lr17 = t => Math.max(1e-5, 1e-3 * Math.pow(.7, Math.floor(32 * t / 200000)));
+TALK.slide(17, {
+  base: {},
+  beats: [
+    { cue: 'Same matrix. Upstream gradient on the pooled vector: (1, 2, 3).' },
+    { cue: 'The direct route reaches only the winner of each channel. C gets zeros.' },
+    { cue: 'Shared weights still collect a contribution from every winning row.' },
+    { cue: 'Ties: torch.amax splits equally; max(dim) picks one index.' },
+    { cue: 'Historical PointNet schedule: decay by 0.7 every 200,000 examples, floor 1e−5.' },
+  ],
+  html: () => {
+    let s = S.open();
+    const x0 = 150, y0 = 230, cw = 140, rw = 70;
+    ['h₁', 'h₂', 'h₃'].forEach((t, j) => { s += S.text(x0 + 130 + j * cw, y0 - 58, t, { size: 28, anchor: 'middle' }); s += S.text(x0 + 130 + j * cw - 18, y0 - 26, 'H', { size: 18, anchor: 'middle', cls: 'dim', b: 1 }) + S.text(x0 + 130 + j * cw + 30, y0 - 26, '∂', { size: 18, anchor: 'middle', cls: 'red', b: 1 }); });
+    ['A', 'B', 'C'].forEach((n, i) => {
+      s += S.text(x0, y0 + i * rw, n, { size: 32, cls: 'ink' });
+      H15[n].forEach((v, j) => {
+        const win = v === [3, 4, 5][j];
+        s += S.text(x0 + 130 + j * cw - 18, y0 + i * rw, v, { size: 32, anchor: 'middle', cls: win ? 'acc' : 'dim', weight: win ? 600 : 400 });
+        s += S.text(x0 + 130 + j * cw + 30, y0 + i * rw, G17[n][j], { size: 28, anchor: 'middle', cls: G17[n][j] ? 'red' : 'dim', b: 1 });
+      });
+    });
+    s += S.line(x0 - 20, y0 + 2.45 * rw, x0 + 130 + 2.5 * cw, y0 + 2.45 * rw, 'var(--rule)');
+    s += S.text(x0, y0 + 3.3 * rw, 'max', { size: 28 });
+    [3, 4, 5].forEach((v, j) => s += S.text(x0 + 130 + j * cw - 18, y0 + 3.3 * rw, v, { size: 32, anchor: 'middle', cls: 'acc', weight: 600 }));
+    s += S.text(x0, y0 + 4.4 * rw, '∂L/∂g', { size: 28, cls: 'red' });
+    [1, 2, 3].forEach((v, j) => s += S.text(x0 + 130 + j * cw + 30, y0 + 4.4 * rw, v, { size: 32, anchor: 'middle', cls: 'red', weight: 600 }));
+    // learning-rate plot
+    const L = 900, R = 1520, T = 470, B = 780, tmax = 250 * 9843 / 32;
+    const xx = t => L + t / tmax * (R - L), yy = v => B - (Math.log10(v) + 5) / 2 * (B - T);
+    let d = '', prev = null;
+    for (let t = 0; t <= tmax; t += tmax / 600) { const pnt = [xx(t), yy(lr17(t))]; d += (prev ? `L${pnt[0]} ${prev[1]}L` : 'M') + pnt.join(' '); prev = pnt; }
+    s += S.g(S.path(`M${L} ${T}V${B}H${R}`, 'var(--quiet)', 2) + S.path(d, 'var(--teal)', 3) +
+      [1e-3, 1e-4, 1e-5].map(v => S.text(L - 12, yy(v) + 8, v === 1e-3 ? '10⁻³' : v === 1e-4 ? '10⁻⁴' : '10⁻⁵', { size: 22, anchor: 'end' })).join('') +
+      S.text(R, B + 40, '250 epochs of 9,843 shapes', { size: 22, anchor: 'end' }) + S.text(L, T - 20, 'learning rate (log)', { size: 22 }), { b: 4 });
+    return s + S.close +
+      h.at(900, 160, h.tex(String.raw`\frac{\partial L}{\partial H_{ic}}=\frac{\partial L}{\partial g_c}\,\mathbf 1\!\left[i=\arg\max_j H_{jc}\right]`, { cls: 'sm' }), { b: 1, e: 2 }) +
+      h.at(900, 160, h.tex(String.raw`\frac{\partial L}{\partial W}=\sum_i \frac{\partial L}{\partial h_i}\,\frac{\partial h_i}{\partial W}`, { cls: 'sm' }), { b: 2, e: 3 }) +
+      h.at(900, 140, h.table([['tie [2, 2, 1]', 'gradient'], ['torch.amax', '[0.5, 0.5, 0]'], ['max(dim)', '[1, 0, 0]']], { style: 'font-size:28px' }), { b: 3, e: 4 }) +
+      h.at(900, 160, h.tex(String.raw`\mathrm{lr}(t)=\max\!\big(10^{-5},\,10^{-3}\cdot0.7^{\lfloor 32t/200000\rfloor}\big)`, { cls: 'sm' }), { b: 4 }) +
+      h.at(900, 280, '<span class="small q">t counts optimizer updates, batch 32; Adam</span>', { b: 4 });
+  },
+});
+
+// ---------- 18 · Reported comparison: alignment needs regularization ----------
+const r18 = [['No transform', 87.1], ['Input transform', 87.9], ['Feature transform, no regularizer', 86.9], ['Feature transform + regularizer', 87.4], ['Both transforms, regularized', 89.2]];
+const bx = v => 760 + (v - 86) / 4 * 700;
+TALK.slide(18, {
+  beats: [
+    { cue: 'Reported ModelNet40 overall accuracy, PointNet Table 5. Not a run of ours.' },
+    { cue: 'Which pair isolates the regularizer? The two feature-transform rows: +0.5 points.' },
+    { cue: 'None to both: +2.1 points, but two components changed at once.' },
+    { cue: 'No run-level uncertainty is reported. Do not claim significance.' },
+  ],
+  html: () => {
+    let s = S.open();
+    for (const v of [86, 87, 88, 89, 90]) s += S.line(bx(v), 170, bx(v), 680, 'var(--faint)', 1) + S.text(bx(v), 720, v, { size: 24, anchor: 'middle' });
+    s += S.text(bx(88), 770, 'test overall accuracy (%) · axis starts at 86', { size: 23, anchor: 'middle' });
+    r18.forEach(([lab, v], i) => {
+      const y = 210 + i * 100, hl = i === 2 || i === 3;
+      s += S.text(720, y + 10, lab, { size: 27, anchor: 'end', cls: 'ink' });
+      s += S.circle(bx(v), y, 13, i === 4 ? 'var(--accent)' : 'var(--teal)');
+      s += S.text(bx(v) + 26, y + 10, v.toFixed(1), { size: 27, cls: 'ink' });
+      if (hl) s += S.rect(60, y - 40, 1480, 80, 'none', { stroke: 'var(--accent)', sw: 2, rx: 8, b: 1, e: 2 });
+    });
+    s += S.g(S.line(bx(86.9), 450, bx(87.4), 450, 'var(--accent)', 4) + S.text(bx(87.15), 430, '+0.5', { size: 28, anchor: 'middle', cls: 'acc' }), { b: 1, e: 2 });
+    s += S.g(S.path(`M${bx(87.1)} 190 V 590`, 'var(--accent)', 2, { dash: '6 6' }) + S.text(bx(88.15), 165, '+2.1 points, two changes', { size: 26, anchor: 'middle', cls: 'acc' }), { b: 2, e: 3 });
+    return s + S.close + h.at(760, 815, 'Differences are percentage points, without reported uncertainty.', { cls: 'small q', b: 3 });
+  },
+});
+})();

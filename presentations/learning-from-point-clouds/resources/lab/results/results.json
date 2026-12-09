@@ -1,0 +1,70 @@
+{
+  "pytorch": "2.8.0+cu128",
+  "numpy": "1.26.4",
+  "python": "3.12.7",
+  "device": "CPU, one thread",
+  "train_objects": 320,
+  "validation_objects": 96,
+  "test_objects": 192,
+  "points": 96,
+  "epochs": 24,
+  "batch": 32,
+  "optimizer": "Adam, lr 0.001, default betas, no weight decay",
+  "loss": "cross entropy",
+  "seeds": [
+    13,
+    29,
+    41
+  ],
+  "parameters": 4386,
+  "runs": [
+    {
+      "seed": 13,
+      "augmentation": "none",
+      "canonical_accuracy": 1.0,
+      "rotated_accuracy": 0.65625,
+      "shuffled_accuracy": 0.65625,
+      "max_abs_shuffle_logit_delta": 0.0
+    },
+    {
+      "seed": 13,
+      "augmentation": "SO(3)",
+      "canonical_accuracy": 0.9947916865348816,
+      "rotated_accuracy": 0.9947916865348816,
+      "shuffled_accuracy": 0.9947916865348816,
+      "max_abs_shuffle_logit_delta": 0.0
+    },
+    {
+      "seed": 29,
+      "augmentation": "none",
+      "canonical_accuracy": 1.0,
+      "rotated_accuracy": 0.640625,
+      "shuffled_accuracy": 0.640625,
+      "max_abs_shuffle_logit_delta": 0.0
+    },
+    {
+      "seed": 29,
+      "augmentation": "SO(3)",
+      "canonical_accuracy": 0.9895833134651184,
+      "rotated_accuracy": 0.9375,
+      "shuffled_accuracy": 0.9375,
+      "max_abs_shuffle_logit_delta": 0.0
+    },
+    {
+      "seed": 41,
+      "augmentation": "none",
+      "canonical_accuracy": 1.0,
+      "rotated_accuracy": 0.6875,
+      "shuffled_accuracy": 0.6875,
+      "max_abs_shuffle_logit_delta": 0.0
+    },
+    {
+      "seed": 41,
+      "augmentation": "SO(3)",
+      "canonical_accuracy": 1.0,
+      "rotated_accuracy": 0.9791666865348816,
+      "shuffled_accuracy": 0.9791666865348816,
+      "max_abs_shuffle_logit_delta": 0.0
+    }
+  ]
+}
