@@ -145,8 +145,7 @@ TALK.add({
     S.text(1448, 775, 'one part per point', { size: 21, anchor: 'middle', cls: 'q', b: 6 }) +
     S.close +
     h.at(100, 545, '<span class="mono teal" style="font-size:21px">n × 3</span> <span class="tiny q">· 3,090 rows</span>', { w: 220 }) +
-    h.at(110, 90, 'PointNet, Fig. 2 — redrawn, dimensions as published', { cls: 'small q', w: 700 }) +
-    h.at(110, 790, 'Per-row layers everywhere; <b>points meet exactly once, at the max</b>.', { cls: 'take', b: 4 }),
+    h.at(110, 90, 'PointNet, Fig. 2', { cls: 'small q', w: 700 }),
   draw(c) {
     const p = c.p, g = c.g;
     C.drawPoints(g, C.view({ ox: 165, oy: 360, scale: 280 }), () => ({ c: '#79ddd2', r: 1.4 }));
