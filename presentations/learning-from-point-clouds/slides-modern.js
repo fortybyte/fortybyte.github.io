@@ -49,7 +49,7 @@ const RUN = 64; // toy serialized patch: one run of 64 consecutive points
 // Query point for the overlap check: the sample nearest the middle of the seat.
 const seatMid = [(LO[0] + HI[0]) / 2, (LO[1] + HI[1]) / 2, 0.47];
 let QI = 0; { let best = 1e9; C.pts.forEach((q, i) => { const d = d3(q.p, seatMid); if (d < best) { best = d; QI = i; } }); }
-const QNN = knn(QI, RUN);
+const QNN = knn(QI, RUN + 1).slice(1); // the 64 true nearest, the query itself excluded
 const ovCache = new Map();
 function overlap(bits) { // the serial run holding QI, and how many of QI's true 64-NN it contains
   if (!ovCache.has(bits)) {
@@ -76,13 +76,13 @@ TALK.add({
   base: { md: 0, bt: 5 },
   beats: [
     { cue: 'The chair in storage order: connect row to row as the tensor stores them. 3,089 hops of spatial nonsense — read the total walk.', md: 1, dur: 0 },
-    { cue: 'Quantize to a grid, interleave the bits of (x, y, z): the Z-order code. Sort rows by it and connect again. Same points, same tensor shape — the walk collapses.', md: 2, dur: 0 },
-    { cue: 'Resolution is the knob: sweep the grid from 4³ to 128³ cells and watch the walk. Even a coarse curve finds most of the locality.', demo: { key: 'bt', seq: [5, 2, 7, 5], dur: 4800, round: true } },
-    { cue: 'A sequence model reads contiguous runs. Colour each run of 64 consecutive rows: serialized patches are mostly local blobs — neighbourhoods without a single distance computed.', md: 3, dur: 0 },
-    { cue: 'How good is the free neighbourhood? Zoom to the seat: one query point, its 64 serial run-mates against its 64 true nearest. Count the overlap — the inset keeps the whole chair, with the run in teal.', md: 4, dur: 0 },
-    { cue: 'PTv3 builds exactly this, at scale: four curves — Z-order, Hilbert, and their transposed forms — with the order shuffled between blocks so no seam persists. Reported: 3.3× faster inference, 10.2× less memory than PTv2.' },
+    { cue: 'Sort the rows by one number and connect again: the walk collapses — read both totals. The number is the Z-order code: quantize to a grid, interleave the bits of (x, y, z). A short walk means consecutive rows are neighbours in space.', md: 2, dur: 0 },
+    { cue: 'Resolution is the knob: drop to 4³ cells, climb to 128³, settle back at 32³ — the setting the next beats keep. Even a coarse curve finds most of the locality.', demo: { key: 'bt', seq: [5, 2, 7, 5], dur: 4800, round: true } },
+    { cue: 'A sequence model reads contiguous runs. Colour each run of 64 rows: mostly local blobs — neighbourhoods without a single distance computed. The order module 1 made meaningless returns only as an index that picks the groups. And the pink ring: one run split across a seam of the curve — hold onto it.', md: 3, dur: 0 },
+    { cue: 'How good is the free neighbourhood? Zoom to the seat: the query’s 64-row run against its 64 true nearest. About a third are shared — one curve’s patch is a crude neighbourhood. That sounds fatal; the fix is one advance away.', md: 4, dur: 0 },
+    { cue: 'PTv3’s fix: four curves — Z-order, Hilbert, their transposed forms — shuffled between blocks, so successive blocks see different crude neighbourhoods whose union covers the true one. Reported: 3.3× faster and 10.2× leaner than PTv2, at state-of-the-art accuracy.' },
   ],
-  notes: 'This slide earns PTv3’s headline idea with live computation; nothing is an artist’s impression. Beat 1: the storage order is the seeded shuffle the chair arrived in — the walk through all 3,090 points in that order is about 1.2 km at chair scale, and the on-slide number is computed each frame. Beat 2 is a representation cut, not a camera move: the dots never move, only the reading order changes; the Z-order walk at 32³ cells is tens of metres — read both numbers aloud and take the ratio. Beat 3: locality versus resolution; at 4³ the curve is coarse and the walk grows, at 128³ the runs track the surface. Beat 4: runs of 64 consecutive rows are the toy version of serialized patch attention — our single fixed curve with 64-point runs is a simplification; PTv3 uses larger patches and re-serializes with a different curve in different blocks. The pink-ringed run shows a seam: one run split across two limbs of the chair, the price of forcing 3D onto a 1D curve. Beat 5 quantifies the approximation: around the seat query point the aligned 64-row run shares only a minority of the true 64 nearest (about a third at 32³ — the live count is computed each frame, and the slider changes it). Say why that is tolerable: a single curve’s patches are crude neighbourhoods, and PTv3 compensates by cycling four curve variants across blocks and re-serializing, so successive blocks see different crude neighbourhoods whose union covers the true one. Beat 6, reported numbers from the PTv3 paper: 3.3× faster inference and 10.2× lower memory than PTv2, measured on nuScenes (44 ms vs 146 ms; 1.2 GB vs 12.3 GB); the paper also drops relative positional encoding, which alone accounted for 26% of forward time, in favour of a sparse convolution before attention. Note what did not change: attention still acts within local groups; what changed is how the groups are found. Transfer question for the room: where else does “sort once, then treat sequence-near as space-near” appear? (Databases index on space-filling curves; texture caches use Morton layout.)',
+  notes: 'This slide earns PTv3’s headline idea with live computation; nothing is an artist’s impression. Beat 1: the storage order is the seeded shuffle the chair arrived in — the walk through all 3,090 points in that order is about 1.25 km at chair scale, and the on-slide number is computed each frame. Beat 2 is a representation cut, not a camera move: the dots never move, only the reading order changes; the Z-order walk at 32³ cells is tens of metres — read both numbers aloud and take the ratio. Beat 3: locality versus resolution; at 4³ the curve is coarse and the walk grows, at 128³ the runs track the surface. Beat 4: runs of 64 consecutive rows are the toy version of serialized patch attention — our single fixed curve with 64-point runs is a simplification; PTv3 uses larger patches and re-serializes with a different curve in different blocks. The pink-ringed run shows a seam: one run split across two limbs of the chair, the price of forcing 3D onto a 1D curve. Beat 5 quantifies the approximation: around the seat query point the aligned 64-row run shares only a minority of the true 64 nearest (about a third at 32³ — the live count is computed each frame, and the slider changes it). Say why that is tolerable: a single curve’s patches are crude neighbourhoods, and PTv3 compensates by shuffling four curve variants across blocks and re-serializing, so successive blocks see different crude neighbourhoods whose union covers the true one. (The displayed count excludes the query itself from its own neighbour list.) Beat 6, reported numbers from the PTv3 paper: 3.3× faster inference and 10.2× lower memory than PTv2, measured on nuScenes (44 ms vs 146 ms; 1.2 GB vs 12.3 GB); the paper also drops relative positional encoding, which alone accounted for 26% of forward time, in favour of a sparse convolution before attention; and it reports state-of-the-art results across more than twenty downstream tasks, so the speedup is not bought with accuracy — we quote the latency pair on-slide because its setting is unambiguous. Note what did not change: attention still acts within local groups; what changed is how the groups are found. Transfer question for the room: where else does “sort once, then treat sequence-near as space-near” appear? (Databases index on space-filling curves; texture caches use Morton layout.)',
   sources: [
     ['Wu et al., Point Transformer V3: Simpler, Faster, Stronger, CVPR 2024', 'https://arxiv.org/abs/2312.10035'],
     ['Wu et al., Point Transformer V2, NeurIPS 2022', 'https://arxiv.org/abs/2210.05666'],
@@ -90,10 +90,10 @@ TALK.add({
   controls: [{ key: 'bt', label: 'grid resolution', min: 2, max: 7, step: 1, x: 120, y: 820, b: 2, fmt: v => { const n = 1 << Math.round(v); return `${n}³ cells`; } }],
   html: () =>
     h.at(1120, 120, '<span class="small q">one walk through all 3,090 points</span>', { w: 440, b: 0 }) +
-    h.at(1120, 170, '<div style="font-size:30px;line-height:1.7"><span class="q">storage order</span> <b id="w26a"></b><br><span id="w26bl" class="q">Z-order sorted</span> <b id="w26b" class="teal"></b><br><span class="q" id="w26rl"></span> <b id="w26r" class="acc"></b></div>', { w: 460, b: 0 }) +
+    h.at(1120, 170, '<div style="font-size:30px;line-height:1.7"><span class="q">storage order</span> <b id="w26a"></b><br><span id="w26bl" class="q"></span> <b id="w26b" class="teal"></b><br><span class="q" id="w26hl"></span> <b id="w26h" class="teal"></b><br><span class="q" id="w26rl"></span> <b id="w26r" class="acc"></b></div>', { w: 460, b: 0 }) +
     h.at(1120, 480, '<span class="small q">runs of 64 consecutive rows<br>= serialized patches</span>', { w: 420, b: 3, e: 4 }) +
     h.at(1120, 560, '<span class="small"><span class="pink">◦ pink outline:</span> one run split<br>across a seam of the curve</span>', { w: 440, b: 3, e: 4 }) +
-    h.at(1120, 440, '<div class="small q">around the seat point:</div><div style="font-size:30px;line-height:1.65"><span class="teal">serial run-mates</span> 64<br><span class="acc">true nearest</span> 64<br>shared <b id="ov26"></b></div>', { w: 440, b: 4 }) +
+    h.at(1120, 440, '<div class="small q">around the seat point:</div><div style="font-size:30px;line-height:1.65"><span class="teal">its 64-row run</span><br><span class="acc">its true 64 nearest</span><br>nearest found in the run <b id="ov26"></b></div>', { w: 460, b: 4 }) +
     h.at(110, 370, '<span class="tiny q">the whole chair ·<br>run in teal, query ringed</span>', { w: 300, b: 4 }) +
     h.at(640, 110, '<span class="small q">zoom: the seat, 2.2× the 64-NN radius</span>', { w: 500, b: 4 }) +
     h.at(110, 70, 'Scattered rows, read along a curve', { cls: 'small q', w: 600, b: 1, e: 3 }) +
@@ -108,7 +108,10 @@ TALK.add({
     const wa = walkLen('s', STORAGE), wb = walkLen('z' + bits, ord);
     if (c.q('#w26a')) {
       c.q('#w26a').textContent = thou(wa) + ' m';
-      c.q('#w26b').textContent = md >= 2 ? thou(wb) + ' m' : '—';
+      c.q('#w26bl').textContent = md >= 2 ? 'Z-order sorted' : '';
+      c.q('#w26b').textContent = md >= 2 ? thou(wb) + ' m' : '';
+      c.q('#w26hl').textContent = md >= 2 ? 'per hop, average' : '';
+      c.q('#w26h').textContent = md >= 2 ? (wa / 3089 * 100).toFixed(0) + ' cm → ' + (wb / 3089 * 100).toFixed(1) + ' cm' : '';
       c.q('#w26r').textContent = md >= 2 ? (wa / wb).toFixed(0) + '× shorter' : '';
       c.q('#w26rl').textContent = md >= 2 ? 'same points, new order:' : '';
     }
@@ -167,7 +170,7 @@ TALK.add({
 });
 
 // ---------- 27 · Pretrain by hiding patches ----------
-const NC = 48, PK = 64; // FPS centres and points per displayed patch
+const NC = 48; // FPS centres; each point joins its nearest centre for display
 const fpsIdx = (() => { // greedy farthest point sampling from point 0
   const picked = [0], dist = C.pts.map(q => d3(q.p, C.pts[0].p));
   while (picked.length < NC) {
@@ -195,12 +198,12 @@ TALK.add({
   title: 'Pretrain by hiding patches', minutes: 6, canvas: true,
   base: { md: 0, mr: 0 },
   beats: [
-    { cue: 'Cut the chair into patches: 48 farthest-point centres, each point joining its nearest centre. The same grouping machinery module 2 built — reused as a tokenizer.' },
+    { cue: 'Rewind two years, to the other question: not where neighbourhoods come from — where supervision comes from. Cut the chair into patches: 48 farthest-point centres, each point joining its nearest. Module 2’s machinery, reused as a tokenizer.' },
     { cue: 'Hide 60% of the patches. That is the whole pretext task: no labels, no classes — from the visible points, predict the hidden patches. The decoder is told the empty centres’ positions, nothing else.', md: 1, mr: .6, dur: 1800 },
-    { cue: 'The target is the surface itself. Reveal it: the loss is Chamfer distance between each predicted patch and these true points. Geometry is its own supervision.', md: 2, dur: 0 },
+    { cue: 'Reveal the answer key — these are the true points, not a prediction; no network has been run on this chair. The loss is Chamfer distance between a predicted patch and these targets. Geometry is its own supervision.', md: 2, dur: 0 },
     { cue: 'The payoff, reported by Point-MAE on real scans: the same transformer scores 77.2% trained from scratch, 85.2% after masked pretraining on synthetic ShapeNet objects.' },
   ],
-  notes: 'Point-MAE’s pretext task, shown as a task rather than a trained model — say that plainly: nothing here is a network’s output; the demo shows what the network is asked to do. Beat 1 reuses module 2’s machinery with a new job title: FPS centres and nearest-centre patches as tokens (our display partition assigns each point to one centre; Point-MAE itself takes each centre’s k nearest points, so its patches overlap). Beat 2 is the task: masking at 60%, the ratio Point-MAE illustrates, with 60–80% reported to work well — a high ratio matters, since completing a nearly-complete chair is too easy to force good features. The hollow rings are the masked centres: the decoder receives their coordinates as queries, so the task is “what does the surface look like here?”, not “where is the surface?”. Let someone drive the mask-ratio slider to 90% and ask what becomes impossible. Beat 3: the target is the chair itself — Chamfer distance between predicted and true patch points; no annotator ever touched the data. Beat 4, reported numbers from Point-MAE Table (ScanObjectNN, hardest PB-T50-RS split, 1,024 points): plain transformer from scratch 77.24%, Point-MAE pretrained 85.18% — an eight-point gain on real, noisy scans from pretraining on clean synthetic ShapeNet, which is the striking part. Point-BERT preceded it with discrete tokens from a learned vocabulary; Point-MAE showed plain coordinate regression suffices. Caveats to say aloud: single-object pretraining, and module 4’s rules apply — the from-scratch baseline shares the architecture but recipes still differ across papers. Transfer: this is the image-MAE story (75% masking) replayed on sets; ask why the working ratios are similar.',
+  notes: 'Point-MAE’s pretext task, shown as a task rather than a trained model — say that plainly: nothing here is a network’s output; the demo shows what the network is asked to do. Beat 1 reuses module 2’s machinery with a new job title: FPS centres and nearest-centre patches as tokens (our display partition assigns each point to one centre; Point-MAE itself takes each centre’s k nearest points, so its patches overlap). Beat 2 is the task: masking at 60%, the ratio Point-MAE illustrates, with 60–80% reported to work well — a high ratio matters, since completing a nearly-complete chair is too easy to force good features. The hollow rings are the masked centres: the decoder receives their coordinates as queries, so the task is “what does the surface look like here?”, not “where is the surface?”. Let someone drive the mask-ratio slider to 90% and ask what becomes impossible. Beat 3: the target is the chair itself — Chamfer distance between predicted and true patch points; no annotator ever touched the data. Beat 4, reported numbers from Point-MAE Table (ScanObjectNN, hardest PB-T50-RS split; the official hardest-split config uses 2,048 points in 128 patches of 32 nearest points — ModelNet uses 1,024): plain transformer from scratch 77.24%, Point-MAE pretrained 85.18% — an eight-point gain on real, noisy scans from pretraining on clean synthetic ShapeNet, which is the striking part. Point-BERT preceded it with discrete tokens from a learned vocabulary; Point-MAE showed plain coordinate regression suffices. Caveats to say aloud: single-object pretraining, and module 4’s rules apply — the from-scratch baseline shares the architecture but recipes still differ across papers. Transfer: this is the image-MAE story (75% masking) replayed on sets; ask why the working ratios are similar.',
   sources: [
     ['Pang et al., Masked Autoencoders for Point Cloud Self-supervised Learning (Point-MAE), ECCV 2022', 'https://arxiv.org/abs/2203.06604'],
     ['Yu et al., Point-BERT: Pre-training 3D Point Cloud Transformers, CVPR 2022', 'https://arxiv.org/abs/2111.14819'],
@@ -210,9 +213,9 @@ TALK.add({
     h.at(110, 70, '48 patches · farthest-point centres', { cls: 'small q', w: 600, e: 1 }) +
     h.at(1100, 150, '<span class="small q">hollow ring = masked centre:<br>its position is given,<br>its points must be predicted</span>', { w: 440, b: 1, e: 2 }) +
     h.at(1100, 150, '<span class="small"><span class="acc">●</span> the target: true points<br><span class="q">loss: Chamfer distance,<br>predicted vs true patch</span></span>', { w: 440, b: 2, e: 3 }) +
-    h.at(1100, 130, `<div class="small q">ScanObjectNN, hardest split<br>same transformer, 1,024 points</div>
+    h.at(1100, 130, `<div class="small q">ScanObjectNN, hardest split<br>same transformer, 2,048 points</div>
       <div style="font-size:34px;line-height:1.6;margin-top:10px">from scratch <b>77.2%</b><br>after pretraining <b class="acc">85.2%</b></div>
-      <div class="tiny q" style="margin-top:10px">reported, Point-MAE · pretrained on<br>synthetic ShapeNet, tested on real scans</div>`, { w: 460, b: 3 }) +
+      <div class="tiny q" style="margin-top:10px">reported, Point-MAE · pretrained on synthetic<br>ShapeNet, tested on real scans · same architecture,<br>recipes as the papers report — module 4 applies</div>`, { w: 480, b: 3 }) +
     h.at(110, 730, 'No labels: <b>completing geometry is the supervision</b>.', { cls: 'take', b: 3 }),
   draw(c) {
     const p = c.p, g = c.g, v = C.view({ ox: 620, oy: 460, scale: 720 });
@@ -236,7 +239,7 @@ TALK.add({
   title: 'The lineage keeps two questions open', minutes: 4,
   base: {},
   beats: [
-    { cue: 'The whole arc in five rows. Each generation changes one answer and keeps the rest.' },
+    { cue: 'The whole arc in five rows. Each generation changes one answer and keeps the rest — except row three, which changed the recipe: module 4’s axis, the reminder that training can masquerade as either answer. And the transformer arrived between the rows: Point Transformer v1 in 2021, v2 in 2022.' },
     { cue: 'And module 4 travels with it: these results cross benchmarks, point budgets and pretraining data. Read every new leaderboard the way we read the recipe table.' },
   ],
   notes: 'Close the module by making the through-line explicit: since 2017 the lineage keeps re-answering two questions — where do neighbourhoods come from, and where does supervision come from. PointNet answered “nowhere” and “labels”; PointNet++ bought neighbourhoods with FPS and search; PointNeXt and PointMLP showed the recipe and normalization mattered as much as the operator; Point-MAE changed the supervision, not the architecture; PTv3 changed the neighbourhood mechanism, not the attention. Between PointNet++ and PTv3 sit Point Transformer v1 (2021, vector attention per neighbourhood) and v2 (2022, grouped vector attention) — name them when walking the table; PTv3’s own claim is that scale and simplicity beat operator cleverness, which is PointNeXt’s lesson restated. The 2024 Mamba-family models ride the same serialization trick with a different sequence model. The warning beat is the module-4 callback and the honest close: the table’s models report on different benchmarks, with different point budgets, pretraining corpora and recipes, so the rows are a map of ideas, not a ranking. Hand off to the wrap-up and the further-reading map, where the transformer and pretraining families continue.',

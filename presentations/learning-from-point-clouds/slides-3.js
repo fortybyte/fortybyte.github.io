@@ -9,7 +9,7 @@ const pick13 = [5, 40, 220, 610, 990, 1500, 2100, 2600, 3050]; // chair rows sho
 const RX = 640, RY0 = 170, RH13 = 56;
 const wC = c => 60 + 640 * Math.log2(c) / 10; // drawn width for c channels
 TALK.slide(2, {
-  fix: [["The two transform networks also consume sets. Next we inspect what those transforms learn and what their regularizer does not guarantee.", "The two transform networks (T-Nets, later in this module) also consume sets. Next we prove that the max pool really makes the output independent of row order."]],
+  fix: [["The two transform networks also consume sets. Next we inspect what those transforms learn and what their regularizer does not guarantee.", "The two transform networks (T-Nets, later in this module) also consume sets. Next, the whole architecture on one line — then we prove that the max pool really makes the output independent of row order."]],
   lead: { label: "Module 1 · PointNet", head: "Drop the grid. Can a network read the points directly?", sub: "A point cloud is a set: shuffle its rows and it is the same chair. Whatever we build must give <b>the same answer for every ordering</b>.", cue: "State the problem before the figure: the grid is gone and the input is a set. Shuffling the rows leaves the chair unchanged, so the answer must not change either. Ask how a network could guarantee that." },
   canvas: true,
   base: { lc: Math.log2(3), col: 0, head: 0 },
@@ -96,7 +96,7 @@ TALK.add({
     S.arrow(1310, 646, 1352, 646, 'var(--quiet)', 2.5, { b: 6 }) +
     S.text(1448, 775, 'one part per point', { size: 21, anchor: 'middle', cls: 'q', b: 6 }) +
     S.close +
-    h.at(95, 450, '<span class="mono teal" style="font-size:21px">n × 3</span> <span class="tiny q">· 3,090 rows</span>', { w: 220 }) +
+    h.at(100, 545, '<span class="mono teal" style="font-size:21px">n × 3</span> <span class="tiny q">· 3,090 rows</span>', { w: 220 }) +
     h.at(110, 90, 'PointNet, Fig. 2 — redrawn, dimensions as published', { cls: 'small q', w: 700 }) +
     h.at(110, 790, 'Per-row layers everywhere; <b>points meet exactly once, at the max</b>.', { cls: 'take', b: 4 }),
   draw(c) {

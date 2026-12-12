@@ -93,37 +93,32 @@ TALK.slide(1, {
   ],
   controls: [{ key: 'n', label: 'Points', min: 48, max: 3090, x: 560, y: 820, b: 3, e: 4, fmt: v => fmt.n(Math.round(v)) }],
   html: () =>
-    h.at(1060, 640, 'Surface samples only: no faces, no inside.', { cls: 'small q', w: 460, b: 1, e: 2 }) +
-    h.at(1060, 640, 'Simplified chair: six boxes, exact geometry, same 3,090 points.', { cls: 'small q', w: 460, b: 2, e: 3 }) +
     h.at(1110, 640, '<span class="pink">●</span> legs &nbsp; <span class="blue">●</span> seat &nbsp; <span class="teal">●</span> back<div class="small q" style="margin-top:6px">generated part IDs</div>', { cls: 'small', b: 4, e: 5 }) +
     h.at(1030, 420, 'Camera frame: x right, y down, z forward, in metres.', { cls: 'small q', w: 480, b: 5, e: 6 }) +
     h.at(1030, 300, '<span class="teal">●</span> seen by this camera<br><span class="dimc">●</span> not observed', { cls: 'small q', b: 5, e: 6 }) +
     h.at(1030, 640, 'Behind the observed surface:<br><b>unknown</b>, not empty.', { cls: 'take', b: 5, e: 6 }) +
-    [['solid mesh', 'the object itself'], ['point cloud', 'surface samples'], ['voxel grid', 'occupied cells'], ['depth image', 'that camera’s pixels'], ['LiDAR rings', 'range along beams']].map(([lab, sub], i) =>
-      h.at(REPX[i] - 150, 680, `<div class="ink">${lab}</div><div class="tiny q" style="margin-top:2px">${sub}</div>`, { cls: 'small', w: 300, align: 'center', b: 6, e: 7 })).join('') +
-    h.at(REPX[0] - 150, 150, 'the same chair, five ways', { cls: 'small q', w: 400, b: 6, e: 7 }) +
     h.at(820, 170, h.table([
       ['Source', 'What is measured', 'Typical missingness'],
       ['RGB-D', 'pixel + axial depth', 'occlusion, invalid depth'],
       ['LiDAR', 'range along a beam', 'occlusion, sparse far range'],
       ['Mesh sampling', 'chosen surface point', 'sampler-dependent coverage'],
       ['Fused scan', 'registered views', 'registration artefacts'],
-    ], { quiet: [1], style: 'font-size:27px' }), { b: 7 }),
+    ], { quiet: [1], style: 'font-size:27px' }), { b: 6 }),
   draw(c) {
-    const p = c.p;
-    if (p.rep > .5) { drawReps(c.g); return; }
+    const p = c.p, g = c.g;
+    const t = ease1(clamp01(p.rep));
+    if (p.rep < .001) { // before the split: the real chair
+      C.model.draw(g, C.view({ ox: 760, oy: 470, scale: 820 }), 1);
+      return;
+    }
+    if (p.pz < .999) { // the split into five records, then the zoom into the point copy
+      if (t < .999) C.model.draw(g, C.view({ ox: 760, oy: 470, scale: 820 }), 1 - t);
+      drawReps(g, t, p.pz);
+      return;
+    }
     const v = C.view({ yaw: p.yaw, ox: p.ox, scale: p.scale, oy: 470 });
     const vis = p.vis > 0 ? C.visible(camView) : null;
     const n = Math.round(p.n);
-    m1 = p.m;
-    if (p.gl < 1) { // opening: real model -> its samples -> glide into the box chair
-      const e = ease1(clamp01(p.gl));
-      const vm = Object.assign({}, v, { scale: v.scale });
-      if (p.m < 1) C.model.draw(c.g, vm, clamp01(1 - (p.m - .25) / .6));
-      const list = MP.map(q => { const t = C.pts[C.model.pair[q.i]].p; return { i: q.i, p: q.p.map((x, d) => x + (t[d] - x) * e) }; });
-      C.drawPoints(c.g, vm, q => { const a = p.m < 1 ? appear1(q) : 1; return a > 0 ? { c: '#79ddd2', r: 2.5 + 2 * (1 - a), a } : null; }, list);
-      return;
-    }
     C.drawPoints(c.g, v, q => {
       if (q.i >= n) return null;
       let col = p.part > .5 ? C.partColor[q.part] : '#79ddd2';
