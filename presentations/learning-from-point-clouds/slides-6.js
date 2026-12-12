@@ -202,7 +202,7 @@ TALK.slide(24, {
   ],
   controls: [
     { key: 'ep', label: 'epoch', min: 1, max: 24, step: 1, x: 150, y: 790, b: 1 },
-    { type: 'choice', key: 'val', label: 'validation', options: [['rot', 'rotated'], ['can', 'canonical']], x: 660, y: 784, b: 2 },
+    { type: 'choice', key: 'val', label: 'validation', options: [['rot', 'rotated'], ['can', 'canonical']], x: 700, y: 784, b: 2 },
   ],
   html: () => {
     let s = S.open() + `<g data-b="1">`;
@@ -218,13 +218,13 @@ TALK.slide(24, {
         ['model', 'shared MLP, max (4,386 params)'],
         ['fitting', 'Adam 0.001, batch 32, 24 epochs'],
         ['only change', 'none vs random 3D rotation, SO(3)'],
-      ], { style: 'font-size:22px', quiet: [0] }), { e: 2 }) +
+      ], { style: 'font-size:22px', quiet: [0] }), { e: 1 }) +
       h.at(1000, 170, `<div class="small q">validation at epoch <span id="ep35">24</span></div><div id="ro35" style="font-size:28px;line-height:1.55;margin-top:6px"></div>`, { w: 520, b: 1 }) +
       h.at(1000, 390, `<div class="small q">test endpoints · epoch 24 · rotated</div>
         <div style="font-size:30px;line-height:1.5;margin-top:6px"><span class="pink">no augmentation ${pct(endp35('none', 'rotated_accuracy'))}</span><br><span class="teal">SO(3) ${pct(endp35('SO(3)', 'rotated_accuracy'))}</span></div>
         <div class="small q" style="margin-top:8px">canonical: ${pct(endp35('none', 'canonical_accuracy'))} / ${pct(endp35('SO(3)', 'canonical_accuracy'))}</div>`, { w: 540, b: 2 }) +
-      h.at(1000, 620, `<div class="small q">reversed point order</div><div style="font-size:30px">max |Δ logit| = <b class="acc">${maxDelta35}</b> in all six runs</div>`, { w: 540, b: 3 }) +
-      h.at(1000, 740, 'Order symmetry is not pose robustness.', { cls: 'take', w: 540, b: 3 });
+      h.at(1000, 600, `<div class="small q">reversed point order</div><div style="font-size:30px">max |Δ logit| = <b class="acc">${maxDelta35}</b> in all six runs</div>`, { w: 540, b: 3 }) +
+      h.at(1000, 690, 'Order symmetry is not pose robustness.', { cls: 'take', w: 540, b: 3 });
   },
   draw(c) {
     const el = c.q('#c35'); if (!el || c.beat < 1) return;
