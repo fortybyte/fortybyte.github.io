@@ -23,10 +23,55 @@ let m1 = 1;
 const appear1 = q => clamp01((m1 - (.12 + .6 * q.i / C.N)) / .22);
 const ease1 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const MP = C.model.points;
+// The representation lineup: the same chair in five data modes, drawn live from the same model.
+const REPX = [170, 485, 800, 1115, 1430], REPY = 500, REPS = 290;
+let vox6 = null, depthCv = null;
+function depthImage() { // a small real depth map, rendered from the beat-6 camera
+  if (depthCv) return depthCv;
+  const vc = Object.assign(C.view(), camView, { scale: 1, ox: 0, oy: 0 });
+  const pr = C.pts.map(q => C.proj(q.p, vc));
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const [x, y] of pr) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const G = 56, span = Math.max(x1 - x0, y1 - y0) * 1.04;
+  const gx = x0 - (span - (x1 - x0)) / 2, gy = y0 - (span - (y1 - y0)) / 2;
+  const zb = new Float32Array(G * G).fill(Infinity);
+  for (const [x, y, d] of pr) {
+    const k = Math.min(G - 1, Math.floor((y - gy) / span * G)) * G + Math.min(G - 1, Math.floor((x - gx) / span * G));
+    if (d < zb[k]) zb[k] = d;
+  }
+  let zmin = Infinity, zmax = -Infinity;
+  for (const d of zb) if (d < Infinity) { zmin = Math.min(zmin, d); zmax = Math.max(zmax, d); }
+  const cv = document.createElement('canvas'); cv.width = cv.height = G;
+  const g2 = cv.getContext('2d'), id = g2.createImageData(G, G);
+  for (let k = 0; k < G * G; k++) {
+    const d = zb[k], p4 = 4 * k;
+    if (d === Infinity) { id.data[p4] = 20; id.data[p4 + 1] = 22; id.data[p4 + 2] = 24; }
+    else { const v = Math.round(235 - (d - zmin) / (zmax - zmin) * 175); id.data[p4] = id.data[p4 + 1] = id.data[p4 + 2] = v; }
+    id.data[p4 + 3] = 255;
+  }
+  g2.putImageData(id, 0, 0); return depthCv = cv;
+}
+function drawReps(g) {
+  const pv = i => C.view({ ox: REPX[i], oy: REPY, scale: REPS });
+  C.drawSolid(g, pv(0));
+  C.drawPoints(g, pv(1), () => ({ c: '#79ddd2', r: 1.6 }));
+  vox6 = vox6 || C.voxels(.06);
+  C.drawVoxels(g, pv(2), .06, undefined, vox6);
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+  g.drawImage(depthImage(), REPX[3] - 130, REPY - 155, 260, 260);
+  g.imageSmoothingEnabled = sm;
+  const vis = C.visible(camView);
+  C.drawPoints(g, pv(4), q => {
+    if (!vis[q.i]) return null;
+    const m = ((q.p[2] % .05) + .05) % .05;
+    return m < .011 ? { c: '#ffd6a3', r: 1.9 } : null;
+  });
+}
 TALK.slide(1, {
-  fix: [["The supplied CVPR video is retained as contextual reading; its transcript and timestamps could not be verified, so no exact technical claim is attributed to a video moment. ", ""]],
+  fix: [["The supplied CVPR video is retained as contextual reading; its transcript and timestamps could not be verified, so no exact technical claim is attributed to a video moment. ", ""],
+    ['Ask what lies behind the front surface of a chair.', 'Ask what lies behind the front surface of a chair. The lineup beat shows the one chair in five data modes at once, all drawn live from the same model: the solid six-box mesh; its 3,090 surface samples; voxel occupancy at 6 cm; a real depth image rendered from the camera of the previous beat (dark holes where it saw nothing); and LiDAR-style rings, the camera-visible points on horizontal range bands. Name each mode, ask which sensor or pipeline produces it, and ask what each one cannot say about the back of the chair — then advance to the table, which records exactly that.']],
   canvas: true,
-  base: { m: 1, gl: 1, n: C.N, part: 0, vis: 0, ox: 760, scale: 820, yaw: .68 },
+  base: { m: 1, gl: 1, n: C.N, part: 0, vis: 0, rep: 0, ox: 760, scale: 820, yaw: .68 },
   beats: [
     { cue: 'Start from a familiar thing: a real chair model, with surfaces and volume.', m: 0, gl: 0 },
     { cue: 'Keep only samples of its surface: 3,090 dots, in metres. The faces, materials and inside are gone.', m: 1, gl: 0, dur: 2600 },
@@ -34,25 +79,31 @@ TALK.slide(1, {
     { cue: 'Primer moment: sweep the point budget, then let someone take the slider.', demo: { key: 'n', seq: [3090, 48, 480], dur: 3200, round: true } },
     { cue: 'Colour by the generated part ID. It is bookkeeping, not a prediction.', n: C.N, part: 1 },
     { cue: 'Now only one camera looks at the chair. What lies behind the surface it sees?', part: 0, vis: 1, yaw: .2, dur: 1300 },
-    { cue: 'Different sensors leave different holes. Read the missingness column.', vis: 1, ox: 420, scale: 600, dur: 1100 },
+    { cue: 'One chair, five data modes: solid mesh, point samples, voxels, a depth image from that same camera, LiDAR rings. Each answers “where is the surface?” differently.', rep: 1, vis: 0, dur: 0 },
+    { cue: 'Different sensors leave different holes. Read the missingness column.', rep: 0, vis: 1, ox: 420, scale: 600, dur: 1100 },
   ],
   controls: [{ key: 'n', label: 'Points', min: 48, max: 3090, x: 560, y: 820, b: 3, e: 4, fmt: v => fmt.n(Math.round(v)) }],
   html: () =>
     h.at(1060, 640, 'Surface samples only: no faces, no inside.', { cls: 'small q', w: 460, b: 1, e: 2 }) +
     h.at(1060, 640, 'Simplified chair: six boxes, exact geometry, same 3,090 points.', { cls: 'small q', w: 460, b: 2, e: 3 }) +
     h.at(1110, 640, '<span class="pink">●</span> legs &nbsp; <span class="blue">●</span> seat &nbsp; <span class="teal">●</span> back<div class="small q" style="margin-top:6px">generated part IDs</div>', { cls: 'small', b: 4, e: 5 }) +
-    h.at(1030, 420, 'Camera frame: x right, y down, z forward, in metres.', { cls: 'small q', w: 480, b: 5 }) +
+    h.at(1030, 420, 'Camera frame: x right, y down, z forward, in metres.', { cls: 'small q', w: 480, b: 5, e: 6 }) +
     h.at(1030, 300, '<span class="teal">●</span> seen by this camera<br><span class="dimc">●</span> not observed', { cls: 'small q', b: 5, e: 6 }) +
     h.at(1030, 640, 'Behind the observed surface:<br><b>unknown</b>, not empty.', { cls: 'take', b: 5, e: 6 }) +
+    [['solid mesh', 'the object itself'], ['point cloud', 'surface samples'], ['voxel grid', 'occupied cells'], ['depth image', 'that camera’s pixels'], ['LiDAR rings', 'range along beams']].map(([lab, sub], i) =>
+      h.at(REPX[i] - 150, 680, `<div class="ink">${lab}</div><div class="tiny q" style="margin-top:2px">${sub}</div>`, { cls: 'small', w: 300, align: 'center', b: 6, e: 7 })).join('') +
+    h.at(REPX[0] - 150, 150, 'the same chair, five ways', { cls: 'small q', w: 400, b: 6, e: 7 }) +
     h.at(820, 170, h.table([
       ['Source', 'What is measured', 'Typical missingness'],
       ['RGB-D', 'pixel + axial depth', 'occlusion, invalid depth'],
       ['LiDAR', 'range along a beam', 'occlusion, sparse far range'],
       ['Mesh sampling', 'chosen surface point', 'sampler-dependent coverage'],
       ['Fused scan', 'registered views', 'registration artefacts'],
-    ], { quiet: [1], style: 'font-size:27px' }), { b: 6 }),
+    ], { quiet: [1], style: 'font-size:27px' }), { b: 7 }),
   draw(c) {
-    const p = c.p, v = C.view({ yaw: p.yaw, ox: p.ox, scale: p.scale, oy: 470 });
+    const p = c.p;
+    if (p.rep > .5) { drawReps(c.g); return; }
+    const v = C.view({ yaw: p.yaw, ox: p.ox, scale: p.scale, oy: 470 });
     const vis = p.vis > 0 ? C.visible(camView) : null;
     const n = Math.round(p.n);
     m1 = p.m;
@@ -76,6 +127,73 @@ TALK.slide(1, {
       g.strokeStyle = '#79ddd2'; g.lineWidth = 3; g.strokeRect(cam[0] - 26, cam[1] - 18, 52, 36);
       g.beginPath(); g.moveTo(cam[0] + 26, cam[1] - 8); g.lineTo(cam[0] + 44, cam[1] - 18); g.lineTo(cam[0] + 44, cam[1] + 18); g.lineTo(cam[0] + 26, cam[1] + 8); g.stroke();
       g.globalAlpha = 1;
+    }
+  },
+});
+
+// ---------- 1b · The thesis: one network for the raw set ----------
+// Redraws the 2017 PointNet overview (Qi et al., CVPR 2017) with the talk's own chair.
+const ROWS1B = 7, PERM1B = [4, 0, 6, 2, 5, 1, 3];
+TALK.add({
+  title: 'One network for the raw set', minutes: 3, canvas: true,
+  base: { ln: 1, tb: 0, sh: 0, dg: 0 },
+  beats: [
+    { cue: 'Pick the lineup back up: which of these should a network eat? For years the honest answer was: whichever fits a network we already had — voxels for 3D convolution, images for 2D.' },
+    { cue: 'The raw set resists. A point cloud is a tensor of rows — x, y, z in metres — in whatever order the sensor or the file produced. The ringed point is the yellow row.', ln: 0, tb: 1, dur: 0 },
+    { cue: 'Shuffle the rows. The tensor changes completely; the chair does not move. 3,090 rows have 3,090! orderings, and every one is the same chair.', sh: 1, dur: 1400 },
+    { cue: 'The 2017 promise, PointNet: skip the conversion. Feed the scattered, unordered set directly, end-to-end, and let one backbone serve many tasks.', tb: 0, dg: 1, dur: 0 },
+    { cue: 'One backbone, three heads. Module 2 first takes the grid road and prices it; module 3 feeds the set directly; module 6 measures what the promise actually bought.' },
+  ],
+  notes: 'This sequence states the talk’s thesis before any math, in the 2017 PointNet talk’s own terms: end-to-end learning for scattered, unordered point data, one unified framework for many tasks. Beat 1 carries the five-mode lineup forward with its motive exposed: the voxel grid and the depth image are not neutral choices — they exist because 3D and 2D convolution already existed — and module 2 prices the conversion (quantization bounds, the 687.5 MiB dense bill, mostly-empty cells). Beats 2–3: the raw set as a tensor; the ring and the yellow row are the same point, so the room can watch identity survive the shuffle while the tensor is rewritten. With 3,090 rows there are 3,090! orderings — beyond astronomical — and a usable network must answer identically on all of them; that is exactly the property module 3 proves for shared-MLP-plus-max. Beat 4 redraws the familiar PointNet overview figure with our chair instead of the paper’s scatter: raw set in, one end-to-end backbone, task heads out — classification, part segmentation in the opening’s part colours, scene parsing. Keep the promise honest and say so: order symmetry is not pose robustness (module 6 measures that directly), and the unified framework of 2017 still groups and samples by hand in its descendants. The talk exists to test this slide, not to preach it.',
+  sources: [['Qi, Su, Mo & Guibas, PointNet: Deep Learning on Point Sets for 3D Classification and Segmentation, CVPR 2017', 'https://arxiv.org/abs/1612.00593']],
+  html: () =>
+    // beat 1: the lineup again, tagged by what each mode was made to fit
+    h.at(REPX[0] - 150, 150, 'which of these should a network eat?', { cls: 'small q', w: 500, b: 0, e: 1 }) +
+    [['solid mesh', ''], ['point cloud', '<span class="acc" style="font-size:34px;font-weight:600">?</span>'], ['voxel grid', 'made to fit 3D convolution'], ['depth image', 'made to fit 2D convolution'], ['LiDAR rings', 'often projected to 2D']].map(([lab, tag], i) =>
+      h.at(REPX[i] - 150, 680, `<div class="ink">${lab}</div><div class="tiny teal" style="margin-top:2px">${tag}</div>`, { cls: 'small', w: 300, align: 'center', b: 0, e: 1 })).join('') +
+    // beats 2-3: the tensor view
+    h.at(880, 150, 'the same chair as a tensor · row order: whatever the file gave', { cls: 'small q', w: 620, b: 1, e: 3 }) +
+    h.at(110, 150, 'the <span class="acc">ringed point</span> is the <span class="acc">yellow row</span>', { cls: 'small q', w: 500, b: 1, e: 3 }) +
+    // beats 4-5: the PointNet-style overview, with our chair
+    S.open() +
+    S.arrow(445, 450, 545, 450, 'var(--quiet)', 3, { b: 3 }) +
+    S.arrow(850, 420, 950, 310, 'var(--quiet)', 3, { b: 3 }) +
+    S.arrow(850, 450, 950, 450, 'var(--quiet)', 3, { b: 3 }) +
+    S.arrow(850, 480, 950, 600, 'var(--quiet)', 3, { b: 3 }) +
+    S.close +
+    h.at(560, 385, '<div style="border:2px solid var(--rule);border-radius:12px;padding:24px 28px;text-align:center;font-size:30px;color:var(--ink)">one network<br><span class="small q">end-to-end on the raw set</span></div>', { w: 280, b: 3 }) +
+    h.at(120, 600, '3,090 × 3 tensor, any row order', { cls: 'small q', w: 320, b: 3 }) +
+    h.at(980, 250, '<div style="font-size:36px" class="ink">“chair”</div><div class="small q">object classification</div>', { b: 3 }) +
+    h.at(1190, 430, '<div class="small q">part<br>segmentation</div>', { b: 3 }) +
+    h.at(980, 592, '<div style="font-size:30px" class="ink">every point labelled</div><div class="small q">semantic scene parsing</div>', { b: 3 }) +
+    h.at(100, 775, 'Scattered, unordered, end-to-end: <b>one network, many tasks</b>.', { cls: 'take', b: 4 }) +
+    h.at(100, 824, '<span class="tiny q">grids first: module 2 · the raw set: module 3 · neighbourhoods: module 4 · recipes and evidence: modules 5–6</span>', { w: 1400, b: 4 }),
+  draw(c) {
+    const p = c.p, g = c.g;
+    if (p.ln > .5) { drawReps(g); return; }
+    if (p.tb > .5) { // the chair and its tensor, rows shuffling
+      C.drawPoints(g, C.view({ ox: 400, oy: 480, scale: 540 }), q =>
+        q.i === 0 ? { c: '#ffd54a', r: 4, ring: '#ffd54a' } : { c: '#79ddd2', r: 2.2 });
+      const x0 = 880, y0 = 260, dy = 62;
+      g.textBaseline = 'middle';
+      g.font = '24px ui-monospace, Menlo, monospace';
+      for (let i = 0; i < ROWS1B; i++) { // fixed slot numbers
+        g.fillStyle = '#7d888f'; g.fillText(String(i), x0, y0 + i * dy);
+      }
+      for (let i = 0; i < ROWS1B; i++) { // the rows glide to their shuffled slots
+        const y = y0 + (i + (PERM1B[i] - i) * p.sh) * dy, q = C.pts[i];
+        g.font = '26px ui-monospace, Menlo, monospace';
+        g.fillStyle = i === 0 ? '#ffd54a' : '#f2f0e9';
+        g.fillText(`[${q.p.map(x => x.toFixed(3)).join(', ')}]`, x0 + 56, y);
+      }
+      g.fillStyle = '#7d888f'; g.font = '24px ui-monospace, Menlo, monospace';
+      g.fillText('⋮   3,083 more rows', x0 + 56, y0 + ROWS1B * dy);
+      g.textBaseline = 'alphabetic';
+      return;
+    }
+    if (p.dg > .5) { // overview: raw cloud in, part-coloured answer out
+      C.drawPoints(g, C.view({ ox: 270, oy: 440, scale: 300 }), () => ({ c: '#79ddd2', r: 1.7 }));
+      C.drawPoints(g, C.view({ ox: 1075, oy: 455, scale: 180 }), q => ({ c: C.partColor[q.part], r: 1.4 }));
     }
   },
 });
