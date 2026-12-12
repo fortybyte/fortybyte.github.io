@@ -671,7 +671,7 @@ TALK.add({
     const winners = live.filter(r => r.h.some((x, j) => shown[j] && x === mx[j]));
     const wn = winners.map(r => r.n);
     const keep = wn.length < 3 ? wn.join(' and ') : wn.slice(0, -1).join(', ') + ' and ' + wn.at(-1);
-    const takeaway = p.crit <= .5 ? 'Order never matters.<br><b>Deletion and strays can.</b>' :
+    const takeaway = p.crit <= .5 ? 'Missing or stray points<br><b>can change the maxima.</b>' :
       wn.length ? `<b>Critical point set</b><br>Keep ${keep} to preserve all three maxima.` : 'Select a row to compute the maxima.';
     const result = c.q('#take15');
     if (result && result.innerHTML !== takeaway) result.innerHTML = takeaway;
