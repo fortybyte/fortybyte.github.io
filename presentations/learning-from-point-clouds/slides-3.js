@@ -837,7 +837,7 @@ const colors15 = Array.from({ length: 256 }, (_, i) => {
   });
   return `rgb(${rgb})`;
 });
-const key15 = `<div class="small q" style="display:flex;align-items:center;gap:14px">far <span style="width:164px;height:7px;background:linear-gradient(90deg,${ramp15})"></span> near</div>`;
+const key15 = `<div class="small q" style="display:flex;align-items:center;gap:14px">Depth<span style="width:164px;height:7px;background:linear-gradient(90deg,${ramp15})"></span></div>`;
 const objects15 = [() => C.pts.map(q => q.p), () => table15(2600), () => mug15(2600), () => lamp15(2400)];
 const cache15 = [];
 function example15(i) {
@@ -893,7 +893,7 @@ function intro15() {
     label(1, 'One channel', 'In this example, the point closest to<br>a channel’s target scores highest.') +
     label(2, 'Critical point set', `Keep the ${keep} points that win.<br>One point can win several channels.` + check(0)) +
     label(3, 'Upper bound set', `We can add ${added} of ${fmt.n(candidates15)} test points.<br>None comes closer to a target<br>than its original winner.` + check(1)) +
-    h.at(279, 780, key15, { w: 300, id: 'depth15' });
+    h.at(414, 780, key15, { id: 'depth15', style: 'transform:translateX(-50%)' });
 }
 const rowNames15 = ['Original shape', 'Critical point set', 'Upper bound set'];
 function compare15() {
@@ -1050,14 +1050,21 @@ TALK.slide(7, {
     s += S.text(bx(88), 120, 'ModelNet40 performance', { size: 28, anchor: 'middle', cls: 'ink' });
     s += S.text(bx(88), 770, 'test overall accuracy (%)', { size: 23, anchor: 'middle' });
     r18.forEach(([lab, v], i) => {
-      const y = 210 + i * 100, hl = i === 2 || i === 3;
+      const y = 210 + i * 100;
       s += S.text(720, y + 10, lab, { size: 27, anchor: 'end', cls: 'ink' });
       s += S.circle(bx(v), y, 13, i === 4 ? 'var(--accent)' : 'var(--teal)');
       s += S.text(bx(v) + 26, y + 10, v.toFixed(1), { size: 27, cls: 'ink' });
-      if (hl) s += S.rect(60, y - 40, 1480, 80, 'none', { stroke: 'var(--accent)', sw: 2, rx: 8, b: 1, e: 2 });
     });
-    s += S.g(S.line(bx(86.9), 450, bx(87.4), 450, 'var(--accent)', 4) + S.text(bx(87.15), 484, '+0.5', { size: 28, anchor: 'middle', cls: 'acc' }), { b: 1, e: 2 });
-    s += S.g(S.path(`M${bx(87.1)} 190 V 590`, 'var(--accent)', 2, { dash: '6 6' }) + S.text(bx(88.15), 165, '+2.1 points, two changes', { size: 26, anchor: 'middle', cls: 'acc' }), { b: 2, e: 3 });
+    // One outline leaves a clear band for the difference between the two rows.
+    const left = bx(r18[2][1]), right = bx(r18[3][1]);
+    s += S.g(
+      S.rect(60, 370, 1480, 180, 'none', { stroke: 'var(--accent)', sw: 2, rx: 8 }) +
+      S.path(`M${left} 432 V460 H${right} V488`, 'var(--accent)', 3) +
+      S.text(right + 26, 469, '+0.5', { size: 28, cls: 'acc', weight: 600 }),
+      { b: 1, e: 2 });
+    // Break the baseline guide around the value on the third row.
+    const baseline = bx(r18[0][1]);
+    s += S.g(S.path(`M${baseline} 233 V383 M${baseline} 437 V590`, 'var(--accent)', 2, { dash: '6 6' }) + S.text(bx(88.15), 165, '+2.1 points, two changes', { size: 26, anchor: 'middle', cls: 'acc' }), { b: 2, e: 3 });
     return s + S.close;
   },
 });
