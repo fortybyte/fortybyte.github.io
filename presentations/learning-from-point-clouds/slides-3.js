@@ -111,7 +111,7 @@ const H15 = { A: [1, 4, 0], B: [3, 2, 5], C: [2, 1, 1], D: [9, 0, 0] };
 const names15 = ['A', 'B', 'C', 'D'];
 const MX15 = 180, MY15 = 230, RW = 74, CW15 = 150;
 TALK.slide(4, {
-  fix: [["Recomputing a data-dependent T-Net", "Recomputing a data-dependent T-Net (introduced later in this module)"], ["Next we keep point identities while adding the global summary for segmentation.", "Next we follow training gradients back through the same max."], ['two in the PointNet lab and one to reveal. The lab has a separate five-point, four-channel example: delete and restore a winner, then create a tie.', 'two letting learners click rows on and off and one to reveal. Clicking a row toggles it; try deleting a winner and restoring it.']],
+  fix: [["Recomputing a data-dependent T-Net", "Recomputing a data-dependent T-Net (introduced later in this module)"], ["Next we keep point identities while adding the global summary for segmentation.", "Next, the same theorem at full scale: critical sets and ceiling sets, computed live on four different objects."], ['two in the PointNet lab and one to reveal. The lab has a separate five-point, four-channel example: delete and restore a winner, then create a tie.', 'two letting learners click rows on and off and one to reveal. Clicking a row toggles it; try deleting a winner and restoring it.']],
   base: { ord: [0, 1, 2, 3], pres: [1, 1, 1, 0], showMax: 0, crit: 0 },
   beats: [
     { cue: 'Does a shared MLP plus max really ignore order? Columns are learned channels, not xyz. Compute the max after reordering, deleting C, deleting B, adding D.' },
@@ -153,6 +153,145 @@ TALK.slide(4, {
     s += S.text(MX15, ym, 'max', { size: 30 });
     mx.forEach((v, j) => s += S.text(MX15 + 140 + j * CW15, ym, p.showMax > .5 ? (live.length ? v : '—') : '?', { size: 42, anchor: 'middle', weight: 600, cls: p.showMax > .5 && v !== base[j] ? 'red' : 'acc' }));
     c.q('#rows15').innerHTML = s;
+  },
+});
+
+// ---------- 15b · Critical sets and ceilings, at scale ----------
+// Three extra objects sampled live, and a fixed seeded random point function h.
+// Theorem 2 holds for ANY fixed h, so an untrained network gives genuine critical/ceiling sets.
+const lcg15 = s => { let x = s; return () => (x = x * 48271 % 2147483647) / 2147483647; };
+function boxes15(boxes, n, rnd) { // area-weighted samples on box surfaces
+  const faces = [];
+  for (const [o, s] of boxes) for (let ax = 0; ax < 3; ax++) for (const sg of [0, 1]) {
+    const ot = [0, 1, 2].filter(d => d !== ax);
+    faces.push({ o, s, ax, sg, ot, A: s[ot[0]] * s[ot[1]] });
+  }
+  const tot = faces.reduce((t, f) => t + f.A, 0), out = [];
+  for (let i = 0; i < n; i++) {
+    let r = rnd() * tot, f = faces[faces.length - 1];
+    for (const ff of faces) { if ((r -= ff.A) <= 0) { f = ff; break; } }
+    const p = [0, 0, 0];
+    p[f.ax] = f.o[f.ax] + f.sg * f.s[f.ax];
+    p[f.ot[0]] = f.o[f.ot[0]] + rnd() * f.s[f.ot[0]];
+    p[f.ot[1]] = f.o[f.ot[1]] + rnd() * f.s[f.ot[1]];
+    out.push(p);
+  }
+  return out;
+}
+function table15(n) {
+  const r = lcg15(4101), L = .045, bx = [[[0, 0, .55], [.48, .48, .045]]];
+  for (const x of [.02, .48 - .02 - L]) for (const y of [.02, .48 - .02 - L]) bx.push([[x, y, 0], [L, L, .55]]);
+  return boxes15(bx, n, r);
+}
+function mug15(n) {
+  const r = lcg15(5203), out = [], R = .17, cx = .24, cy = .24, H = .42;
+  const aSide = 2 * Math.PI * R * H, aBot = Math.PI * R * R, aHan = 2 * Math.PI * .028 * (2.4 * .11);
+  const tot = aSide + aBot + aHan;
+  for (let i = 0; i < n; i++) {
+    const u = r() * tot;
+    if (u < aSide) { const a = r() * 6.2832; out.push([cx + R * Math.cos(a), cy + R * Math.sin(a), r() * H]); }
+    else if (u < aSide + aBot) { const a = r() * 6.2832, rr = R * Math.sqrt(r()); out.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a), 0]); }
+    else { // half-torus handle in the x–z plane
+      const ph = r() * 2.4 - 1.2, th = r() * 6.2832, T = .028, RR = .11;
+      out.push([.37 + (RR + T * Math.cos(th)) * Math.cos(ph), cy + T * Math.sin(th), .21 + (RR + T * Math.cos(th)) * Math.sin(ph)]);
+    }
+  }
+  return out;
+}
+function lamp15(n) {
+  const r = lcg15(6301), out = [], cx = .24, cy = .24;
+  const aBase = 2 * Math.PI * .15 * .03 + Math.PI * .15 * .15, aPole = 2 * Math.PI * .018 * .55, aShade = Math.PI * (.20 + .07) * Math.hypot(.13, .2);
+  const tot = aBase + aPole + aShade;
+  for (let i = 0; i < n; i++) {
+    const u = r() * tot, a = r() * 6.2832;
+    if (u < aBase) {
+      if (r() < .4) out.push([cx + .15 * Math.cos(a), cy + .15 * Math.sin(a), r() * .03]);
+      else { const rr = .15 * Math.sqrt(r()); out.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a), .03]); }
+    } else if (u < aBase + aPole) out.push([cx + .018 * Math.cos(a), cy + .018 * Math.sin(a), .03 + r() * .55]);
+    else { const t = r(), rr = .20 - t * .13; out.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a), .58 + t * .2]); }
+  }
+  return out;
+}
+const OBJ15 = (() => {
+  const mk = (raw, scale) => ({
+    list: raw.map((p, i) => ({ p, i })),
+    cen: [0, 1, 2].map(d => raw.reduce((t, p) => t + p[d], 0) / raw.length),
+    scale,
+  });
+  return [{ list: C.pts, cen: C.centroid, scale: 700 }, mk(table15(2600), 700), mk(mug15(2600), 1050), mk(lamp15(2400), 740)];
+})();
+const feats15 = (() => { // fixed random 2-layer ReLU point function, 3 → 16 → 128
+  const r = lcg15(777), g = () => { const u = Math.max(r(), 1e-9), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2831853 * v); };
+  const H = 16, K = 128;
+  const W1 = [...Array(H)].map(() => [g() * 2.2, g() * 2.2, g() * 2.2]), b1 = [...Array(H)].map(() => g() * .6);
+  const W2 = [...Array(K)].map(() => [...Array(H)].map(() => g() / Math.sqrt(H))), b2 = [...Array(K)].map(() => g() * .3);
+  return (p, cen) => {
+    const x = (p[0] - cen[0]) / .35, y = (p[1] - cen[1]) / .35, z = (p[2] - cen[2]) / .35;
+    const h1 = W1.map((w, i) => Math.max(0, w[0] * x + w[1] * y + w[2] * z + b1[i]));
+    return W2.map((w, k) => { let s = b2[k]; for (let i = 0; i < H; i++) s += w[i] * h1[i]; return Math.max(0, s); });
+  };
+})();
+const dat15c = [], ceil15c = [];
+function dat15(oi) { // per-channel winners and the channel maxima
+  if (dat15c[oi]) return dat15c[oi];
+  const o = OBJ15[oi], K = 128, M = Array(K).fill(-1), wi = Array(K).fill(0);
+  for (const q of o.list) {
+    const f = feats15(q.p, o.cen);
+    for (let k = 0; k < K; k++) if (f[k] > M[k]) { M[k] = f[k]; wi[k] = q.i; }
+  }
+  return dat15c[oi] = { win: new Set(wi), M };
+}
+function ceil15(oi) { // every bbox candidate the max can never see
+  if (ceil15c[oi]) return ceil15c[oi];
+  const o = OBJ15[oi], { M } = dat15(oi), r = lcg15(90 + oi), out = [];
+  const lo = [0, 1, 2].map(d => Math.min(...o.list.map(q => q.p[d]))), hi = [0, 1, 2].map(d => Math.max(...o.list.map(q => q.p[d])));
+  for (let i = 0; i < 20000; i++) {
+    const p = [0, 1, 2].map(d => lo[d] - .12 * (hi[d] - lo[d]) + 1.24 * (hi[d] - lo[d]) * r());
+    const f = feats15(p, o.cen);
+    let ok = true;
+    for (let k = 0; k < 128; k++) if (f[k] > M[k] + 1e-9) { ok = false; break; }
+    if (ok) out.push({ p, i: i });
+  }
+  return ceil15c[oi] = out;
+}
+const cl15 = u => `rgb(${Math.round(121 + 134 * u)},${Math.round(221 - 8 * u)},${Math.round(210 - 136 * u)})`;
+TALK.add({
+  title: 'Critical sets and ceilings, at scale', minutes: 4, canvas: true,
+  base: { ob: 0, cr: 0, hd: 0, ub: 0 },
+  beats: [
+    { cue: 'The theorem you just proved, at full scale: push the chair through a fixed 128-channel point function and keep each channel’s winner. Everyone else fades — the critical set, about fifty points.', demo: { key: 'cr', seq: [0, 1], dur: 2400 } },
+    { cue: 'Delete the faded points outright and recompute: all 128 channel maxima are identical. The exercise’s proof, three thousand points at a time.', cr: 1, hd: 1, dur: 900 },
+    { cue: 'Now the other direction. The fog is 20,000 candidate points, keeping those that never beat any channel’s ceiling. Add any of them and the max cannot see them. Everything between skeleton and ceiling reads identically.', ub: 1, dur: 1600 },
+    { cue: 'Same machine, new object: a table. Its own skeleton emerges — leg tips, corners, edge runs.', ob: 1, cr: 0, hd: 0, ub: 0, dur: 0, demo: { key: 'cr', seq: [0, 1], dur: 2000 } },
+    { cue: 'A mug: rim, base and handle claim the channels.', ob: 2, cr: 0, hd: 0, dur: 0, demo: { key: 'cr', seq: [0, 1], dur: 2000 } },
+    { cue: 'A lamp, with its ceiling fog: the skeleton is object-specific; the two-sided blindness is universal.', ob: 3, cr: 1, hd: 0, dur: 0, demo: { key: 'ub', seq: [0, 1], dur: 1800 } },
+    { cue: 'Robustness and blindness are one fact about max. Lose anything but the skeleton: nothing changes. Gain anything under the ceiling: nothing changes either. The exercise’s outlier D changed the max precisely because it broke the ceiling.', ub: 1, dur: 0 },
+  ],
+  notes: 'This is PointNet’s Theorem 2 made visible, and it must be staged honestly: h here is a seeded, untrained random network (16 ReLU units into 128 channels), computed live in the page. Say that aloud — the theorem is a statement about ANY fixed per-point function followed by max, so training changes WHICH points are critical, never THAT a small critical set exists. The paper’s Fig. 7 shows trained-network critical sets tracing object skeletons; our random one favours corners and extremal structure instead — comparing the two is a good question for the room. Sizes: at most one winner per channel, so the critical set has at most 128 points (about fifty for the chair, with repeat winners); the real 1,024-channel PointNet allows up to 1,024. The ceiling set is the paper’s upper-bound shape N_S: 20,000 bounding-box candidates, kept when every channel value stays at or below that channel’s max — computed, not asserted, and the deletion equality on beat 2 is likewise exact by construction (winners alone reproduce every channel max). Two readings to leave in the room: robustness — occlusion, dropout and resampling cost nothing until they touch the skeleton — and blindness — clutter under the ceiling is invisible, so a max-pooled network can be fooled by added structure that stays inside the envelope. Connect back to the exercise: outlier D = (9, 0, 0) changed the max precisely because it was NOT under the ceiling. The batch-norm caveat from the architecture slide resolves here: at inference h really is fixed. Next we follow training gradients back through the same max — only winners learn.',
+  sources: [
+    ['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — Thm. 2 and Fig. 7', 'https://arxiv.org/abs/1612.00593'],
+  ],
+  html: () =>
+    h.at(110, 90, 'a fixed, untrained point function — 16 ReLU units → 128 channels, computed live; the argument holds for any fixed h', { cls: 'small q', w: 700 }) +
+    h.at(1060, 150, '<div style="font-size:30px;line-height:1.7"><span class="q">surface points</span> <b id="c15n"></b><br><span class="q">critical set</span> <b class="acc" id="c15c"></b><br><span class="q">channels</span> <b>128</b></div>', { w: 460 }) +
+    h.at(1060, 400, 'delete every faded point:<br>all 128 channel maxima <b>unchanged ✓</b>', { cls: 'small', w: 460, b: 1, e: 3 }) +
+    h.at(1060, 530, '<span style="color:#8ba3d6">●</span> the ceiling set: candidates the max can never see', { cls: 'small q', w: 440, b: 2, e: 3 }) +
+    h.at(1060, 530, '<span style="color:#8ba3d6">●</span> this object’s ceiling set', { cls: 'small q', w: 440, b: 5 }) +
+    h.at(1060, 640, 'Lose anything but the skeleton,<br>gain anything under the ceiling:<br><b>the global feature cannot tell</b>.', { cls: 'take', w: 520, b: 6 }),
+  draw(c) {
+    const p = c.p, g = c.g, oi = Math.round(p.ob), o = OBJ15[oi];
+    const v = C.view({ ox: 560, oy: 470, scale: o.scale, c: o.cen });
+    const D = dat15(oi);
+    if (p.ub > .01) C.drawPoints(g, v, () => ({ c: '#8ba3d6', r: 1, a: .2 * p.ub }), ceil15(oi));
+    C.drawPoints(g, v, q => {
+      if (D.win.has(q.i)) return { c: cl15(p.cr), r: 2.1 + 2.7 * p.cr, ring: p.ub > .01 ? '#111' : undefined, rw: 2 };
+      const a = (1 - .93 * p.cr) * (1 - p.hd);
+      return a > .015 ? { c: '#79ddd2', r: 2.1, a } : null;
+    }, o.list);
+    if (c.q('#c15n')) {
+      c.q('#c15n').textContent = fmt.n(o.list.length);
+      c.q('#c15c').textContent = D.win.size + ' points';
+    }
   },
 });
 
