@@ -211,7 +211,7 @@ const TALK = (() => {
     sc.setAttribute('aria-valuetext', `${s.title}, step ${f.b + 1} of ${s.beats.length}`);
     $('back').disabled = idx === 0; $('next').disabled = idx === flat.length - 1;
     $('srdesc').textContent = s.title + (s.beats.length > 1 ? `, step ${f.b + 1} of ${s.beats.length}` : '');
-    document.title = s.title + ' · Learning from Point Clouds';
+    document.title = s.title + ' · Point Clouds: Measurements, Voxels and Surfaces';
     history.replaceState(null, '', `#${f.s + 1}.${f.b + 1}`);
     updateNotes();
   }

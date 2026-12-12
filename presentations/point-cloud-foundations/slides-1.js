@@ -10,10 +10,10 @@ const camView = { yaw: -.35, pitch: .28 };
 // Title card: the solid model the talk's points will be sampled from.
 TALK.module('Opening');
 TALK.add({
-  title: 'Introduction to Point Cloud Processing', minutes: 0, canvas: true,
+  title: 'Point Clouds: Measurements, Voxels and Surfaces', minutes: 0, canvas: true,
   notes: 'Title card. Leave it up while people settle. The chair on the right is a real 3D model of a painted kitchen chair (Painted Wooden Chair 01 by Kuutti Siitonen, Poly Haven, CC0). On the next slide it dissolves into samples of its surface, which then glide into the simplified chair used for the rest of the talk.',
   sources: [],
-  html: () => h.at(110, 330, '<div style="font-size:76px;line-height:1.08;font-weight:500;color:var(--ink)">Introduction to<br>Point Cloud Processing</div>', { w: 820 }),
+  html: () => h.at(110, 300, '<div style="font-size:68px;line-height:1.12;font-weight:500;color:var(--ink)">Point Clouds:<br>Measurements, Voxels<br>and Surfaces</div>', { w: 860 }),
   draw(c) { C.model.draw(c.g, C.view({ ox: 1150, oy: 480, scale: 640 })); },
 });
 
@@ -127,73 +127,6 @@ TALK.slide(1, {
       g.strokeStyle = '#79ddd2'; g.lineWidth = 3; g.strokeRect(cam[0] - 26, cam[1] - 18, 52, 36);
       g.beginPath(); g.moveTo(cam[0] + 26, cam[1] - 8); g.lineTo(cam[0] + 44, cam[1] - 18); g.lineTo(cam[0] + 44, cam[1] + 18); g.lineTo(cam[0] + 26, cam[1] + 8); g.stroke();
       g.globalAlpha = 1;
-    }
-  },
-});
-
-// ---------- 1b · The thesis: one network for the raw set ----------
-// Redraws the 2017 PointNet overview (Qi et al., CVPR 2017) with the talk's own chair.
-const ROWS1B = 7, PERM1B = [4, 0, 6, 2, 5, 1, 3];
-TALK.add({
-  title: 'One network for the raw set', minutes: 3, canvas: true,
-  base: { ln: 1, tb: 0, sh: 0, dg: 0 },
-  beats: [
-    { cue: 'Pick the lineup back up: which of these should a network eat? For years the honest answer was: whichever fits a network we already had — voxels for 3D convolution, images for 2D.' },
-    { cue: 'The raw set resists. A point cloud is a tensor of rows — x, y, z in metres — in whatever order the sensor or the file produced. The ringed point is the yellow row.', ln: 0, tb: 1, dur: 0 },
-    { cue: 'Shuffle the rows. The tensor changes completely; the chair does not move. 3,090 rows have 3,090! orderings, and every one is the same chair.', sh: 1, dur: 1400 },
-    { cue: 'The 2017 promise, PointNet: skip the conversion. Feed the scattered, unordered set directly, end-to-end, and let one backbone serve many tasks.', tb: 0, dg: 1, dur: 0 },
-    { cue: 'One backbone, three heads. Module 2 first takes the grid road and prices it; module 3 feeds the set directly; module 6 measures what the promise actually bought.' },
-  ],
-  notes: 'This sequence states the talk’s thesis before any math, in the 2017 PointNet talk’s own terms: end-to-end learning for scattered, unordered point data, one unified framework for many tasks. Beat 1 carries the five-mode lineup forward with its motive exposed: the voxel grid and the depth image are not neutral choices — they exist because 3D and 2D convolution already existed — and module 2 prices the conversion (quantization bounds, the 687.5 MiB dense bill, mostly-empty cells). Beats 2–3: the raw set as a tensor; the ring and the yellow row are the same point, so the room can watch identity survive the shuffle while the tensor is rewritten. With 3,090 rows there are 3,090! orderings — beyond astronomical — and a usable network must answer identically on all of them; that is exactly the property module 3 proves for shared-MLP-plus-max. Beat 4 redraws the familiar PointNet overview figure with our chair instead of the paper’s scatter: raw set in, one end-to-end backbone, task heads out — classification, part segmentation in the opening’s part colours, scene parsing. Keep the promise honest and say so: order symmetry is not pose robustness (module 6 measures that directly), and the unified framework of 2017 still groups and samples by hand in its descendants. The talk exists to test this slide, not to preach it.',
-  sources: [['Qi, Su, Mo & Guibas, PointNet: Deep Learning on Point Sets for 3D Classification and Segmentation, CVPR 2017', 'https://arxiv.org/abs/1612.00593']],
-  html: () =>
-    // beat 1: the lineup again, tagged by what each mode was made to fit
-    h.at(REPX[0] - 150, 150, 'which of these should a network eat?', { cls: 'small q', w: 500, b: 0, e: 1 }) +
-    [['solid mesh', ''], ['point cloud', '<span class="acc" style="font-size:34px;font-weight:600">?</span>'], ['voxel grid', 'made to fit 3D convolution'], ['depth image', 'made to fit 2D convolution'], ['LiDAR rings', 'often projected to 2D']].map(([lab, tag], i) =>
-      h.at(REPX[i] - 150, 680, `<div class="ink">${lab}</div><div class="tiny teal" style="margin-top:2px">${tag}</div>`, { cls: 'small', w: 300, align: 'center', b: 0, e: 1 })).join('') +
-    // beats 2-3: the tensor view
-    h.at(880, 150, 'the same chair as a tensor · row order: whatever the file gave', { cls: 'small q', w: 620, b: 1, e: 3 }) +
-    h.at(110, 150, 'the <span class="acc">ringed point</span> is the <span class="acc">yellow row</span>', { cls: 'small q', w: 500, b: 1, e: 3 }) +
-    // beats 4-5: the PointNet-style overview, with our chair
-    S.open() +
-    S.arrow(445, 450, 545, 450, 'var(--quiet)', 3, { b: 3 }) +
-    S.arrow(850, 420, 950, 310, 'var(--quiet)', 3, { b: 3 }) +
-    S.arrow(850, 450, 950, 450, 'var(--quiet)', 3, { b: 3 }) +
-    S.arrow(850, 480, 950, 600, 'var(--quiet)', 3, { b: 3 }) +
-    S.close +
-    h.at(560, 385, '<div style="border:2px solid var(--rule);border-radius:12px;padding:24px 28px;text-align:center;font-size:30px;color:var(--ink)">one network<br><span class="small q">end-to-end on the raw set</span></div>', { w: 280, b: 3 }) +
-    h.at(120, 600, '3,090 × 3 tensor, any row order', { cls: 'small q', w: 320, b: 3 }) +
-    h.at(980, 250, '<div style="font-size:36px" class="ink">“chair”</div><div class="small q">object classification</div>', { b: 3 }) +
-    h.at(1190, 430, '<div class="small q">part<br>segmentation</div>', { b: 3 }) +
-    h.at(980, 592, '<div style="font-size:30px" class="ink">every point labelled</div><div class="small q">semantic scene parsing</div>', { b: 3 }) +
-    h.at(100, 775, 'Scattered, unordered, end-to-end: <b>one network, many tasks</b>.', { cls: 'take', b: 4 }) +
-    h.at(100, 824, '<span class="tiny q">grids first: module 2 · the raw set: module 3 · neighbourhoods: module 4 · recipes and evidence: modules 5–6</span>', { w: 1400, b: 4 }),
-  draw(c) {
-    const p = c.p, g = c.g;
-    if (p.ln > .5) { drawReps(g); return; }
-    if (p.tb > .5) { // the chair and its tensor, rows shuffling
-      C.drawPoints(g, C.view({ ox: 400, oy: 480, scale: 540 }), q =>
-        q.i === 0 ? { c: '#ffd54a', r: 4, ring: '#ffd54a' } : { c: '#79ddd2', r: 2.2 });
-      const x0 = 880, y0 = 260, dy = 62;
-      g.textBaseline = 'middle';
-      g.font = '24px ui-monospace, Menlo, monospace';
-      for (let i = 0; i < ROWS1B; i++) { // fixed slot numbers
-        g.fillStyle = '#7d888f'; g.fillText(String(i), x0, y0 + i * dy);
-      }
-      for (let i = 0; i < ROWS1B; i++) { // the rows glide to their shuffled slots
-        const y = y0 + (i + (PERM1B[i] - i) * p.sh) * dy, q = C.pts[i];
-        g.font = '26px ui-monospace, Menlo, monospace';
-        g.fillStyle = i === 0 ? '#ffd54a' : '#f2f0e9';
-        g.fillText(`[${q.p.map(x => x.toFixed(3)).join(', ')}]`, x0 + 56, y);
-      }
-      g.fillStyle = '#7d888f'; g.font = '24px ui-monospace, Menlo, monospace';
-      g.fillText('⋮   3,083 more rows', x0 + 56, y0 + ROWS1B * dy);
-      g.textBaseline = 'alphabetic';
-      return;
-    }
-    if (p.dg > .5) { // overview: raw cloud in, part-coloured answer out
-      C.drawPoints(g, C.view({ ox: 270, oy: 440, scale: 300 }), () => ({ c: '#79ddd2', r: 1.7 }));
-      C.drawPoints(g, C.view({ ox: 1075, oy: 455, scale: 180 }), q => ({ c: C.partColor[q.part], r: 1.4 }));
     }
   },
 });

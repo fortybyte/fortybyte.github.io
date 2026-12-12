@@ -1,5 +1,5 @@
 'use strict';
-// Module 7 · From scans back to surfaces.
+// Module 3 · From scans back to surfaces.
 // Everything here is computed live on the box chair (seed 1783): two simulated depth
 // scans, PCA normals, RANSAC on constructed matches, ICP and splats. Toy, not sensor data.
 (() => {
@@ -134,7 +134,7 @@ const dots = (g, v, list) => C.drawPoints(g, v, q => q.s, list);
 // ---------- Two views never agree ----------
 TALK.module('From scans back to surfaces');
 TALK.add({
-  lead: { label: 'Module 7 · From scans back to surfaces', head: 'So far every object arrived as one complete, clean cloud.', sub: 'Real scanners see only what faces them, each in its own frame. Recall slide 1: behind the surface is <b>unknown, not empty</b>. Now we line scans up and rebuild a surface.', cue: 'Bridge from the learning modules: every dataset so far handed us one complete cloud per object. Real scans are partial and each sits in its own frame, as on slide 1. This module lines them up and turns them back into a surface.' },
+  lead: { label: 'Module 3 · From scans back to surfaces', head: 'So far every object arrived as one complete, clean cloud.', sub: 'Real scanners see only what faces them, each in its own frame. Recall slide 1: behind the surface is <b>unknown, not empty</b>. Now we line scans up and rebuild a surface.', cue: 'Bridge from the voxel module: so far the chair arrived as one complete cloud in one frame. Real scans are partial and each sits in its own frame, as on slide 1. This module lines them up and turns them back into a surface.' },
   title: 'Two views never agree', minutes: 6, canvas: true,
   base: { ov: 0, al: 0, col: 0, cb: CB },
   beats: [

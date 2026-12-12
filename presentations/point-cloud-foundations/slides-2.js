@@ -222,7 +222,7 @@ const rows10 = [
   ['two submanifold layers', [0, 2], 3],
 ];
 TALK.slide(10, {
-  fix: [["Original VoxelNet predates today's common sparse backbones; its learned sparse voxel list is subsequently densified.", "Original VoxelNet predates today's common sparse backbones; its learned sparse voxel list is subsequently densified, which is why its dense input alone costs 687.5 MiB. Sparse kernels remove that cost but keep the grid. Next we remove the grid itself and ask how a network can consume an unordered point array directly."]],
+  fix: [["Original VoxelNet predates today's common sparse backbones; its learned sparse voxel list is subsequently densified.", "Original VoxelNet predates today's common sparse backbones; its learned sparse voxel list is subsequently densified, which is why its dense input alone costs 687.5 MiB. Sparse kernels remove that cost but keep the grid. The companion lecture, PointNet and its descendants, drops the grid and reads the points directly. Here we instead return to the scans themselves: real captures are partial, and each sits in its own frame."]],
   base: { pos: -3, sweep: 0 },
   beats: [
     { cue: 'VoxelNet’s dense input was 687.5 MiB, mostly empty cells. Keep only the active sites: here two, at 0 and 2. Kernel offsets −1, 0, +1, stride 1.', sweep: 1, demo: { key: 'pos', seq: [-3, 5], dur: 2800 } },
