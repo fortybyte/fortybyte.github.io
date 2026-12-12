@@ -132,9 +132,13 @@ const CHAIR = (() => {
       for (const [a, c] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const w = [0, 0, 0]; w[ax] = sg > 0 ? 1 : 0; w[other[0]] = a; w[other[1]] = c; pts3.push(b.o.map((o, d) => o + w[d] * b.s[d])); }
       const ctr = [0, 1, 2].map(d => pts3.reduce((t, q) => t + q[d], 0) / 4);
       const lit = .38 + .62 * Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
-      faces.push({ xy: pts3.map(q => proj(q, v)), d: proj(ctr, v)[2], col: `rgb(${base.map(x => Math.round(x * lit)).join(',')})` });
+      faces.push({ xy: pts3.map(q => proj(q, v)), d: proj(ctr, v)[2], part: b.part, col: `rgb(${base.map(x => Math.round(x * lit)).join(',')})` });
     }
-    faces.sort((a, b) => b.d - a.d);
+    // Centre-depth sorting mis-stacks the small leg faces against the seat's large
+    // skirt faces where the seat overhangs a leg; the chair's occlusion order is
+    // fixed for this deck's above-front views, so sort by part first.
+    const zo = { Legs: 0, Back: 1, Seat: 2 };
+    faces.sort((a, b) => (zo[a.part] - zo[b.part]) || (b.d - a.d));
     g.globalAlpha = alpha; g.lineJoin = 'round';
     for (const f of faces) {
       g.fillStyle = f.col; g.strokeStyle = 'rgba(17,17,17,.55)'; g.lineWidth = 1.2;
