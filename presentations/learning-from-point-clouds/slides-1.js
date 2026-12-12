@@ -97,7 +97,7 @@ TALK.slide(1, {
   ],
   controls: [{ key: 'n', label: 'Points', min: 48, max: 3090, x: 560, y: 820, b: 4, e: 5, fmt: v => fmt.n(Math.round(v)) }],
   html: () =>
-    h.at(1110, 640, '<span class="pink">●</span> legs &nbsp; <span class="blue">●</span> seat &nbsp; <span class="teal">●</span> back<div class="small q" style="margin-top:6px">generated part IDs</div>', { cls: 'small', b: 5, e: 6 }) +
+    h.at(1110, 640, '<span class="pink">●</span> legs &nbsp; <span class="blue">●</span> seat &nbsp; <span class="teal">●</span> back', { cls: 'small', b: 5, e: 6 }) +
     h.at(1030, 300, '<span class="teal">●</span> seen by this camera<br><span class="dimc">●</span> not observed', { cls: 'small q', b: 6 }) +
     h.at(1030, 640, 'Point clouds have <b>only one perspective</b>.', { cls: 'take', b: 6 }) +
     h.at(790, 190, h.table([
