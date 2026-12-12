@@ -10,7 +10,7 @@ const X19 = [0, 1, 4, 5, 10];
 const fx19 = x => 220 + x * 116, BASE19 = 600, DS = 36;
 const fpsChairRandom = (() => { const r = rng(91), idx = C.pts.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; })();
 TALK.slide(8, {
-  lead: { label: "Module 2 · PointNet++", head: "PointNet sees each point alone, then the whole object. Nothing in between.", sub: "PointNet++ adds the middle: <b>pick centres → gather neighbours → a small PointNet per group</b>, repeated at coarser scales. Step one is picking the centres.", cue: "Name the gap: PointNet has no neighbourhoods. PointNet++ samples centres, gathers their neighbours and runs a small PointNet on each group. Step one is choosing centres, which is this exercise." },
+  lead: { head: "PointNet sees each point alone, then the whole object. Nothing in between.", sub: "PointNet++ adds the middle: <b>pick centres → gather neighbours → a small PointNet per group</b>, repeated at coarser scales. Step one is picking the centres.", cue: "Name the gap: PointNet has no neighbourhoods. PointNet++ samples centres, gathers their neighbours and runs a small PointNet on each group. Step one is choosing centres, which is this exercise." },
   canvas: true,
   base: { d: [0, 1, 4, 5, 10], sel: [1, 0, 0, 0, 0], lab: 0, mode: 'fps' },
   beats: [

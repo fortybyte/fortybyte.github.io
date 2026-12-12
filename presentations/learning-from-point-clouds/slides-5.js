@@ -8,7 +8,7 @@ const C = CHAIR;
 const st28 = [['embed', 1024, 64], ['1', 512, 128], ['2', 256, 256], ['3', 128, 512], ['4', 64, 1024]];
 TALK.slide(17, {
   fix: [["Next we separate similarly named residual MLP models.", "Next: why sixteen stacked residual blocks still train."]],
-  lead: { label: "Module 3 · PointMLP", head: "Does local processing need a clever geometric operator?", sub: "PointMLP (2022) says no: <b>residual MLPs on kNN groups, plus one normalization step</b>. First the whole architecture, then each ingredient.", cue: "Frame the module: PointMLP claims plain residual MLPs are enough if grouping and normalization are right. Show the whole architecture first; the next slides open up its residual blocks and its geometric affine." },
+  lead: { head: "Does local processing need a clever geometric operator?", sub: "PointMLP (2022) says no: <b>residual MLPs on kNN groups, plus one normalization step</b>. First the whole architecture, then each ingredient.", cue: "Frame the module: PointMLP claims plain residual MLPs are enough if grouping and normalization are right. Show the whole architecture first; the next slides open up its residual blocks and its geometric affine." },
   beats: [
     { cue: 'Embedding: 1024 points, xyz → 64 channels, pointwise.' },
     { cue: 'Stage 1: FPS halves the centres, kNN gathers 24, normalized neighbours concatenate with the anchor: 2C.' },
