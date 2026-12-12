@@ -447,6 +447,57 @@ function zoomParts28(g) {
   return s;
 }
 
+// Stay on the feature T-Net while inspecting two channels of its 64 × 64
+// transform. The other 62 form an identity block, so the 2D penalty is exact.
+const study28 = [
+  { cue: 'We just swapped two features on every point. What stops a learned matrix from flattening them into one? The chair example used three coordinates. Here A acts on 64 learned features. Keep 62 fixed and start the other two at the identity. The circle tests lengths and the F marks orientation.', study: 1, dur: 750 },
+  { cue: 'Turn the two feature axes through the same 78° we used for the chair. The F turns, yet the circle stays round. The rows of A still have unit length and are perpendicular. AAᵀ is the identity and the penalty stays zero throughout the turn.', angle: exampleAngle28, dur: 1350 },
+  { cue: 'Double the first channel. The circle stretches into an ellipse. The first diagonal entry of AAᵀ is now four. The squared difference from one is nine. This penalty discourages distortion during training.', angle: 0, stretch: 2, dur: 1500 },
+  { cue: 'Return to the channel swap. It reflects the F across the diagonal and preserves every length. That earns zero penalty too. The penalty is soft, so training can also accept some distortion. Now follow the aligned features into the next shared MLP.', angle: 90, stretch: 1, flip: -1, dur: 1550 },
+];
+function studyHTML28() {
+  return '<div id="study28" hidden>' +
+    h.at(68, 265, h.tex(String.raw`X'=X\,T_{3}\qquad H'=H\,A_{64}`, { cls: 'sm' }), { w: 640 }) +
+    h.at(68, 601, h.tex(String.raw`L_{\text{reg}}=\lVert I-AA^{\top}\rVert_F^{2}`, { cls: 'sm' }), { w: 640 }) +
+    S.open() + '<g id="studyPlot28"></g>' + S.close + '</div>';
+}
+function drawStudy28(c, opacity) {
+  const panel = c.q('#study28');
+  panel.hidden = opacity <= 0;
+  if (panel.hidden) return;
+  panel.style.opacity = opacity;
+  const { angle, stretch, flip } = c.p;
+  const co = Math.cos(rad28(angle)), si = Math.sin(rad28(angle));
+  // Points are row vectors. Parametrize the angle so pure rotation stays
+  // orthogonal on every animation frame, including during reverse playback.
+  const a = stretch * co, b = stretch * si, d = -flip * si, e = flip * co;
+  const error = (a*a + b*b - 1)**2 + 2*(a*d + b*e)**2 + (d*d + e*e - 1)**2;
+  const ox = 1110, oy = 492, r = 165;
+  const project = ([x,y]) => [ox + r*(x*a + y*d), oy - r*(x*b + y*e)];
+  const curve = points => 'M' + points.map(v => project(v).join(' ')).join('L');
+  let s = S.line(ox - 382, oy, ox + 382, oy, 'var(--faint)', 2) +
+    S.line(ox, oy - 245, ox, oy + 245, 'var(--faint)', 2) +
+    S.circle(ox, oy, r, 'none', { stroke: 'var(--rule)', sw: 2, dash: '6 7' });
+  const circle = Array.from({length: 97}, (_, i) => [Math.cos(i*Math.PI/48), Math.sin(i*Math.PI/48)]);
+  s += S.path(curve(circle), T28, 4);
+  for (const stroke of [[[-.28,-.5],[-.28,.5],[.34,.5]],[[-.28,.05],[.18,.05]]]) {
+    s += S.path(curve(stroke), A28, 7);
+  }
+  s += line28(388, 375, 'Feature channels 1 and 2') +
+    S.path('M260 401h-14v129h14 M516 401h14v129h-14', Q28, 2.5);
+  [a,b,d,e].forEach((value, i) => {
+    const str = Math.abs(value) < .005 ? '0' : fmt.minus(value.toFixed(2));
+    s += middle28(323 + (i % 2)*130, 448 + Math.floor(i / 2)*57, str, 28, 'mono ink');
+  });
+  const name = flip === -1 ? 'Channel swap · reflection' : stretch === 2 ? 'Stretch ×2' :
+    angle === exampleAngle28 && stretch === 1 ? '78° rotation' : angle === 0 && stretch === 1 ? 'Identity' : '';
+  s += middle28(ox, 753, name, 27, 'q') +
+    line28(326, 712, 'Penalty') +
+    S.g(middle28(448, 721, error.toFixed(1), 50, error < .05 ? 'teal' : 'acc', 600), { id: 'pen14' }) +
+    middle28(800, 835, 'Points are processed using the same transformation', 31);
+  c.q('#studyPlot28').innerHTML = s;
+}
+
 const cues28 = [
   'The input T-Net is a small PointNet. Follow the highlighted maximum of each column into the pooled vector. The dense layers predict nine numbers. Watch them form the 3 × 3 matrix from the chair example. Here it represents a rotation. The learned matrix can also stretch or shear.',
   'For the next examples, use the upright chair in its original frame. Follow three actual samples. One shared MLP uses the same weights to turn each point’s three coordinates into 64 features. Brighter marks mean a stronger response in that feature channel.',
@@ -458,13 +509,15 @@ const cues28 = [
   'A shared per-point MLP reads each combined row and gives it a part score for each possible label. The example colours are the same generated labels we started with.',
 ];
 TALK.add({
-  title: 'The architecture, end to end', minutes: 5, canvas: true,
-  base: { zoom: 0, reshape: 0, applyMatrix: 0, cx: blocks28[0][0], cy: blocks28[0][1], focus: blocks28.map(() => 0) },
+  title: 'The architecture, end to end', minutes: 12, canvas: true,
+  base: { zoom: 0, reshape: 0, applyMatrix: 0, study: 0, angle: 0, stretch: 1, flip: 1,
+    cx: blocks28[0][0], cy: blocks28[0][1], focus: blocks28.map(() => 0) },
   beats: [
     { cue: 'Locate the two transforms. Follow the main path to a class label, then find the branch that keeps a feature row for each point.', dur: 860 },
     ...blocks28.flatMap(([cx, cy], i) => {
       const block = { cue: cues28[i], zoom: 1, cx, cy, focus: blocks28.map((_, j) => +(i === j)),
         dur: i === 6 ? 1750 : i === 0 || i === 5 ? 1000 : 740 };
+      if (i === 2) return [block, ...study28];
       if (i !== 0) return [block];
       return [
         { ...block, demo: { key: 'reshape', seq: [0, 0, 1], dur: 1350 } },
@@ -473,23 +526,29 @@ TALK.add({
     }),
     { cue: 'Find where the point axis disappears, and where the segmentation branch gets it back. Next, those two heads side by side: one label for the set, or one for every point.', zoom: 0, focus: blocks28.map(() => 0), dur: 880 },
   ],
-  notes: 'Walk Figure 2 of Qi et al. from input to output. The first T-Net predicts a coordinate transform for the set and the second predicts a feature transform. The inset shows eight example channels on eleven sampled rows, with one maximum highlighted per channel. The input transform in the reference implementation uses shared layers of width 64, 128 and 1,024, max pooling and dense layers of width 512 and 256. The last nine outputs include an identity bias and reshape into a 3 × 3 matrix. The hidden layers are drawn schematically. Each has a max pool inside it, so a transformed row can already depend on the whole set. The main max then reduces the point axis to a single vector. The classification head uses 512 and 256 hidden units before k class scores. For segmentation the schematic combines 64 local and 1,024 global features and predicts m scores per point. The examples use the synthetic chair, a hand-chosen rotation, illustrative fixed features, a two-channel swap and a toy chair versus stool rule. These show what the operations do. No trained weights were used. The later regularizer example tests how much freedom a transform has.',
+  notes: 'Walk Figure 2 of Qi et al. from input to output. The first T-Net predicts a coordinate transform for the set and the second predicts a feature transform. The inset shows eight example channels on eleven sampled rows, with one maximum highlighted per channel. The input transform in the reference implementation uses shared layers of width 64, 128 and 1,024, max pooling and dense layers of width 512 and 256. The last nine outputs include an identity bias and reshape into a 3 × 3 matrix. The hidden layers are drawn schematically. Each has a max pool inside it, so a transformed row can already depend on the whole set. The main max then reduces the point axis to a single vector. The classification head uses 512 and 256 hidden units before k class scores. For segmentation the schematic combines 64 local and 1,024 global features and predicts m scores per point. The examples use the synthetic chair, a hand-chosen rotation, illustrative fixed features, a two-channel swap and a toy chair versus stool rule. These show what the operations do. No trained weights were used. Pause at the feature T-Net for the four views of regularization. A acts on features, whose axes need not correspond to physical directions. Only the first two channels change here. The displayed loss is the squared Frobenius norm in Equation 2. The orange F distinguishes rotation from reflection. The final reflection exchanges the same two channels as the preceding table. An orthogonality penalty encourages the network to preserve distances and information. It cannot guarantee exact rotation invariance or a unique alignment. As a numerical check, setting all 64 channels to zero gives a penalty of 64. The original classification code uses tf.nn.l2_loss, half the sum of squared entries across the batch, with weight 0.001. Averaging over examples changes the effective weight.',
   sources: [
-    ['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — Fig. 2 and §4.2', 'https://arxiv.org/abs/1612.00593'],
+    ['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — Fig. 2 and §4.2, Eq. 2', 'https://arxiv.org/abs/1612.00593'],
     ['PointNet official code — models/transform_nets.py, input_transform_net', 'https://github.com/charlesq34/pointnet/blob/master/models/transform_nets.py'],
     ['PointNet official code — models/pointnet_cls.py', 'https://github.com/charlesq34/pointnet/blob/master/models/pointnet_cls.py'],
   ],
-  html: map28,
+  html: () => map28() + studyHTML28(),
   draw(c) {
     const zoom = camera28(c);
     const { focus } = c.p, layer = c.q('#example28');
     const active = focus.indexOf(Math.max(...focus));
-    if (zoom <= .78) { layer.replaceChildren(); return; }
-    const alpha = clamp01((focus[active] - .5) * 2) * clamp01((zoom - .78) / .22);
+    const inView = clamp01((zoom - .78) / .22);
+    // A study belongs only to the feature-transform block. Keep the camera
+    // still and crossfade its table before advancing to the next shared MLP.
+    const study = c.p.study;
+    drawStudy28(c, clamp01((study - .5) * 2) * clamp01((focus[2] - .5) * 2) * inView);
+    if (zoom <= .78 || (active === 2 && study >= .5)) { layer.replaceChildren(); return; }
+    const tableAlpha = active === 2 ? clamp01(1 - 2 * study) : 1;
+    const alpha = clamp01((focus[active] - .5) * 2) * inView * tableAlpha;
     // Keep the same cloud in place when only the feature readout changes.
     const sameCloud = (active === 1 || active === 2) ? focus[1] + focus[2] :
       (active === 3 || active === 4) ? focus[3] + focus[4] : 0;
-    const cloudAlpha = Math.max(alpha, clamp01((sameCloud - .5) * 2));
+    const cloudAlpha = Math.max(alpha, clamp01((sameCloud - .5) * 2) * tableAlpha);
     const g = c.g;
     const detail = active === 0 ? zoomInput28(g, c.p) :
       active === 3 || active === 4 ? zoomChannels28(g, active === 4) :
@@ -906,7 +965,7 @@ TALK.add({
 // ---------- 17 · Max routes gradients; shared weights accumulate ----------
 const G17 = { A: [1, 0, 0], B: [0, 0, 0], C: [0, 0, 0], D: [0, 2, 3] };
 TALK.slide(6, {
-  fix: [["Allocate two minutes to backpropagation, two to historical settings and two to training diagnostics.", "Allocate three minutes to backpropagation and ties, and three to training diagnostics; the historical settings below are for questions, not the screen."], ["Next we examine whether alignment helped in the reported controlled study.", "Return to the T-Nets. What keeps a learned transform from collapsing useful information?"]],
+  fix: [["Allocate two minutes to backpropagation, two to historical settings and two to training diagnostics.", "Allocate three minutes to backpropagation and ties, and three to training diagnostics; the historical settings below are for questions, not the screen."]],
   base: {},
   beats: [
     { cue: 'The exercise’s matrix again. Upstream gradient on the pooled vector: (1, 2, 3).' },
@@ -944,43 +1003,6 @@ TALK.slide(6, {
   },
 });
 
-// ---------- 14 · T-Nets learn alignment, not exact invariance ----------
-const T0 = [800 + 200, 470];
-TALK.slide(3, {
-  title: 'Why regularize the feature transform?',
-  fix: [["Next we prove the exact invariance that max pooling actually supplies.", "Next we examine whether alignment helped in the reported controlled study."]],
-  base: { a: [1, 0, 0, 1] },
-  beats: [
-    { cue: 'Recall the turned chair and the two transforms. One acts on coordinates and the other on learned features. What prevents a matrix from flattening two directions into one?' },
-    { cue: 'The regularizer pushes AAᵀ toward I. At A = I the penalty is zero.' },
-    { cue: 'Stretch one axis: A = diag(2, 1). AAᵀ − I = diag(3, 0); penalty 9.', a: [2, 0, 0, 1], dur: 1200 },
-    { cue: 'A reflection is perfectly orthogonal: penalty 0. And the penalty is soft.', a: [1, 0, 0, -1], dur: 1400 },
-  ],
-  html: () => S.open() + `<g id="t14"></g>` + S.close +
-    h.at(90, 150, h.tex(String.raw`X'=X\,T_{3}\qquad H'=H\,A_{64}`, { cls: 'sm' })) +
-    h.at(90, 240, '<span class="small q">Each row uses the same matrix.</span>') +
-    h.at(90, 340, h.tex(String.raw`L_{\text{reg}}=\lVert I-AA^{\top}\rVert_F^{2}`, { cls: 'sm' }), { b: 1 }) +
-    h.at(90, 460, '<span class="q small">penalty</span><div class="huge" id="pen14"></div>', { b: 1 }) +
-    h.at(90, 680, 'Orthogonal still permits reflection,<br>and a soft penalty enforces neither.', { cls: 'take', w: 560, b: 3 }),
-  draw(c) {
-    const [a, b, cc, d] = c.p.a, k = 150;
-    const M = v => [a * v[0] + b * v[1], cc * v[0] + d * v[1]];
-    const sc = v => [T0[0] + v[0] * k, T0[1] - v[1] * k];
-    let s = S.line(T0[0] - 400, T0[1], T0[0] + 400, T0[1], 'var(--faint)', 1.5) + S.line(T0[0], T0[1] - 330, T0[0], T0[1] + 330, 'var(--faint)', 1.5);
-    const circ = [], ref = [];
-    for (let t = 0; t <= 64; t++) { const u = [Math.cos(t / 64 * 6.2832), Math.sin(t / 64 * 6.2832)]; ref.push(sc(u)); circ.push(sc(M(u))); }
-    s += S.path('M' + ref.map(q => q.join(' ')).join('L'), 'var(--rule)', 2, { dash: '6 7' });
-    s += S.path('M' + circ.map(q => q.join(' ')).join('L'), 'var(--teal)', 3.5);
-    // an orientation marker: an "F" drawn in feature space
-    const F = [[[-.3, -.5], [-.3, .5], [.35, .5]], [[-.3, .05], [.2, .05]]];
-    for (const stroke of F) s += S.path('M' + stroke.map(q => sc(M(q)).join(' ')).join('L'), 'var(--accent)', 6);
-    s += S.text(T0[0] + 290, T0[1] + 300, 'feature channels 1, 2', { size: 22, anchor: 'end', cls: 'dim' });
-    c.q('#t14').innerHTML = s;
-    const P = [a * a + b * b - 1, a * cc + b * d, a * cc + b * d, cc * cc + d * d - 1];
-    const el = c.q('#pen14'); if (el) el.textContent = P.reduce((x, y) => x + y * y, 0).toFixed(1);
-  },
-});
-
 // ---------- 18 · Reported comparison: alignment needs regularization ----------
 const r18 = [['No transform', 87.1], ['Input transform', 87.9], ['Feature transform, no regularizer', 86.9], ['Feature transform + regularizer', 87.4], ['Both transforms, regularized', 89.2]];
 const bx = v => 760 + (v - 86) / 4 * 700;
@@ -1002,7 +1024,7 @@ TALK.slide(7, {
       s += S.text(bx(v) + 26, y + 10, v.toFixed(1), { size: 27, cls: 'ink' });
       if (hl) s += S.rect(60, y - 40, 1480, 80, 'none', { stroke: 'var(--accent)', sw: 2, rx: 8, b: 1, e: 2 });
     });
-    s += S.g(S.line(bx(86.9), 450, bx(87.4), 450, 'var(--accent)', 4) + S.text(bx(87.15), 430, '+0.5', { size: 28, anchor: 'middle', cls: 'acc' }), { b: 1, e: 2 });
+    s += S.g(S.line(bx(86.9), 450, bx(87.4), 450, 'var(--accent)', 4) + S.text(bx(87.15), 484, '+0.5', { size: 28, anchor: 'middle', cls: 'acc' }), { b: 1, e: 2 });
     s += S.g(S.path(`M${bx(87.1)} 190 V 590`, 'var(--accent)', 2, { dash: '6 6' }) + S.text(bx(88.15), 165, '+2.1 points, two changes', { size: 26, anchor: 'middle', cls: 'acc' }), { b: 2, e: 3 });
     return s + S.close + h.at(760, 815, 'Differences are percentage points, without reported uncertainty.', { cls: 'small q', b: 3 });
   },
