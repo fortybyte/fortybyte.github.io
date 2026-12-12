@@ -518,16 +518,19 @@ const h15 = p => [p[2], p[0], Math.hypot(p[0] - C.centroid[0], p[1] - C.centroid
 const MX15 = 740, MY15 = 270, RW = 74, CW15 = 170;
 TALK.add({
   title: 'Which points carry the max?', minutes: 8, canvas: true,
-  base: { ord: [0, 1, 2, 3], pres: [1, 1, 1, 1], stray: 0, showMax: 0, crit: 0 },
+  base: { ord: [0, 1, 2, 3], pres: [1, 1, 1, 1], stray: 0, showMax: [0, 0, 0], crit: 0 },
   beats: [
     { cue: 'Four marked chair points, and three channels that each ask one question of a single point: how high is it (z), how far sideways (x), how far from the chair’s centre. The set’s summary is the channelwise max. Predict each channel’s winner before revealing.' },
-    { cue: 'Reveal, and reorder the rows while you watch the chair: nothing on the chair moved, and no maximum moved. The max never reads row order.', ord: [2, 0, 3, 1], showMax: 1, dur: 1200 },
+    { cue: 'Start with z. A is at the top of the backrest, 0.85 m above the floor. Which point sticks out farthest along x?', showMax: [1, 0, 0], dur: 280 },
+    { cue: 'D wins x at 0.46 m. Now consider distance from the centre in all three dimensions. Can the same point win twice?', showMax: [0, 1, 0], dur: 280 },
+    { cue: 'D also lies farthest from the centre, 0.56 m away. Watch what happens to these three answers when the rows move.', showMax: [0, 0, 1], dur: 280 },
+    { cue: 'Read all three maxima together as the rows change order. The chair stays fixed and every maximum keeps its value.', ord: [2, 0, 3, 1], showMax: [1, 1, 1], dur: 1200 },
     { cue: 'Delete C, the seat-middle point: all three maxima are untouched. The summary never saw C — it wins nothing.', pres: [1, 1, 0, 1] },
-    { cue: 'Restore C; delete D, the leg tip: two channels drop to B’s values. D was carrying “farthest sideways” and “farthest from centre” — delete a winner and the summary moves.', pres: [1, 1, 1, 0] },
+    { cue: 'Restore C and remove D. B now reaches farthest sideways at 0.44 m. A is farthest from the centre at 0.45 m. Removing one point changed two maxima.', pres: [1, 1, 1, 0] },
     { cue: 'Restore D, and let one stray return appear a metre off the chair: E hijacks all three channels at once. Max is robust to losing points, not to gaining junk.', pres: [1, 1, 1, 1], stray: 1, dur: 900 },
     { cue: 'Drop the stray and ring the winners: {A, D} is a critical set — keep those two and every maximum survives. Now hand it over: click rows on and off.', stray: 0, crit: 1 },
   ],
-  notes: 'This is the max-pool theorem rehearsed on the object itself, with features honest enough to check by eye. The three channels are a stand-in for learned ones: height z, sideways position x, and distance from the chair’s centroid — each is a per-point function, exactly the shape of one PointNet channel, and the room can verify every number against the marked chair. Beat 1: predictions first (A, the backrest top, must win height; the leg tip D wins both sideways and distance — one point may win several channels). Beat 2: the reorder, with the chair deliberately motionless. Beats 3–4 are the two deletions: C, which no channel ever reads, versus D, whose two channels fall to the runner-up B (0.46 → 0.44 sideways, 0.56 → 0.35 from centre) — deletion is safe exactly up to the winners. Beat 5 is the outlier lesson with a realistic culprit, a stray return floating off the chair, as depth sensors actually produce: it takes all three channels, so one junk point rewrites the whole summary. Beat 6 names the critical set {A, D} and opens the row toggles for the room; the takeaway line updates live with whichever rows are on. Next slide: the same two constructions — critical set and upper bound — computed for 1,024 fixed example channels on four objects.',
+  notes: 'This is the max-pool theorem rehearsed on the object itself, with features honest enough to check by eye. The three channels are a stand-in for learned ones: height z, sideways position x, and distance from the chair’s centroid — each is a per-point function, exactly the shape of one PointNet channel, and the room can verify every number against the marked chair. Invite a prediction before each reveal. In steps 2–4, highlight just one column and its winning point. A wins height at 0.85 m. D wins both sideways position at 0.46 m and distance from the centre at 0.56 m. Step 5 combines the maxima and reorders the rows. In steps 6–7 remove C, then restore it and remove D. Removing C changes nothing. Without D, B wins sideways position at 0.44 m and A wins distance from the centre at 0.45 m. In step 8 a stray return takes all three maxima. Step 9 identifies the critical set {A, D}. Toggle rows to see which points preserve the original summary. Next, repeat the experiment with 1,024 fixed example channels on four objects.',
   sources: [['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — §5.3 and Thm. 2', 'https://arxiv.org/abs/1612.00593']],
   html: () => {
     let s = S.open();
@@ -538,8 +541,8 @@ TALK.add({
     s += S.line(MX15 - 40, MY15 - 10, MX15 + 160 + 2.6 * CW15, MY15 - 10, 'var(--rule)', 2);
     s += `<g id="rows15"></g>` + S.close;
     return s + EX15.map(([n], i) => `<button class="abs btn" data-i id="tog15${i}" style="width:560px;height:64px;opacity:0" aria-label="Toggle point ${n}"></button>`).join('') +
-      h.at(MX15, 790, h.tex(String.raw`g_c=\max_{i} h_c(x_i)\qquad g(PX)=g(X)`, { cls: 'sm' }), { b: 1 }) +
-      h.at(70, 730, '', { cls: 'take', w: 480, b: 2, id: 'take15' });
+      h.at(MX15, 790, h.tex(String.raw`g_c=\max_{i} h_c(x_i)\qquad g(PX)=g(X)`, { cls: 'sm' }), { b: 4 }) +
+      h.at(70, 730, '', { cls: 'take', w: 480, b: 5, id: 'take15' });
   },
   enter(c) {
     EX15.forEach((_, i) => { c.q('#tog15' + i).onclick = e => { e.stopPropagation(); TALK.cur.pres = TALK.cur.pres.map((v, k) => k === i ? (v > .5 ? 0 : 1) : v); TALK.redraw(); }; });
@@ -553,7 +556,9 @@ TALK.add({
     const live = rows.filter(r => r.on);
     const mx = [0, 1, 2].map(j => live.length ? Math.max(...live.map(r => r.h[j])) : -1);
     const base = [0, 1, 2].map(j => Math.max(...H.map(hh => hh[j])));
-    const winners = live.filter(r => r.h.some((x, j) => x === mx[j]));
+    // Use the same reveal mask for the table, the max row and the rings on the chair.
+    const shown = p.showMax.map(value => value > .5);
+    const winners = live.filter(r => r.h.some((x, j) => shown[j] && x === mx[j]));
     const wn = winners.map(r => r.n);
     const keep = wn.length < 3 ? wn.join(' and ') : wn.slice(0, -1).join(', ') + ' and ' + wn.at(-1);
     const takeaway = p.crit <= .5 ? 'Order never matters.<br><b>Deletion and strays can.</b>' :
@@ -565,7 +570,7 @@ TALK.add({
     C.drawPoints(g, v, q => sel.has(q.i) ? null : { c: '#3d5552', r: 1.6 });
     EX15.forEach(([n, pi, , off], k) => {
       const [sx, sy] = C.proj(C.pts[pi].p, v), on = p.pres[k] > .5;
-      const isWin = (p.showMax > .5 || p.crit > .5) && on && winners.some(r => r.i === k);
+      const isWin = winners.some(r => r.i === k);
       g.globalAlpha = on ? 1 : .25;
       g.fillStyle = '#f2f0e9'; g.beginPath(); g.arc(sx, sy, 5, 0, 7); g.fill();
       if (isWin) { g.strokeStyle = '#ffd54a'; g.lineWidth = 2.5; g.beginPath(); g.arc(sx, sy, 11, 0, 7); g.stroke(); }
@@ -585,7 +590,7 @@ TALK.add({
       const y = MY15 + 40 + (r.stray ? 4.4 * RW : p.ord[r.i] * RW), op = r.stray ? p.stray : .12 + .88 * p.pres[r.i];
       s += S.text(MX15, y, r.n, { size: 34, cls: r.stray ? 'red' : 'ink', attr: ` opacity="${op}"` });
       r.h.forEach((x, j) => {
-        const win = p.showMax > .5 && r.on && x === mx[j];
+        const win = shown[j] && r.on && x === mx[j];
         s += S.text(MX15 + 150 + j * CW15, y, x.toFixed(2), { size: 32, anchor: 'middle', cls: (win ? 'acc' : r.stray ? 'red' : 'ink') + ' mono', weight: win ? 600 : 400, attr: ` opacity="${op}"` });
       });
       if (p.crit > .5 && !r.stray && r.on && winners.some(w => w.i === r.i))
@@ -595,7 +600,11 @@ TALK.add({
     const ym = MY15 + 40 + (p.stray > .5 ? 5.4 : 4.6) * RW;
     s += S.line(MX15 - 40, ym - 52, MX15 + 160 + 2.6 * CW15, ym - 52, 'var(--rule)', 2);
     s += S.text(MX15, ym, 'max', { size: 30 });
-    mx.forEach((x, j) => s += S.text(MX15 + 150 + j * CW15, ym, p.showMax > .5 ? (live.length ? x.toFixed(2) : '—') : '?', { size: 38, anchor: 'middle', weight: 600, cls: (p.showMax > .5 && x !== base[j] ? 'red' : 'acc') + ' mono' }));
+    mx.forEach((x, j) => {
+      const value = shown[j] ? (live.length ? x.toFixed(2) : '—') : '?';
+      const cls = shown[j] && x !== base[j] ? 'red' : !shown[j] && shown.some(Boolean) ? 'q' : 'acc';
+      s += S.text(MX15 + 150 + j * CW15, ym, value, { size: 38, anchor: 'middle', weight: 600, cls: cls + ' mono' });
+    });
     c.q('#rows15').innerHTML = s;
   },
 });
