@@ -471,7 +471,7 @@ TALK.add({
         { cue: 'Multiply every point by the same matrix. We started with a 90° tilt and predicted a 78° correction. The remaining 12° is fine for our height test. Classification errors train this little PointNet without a target angle.', reshape: 1, applyMatrix: 1, dur: 2100 },
       ];
     }),
-    { cue: 'Find where the point axis disappears, and where the segmentation branch gets it back. Next, test max pooling on four points from this same chair.', zoom: 0, focus: blocks28.map(() => 0), dur: 880 },
+    { cue: 'Find where the point axis disappears, and where the segmentation branch gets it back. Next, those two heads side by side: one label for the set, or one for every point.', zoom: 0, focus: blocks28.map(() => 0), dur: 880 },
   ],
   notes: 'Walk Figure 2 of Qi et al. from input to output. The first T-Net predicts a coordinate transform for the set and the second predicts a feature transform. The inset shows eight example channels on eleven sampled rows, with one maximum highlighted per channel. The input transform in the reference implementation uses shared layers of width 64, 128 and 1,024, max pooling and dense layers of width 512 and 256. The last nine outputs include an identity bias and reshape into a 3 × 3 matrix. The hidden layers are drawn schematically. Each has a max pool inside it, so a transformed row can already depend on the whole set. The main max then reduces the point axis to a single vector. The classification head uses 512 and 256 hidden units before k class scores. For segmentation the schematic combines 64 local and 1,024 global features and predicts m scores per point. The examples use the synthetic chair, a hand-chosen rotation, illustrative fixed features, a two-channel swap and a toy chair versus stool rule. These show what the operations do. No trained weights were used. The later regularizer example tests how much freedom a transform has.',
   sources: [
@@ -502,6 +502,27 @@ TALK.add({
       g.globalAlpha = cloudAlpha; g.fillStyle = '#fff'; g.fillRect(0, 0, c.W, c.H); g.restore();
     }
   },
+});
+
+// ---------- 16 · Classification and segmentation need different heads ----------
+const blk = (x, y, w, hh, col, lab, sub, o = {}) => S.g(S.rect(x, y, w, hh, col, { rx: 4, op: .85 }) + S.text(x + w / 2, y + hh + 34, lab, { size: 24, anchor: 'middle', cls: 'ink' }) + (sub ? S.text(x + w / 2, y + hh + 64, sub, { size: 21, anchor: 'middle' }) : ''), o);
+TALK.slide(5, {
+  fix: [["Do not silently substitute the schematic dimensions when reproducing that code.", "Do not silently substitute the schematic dimensions when reproducing that code; this is notes-only detail, so mention it only if someone asks about reproduction."], ["Next we trace how training gradients reach those shared weights.", "Next, test max pooling on four points from this same chair."]],
+  beats: [
+    { cue: 'So far, one label per chair. Segmentation needs one per point. Classification: one global vector, one label per set.' },
+    { cue: 'Segmentation keeps a row per point: concatenate local 64 with the broadcast global 1024.' },
+    { cue: 'Permute the input rows and the output labels permute the same way: equivariance.' },
+  ],
+  html: () => S.open() +
+    blk(100, 150, 300, 40, 'var(--accent)', 'global 1024', '') + S.arrow(420, 170, 500, 170, 'var(--quiet)') + blk(520, 150, 220, 40, 'var(--blue)', '512 → 256', '') + S.arrow(760, 170, 840, 170, 'var(--quiet)') + blk(860, 150, 60, 40, 'var(--ink)', 'K', 'one label per set') +
+    S.g(blk(100, 400, 90, 300, 'var(--teal)', 'local', 'N × 64') + S.text(215, 560, '+', { size: 44, anchor: 'middle', cls: 'ink' }) +
+      blk(240, 400, 300, 300, 'var(--accent)', 'global, repeated', 'N × 1024') + S.text(570, 560, '=', { size: 44, anchor: 'middle', cls: 'ink' }) +
+      blk(600, 400, 390, 300, 'var(--quiet)', 'N × 1088', '') + S.arrow(1010, 550, 1090, 550, 'var(--quiet)') +
+      blk(1110, 400, 160, 300, 'var(--blue)', 'shared MLP', '512→256→128→128') + S.arrow(1290, 550, 1370, 550, 'var(--quiet)') +
+      blk(1390, 400, 60, 300, 'var(--ink)', 'N × M', 'label per point'), { b: 1 }) +
+    S.close +
+    h.at(1000, 160, h.tex(String.raw`f(PX)=P\,f(X)`), { b: 2 }) +
+    h.at(1000, 250, 'Each row keeps its own local features,<br>so a shared global vector does not<br>give every point the same label.', { cls: 'small q', b: 2 }),
 });
 
 // ---------- 15 · Exercise: max pooling and critical points, on the chair ----------
@@ -885,7 +906,7 @@ TALK.add({
 // ---------- 17 · Max routes gradients; shared weights accumulate ----------
 const G17 = { A: [1, 0, 0], B: [0, 0, 0], C: [0, 0, 0], D: [0, 2, 3] };
 TALK.slide(6, {
-  fix: [["Allocate two minutes to backpropagation, two to historical settings and two to training diagnostics.", "Allocate three minutes to backpropagation and ties, and three to training diagnostics; the historical settings below are for questions, not the screen."], ["Next we examine whether alignment helped in the reported controlled study.", "Next we keep point identities while adding the global summary for segmentation."]],
+  fix: [["Allocate two minutes to backpropagation, two to historical settings and two to training diagnostics.", "Allocate three minutes to backpropagation and ties, and three to training diagnostics; the historical settings below are for questions, not the screen."], ["Next we examine whether alignment helped in the reported controlled study.", "Return to the T-Nets. What keeps a learned transform from collapsing useful information?"]],
   base: {},
   beats: [
     { cue: 'The exercise’s matrix again. Upstream gradient on the pooled vector: (1, 2, 3).' },
@@ -921,27 +942,6 @@ TALK.slide(6, {
       h.at(900, 160, h.tex(String.raw`\frac{\partial L}{\partial W}=\sum_i \frac{\partial L}{\partial h_i}\,\frac{\partial h_i}{\partial W}`, { cls: 'sm' }), { b: 2, e: 3 }) +
       h.at(900, 140, h.table([['tie [2, 2, 1]', 'gradient'], ['torch.amax', '[0.5, 0.5, 0]'], ['max(dim)', '[1, 0, 0]']], { style: 'font-size:28px' }), { b: 3 });
   },
-});
-
-// ---------- 16 · Classification and segmentation need different heads ----------
-const blk = (x, y, w, hh, col, lab, sub, o = {}) => S.g(S.rect(x, y, w, hh, col, { rx: 4, op: .85 }) + S.text(x + w / 2, y + hh + 34, lab, { size: 24, anchor: 'middle', cls: 'ink' }) + (sub ? S.text(x + w / 2, y + hh + 64, sub, { size: 21, anchor: 'middle' }) : ''), o);
-TALK.slide(5, {
-  fix: [["Do not silently substitute the schematic dimensions when reproducing that code.", "Do not silently substitute the schematic dimensions when reproducing that code; this is notes-only detail, so mention it only if someone asks about reproduction."], ["Next we trace how training gradients reach those shared weights.", "Return to the T-Nets. What keeps a learned transform from collapsing useful information?"]],
-  beats: [
-    { cue: 'So far, one label per chair. Segmentation needs one per point. Classification: one global vector, one label per set.' },
-    { cue: 'Segmentation keeps a row per point: concatenate local 64 with the broadcast global 1024.' },
-    { cue: 'Permute the input rows and the output labels permute the same way: equivariance.' },
-  ],
-  html: () => S.open() +
-    blk(100, 150, 300, 40, 'var(--accent)', 'global 1024', '') + S.arrow(420, 170, 500, 170, 'var(--quiet)') + blk(520, 150, 220, 40, 'var(--blue)', '512 → 256', '') + S.arrow(760, 170, 840, 170, 'var(--quiet)') + blk(860, 150, 60, 40, 'var(--ink)', 'K', 'one label per set') +
-    S.g(blk(100, 400, 90, 300, 'var(--teal)', 'local', 'N × 64') + S.text(215, 560, '+', { size: 44, anchor: 'middle', cls: 'ink' }) +
-      blk(240, 400, 300, 300, 'var(--accent)', 'global, repeated', 'N × 1024') + S.text(570, 560, '=', { size: 44, anchor: 'middle', cls: 'ink' }) +
-      blk(600, 400, 390, 300, 'var(--quiet)', 'N × 1088', '') + S.arrow(1010, 550, 1090, 550, 'var(--quiet)') +
-      blk(1110, 400, 160, 300, 'var(--blue)', 'shared MLP', '512→256→128→128') + S.arrow(1290, 550, 1370, 550, 'var(--quiet)') +
-      blk(1390, 400, 60, 300, 'var(--ink)', 'N × M', 'label per point'), { b: 1 }) +
-    S.close +
-    h.at(1000, 160, h.tex(String.raw`f(PX)=P\,f(X)`), { b: 2 }) +
-    h.at(1000, 250, 'Each row keeps its own local features,<br>so a shared global vector does not<br>give every point the same label.', { cls: 'small q', b: 2 }),
 });
 
 // ---------- 14 · T-Nets learn alignment, not exact invariance ----------
