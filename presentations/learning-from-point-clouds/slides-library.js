@@ -11,7 +11,7 @@ const cellXY = (year, cat, k) => [X0 + (year - Y0) * CW + 20 + (k % 4) * 26, R0 
 const pos = new Map(), count = {};
 for (const p of LIB.papers) { const c = LIB.cats.indexOf(p.cat), key = p.year + ',' + c; const k = count[key] = (count[key] ?? -1) + 1; pos.set(p, cellXY(p.year, c, k)); }
 const BEATS = [
-  { cue: 'NeurIPS 2016–2025: 71 point-cloud papers, by year and model family, with posters and slides where the authors uploaded them. This talk starts at PointNet++ and Deep Sets, 2017.', hl: [1, 0, 0, 0, 0, 1, 0], picks: ['PointNet++', 'Deep Sets', 'PointCNN'] },
+  { cue: 'NeurIPS 2016–2025: 71 point-cloud papers, by year and model family, with posters and slides where the authors uploaded them. PointNet itself appeared at CVPR 2017, so this NeurIPS map starts with PointNet++ and Deep Sets, the same year.', hl: [1, 0, 0, 0, 0, 1, 0], picks: ['PointNet++', 'Deep Sets', 'PointCNN'] },
   { cue: 'Backbones kept improving on points and voxels. PointNeXt (module 6) is here; PVCNN mixes the two.', hl: [1, 1, 0, 0, 0, 0, 0], picks: ['PointNeXt', 'Point-Voxel CNN', 'Spherical Frustum'] },
   { cue: 'From 2022: attention, then state-space models that serialise points into sequences.', hl: [0, 0, 1, 1, 0, 0, 0], picks: ['Point Transformer V2', 'PointMamba', 'How Many Tokens'] },
   { cue: 'The biggest recent row: pre-training, masked autoencoding and transfer from images and text.', hl: [0, 0, 0, 0, 1, 0, 0], picks: ['Point-M2AE', 'PointGPT', 'OpenShape', 'Concerto'] },

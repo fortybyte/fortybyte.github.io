@@ -134,6 +134,7 @@ const dots = (g, v, list) => C.drawPoints(g, v, q => q.s, list);
 // ---------- Two views never agree ----------
 TALK.module('From scans back to surfaces');
 TALK.add({
+  lead: { label: 'Module 7 · From scans back to surfaces', head: 'So far every object arrived as one complete, clean cloud.', sub: 'Real scanners see only what faces them, each in its own frame. Recall slide 1: behind the surface is <b>unknown, not empty</b>. Now we line scans up and rebuild a surface.', cue: 'Bridge from the learning modules: every dataset so far handed us one complete cloud per object. Real scans are partial and each sits in its own frame, as on slide 1. This module lines them up and turns them back into a surface.' },
   title: 'Two views never agree', minutes: 6, canvas: true,
   base: { ov: 0, al: 0, col: 0, cb: CB },
   beats: [
@@ -194,7 +195,7 @@ TALK.add({
   title: 'Normals from neighbours', minutes: 7, canvas: true,
   base: { k: 16, ec: 0, ar: 0, or: 0 },
   beats: [
-    { cue: 'Scan A, a point 5 cm from the seat’s front edge. Take its 16 nearest neighbours, fit a plane by PCA: the normal is the direction of least spread.' },
+    { cue: 'Point-to-plane ICP and surface reconstruction both need normals, and scanners don’t supply them. Scan A, a point 5 cm from the seat’s front edge. Take its 16 nearest neighbours, fit a plane by PCA: the normal is the direction of least spread.' },
     { cue: 'Do it for every point. Colour is the angle to the true face normal, ignoring sign.', ec: 1 },
     { cue: 'Sweep k and watch the median: too few neighbours and 2 mm noise tilts the plane; too many and patches wrap round edges. The 3.5 cm legs are never right: they are thinner than any patch.', demo: { key: 'k', seq: [16, 4, 60, 16], dur: 4200, round: true } },
     { cue: 'PCA returns a line, not an arrow: the sign of each eigenvector is arbitrary.', ar: 1 },
@@ -342,6 +343,7 @@ TALK.add({
     s += S.g(S.text(P40.x0, 560, 'start rotation →', { size: 19, cls: 'dim' }) + S.text(P40.x0 - 10, 602, 'pt-pt', { size: 19, anchor: 'end' }) + S.text(P40.x0 - 10, 648, 'pt-plane', { size: 19, anchor: 'end' }) + S.g('', { id: 'k40' }), { b: 4 });
     return s + S.close +
       h.at(90, 70, '<span class="teal">reference model</span> · <span class="pink">scan B</span> · <span class="q" id="t40"></span>', { cls: 'small', w: 900 }) +
+      h.at(1060, 62, 'Refined against the model for a clean demo; scan-to-scan ICP also needs outlier trimming.', { cls: 'tiny q', w: 480 }) +
       h.at(1060, 690, '<div class="take" style="font-size:27px">Registration is <b>search plus refinement</b>. ICP is only as good as its starting pose.</div>', { w: 480, b: 4 });
   },
   draw(c) {

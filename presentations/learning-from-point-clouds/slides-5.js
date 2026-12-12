@@ -4,6 +4,40 @@
 const { h, svg: S, fmt } = TALK;
 const C = CHAIR;
 
+// ---------- 28 · Trace the official PointMLP base factory ----------
+const st28 = [['embed', 1024, 64], ['1', 512, 128], ['2', 256, 256], ['3', 128, 512], ['4', 64, 1024]];
+TALK.slide(28, {
+  fix: [["Next we separate similarly named residual MLP models.", "Next: why sixteen stacked residual blocks still train."]],
+  lead: { label: "Module 5 · PointMLP", head: "Does local processing need a clever geometric operator?", sub: "PointMLP (2022) says no: <b>residual MLPs on kNN groups, plus one normalization step</b>. First the whole architecture, then each ingredient.", cue: "Frame the module: PointMLP claims plain residual MLPs are enough if grouping and normalization are right. Show the whole architecture first; the next slides open up its residual blocks and its geometric affine." },
+  beats: [
+    { cue: 'Embedding: 1024 points, xyz → 64 channels, pointwise.' },
+    { cue: 'Stage 1: FPS halves the centres, kNN gathers 24, normalized neighbours concatenate with the anchor: 2C.' },
+    { cue: 'Each stage halves centres and doubles width. Pre blocks act on neighbours, post blocks on centres.' },
+    { cue: 'Read the factory overrides: k = 24, use_xyz = False, normalize = anchor, bias = False.' },
+    { cue: 'Which tensor dominates memory? S × K × 2C is the same at every stage.' },
+  ],
+  html: () => {
+    let s = S.open();
+    st28.forEach(([lab, n, ch], i) => {
+      const x = 120 + i * 270, w = 40 + n / 1024 * 170, hh = 40 + Math.log2(ch / 32) * 50, y = 560 - hh;
+      s += S.g(S.rect(x, y, w, hh, i ? 'var(--teal)' : 'var(--blue)', { rx: 4, op: .85 }) +
+        S.text(x + w / 2, 610, lab === 'embed' ? 'embedding' : 'stage ' + lab, { size: 25, anchor: 'middle', cls: 'ink' }) +
+        S.text(x + w / 2, 645, `${n} × ${ch}`, { size: 23, anchor: 'middle' }) +
+        (i ? S.text(x + w / 2, 680, `S×K×2C = ${fmt.n(n * 24 * 2 * ch / 2)}`, { size: 21, anchor: 'middle', cls: 'acc', b: 4 }) : ''), { b: i === 0 ? 0 : i === 1 ? 1 : 2 });
+    });
+    s += S.close;
+    return s +
+      h.at(120, 110, '<span class="small q">centres (width) × channels (height, log)</span>') +
+      h.at(560, 140, `<pre class="code" style="font-size:22px">FPS → kNN(24) → [Δ normalized ‖ anchor]  <span class="c"># 2C</span>
+transfer → 2 pre residual blocks on neighbours
+max over K → 2 post residual blocks on centres</pre>`, { b: 1, e: 3 }) +
+      h.at(560, 140, `<pre class="code" style="font-size:22px">pointMLP(): k=24, use_xyz=False,
+            normalize="anchor", bias=False
+head: global max 1024 → 512 → 256 → 40, dropout 0.5 twice</pre>`, { b: 3 }) +
+      h.at(120, 760, 'Grouped values per cloud: 1,572,864 at every stage; ×32 clouds × 4 B ≈ 201 MB each, before gradients.', { cls: 'small q', w: 1400, b: 4 });
+  },
+});
+
 // ---------- 25 · Exercise: derive the residual gradient ----------
 // Graph nodes (x positions) along one horizontal line, skip arc above.
 const G25 = { y: 330, x: 225, W1: 430, a: 570, relu: 710, hh: 850, W2: 990, plus: 1170, out: 1320, L: 1470 };
@@ -16,11 +50,11 @@ TALK.slide(25, {
   fix: [['two in the residual lab and one to reveal. Set alpha to zero, then one; compare analytic Jv with finite differences. Its two-dimensional example differs from this scalar exercise.', 'two on the α slider and one to reveal. Set alpha to zero, then one; compare analytic Jv with finite differences. Its two-dimensional example differs from this scalar exercise.']],
   base: { al: 0, lab: 0 },
   beats: [
-    { cue: 'x = 2, W1 = 3, W2 = 0.5, no biases, L = y²/2. Find y, L, ∂L/∂x, ∂L/∂W1, ∂L/∂W2.' },
+    { cue: 'PointMLP stacks sixteen residual blocks. Why does the shortcut help training? One tiny block by hand: x = 2, W1 = 3, W2 = 0.5, no biases, L = y²/2. Find y, L, ∂L/∂x, ∂L/∂W1, ∂L/∂W2.' },
     { cue: 'Forward: a = 6, h = 6, the branch adds 3, y = 5, L = 12.5.' },
     { cue: 'Backward: g = 5. The branch returns 7.5, the shortcut adds 5: 12.5.' },
     { cue: 'Parameter gradients: ∂L/∂W2 = g·h = 30, ∂L/∂W1 = 2.5·x = 5.' },
-    { cue: 'In 2D: at α = 0, Jv = v exactly. Turn α up and compare with finite differences.', lab: 1, demo: { key: 'al', seq: [0, 1, .5], dur: 3000 } },
+    { cue: 'A 2D block whose residual branch is scaled by α. At α = 0 the block is the identity, so its Jacobian J sends v to v exactly. Turn α up and compare the analytic Jv with finite differences.', lab: 1, demo: { key: 'al', seq: [0, 1, .5], dur: 3000 } },
   ],
   controls: [{ key: 'al', label: 'α', min: 0, max: 1, step: .01, x: 120, y: 800, b: 4, fmt: v => v.toFixed(2) }],
   html: () => {
@@ -45,6 +79,7 @@ TALK.slide(25, {
       h.at(140, 680, '∂L/∂W₂ = g h = <b>30</b> &nbsp; ∂L/∂W₁ = (W₂ᵀg) x = <b>5</b> &nbsp; biases 2.5 and 5', { cls: 'take', w: 1300, b: 3, e: 4 }) +
       h.at(140, 760, 'Valid for active ReLU, no BN, no output activation: the identity term does not guarantee stability.', { cls: 'small q', w: 1300, b: 3, e: 4 }) +
       h.at(980, 140, h.tex(String.raw`\mathbf y=\mathbf x+\alpha\,W_2\,\mathrm{ReLU}(W_1\mathbf x+\mathbf b_1)`, { cls: 'sm' }), { b: 4 }) +
+      h.at(980, 90, 'A 2D block: α scales the residual branch; J = ∂y/∂x.', { cls: 'small q', w: 580, b: 4 }) +
       h.at(980, 260, '<div id="ro25" class="mono" style="font-size:26px;line-height:1.7"></div>', { b: 4 });
   },
   draw(c) {
@@ -84,6 +119,7 @@ TALK.slide(26, {
     s += S.text(186, 630, 'S × K × C', { size: 24, anchor: 'middle', cls: 'acc', b: 1, e: 4 });
     s += S.close;
     return s +
+      h.at(110, 34, 'In one line: divide every neighbour offset by <b>one scale per cloud</b>, never across the batch.', { cls: 'take small', w: 1380 }) +
       h.at(110, 110, h.tex(String.raw`\Delta_{bskc}=f_{bskc}-a_{bsc}`, { cls: 'sm' })) +
       h.at(110, 190, '<span class="small q">anchor = the sampled centre’s feature vector (use_xyz = False after the embedding)</span>', { w: 600 }) +
       h.at(800, 100, h.tex(String.raw`\sigma^{\text{paper}}_b=\sqrt{\tfrac{1}{SKC}\textstyle\sum_{s,k,c}\Delta_{bskc}^{2}}`, { cls: 'sm' }), { b: 1 }) +
@@ -97,6 +133,7 @@ TALK.slide(26, {
 // ---------- 27 · A four-number normalization audit ----------
 const nl27 = v => 220 + v * 220, Y27 = 520;
 TALK.slide(27, {
+  fix: [["Next we locate this operation inside the complete released base architecture.", "Next we separate PointMLP from a similarly named image model."], ["Next we separate PointMLP from a similarly named image model.", "If time is short, skip this slide: slide 26 states the rule, and this audit can move to the lab. Next we separate PointMLP from a similarly named image model."]],
   beats: [
     { cue: 'Anchor (1, 1); neighbours (1, 1) and (3, 5). Flatten the offsets: [0, 0, 2, 4].' },
     { cue: 'Paper: square, average, root. √(20/4) = 2.236.' },
@@ -118,38 +155,6 @@ TALK.slide(27, {
   },
 });
 
-// ---------- 28 · Trace the official PointMLP base factory ----------
-const st28 = [['embed', 1024, 64], ['1', 512, 128], ['2', 256, 256], ['3', 128, 512], ['4', 64, 1024]];
-TALK.slide(28, {
-  beats: [
-    { cue: 'Embedding: 1024 points, xyz → 64 channels, pointwise.' },
-    { cue: 'Stage 1: FPS halves the centres, kNN gathers 24, normalized neighbours concatenate with the anchor: 2C.' },
-    { cue: 'Each stage halves centres and doubles width. Pre blocks act on neighbours, post blocks on centres.' },
-    { cue: 'Read the factory overrides: k = 24, use_xyz = False, normalize = anchor, bias = False.' },
-    { cue: 'Which tensor dominates memory? S × K × 2C is the same at every stage.' },
-  ],
-  html: () => {
-    let s = S.open();
-    st28.forEach(([lab, n, ch], i) => {
-      const x = 120 + i * 270, w = 40 + n / 1024 * 170, hh = 40 + Math.log2(ch / 32) * 50, y = 560 - hh;
-      s += S.g(S.rect(x, y, w, hh, i ? 'var(--teal)' : 'var(--blue)', { rx: 4, op: .85 }) +
-        S.text(x + w / 2, 610, lab === 'embed' ? 'embedding' : 'stage ' + lab, { size: 25, anchor: 'middle', cls: 'ink' }) +
-        S.text(x + w / 2, 645, `${n} × ${ch}`, { size: 23, anchor: 'middle' }) +
-        (i ? S.text(x + w / 2, 680, `S×K×2C = ${fmt.n(n * 24 * 2 * ch / 2)}`, { size: 21, anchor: 'middle', cls: 'acc', b: 4 }) : ''), { b: i === 0 ? 0 : i === 1 ? 1 : 2 });
-    });
-    s += S.close;
-    return s +
-      h.at(120, 110, '<span class="small q">centres (width) × channels (height, log)</span>') +
-      h.at(560, 140, `<pre class="code" style="font-size:22px">FPS → kNN(24) → [Δ normalized ‖ anchor]  <span class="c"># 2C</span>
-transfer → 2 pre residual blocks on neighbours
-max over K → 2 post residual blocks on centres</pre>`, { b: 1, e: 3 }) +
-      h.at(560, 140, `<pre class="code" style="font-size:22px">pointMLP(): k=24, use_xyz=False,
-            normalize="anchor", bias=False
-head: global max 1024 → 512 → 256 → 40, dropout 0.5 twice</pre>`, { b: 3 }) +
-      h.at(120, 760, 'Grouped values per cloud: 1,572,864 at every stage; ×32 clouds × 4 B ≈ 201 MB each, before gradients.', { cls: 'small q', w: 1400, b: 4 });
-  },
-});
-
 // ---------- 29 · PointMLP is not image ResMLP ----------
 // A thinned chair: one leg keeps only two samples. kNN with k = 24 from that leg.
 const legIdx = C.pts.filter(q => q.part === 'Legs' && q.p[0] > .4 && q.p[1] < .06).map(q => q.i);
@@ -159,10 +164,11 @@ const query29 = C.pts[kept29.sort((a, b) => C.pts[a].p[2] - C.pts[b].p[2])[0]];
 const nn29 = sub29.map(q => [C.dist(q.p, query29.p), q]).sort((a, b) => a[0] - b[0]).slice(0, 24);
 const off29 = nn29.filter(([, q]) => !(q.part === 'Legs' && q.p[0] > .4 && q.p[1] < .06)).length;
 TALK.slide(29, {
+  title: "The block name does not say which points interact",
   canvas: true,
   base: { thin: 0 },
   beats: [
-    { cue: 'Same word, “residual MLP”, different geometry. Image ResMLP mixes fixed patches; PointMLP builds coordinate neighbourhoods.' },
+    { cue: 'Two models are both called residual MLPs. ResMLP, for images, mixes fixed patches; PointMLP builds coordinate neighbourhoods. The name alone does not say which points interact.' },
     { cue: 'Thin one chair leg to two samples. Ask for 24 nearest neighbours from the lower one.', thin: 1 },
     { cue: 'The operator stays defined, but the support has left the leg. Measure neighbour radii and crossings.' },
   ],
@@ -194,8 +200,9 @@ TALK.slide(29, {
 const r30 = [['Without pre-extraction', 82.8, 0], ['Without post-extraction', 84.7, .2], ['Without geometric affine', 81.5, 1.4], ['Full PointMLP', 85.4, .3]];
 const bx30 = v => 740 + (v - 79) / 8 * 760;
 TALK.slide(30, {
+  fix: [["The values belong to the verified arXiv v1 table; later summaries may carry different uncertainty. ", ""]],
   beats: [
-    { cue: 'Reported ScanObjectNN PB_T50_RS overall accuracy, PointMLP v1 Table 5, mean ± run variation.' },
+    { cue: 'Reported ScanObjectNN PB_T50_RS (the hardest ScanObjectNN variant: boxes translated, rotated and scaled) overall accuracy, PointMLP v1 Table 5, mean ± run variation.' },
     { cue: 'Removing the affine module costs 3.9 points here, with the widest spread.' },
     { cue: '±0.0 is a rounded value, not zero uncertainty, and the run count for this table is not restated.' },
     { cue: 'The affine module bundles centring, scaling and learned parameters. Ablate them separately.' },

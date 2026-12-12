@@ -9,6 +9,8 @@ const pick13 = [5, 40, 220, 610, 990, 1500, 2100, 2600, 3050]; // chair rows sho
 const RX = 640, RY0 = 170, RH13 = 56;
 const wC = c => 60 + 640 * Math.log2(c) / 10; // drawn width for c channels
 TALK.slide(13, {
+  fix: [["The two transform networks also consume sets. Next we inspect what those transforms learn and what their regularizer does not guarantee.", "The two transform networks (T-Nets, later in this module) also consume sets. Next we prove that the max pool really makes the output independent of row order."]],
+  lead: { label: "Module 3 · PointNet", head: "Drop the grid. Can a network read the points directly?", sub: "A point cloud is a set: shuffle its rows and it is the same chair. Whatever we build must give <b>the same answer for every ordering</b>.", cue: "State the problem before the figure: the grid is gone and the input is a set. Shuffling the rows leaves the chair unchanged, so the answer must not change either. Ask how a network could guarantee that." },
   canvas: true,
   base: { lc: Math.log2(3), col: 0, head: 0 },
   beats: [
@@ -21,7 +23,7 @@ TALK.slide(13, {
   html: () => S.open() + `<g id="m13"></g>` + S.close +
     h.at(RX, 100, '<span class="small q" id="lab13"></span>') +
     h.at(RX, 760, '3 × 64 weights + 64 biases, for any number of points', { cls: 'small q', b: 1, e: 2 }) +
-    h.at(RX, 760, 'B × 1024 × 1024 → B × 1024: the point axis is gone.', { cls: 'take', b: 3, e: 4 }) +
+    h.at(RX, 760, 'B × 1024 points × 1024 channels → B × 1024 channels: the point axis is gone.', { cls: 'take', b: 3, e: 4 }) +
     h.at(RX, 740, h.table([['global', 'classifier', 'output'], ['1024', '512 → 256 → 40', '40 logits']], { style: 'font-size:27px' }), { b: 4 }),
   draw(c) {
     const p = c.p, v = C.view({ ox: 290, oy: 470, scale: 480 }), sel = new Set(pick13);
@@ -44,50 +46,15 @@ TALK.slide(13, {
   },
 });
 
-// ---------- 14 · T-Nets learn alignment, not exact invariance ----------
-const T0 = [800 + 200, 470];
-TALK.slide(14, {
-  base: { a: [1, 0, 0, 1] },
-  beats: [
-    { cue: 'A T-Net predicts a matrix from the set itself; the network multiplies by it.' },
-    { cue: 'The regularizer pushes AAᵀ toward I. At A = I the penalty is zero.' },
-    { cue: 'Stretch one axis: A = diag(2, 1). AAᵀ − I = diag(3, 0); penalty 9.', a: [2, 0, 0, 1], dur: 1200 },
-    { cue: 'A reflection is perfectly orthogonal: penalty 0. And the penalty is soft.', a: [1, 0, 0, -1], dur: 1400 },
-  ],
-  html: () => S.open() + `<g id="t14"></g>` + S.close +
-    h.at(90, 150, h.tex(String.raw`X'=X\,T_{3}\qquad H'=H\,A_{64}`, { cls: 'sm' })) +
-    h.at(90, 240, '<span class="small q">row-vector convention, as in PointNet</span>') +
-    h.at(90, 340, h.tex(String.raw`L_{\text{reg}}=\lVert I-AA^{\top}\rVert_F^{2}`, { cls: 'sm' }), { b: 1 }) +
-    h.at(90, 460, '<span class="q small">penalty</span><div class="huge" id="pen14"></div>', { b: 1 }) +
-    h.at(90, 680, 'Orthogonal still permits reflection,<br>and a soft penalty enforces neither.', { cls: 'take', w: 560, b: 3 }),
-  draw(c) {
-    const [a, b, cc, d] = c.p.a, k = 150;
-    const M = v => [a * v[0] + b * v[1], cc * v[0] + d * v[1]];
-    const sc = v => [T0[0] + v[0] * k, T0[1] - v[1] * k];
-    let s = S.line(T0[0] - 400, T0[1], T0[0] + 400, T0[1], 'var(--faint)', 1.5) + S.line(T0[0], T0[1] - 330, T0[0], T0[1] + 330, 'var(--faint)', 1.5);
-    const circ = [], ref = [];
-    for (let t = 0; t <= 64; t++) { const u = [Math.cos(t / 64 * 6.2832), Math.sin(t / 64 * 6.2832)]; ref.push(sc(u)); circ.push(sc(M(u))); }
-    s += S.path('M' + ref.map(q => q.join(' ')).join('L'), 'var(--rule)', 2, { dash: '6 7' });
-    s += S.path('M' + circ.map(q => q.join(' ')).join('L'), 'var(--teal)', 3.5);
-    // an orientation marker: an "F" drawn in feature space
-    const F = [[[-.3, -.5], [-.3, .5], [.35, .5]], [[-.3, .05], [.2, .05]]];
-    for (const stroke of F) s += S.path('M' + stroke.map(q => sc(M(q)).join(' ')).join('L'), 'var(--accent)', 6);
-    s += S.text(T0[0] + 290, T0[1] + 300, 'feature channels 1, 2', { size: 22, anchor: 'end', cls: 'dim' });
-    c.q('#t14').innerHTML = s;
-    const P = [a * a + b * b - 1, a * cc + b * d, a * cc + b * d, cc * cc + d * d - 1];
-    const el = c.q('#pen14'); if (el) el.textContent = P.reduce((x, y) => x + y * y, 0).toFixed(1);
-  },
-});
-
 // ---------- 15 · Exercise: max pooling and critical points ----------
 const H15 = { A: [1, 4, 0], B: [3, 2, 5], C: [2, 1, 1], D: [9, 0, 0] };
 const names15 = ['A', 'B', 'C', 'D'];
 const MX15 = 180, MY15 = 230, RW = 74, CW15 = 150;
 TALK.slide(15, {
-  fix: [['two in the PointNet lab and one to reveal. The lab has a separate five-point, four-channel example: delete and restore a winner, then create a tie.', 'two letting learners click rows on and off and one to reveal. Clicking a row toggles it; try deleting a winner and restoring it.']],
+  fix: [["Recomputing a data-dependent T-Net", "Recomputing a data-dependent T-Net (introduced later in this module)"], ["Next we keep point identities while adding the global summary for segmentation.", "Next we follow training gradients back through the same max."], ['two in the PointNet lab and one to reveal. The lab has a separate five-point, four-channel example: delete and restore a winner, then create a tie.', 'two letting learners click rows on and off and one to reveal. Clicking a row toggles it; try deleting a winner and restoring it.']],
   base: { ord: [0, 1, 2, 3], pres: [1, 1, 1, 0], showMax: 0, crit: 0 },
   beats: [
-    { cue: 'Columns are learned channels, not xyz. Compute the max after reordering, deleting C, deleting B, adding D.' },
+    { cue: 'Does a shared MLP plus max really ignore order? Columns are learned channels, not xyz. Compute the max after reordering, deleting C, deleting B, adding D.' },
     { cue: 'Reorder to C, A, B. The max does not move.', ord: [1, 2, 0, 3], showMax: 1, dur: 1200 },
     { cue: 'Delete C: unchanged. C wins nothing.', pres: [1, 1, 0, 0] },
     { cue: 'Restore C, delete B: (2, 4, 1). B was a winner.', pres: [1, 0, 1, 0] },
@@ -129,39 +96,16 @@ TALK.slide(15, {
   },
 });
 
-// ---------- 16 · Classification and segmentation need different heads ----------
-const blk = (x, y, w, hh, col, lab, sub, o = {}) => S.g(S.rect(x, y, w, hh, col, { rx: 4, op: .85 }) + S.text(x + w / 2, y + hh + 34, lab, { size: 24, anchor: 'middle', cls: 'ink' }) + (sub ? S.text(x + w / 2, y + hh + 64, sub, { size: 21, anchor: 'middle' }) : ''), o);
-TALK.slide(16, {
-  beats: [
-    { cue: 'Classification: one global vector, one label per set.' },
-    { cue: 'Segmentation keeps a row per point: concatenate local 64 with the broadcast global 1024.' },
-    { cue: 'The released part model is larger: 2880 + 2048 + 16 = 4944. Do not substitute the schematic.' },
-    { cue: 'Permute the input rows and the output labels permute the same way: equivariance.' },
-  ],
-  html: () => S.open() +
-    blk(100, 150, 300, 40, 'var(--accent)', 'global 1024', '') + S.arrow(420, 170, 500, 170, 'var(--quiet)') + blk(520, 150, 220, 40, 'var(--blue)', '512 → 256', '') + S.arrow(760, 170, 840, 170, 'var(--quiet)') + blk(860, 150, 60, 40, 'var(--ink)', 'K', 'one label per set') +
-    S.g(blk(100, 400, 90, 300, 'var(--teal)', 'local', 'N × 64') + S.text(215, 560, '+', { size: 44, anchor: 'middle', cls: 'ink' }) +
-      blk(240, 400, 300, 300, 'var(--accent)', 'global, repeated', 'N × 1024') + S.text(570, 560, '=', { size: 44, anchor: 'middle', cls: 'ink' }) +
-      blk(600, 400, 390, 300, 'var(--quiet)', 'N × 1088', '') + S.arrow(1010, 550, 1090, 550, 'var(--quiet)') +
-      blk(1110, 400, 160, 300, 'var(--blue)', 'shared MLP', '512→256→128→128') + S.arrow(1290, 550, 1370, 550, 'var(--quiet)') +
-      blk(1390, 400, 60, 300, 'var(--ink)', 'N × M', 'label per point'), { b: 1 }) +
-    S.close +
-    h.at(1000, 120, h.table([['Released part model', 'width'], ['local 64,128,128,512,2048', '2880'], ['global descriptor', '2048'], ['object category one-hot', '16'], ['concatenated → 256,256,128 → 50', '4944']], { num: [1], hlRows: [3], style: 'font-size:24px' }), { b: 2, e: 3 }) +
-    h.at(1000, 160, h.tex(String.raw`f(PX)=P\,f(X)`), { b: 3 }) +
-    h.at(1000, 250, 'Each row keeps its own local features,<br>so a shared global vector does not<br>give every point the same label.', { cls: 'small q', b: 3 }),
-});
-
 // ---------- 17 · Max routes gradients; shared weights accumulate ----------
 const G17 = { A: [0, 2, 0], B: [1, 0, 3], C: [0, 0, 0] };
-const lr17 = t => Math.max(1e-5, 1e-3 * Math.pow(.7, Math.floor(32 * t / 200000)));
 TALK.slide(17, {
+  fix: [["Allocate two minutes to backpropagation, two to historical settings and two to training diagnostics.", "Allocate three minutes to backpropagation and ties, and three to training diagnostics; the historical settings below are for questions, not the screen."], ["Next we examine whether alignment helped in the reported controlled study.", "Next we keep point identities while adding the global summary for segmentation."]],
   base: {},
   beats: [
     { cue: 'Same matrix. Upstream gradient on the pooled vector: (1, 2, 3).' },
     { cue: 'The direct route reaches only the winner of each channel. C gets zeros.' },
     { cue: 'Shared weights still collect a contribution from every winning row.' },
     { cue: 'Ties: torch.amax splits equally; max(dim) picks one index.' },
-    { cue: 'Historical PointNet schedule: decay by 0.7 every 200,000 examples, floor 1e−5.' },
   ],
   html: () => {
     let s = S.open();
@@ -180,20 +124,67 @@ TALK.slide(17, {
     [3, 4, 5].forEach((v, j) => s += S.text(x0 + 130 + j * cw - 18, y0 + 3.3 * rw, v, { size: 32, anchor: 'middle', cls: 'acc', weight: 600 }));
     s += S.text(x0, y0 + 4.4 * rw, '∂L/∂g', { size: 28, cls: 'red' });
     [1, 2, 3].forEach((v, j) => s += S.text(x0 + 130 + j * cw + 30, y0 + 4.4 * rw, v, { size: 32, anchor: 'middle', cls: 'red', weight: 600 }));
-    // learning-rate plot
-    const L = 900, R = 1520, T = 470, B = 780, tmax = 250 * 9843 / 32;
-    const xx = t => L + t / tmax * (R - L), yy = v => B - (Math.log10(v) + 5) / 2 * (B - T);
-    let d = '', prev = null;
-    for (let t = 0; t <= tmax; t += tmax / 600) { const pnt = [xx(t), yy(lr17(t))]; d += (prev ? `L${pnt[0]} ${prev[1]}L` : 'M') + pnt.join(' '); prev = pnt; }
-    s += S.g(S.path(`M${L} ${T}V${B}H${R}`, 'var(--quiet)', 2) + S.path(d, 'var(--teal)', 3) +
-      [1e-3, 1e-4, 1e-5].map(v => S.text(L - 12, yy(v) + 8, v === 1e-3 ? '10⁻³' : v === 1e-4 ? '10⁻⁴' : '10⁻⁵', { size: 22, anchor: 'end' })).join('') +
-      S.text(R, B + 40, '250 epochs of 9,843 shapes', { size: 22, anchor: 'end' }) + S.text(L, T - 20, 'learning rate (log)', { size: 22 }), { b: 4 });
     return s + S.close +
       h.at(900, 160, h.tex(String.raw`\frac{\partial L}{\partial H_{ic}}=\frac{\partial L}{\partial g_c}\,\mathbf 1\!\left[i=\arg\max_j H_{jc}\right]`, { cls: 'sm' }), { b: 1, e: 2 }) +
       h.at(900, 160, h.tex(String.raw`\frac{\partial L}{\partial W}=\sum_i \frac{\partial L}{\partial h_i}\,\frac{\partial h_i}{\partial W}`, { cls: 'sm' }), { b: 2, e: 3 }) +
-      h.at(900, 140, h.table([['tie [2, 2, 1]', 'gradient'], ['torch.amax', '[0.5, 0.5, 0]'], ['max(dim)', '[1, 0, 0]']], { style: 'font-size:28px' }), { b: 3, e: 4 }) +
-      h.at(900, 160, h.tex(String.raw`\mathrm{lr}(t)=\max\!\big(10^{-5},\,10^{-3}\cdot0.7^{\lfloor 32t/200000\rfloor}\big)`, { cls: 'sm' }), { b: 4 }) +
-      h.at(900, 280, '<span class="small q">t counts optimizer updates, batch 32; Adam</span>', { b: 4 });
+      h.at(900, 140, h.table([['tie [2, 2, 1]', 'gradient'], ['torch.amax', '[0.5, 0.5, 0]'], ['max(dim)', '[1, 0, 0]']], { style: 'font-size:28px' }), { b: 3 });
+  },
+});
+
+// ---------- 16 · Classification and segmentation need different heads ----------
+const blk = (x, y, w, hh, col, lab, sub, o = {}) => S.g(S.rect(x, y, w, hh, col, { rx: 4, op: .85 }) + S.text(x + w / 2, y + hh + 34, lab, { size: 24, anchor: 'middle', cls: 'ink' }) + (sub ? S.text(x + w / 2, y + hh + 64, sub, { size: 21, anchor: 'middle' }) : ''), o);
+TALK.slide(16, {
+  fix: [["Do not silently substitute the schematic dimensions when reproducing that code.", "Do not silently substitute the schematic dimensions when reproducing that code; this is notes-only detail, so mention it only if someone asks about reproduction."], ["Next we trace how training gradients reach those shared weights.", "Both heads read coordinates as given, so the pose of the object still matters. Next: T-Nets, which try to learn an alignment first."]],
+  beats: [
+    { cue: 'So far, one label per chair. Segmentation needs one per point. Classification: one global vector, one label per set.' },
+    { cue: 'Segmentation keeps a row per point: concatenate local 64 with the broadcast global 1024.' },
+    { cue: 'Permute the input rows and the output labels permute the same way: equivariance.' },
+  ],
+  html: () => S.open() +
+    blk(100, 150, 300, 40, 'var(--accent)', 'global 1024', '') + S.arrow(420, 170, 500, 170, 'var(--quiet)') + blk(520, 150, 220, 40, 'var(--blue)', '512 → 256', '') + S.arrow(760, 170, 840, 170, 'var(--quiet)') + blk(860, 150, 60, 40, 'var(--ink)', 'K', 'one label per set') +
+    S.g(blk(100, 400, 90, 300, 'var(--teal)', 'local', 'N × 64') + S.text(215, 560, '+', { size: 44, anchor: 'middle', cls: 'ink' }) +
+      blk(240, 400, 300, 300, 'var(--accent)', 'global, repeated', 'N × 1024') + S.text(570, 560, '=', { size: 44, anchor: 'middle', cls: 'ink' }) +
+      blk(600, 400, 390, 300, 'var(--quiet)', 'N × 1088', '') + S.arrow(1010, 550, 1090, 550, 'var(--quiet)') +
+      blk(1110, 400, 160, 300, 'var(--blue)', 'shared MLP', '512→256→128→128') + S.arrow(1290, 550, 1370, 550, 'var(--quiet)') +
+      blk(1390, 400, 60, 300, 'var(--ink)', 'N × M', 'label per point'), { b: 1 }) +
+    S.close +
+    h.at(1000, 160, h.tex(String.raw`f(PX)=P\,f(X)`), { b: 2 }) +
+    h.at(1000, 250, 'Each row keeps its own local features,<br>so a shared global vector does not<br>give every point the same label.', { cls: 'small q', b: 2 }),
+});
+
+// ---------- 14 · T-Nets learn alignment, not exact invariance ----------
+const T0 = [800 + 200, 470];
+TALK.slide(14, {
+  fix: [["Next we prove the exact invariance that max pooling actually supplies.", "Next we examine whether alignment helped in the reported controlled study."]],
+  base: { a: [1, 0, 0, 1] },
+  beats: [
+    { cue: 'Both heads read raw coordinates, so pose still matters. A T-Net predicts a matrix from the set itself; the network multiplies by it.' },
+    { cue: 'The regularizer pushes AAᵀ toward I. At A = I the penalty is zero.' },
+    { cue: 'Stretch one axis: A = diag(2, 1). AAᵀ − I = diag(3, 0); penalty 9.', a: [2, 0, 0, 1], dur: 1200 },
+    { cue: 'A reflection is perfectly orthogonal: penalty 0. And the penalty is soft.', a: [1, 0, 0, -1], dur: 1400 },
+  ],
+  html: () => S.open() + `<g id="t14"></g>` + S.close +
+    h.at(90, 150, h.tex(String.raw`X'=X\,T_{3}\qquad H'=H\,A_{64}`, { cls: 'sm' })) +
+    h.at(90, 240, '<span class="small q">PointNet multiplies row vectors, x A. Slide 3 used column vectors, R p.</span>') +
+    h.at(90, 340, h.tex(String.raw`L_{\text{reg}}=\lVert I-AA^{\top}\rVert_F^{2}`, { cls: 'sm' }), { b: 1 }) +
+    h.at(90, 460, '<span class="q small">penalty</span><div class="huge" id="pen14"></div>', { b: 1 }) +
+    h.at(90, 680, 'Orthogonal still permits reflection,<br>and a soft penalty enforces neither.', { cls: 'take', w: 560, b: 3 }),
+  draw(c) {
+    const [a, b, cc, d] = c.p.a, k = 150;
+    const M = v => [a * v[0] + b * v[1], cc * v[0] + d * v[1]];
+    const sc = v => [T0[0] + v[0] * k, T0[1] - v[1] * k];
+    let s = S.line(T0[0] - 400, T0[1], T0[0] + 400, T0[1], 'var(--faint)', 1.5) + S.line(T0[0], T0[1] - 330, T0[0], T0[1] + 330, 'var(--faint)', 1.5);
+    const circ = [], ref = [];
+    for (let t = 0; t <= 64; t++) { const u = [Math.cos(t / 64 * 6.2832), Math.sin(t / 64 * 6.2832)]; ref.push(sc(u)); circ.push(sc(M(u))); }
+    s += S.path('M' + ref.map(q => q.join(' ')).join('L'), 'var(--rule)', 2, { dash: '6 7' });
+    s += S.path('M' + circ.map(q => q.join(' ')).join('L'), 'var(--teal)', 3.5);
+    // an orientation marker: an "F" drawn in feature space
+    const F = [[[-.3, -.5], [-.3, .5], [.35, .5]], [[-.3, .05], [.2, .05]]];
+    for (const stroke of F) s += S.path('M' + stroke.map(q => sc(M(q)).join(' ')).join('L'), 'var(--accent)', 6);
+    s += S.text(T0[0] + 290, T0[1] + 300, 'feature channels 1, 2', { size: 22, anchor: 'end', cls: 'dim' });
+    c.q('#t14').innerHTML = s;
+    const P = [a * a + b * b - 1, a * cc + b * d, a * cc + b * d, cc * cc + d * d - 1];
+    const el = c.q('#pen14'); if (el) el.textContent = P.reduce((x, y) => x + y * y, 0).toFixed(1);
   },
 });
 

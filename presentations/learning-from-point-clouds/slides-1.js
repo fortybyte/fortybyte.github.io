@@ -24,6 +24,7 @@ const appear1 = q => clamp01((m1 - (.12 + .6 * q.i / C.N)) / .22);
 const ease1 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const MP = C.model.points;
 TALK.slide(1, {
+  fix: [["The supplied CVPR video is retained as contextual reading; its transcript and timestamps could not be verified, so no exact technical claim is attributed to a video moment. ", ""]],
   canvas: true,
   base: { m: 1, gl: 1, n: C.N, part: 0, vis: 0, ox: 760, scale: 820, yaw: .68 },
   beats: [
@@ -40,6 +41,7 @@ TALK.slide(1, {
     h.at(1060, 640, 'Surface samples only: no faces, no inside.', { cls: 'small q', w: 460, b: 1, e: 2 }) +
     h.at(1060, 640, 'Simplified chair: six boxes, exact geometry, same 3,090 points.', { cls: 'small q', w: 460, b: 2, e: 3 }) +
     h.at(1110, 640, '<span class="pink">●</span> legs &nbsp; <span class="blue">●</span> seat &nbsp; <span class="teal">●</span> back<div class="small q" style="margin-top:6px">generated part IDs</div>', { cls: 'small', b: 4, e: 5 }) +
+    h.at(1030, 420, 'Camera frame: x right, y down, z forward, in metres.', { cls: 'small q', w: 480, b: 5 }) +
     h.at(1030, 300, '<span class="teal">●</span> seen by this camera<br><span class="dimc">●</span> not observed', { cls: 'small q', b: 5, e: 6 }) +
     h.at(1030, 640, 'Behind the observed surface:<br><b>unknown</b>, not empty.', { cls: 'take', b: 5, e: 6 }) +
     h.at(820, 170, h.table([

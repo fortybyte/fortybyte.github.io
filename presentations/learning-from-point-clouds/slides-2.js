@@ -10,6 +10,7 @@ const nx = x => NL.x0 + (x + .3) / .6 * (NL.x1 - NL.x0);
 const pts7 = [-.12, -.01, 0, .19, .2];
 const occ7 = {};
 TALK.slide(7, {
+  lead: { label: "Module 2 · Voxels", head: "Points are scattered. Convolutions need a grid.", sub: "So put every point in a cell. That first step, <b>which cell does this point fall in?</b>, is easy to get wrong.", cue: "Before the exercise, give the motivation: points sit anywhere, but convolution needs a regular lattice. Voxelizing means assigning each point to a cell, and that is where we start." },
   canvas: true,
   fix: [['two in the voxel lab and one to reveal. Sweep cells/metre from 5 to 40; compare occupied and dense counts while the chair remains fixed.', 'two on the chair voxel slider and one to reveal. Sweep cells/metre from 5 to 40; compare occupied cells with the dense 1 m³ grid while the chair stays fixed.']],
   base: { cpm: 5, lab: 0 },
@@ -99,6 +100,7 @@ TALK.slide(8, {
 const iso = (x, y, z, o = [200, 600], k = 300) => [o[0] + x * k + y * k * .45, o[1] - z * k - y * k * .32];
 const mem = [['0.10 m', '100³ = 1,000,000 cells', 122.07], ['0.05 m', '200³ = 8,000,000 cells', 976.56], ['sparse', '20,000 active cells', 2.44]];
 TALK.slide(9, {
+  fix: [["Next we distinguish sparse storage from the actual convolution rule.", "Next we trace a real voxel detector, VoxelNet, and watch it pay this memory bill."]],
   base: {},
   beats: [
     { cue: 'Replace a point by its cell centre. The worst case is a corner.' },
@@ -134,43 +136,6 @@ TALK.slide(9, {
   },
 });
 
-// ---------- 10 · Sparse kernels need an activity rule ----------
-const cells10 = [-3, -2, -1, 0, 1, 2, 3, 4, 5];
-const cx10 = v => 360 + (v + 3) * 110;
-const rows10 = [
-  ['input', [0, 2], 0],
-  ['sparse conv', [-1, 0, 1, 2, 3], 1],
-  ['submanifold', [0, 2], 2],
-  ['two submanifold layers', [0, 2], 3],
-];
-TALK.slide(10, {
-  base: { pos: -3, sweep: 0 },
-  beats: [
-    { cue: 'Two active sites, 0 and 2. Kernel offsets −1, 0, +1, stride 1.', sweep: 1, demo: { key: 'pos', seq: [-3, 5], dur: 2800 } },
-    { cue: 'Ordinary sparse convolution: an output is active wherever the stencil touches an active input.' },
-    { cue: 'Submanifold: evaluate only where an input is already active.' },
-    { cue: 'Stack two. Does site 0 ever hear from site 2?', sweep: 0 },
-  ],
-  html: () => S.open() + rows10.map(([lab, act, b], r) => {
-    const y = 190 + r * 150;
-    return S.g(S.text(320, y + 50, lab, { size: 26, anchor: 'end', cls: r ? 'ink' : '' }) +
-      cells10.map(v => S.rect(cx10(v) - 48, y, 96, 80, act.includes(v) ? (r === 0 ? 'var(--ink)' : r === 1 ? 'var(--accent)' : 'var(--teal)') : 'none', { stroke: 'var(--rule)', rx: 6, op: act.includes(v) ? .9 : 1 })).join('') +
-      (r === 1 ? S.text(cx10(1), y + 52, 'both', { size: 22, anchor: 'middle', fill: '#111' }) : ''), { b }) + (r === 0 ? cells10.map(v => S.text(cx10(v), y - 16, fmt.minus(v), { size: 23, anchor: 'middle' })).join('') : '');
-  }).join('') + `<g id="st10"></g>` + S.close +
-    h.at(1400, 340, 'activity<br>grows', { cls: 'small acc', b: 1 }) +
-    h.at(1400, 490, 'activity<br>preserved', { cls: 'small teal', b: 2 }) +
-    h.at(360, 800, 'Repeating this operation cannot bridge the gap; a strided layer can.', { cls: 'take', w: 1100, b: 3 }),
-  draw(c) {
-    const p = c.p; let s = '';
-    if (p.sweep > .01 && c.beat === 0) {
-      const x = cx10(p.pos);
-      s += S.rect(x - 160, 180, 320, 100, 'none', { stroke: 'var(--accent)', sw: 3, rx: 8, op: p.sweep });
-      s += S.text(x, 312, 'stencil', { size: 22, anchor: 'middle', cls: 'acc', attr: ` opacity="${p.sweep}"` });
-    }
-    c.q('#st10').innerHTML = s;
-  },
-});
-
 // ---------- 11 · VoxelNet: trace one occupied voxel ----------
 // Matrix of five valid points; widths tween with the channel count.
 const MX = 250, MY = 210, RH = 52;
@@ -186,7 +151,7 @@ TALK.slide(11, {
   html: () => S.open() + `<g id="m11"></g>` + S.close +
     h.at(MX, 130, '<span class="q small">x y z r · x−x̄ y−ȳ z−z̄</span>', { e: 1 }) +
     h.at(MX, 130, '<span class="q small" id="w11"></span>', { b: 1 }) +
-    h.at(1060, 200, h.table([['Stage', 'Shape (K voxels)'], ['input + offsets', 'K × 35 × 7'], ['VFE-1(7, 32)', 'K × 35 × 32'], ['VFE-2(32, 128)', 'K × 35 × 128'], ['FC + max', 'K × 128'], ['scatter to grid', '128 × 10 × 400 × 352']], { quiet: [1], style: 'font-size:26px' }), { b: 4 }) +
+    h.at(1060, 200, h.table([['Stage', 'Shape (K voxels, ≤ 35 points each)'], ['input + offsets', 'K × 35 × 7'], ['VFE-1(7, 32)', 'K × 35 × 32'], ['VFE-2(32, 128)', 'K × 35 × 128'], ['FC + max', 'K × 128'], ['scatter to grid', '128 × 10 × 400 × 352']], { quiet: [1], style: 'font-size:26px' }), { b: 4 }) +
     h.at(1060, 720, 'Padding to 35 never changes<br>the valid-point maximum.', { cls: 'take small', b: 4 }),
   draw(c) {
     const p = c.p, cw = Math.min(46, 700 / p.C), Ci = Math.round(p.C);
@@ -214,13 +179,14 @@ TALK.slide(11, {
 // ---------- 12 · VoxelNet: height becomes BEV channels ----------
 const D12 = [10, 5, 3, 2];
 TALK.slide(12, {
+  fix: [["We verified the architecture from the primary paper; no author-maintained original VoxelNet repository was verified, so no third-party port is presented as official. ", ""], ["We next remove the grid and ask how a network can consume an unordered point array directly.", "That dense volume, mostly empty cells, motivates the next slide: store and compute only the active sites."]],
   base: { k: 0 },
   beats: [
     { cue: 'The dense volume: 128 channels, 10 height cells, 400 × 352 in bird’s-eye view.' },
     { cue: 'Kernel 3, stride 2, padding 1 on height: (10 + 2 − 3) / 2 + 1 = 5.', k: 1 },
     { cue: 'Strides 1 then 2: 3, then 2.', k: 3 },
     { cue: 'Fold the two height cells into channels. A reshape, not a learned projection.', k: 4 },
-    { cue: 'Two anchors per BEV cell: 2 scores and 14 box offsets. Detection outputs, not point labels.', k: 5 },
+    { cue: 'Region proposal network (RPN): two anchors, fixed template boxes, per BEV cell: 2 scores and 14 box offsets. Detection outputs, not point labels.', k: 5 },
   ],
   html: () => {
     let s = S.open();
@@ -241,8 +207,46 @@ TALK.slide(12, {
     return s +
       h.at(120, 110, h.tex(String.raw`D_{\text{out}}=\Big\lfloor\frac{D+2p-k}{\text{stride}}\Big\rfloor+1`, { cls: 'sm' }), { b: 1 }) +
       h.at(1000, 110, '<span class="small q">strides 2, 1, 2 · padding 1, 0, 1</span>', { b: 2 }) +
-      h.at(120, 760, 'RPN: 2 anchors per cell → <b>2</b> objectness scores, <b>14</b> box offsets', { cls: 'take', w: 1300, b: 4 }) +
+      h.at(120, 760, 'Region proposal network: 2 anchor boxes per cell → <b>2</b> objectness scores, <b>14</b> box offsets', { cls: 'take', w: 1300, b: 4 }) +
       h.at(120, 820, 'Dense input alone: 128 × 10 × 400 × 352 × 4 B = 687.5 MiB', { cls: 'small q', b: 4 });
+  },
+});
+
+// ---------- 10 · Sparse kernels need an activity rule ----------
+const cells10 = [-3, -2, -1, 0, 1, 2, 3, 4, 5];
+const cx10 = v => 360 + (v + 3) * 110;
+const rows10 = [
+  ['input', [0, 2], 0],
+  ['sparse conv', [-1, 0, 1, 2, 3], 1],
+  ['submanifold', [0, 2], 2],
+  ['two submanifold layers', [0, 2], 3],
+];
+TALK.slide(10, {
+  fix: [["Original VoxelNet predates today's common sparse backbones; its learned sparse voxel list is subsequently densified.", "Original VoxelNet predates today's common sparse backbones; its learned sparse voxel list is subsequently densified, which is why its dense input alone costs 687.5 MiB. Sparse kernels remove that cost but keep the grid. Next we remove the grid itself and ask how a network can consume an unordered point array directly."]],
+  base: { pos: -3, sweep: 0 },
+  beats: [
+    { cue: 'VoxelNet’s dense input was 687.5 MiB, mostly empty cells. Keep only the active sites: here two, at 0 and 2. Kernel offsets −1, 0, +1, stride 1.', sweep: 1, demo: { key: 'pos', seq: [-3, 5], dur: 2800 } },
+    { cue: 'Ordinary sparse convolution: an output is active wherever the stencil touches an active input.' },
+    { cue: 'Submanifold: evaluate only where an input is already active.' },
+    { cue: 'Stack two. Does site 0 ever hear from site 2?', sweep: 0 },
+  ],
+  html: () => S.open() + rows10.map(([lab, act, b], r) => {
+    const y = 190 + r * 150;
+    return S.g(S.text(320, y + 50, lab, { size: 26, anchor: 'end', cls: r ? 'ink' : '' }) +
+      cells10.map(v => S.rect(cx10(v) - 48, y, 96, 80, act.includes(v) ? (r === 0 ? 'var(--ink)' : r === 1 ? 'var(--accent)' : 'var(--teal)') : 'none', { stroke: 'var(--rule)', rx: 6, op: act.includes(v) ? .9 : 1 })).join('') +
+      (r === 1 ? S.text(cx10(1), y + 52, 'both', { size: 22, anchor: 'middle', fill: '#111' }) : ''), { b }) + (r === 0 ? cells10.map(v => S.text(cx10(v), y - 16, fmt.minus(v), { size: 23, anchor: 'middle' })).join('') : '');
+  }).join('') + `<g id="st10"></g>` + S.close +
+    h.at(1400, 340, 'activity<br>grows', { cls: 'small acc', b: 1 }) +
+    h.at(1400, 490, 'activity<br>preserved', { cls: 'small teal', b: 2 }) +
+    h.at(360, 800, 'Repeating this operation cannot bridge the gap; a strided layer can.', { cls: 'take', w: 1100, b: 3 }),
+  draw(c) {
+    const p = c.p; let s = '';
+    if (p.sweep > .01 && c.beat === 0) {
+      const x = cx10(p.pos);
+      s += S.rect(x - 160, 180, 320, 100, 'none', { stroke: 'var(--accent)', sw: 3, rx: 8, op: p.sweep });
+      s += S.text(x, 312, 'stencil', { size: 22, anchor: 'middle', cls: 'acc', attr: ` opacity="${p.sweep}"` });
+    }
+    c.q('#st10').innerHTML = s;
   },
 });
 })();

@@ -20,6 +20,13 @@ const TALK = (() => {
     spec.module = modules.length - 1;
     spec.index = slides.length;
     spec.beats = spec.beats && spec.beats.length ? spec.beats : [{}];
+    // Optional opening card ({ label, head, sub, cue }): an extra first step that states
+    // the problem before the figure appears. It holds the first beat's parameters, so the
+    // figure does not move when the card lifts; every data-b / data-e shifts by one.
+    if (spec.lead) {
+      const b0 = Object.fromEntries(Object.entries(spec.beats[0]).filter(([k]) => !['cue', 'dur', 'demo'].includes(k)));
+      spec.beats = [Object.assign(b0, { cue: spec.lead.cue }), ...spec.beats];
+    }
     modules[spec.module].slides.push(spec.index);
     slides.push(spec);
   }
@@ -30,7 +37,7 @@ const TALK = (() => {
     const L = window.LECTURE.slides[n - 1];
     if (!modules.length || modules[modules.length - 1].title !== L.module) module(L.module);
     let notes = L.notes;
-    for (const [a, b] of spec.fix || []) { if (!notes.includes(a)) console.warn('note fix not found', n, a); notes = notes.replace(a, b); }
+    for (const [a, b] of spec.fix || []) { if (!notes.includes(a)) console.warn('note fix not found', n, a); notes = notes.split(a).join(b); }
     add(Object.assign({ title: L.title, minutes: L.minutes, exercise: L.exercise, answer: L.answer, sources: L.sources.map(([l, u]) => [l, /^https?:/.test(u) ? u : 'resources/' + u]) }, spec, { notes: spec.notes || notes, n }));
   }
 
@@ -51,7 +58,7 @@ const TALK = (() => {
   // ---------- drawing ----------
   function ctx() {
     const f = flat[idx], s = slides[f.s];
-    return { p: cur, beat: f.b, s, g: g(), W, H, layer: $('layer'), q: sel => $('layer').querySelector(sel), qa: sel => [...$('layer').querySelectorAll(sel)] };
+    return { p: cur, beat: Math.max(0, f.b - (s.lead ? 1 : 0)), s, g: g(), W, H, layer: $('layer'), q: sel => $('layer').querySelector(sel), qa: sel => [...$('layer').querySelectorAll(sel)] };
   }
   function draw() {
     const c = ctx();
@@ -60,12 +67,18 @@ const TALK = (() => {
     syncControls();
   }
   function reveal(b) {
+    const s = slides[slideOn];
+    if (s && s.lead) { stage().classList.toggle('leading', b === 0); b = Math.max(0, b - 1); }
+    else stage().classList.remove('leading');
     const nodes = [...$('layer').querySelectorAll('[data-b],[data-e]'), ...$('controls').querySelectorAll('[data-b],[data-e]')];
     for (const el of nodes) {
       const on = b >= (+el.dataset.b || 0) && (el.dataset.e === undefined || b < +el.dataset.e);
       el.classList.toggle('off', !on); if (on) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', 'true');
       if (el.matches('input,button')) el.tabIndex = on ? 0 : -1;
     }
+  }
+  function leadHTML(L) {
+    return `<div class="lead-card">${L.label ? `<div class="lead-lbl">${L.label}</div>` : ''}<div class="lead-head">${L.head}</div>${L.sub ? `<div class="lead-sub">${L.sub}</div>` : ''}</div>`;
   }
   function renderTex(root) {
     for (const el of root.querySelectorAll('[data-tex]')) {
@@ -158,7 +171,7 @@ const TALK = (() => {
       if (old && old.leave) old.leave();
       const layer = $('layer');
       layer.classList.add('noanim');
-      layer.innerHTML = s.html ? s.html(target) : '';
+      layer.innerHTML = (s.html ? s.html(target) : '') + (s.lead ? leadHTML(s.lead) : '');
       renderTex(layer);
       buildControls(s);
       cur = Object.assign({}, target);

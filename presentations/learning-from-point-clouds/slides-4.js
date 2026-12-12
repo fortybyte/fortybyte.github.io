@@ -10,6 +10,7 @@ const X19 = [0, 1, 4, 5, 10];
 const fx19 = x => 220 + x * 116, BASE19 = 600, DS = 36;
 const fpsChairRandom = (() => { const r = rng(91), idx = C.pts.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; })();
 TALK.slide(19, {
+  lead: { label: "Module 4 · PointNet++", head: "PointNet sees each point alone, then the whole object. Nothing in between.", sub: "PointNet++ adds the middle: <b>pick centres → gather neighbours → a small PointNet per group</b>, repeated at coarser scales. Step one is picking the centres.", cue: "Name the gap: PointNet has no neighbourhoods. PointNet++ samples centres, gathers their neighbours and runs a small PointNet on each group. Step one is choosing centres, which is this exercise." },
   canvas: true,
   base: { d: [0, 1, 4, 5, 10], sel: [1, 0, 0, 0, 0], lab: 0, mode: 'fps' },
   beats: [
@@ -77,7 +78,7 @@ TALK.slide(20, {
     s += S.text(qx(1.62), y + 28, `kNN reaches ${ds[1].toFixed(2)} m`, { size: 25, cls: 'acc', b: 2 });
     return s;
   }).join('') + S.close + `</div>` +
-    h.at(80, 120, '<span class="small q">r = 0.36 m · k = 12 · query ⊗</span>', { b: 3 }) +
+    h.at(80, 120, '<span class="small q">slider example, not the table: r = 0.36 m · k = 12 · query ⊗</span>', { b: 3 }) +
     h.at(1240, 260, '<div class="small teal">ball count</div><div class="huge teal" id="bc20"></div><div class="small acc" style="margin-top:26px">kNN radius</div><div class="huge acc" id="kr20"></div>', { b: 3 }),
   draw(c) {
     const p = c.p; if (c.beat < 3) return;
@@ -108,7 +109,7 @@ TALK.slide(21, {
     { cue: 'Each centre gathers up to 32 neighbours within r = 0.2 in normalized units, not 20 cm.', grp: 1 },
     { cue: 'Subtract the centre. Translate the whole chair: the local group does not change.', panel: 1, tx: .35, dur: 1600 },
     { cue: 'Rotate the chair instead: the local coordinates rotate too. Translation cancels; rotation does not.', tx: 0, rot: .9, dur: 1800 },
-    { cue: 'The SSG classifier trace. Where do 131 and 259 come from?', panel: 0, rot: 0, grp: 0 },
+    { cue: 'The single-scale grouping (SSG) classifier trace. Where do 131 and 259 come from?', panel: 0, rot: 0, grp: 0 },
   ],
   html: () => h.at(1110, 120, '<span class="small q">group around one centre, p − c</span>', { b: 2, e: 4 }) +
     h.at(1110, 700, h.tex(String.raw`(\mathbf p+\mathbf t)-(\mathbf c+\mathbf t)=\mathbf p-\mathbf c`, { cls: 'sm' }), { b: 2, e: 3 }) +
@@ -150,19 +151,20 @@ const cen22 = C.nearest([.45, .03, .39]); // front-right seat corner, above a le
 const keep22 = (() => { const r = rng(2222); return C.pts.map(() => r()); })();
 const radii22 = [[.1, 16, 64, '#79ddd2'], [.2, 32, 128, '#a7b9ff'], [.4, 128, 128, '#ef9fca']];
 TALK.slide(22, {
+  title: "Multi-scale grouping and input dropout",
   canvas: true,
   base: { theta: 0, drop: 0 },
   beats: [
     { cue: 'One centre, three radii in unit-ball coordinates. Count the points in each ball, before the cap.' },
     { cue: 'Each branch has its own MLP; concatenate 64 + 128 + 128 = 320.' },
     { cue: 'Random input dropout: one θ per cloud from U(0, 0.95), then drop each point with probability θ.', drop: 1, demo: { key: 'theta', seq: [0, .9, .5], dur: 3000 } },
-    { cue: 'Compare SSG, SSG+DP, MSG and MSG+DP under matched budgets; occlusion is a separate test.' },
+    { cue: 'Compare single-scale (SSG) and multi-scale grouping (MSG), each with and without input dropout, under matched budgets; occlusion is a separate test.' },
   ],
   controls: [{ key: 'theta', label: 'θ (drop probability)', min: 0, max: .95, step: .01, x: 120, y: 810, b: 2, fmt: v => v.toFixed(2) }],
   html: () => h.at(1000, 150, h.table([['branch', 'radius', 'cap K', 'channels', 'in ball'], ...radii22.map(([r, k, ch], i) => [['small', 'middle', 'large'][i], r, k, ch, `<span id="n22_${i}"></span>`])], { num: [1, 2, 3, 4], style: 'font-size:27px' })) +
     h.at(1000, 480, h.tex(String.raw`64+128+128=320`, { cls: 'sm' }) + '<div class="small q">channels per centre</div>', { b: 1, e: 2 }) +
     h.at(1000, 470, '<span class="small q">points kept</span><div class="huge" id="kept22"></div>', { b: 2, e: 3 }) +
-    h.at(1000, 470, h.table([['', 'no dropout', 'input dropout'], ['SSG', 'baseline', '+DP'], ['MSG', '+scales', '+scales +DP']], { style: 'font-size:27px' }), { b: 3 }) +
+    h.at(1000, 470, h.table([['', 'no dropout', 'input dropout'], ['single-scale', 'baseline', '+ dropout'], ['multi-scale', '+ scales', '+ scales + dropout']], { style: 'font-size:27px' }), { b: 3 }) +
     h.at(1000, 700, 'θ &lt; 1 still allows an empty cloud:<br>keep a fallback point or mask it.', { cls: 'small q', b: 2 }),
   draw(c) {
     const p = c.p, g = c.g, v = C.view({ ox: 520, oy: 450, scale: 860 });
@@ -217,6 +219,7 @@ TALK.slide(23, {
 
 // ---------- 24 · Reported comparison: hierarchy and input budget ----------
 TALK.slide(24, {
+  fix: [["Keep the source label Ours rather than silently assigning an unverified SSG or MSG identity to that table row. ", "The paper does not say whether this row is SSG or MSG, so do not assign it one. "]],
   beats: [
     { cue: 'Reported ModelNet40 accuracy, PointNet++ Table 2. Read the input and point columns.' },
     { cue: 'Matched xyz, 1024 points: 89.2 to 90.7, +1.5 points.' },
@@ -227,8 +230,8 @@ TALK.slide(24, {
     ['Variant', 'Input', 'Points', 'Accuracy (%)'],
     ['PointNet vanilla', 'xyz, no T-Nets', '1024', '87.2'],
     ['PointNet', 'xyz', '1024', '89.2'],
-    ['PointNet++ (“Ours”)', 'xyz', '1024', '90.7'],
-    ['PointNet++ (“Ours”) with normal', 'xyz + normals', '5000', '91.9'],
+    ['PointNet++ (as reported)', 'xyz', '1024', '90.7'],
+    ['PointNet++ with normals (as reported)', 'xyz + normals', '5000', '91.9'],
   ], { num: [2, 3], style: 'font-size:29px' })) +
     `<div class="abs" style="left:90px;top:224px;width:1080px;height:118px;border:2px solid var(--accent);border-radius:8px"${h.rv(1, 2)}></div>` +
     h.at(1200, 245, '+1.5', { cls: 'huge acc', b: 1, e: 2 }) +

@@ -10,20 +10,21 @@ const lr31 = e => 1e-5 + (1e-3 - 1e-5) * (1 + Math.cos(Math.PI * e / 100)) / 2;
 const P31 = { x0: 150, x1: 760, y0: 820, y1: 600 };
 const px31 = e => P31.x0 + e / 100 * (P31.x1 - P31.x0), py31 = v => P31.y0 - v / 1e-3 * (P31.y0 - P31.y1);
 TALK.slide(31, {
+  fix: [["L1", "B1"]],
   base: { ce: 0 },
   beats: [
-    { cue: 'Two different promises. A reproduction pins everything historical; L1 is an instructor-proposed baseline, not a claimed reproduction of 2017.' },
-    { cue: 'L1, row by row: one shared validation manifest, 1024 points resampled per epoch, normalize the full cloud first, no voting.' },
+    { cue: 'Two different promises. A reproduction pins everything historical; B1 is an instructor-proposed baseline, not a claimed reproduction of 2017.' },
+    { cue: 'B1, row by row: one shared validation manifest, 1024 points resampled per epoch, normalize the full cloud first, no voting.' },
     { cue: 'The schedule as a formula: cosine from 0.001 to 1e−5 over 100 epochs, updated once per epoch.', ce: 100, dur: 1800 },
     { cue: 'A reproduction example: the verified PointMLP ModelNet40 recipe. Its test-based checkpoint selection must be disclosed.' },
   ],
   html: () =>
     h.at(110, 150, `<div class="lbl acc" style="font-size:22px;letter-spacing:.06em;text-transform:uppercase">Reproduction</div>
       <div style="font-size:31px;line-height:1.55;margin-top:10px">pin source revision · data hashes<br>historical recipe · evaluation script<br>original trial count, every seed<br><span class="q">explain each score gap</span></div>`, { w: 640, e: 1 }) +
-    h.at(860, 150, `<div class="lbl teal" style="font-size:22px;letter-spacing:.06em;text-transform:uppercase">Learner baseline L1</div>
+    h.at(860, 150, `<div class="lbl teal" style="font-size:22px;letter-spacing:.06em;text-transform:uppercase">Learner baseline B1</div>
       <div style="font-size:31px;line-height:1.55;margin-top:10px">official PointNet++ SSG architecture<br>one fixed, declared protocol<br>proposed, <span class="acc">not executed</span><br><span class="q">not a 2017 reproduction</span></div>`, { w: 640, e: 1 }) +
     h.at(110, 110, h.table([
-      ['Setting', 'L1 value', 'Protocol detail'],
+      ['Setting', 'B1 value', 'Protocol detail'],
       ['Data', 'Official 9843 train / 2468 test', 'Stratified 10% of train → validation'],
       ['Input / batch', '1024 xyz; batch 32', 'Normalize full cloud before subsampling'],
       ['Optimizer', 'Adam lr = 0.001; wd = 0', 'β = (0.9, 0.999), ε = 1e−8'],
@@ -55,9 +56,10 @@ const mm = (A, v) => [A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] 
 const nrm = v => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l]; };
 const sc32 = v => [O32[0] + v[0] * K32, O32[1] - v[1] * K32];
 TALK.slide(32, {
+  fix: [["L1", "B1"]],
   base: { tx: 0, th: 0, sh: 0 },
   beats: [
-    { cue: 'L1 augmentation: yaw U(0, 2π) and isotropic scale U(0.8, 1.2) after centring. Nothing else at first.' },
+    { cue: 'B1 augmentation: yaw U(0, 2π) and isotropic scale U(0.8, 1.2) after centring. Nothing else at first.' },
     { cue: 'Translate the object: points move, normals do not.', tx: 1, dur: 1200 },
     { cue: 'Rotate: a rigid rotation uses R n for column-vector normals.', th: .55, dur: 1200 },
     { cue: 'A general invertible map A, here a non-uniform stretch: transforming the normal by A breaks perpendicularity. Use normalize(A⁻ᵀ n).', sh: 1, dur: 1400 },
@@ -66,7 +68,7 @@ TALK.slide(32, {
   html: () =>
     h.at(90, 130, h.table([
       ['Concern', 'Concrete rule', 'Failure to catch'],
-      ['L1 augmentation', 'Yaw U(0, 2π); scale U(0.8, 1.2)', 'No jitter, translation or dropout'],
+      ['B1 augmentation', 'Yaw U(0, 2π); scale U(0.8, 1.2)', 'No jitter, translation or dropout'],
       ['Normals / labels', 'Rotate normals; permute labels with points', 'Never translate normals or class IDs'],
       ['Seeds / checkpoint', 'Python, NumPy, framework, workers; save RNG', 'Resume changes sampling otherwise'],
       ['BN / batches', 'Momentum 0.1, ε = 1e−5; eval freezes stats', 'Accumulation does not enlarge BN batches'],
@@ -104,8 +106,9 @@ TALK.slide(32, {
 const r33 = [['Original', 'PointNet++', 77.9, 0, 'base'], ['+ point', 'resampling', 81.4, .6, 'rec'], ['through', 'AdamW', 85.6, .1, 'rec'], ['+ cosine', 'schedule', 86.1, .7, 'rec'], ['+ radius,', 'Δp normalization', 86.7, .3, 'arch'], ['+ PointNeXt-S', 'scaling', 87.7, .4, 'arch']];
 const y33 = v => 700 - (v - 75) / 15 * 520, x33 = i => 190 + i * 160;
 TALK.slide(33, {
+  fix: [["L1", "B1"], ["Next we evaluate outputs at the observations the task actually asks us to label.", "So far every metric has scored one label per object. Next: segmentation, one label per original point, and how to score it."]],
   beats: [
-    { cue: 'PointNeXt Table 4, ScanObjectNN PB_T50_RS, cumulative. Start: 77.9, then resampling adds 3.5.' },
+    { cue: 'PointNeXt Table 4, ScanObjectNN PB_T50_RS (the hardest ScanObjectNN variant: boxes translated, rotated and scaled), cumulative. Start: 77.9, then resampling adds 3.5.' },
     { cue: 'Through AdamW and cosine, still the PointNet++ architecture: 86.1, an 8.2-point rise.' },
     { cue: 'Only now does the architecture change: radius and Δp normalization, then PointNeXt-S scaling.' },
     { cue: 'Recipe matching matters. Each step is cumulative, so increments need not transfer independently.' },
@@ -129,7 +132,7 @@ TALK.slide(33, {
     return s +
       h.at(1170, 170, '<div class="teal" style="font-size:26px">■ training recipe</div><div class="blue" style="font-size:26px;margin-top:6px">■ architecture</div><div class="small q" style="margin-top:6px">mean ± SD, three runs</div>') +
       h.at(1170, 330, '“Through AdamW” folds in earlier changes: not AdamW alone. The SGD row was a rejected alternative; don’t subtract from it.', { cls: 'small q', w: 380, b: 1 }) +
-      h.at(1170, 560, 'Reported by PointNeXt, not L1 results.', { cls: 'small q', w: 380, b: 2 }) +
+      h.at(1170, 560, 'Reported by PointNeXt, not B1 results.', { cls: 'small q', w: 380, b: 2 }) +
       h.at(1170, 660, 'Match the recipe before crediting the architecture.', { cls: 'take', w: 380, b: 3 });
   },
 });
@@ -138,8 +141,9 @@ TALK.slide(33, {
 const M34 = { x: 960, y: 230, c: 150 };
 const cell34 = (r, k) => [M34.x + k * M34.c, M34.y + r * M34.c];
 TALK.slide(34, {
+  fix: [["Next we distinguish variation across seeds from variation across objects and scenes. Mapping check: voxel logits [[3,1],[0,2]] with inverse [1,0,1,0] give original-point labels [B,A,B,A]. Sorting points without restoring IDs corrupts this correspondence.", "Mapping check: voxel logits [[3,1],[0,2]] with inverse [1,0,1,0] give original-point labels [B,A,B,A]. Sorting points without restoring IDs corrupts this correspondence. Next: PointNet’s max pool made the output ignore point order. Does that also buy robustness to rotation? We measured it."]],
   beats: [
-    { cue: 'Mapping check: voxel logits [[3,1],[0,2]], inverse map [1,0,1,0]. Each original point reads its voxel’s logits.' },
+    { cue: 'Now segmentation: one label per original point. Same inverse map as slide 8. Mapping check: voxel logits [[3,1],[0,2]], inverse map [1,0,1,0]. Each original point reads its voxel’s logits.' },
     { cue: 'Now the confusion counts on original points. Learners: TP, FP and FN for each class.' },
     { cue: 'Class A: TP 80, FN 20 in its row, FP 10 in its column. IoU 80 / 110.' },
     { cue: 'Class B: TP 90, FN 10, FP 20. IoU 90 / 120.' },
@@ -213,7 +217,7 @@ TALK.slide(35, {
         ['objects', '320 / 96 / 192'],
         ['model', 'shared MLP, max (4,386 params)'],
         ['fitting', 'Adam 0.001, batch 32, 24 epochs'],
-        ['only change', 'none vs SO(3) rotation'],
+        ['only change', 'none vs random 3D rotation, SO(3)'],
       ], { style: 'font-size:22px', quiet: [0] }), { e: 2 }) +
       h.at(1000, 170, `<div class="small q">validation at epoch <span id="ep35">24</span></div><div id="ro35" style="font-size:28px;line-height:1.55;margin-top:6px"></div>`, { w: 520, b: 1 }) +
       h.at(1000, 390, `<div class="small q">test endpoints · epoch 24 · rotated</div>
@@ -248,6 +252,7 @@ const gains36 = seed36.map(sd => 100 * (acc36(runs35, sd, 'SO(3)', 'rotated_accu
 const gMean = gains36.reduce((a, b) => a + b) / 3, gSD = Math.sqrt(gains36.reduce((a, g) => a + (g - gMean) ** 2, 0) / 2);
 const tMean = aug => 100 * TR.runs.filter(r => r.augmentation === aug).reduce((a, r) => a + r.accuracy, 0) / 3;
 TALK.slide(36, {
+  fix: [["Finish by asking what new evidence would be needed for unseen shape families, scenes or sensors.", "Finish by asking what new evidence would be needed for unseen shape families, scenes or sensors. Bridge to Module 7: every object so far arrived as one complete, clean cloud. Real scans are partial, and each one is in its own frame."]],
   beats: [
     { cue: 'Rotated test accuracy, 192 objects, paired by seed. Subtract within each seed before averaging.' },
     { cue: 'Gains 33.85, 29.69, 29.17 pp. Mean 30.90, sample SD 2.57: variation across seeds, not an object-level interval.' },
