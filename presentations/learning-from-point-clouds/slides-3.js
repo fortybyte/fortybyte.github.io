@@ -112,14 +112,18 @@ const view28 = (ox, oy, scale) => C.view({ ox, oy, scale, yaw: .5, pitch: .29, c
 const middle28 = (x, y, label, size = 28, cls = 'ink', weight = 400) =>
   S.text(x, y, label, { size, cls, weight, anchor: 'middle' });
 const A28 = 'var(--accent)', Q28 = 'var(--quiet)', T28 = 'var(--teal)';
-function matrix28(x, y, degrees) {
+function matrix28(x, y, degrees, grid = 1) {
   const co = Math.cos(rad28(degrees)), si = Math.sin(rad28(degrees));
   const rows = [[co, 0, si], [0, 1, 0], [-si, 0, co]];
   let s = '';
   for (const side of [-1, 1]) s += S.path(`M${x + side * 132} ${y - 78}h${side * 14}v156h${-side * 14}`, Q28, 2.5);
+  s = fade28(s, grid);
   rows.forEach((r, j) => r.forEach((a, i) => {
     const value = Math.abs(a) < .005 ? '0' : Math.abs(a) > .995 ? Math.sign(a).toString() : a.toFixed(2);
-    s += middle28(x + (i - 1) * 92, y + (j - 1) * 50 + 9, fmt.minus(value), 25, Math.abs(a) > .005 ? 'acc mono' : 'dim mono');
+    // Keep the prediction order as the nine scalars fold into three rows.
+    const dx = (i - 1) * 92 * grid;
+    const dy = (3 * j + i - 4) * 34 * (1 - grid) + (j - 1) * 50 * grid;
+    s += middle28(x + dx, y + dy + 9, fmt.minus(value), 25, Math.abs(a) > .005 ? 'acc mono' : 'dim mono');
   }));
   return s;
 }
@@ -129,55 +133,86 @@ function plane28(v) {
   const outline = 'M' + plane.map(([u, w]) => u + ' ' + w).join('L') + 'Z';
   return S.path(outline, A28, 1.7, { dash: '7 6', fill: 'rgba(255,197,129,.063)', op: .8 });
 }
-function height28(g, x, points) {
-  const v = view28(x, 406, 448);
-  C.drawPoints(g, v, q => q.p[2] > cutoff28 ? { c: '#ffc581', r: 2.85 } : { c: '#79ddd2', r: 2.05, a: .85 }, points);
+// Reuse the table and lamp from the critical-set comparison. These models are
+// 44 and 72 cm high. Each frame is fixed at its upright bounding-box centre.
+let examples28;
+function comparisons28() {
+  if (!examples28) {
+    const centred = (points, z0, scale) => points.map(([x, y, z]) =>
+      ({ p: [(x - .24) * scale, (y - .24) * scale, (z - z0) * scale] }));
+    examples28 = [centred(table15(2400), .22, 1), centred(lamp15(2400), .27, 4 / 3)];
+  }
+  return examples28;
+}
+const fade28 = (content, opacity) => opacity <= 0 ? '' : S.g(content, { attr: ` opacity="${opacity}"` });
+// Undo the deck's cubic easing to schedule several reversible motions in a single beat.
+function timing28(progress) {
+  const time = progress < .5 ? Math.cbrt(progress / 4) : 1 - Math.cbrt((1 - progress) / 4);
+  return (a, b) => easeS(clamp01((time - a) / (b - a)));
+}
+function height28(g, x, points, opacity = 1, reading = 1, solo = 0) {
+  if (opacity <= 0) return '';
+  const v = view28(x, 406 + 49 * solo, 448 + 93 * solo);
+  C.drawPoints(g, v, q => q.p[2] > cutoff28 ? { c: '#ffc581', r: 2.85, a: opacity } :
+    { c: '#79ddd2', r: 2.05, a: .85 * opacity }, points);
   const highest = Math.max(...points.map(q => q.p[2]));
-  return plane28(v) +
-    middle28(x, 140, '30 cm above centre', 23, 'acc') +
-    middle28(x, 703, (100 * highest).toFixed(1) + ' cm', 42, highest > cutoff28 ? 'acc' : 'ink', 600) +
-    middle28(x, 740, 'maximum height above centre', 23, 'q');
+  return fade28(plane28(v) + middle28(x, 140, '30 cm above centre', 23, 'acc') +
+    fade28(middle28(x, 703, (100 * highest).toFixed(1) + ' cm', 42, highest > cutoff28 ? 'acc' : 'ink', 600) +
+      middle28(x, 740, 'maximum height above centre', 23, 'q'), reading), opacity);
 }
 TALK.add({
   title: 'Why PointNet learns to align the cloud', minutes: 2, canvas: true,
-  base: { correction: exampleAngle28, predict: 0, applied: 0 },
+  base: { compare: 0, turn: 0, correction: exampleAngle28, predict: 0, applied: 0 },
   beats: [
-    { cue: 'The two clouds contain the very same samples. Shuffle them and the highest point stays put. Tip the chair on its side and ask which points still clear 30 cm above the centre.', dur: 700 },
-    { cue: 'Why learn a separate height test for every possible tilt? A small network can inspect the whole cloud and predict one change of coordinates. The same matrix will move every point together. Here is one possible prediction for the tipped chair.', predict: 1, dur: 550 },
-    { cue: 'Apply that matrix to all 3,090 points. Even a partial correction brings the backrest above the plane again. Try zero, 78 and 90 degrees. The classification loss rewards a useful transform without supplying a correct angle. A different pose can still give a different score. Learned alignment does not guarantee rotation invariance.', applied: 1, dur: 1750 },
+    { cue: 'Suppose we want to classify objects by height. Does any point reach more than 30 cm above the centre? Look at the chair. Which part clears the plane?', dur: 750 },
+    { cue: 'Try the same cutoff on the table and the lamp. The table falls short. The chair and lamp clear it. If I turn the chair on its side, should its class change?', compare: 1, dur: 950 },
+    { cue: 'Watch the copy on the right. We turn the same 3,090 points through 90°. The maximum falls from 42.5 to 24 cm. The chair still has its backrest, but the test misses it.', turn: 1, dur: 2700 },
+    { cue: 'We want the decision to survive a change of pose. The T-Net reads the whole cloud and predicts a single matrix to align every point. It learns a useful alignment without guaranteeing exact invariance to every rotation.', predict: 1, dur: 550 },
+    { cue: 'Apply the matrix. A partial correction brings the backrest above the plane again. Try zero, 78 and 90 degrees. The classification loss rewards a useful transform without supplying a correct angle. Learned alignment does not guarantee rotation invariance.', applied: 1, dur: 1750 },
   ],
-  controls: [{ key: 'correction', label: 'Correction', type: 'choice', options: [[0, '0°'], [78, '78°'], [90, '90°']], x: 620, y: 604, b: 2 }],
-  notes: 'The same height detector should be useful on many chairs. Here the orange points clear a plane 30 cm above the fixed centre of the bounding box. Both copies use the same centred points and camera. The right cloud starts with a 90° turn about y. Its highest point drops from 42.5 to 24 cm. The displayed 3 × 3 matrix is a hand-picked example of what the input T-Net could predict. Read points as rows and multiply on the right. A 78° correction leaves a 12° tilt, yet the same detector responds to the back again. PointNet learns the matrix predictor from the downstream task loss. No reference pose or angle label is required. The matrix can also stretch or shear, so exact rotation invariance is not guaranteed. The left chair is a visual reference only. Next, locate the two transforms in the whole architecture.',
+  controls: [{ key: 'correction', label: 'Correction', type: 'choice', options: [[0, '0°'], [78, '78°'], [90, '90°']], x: 620, y: 604, b: 4 }],
+  notes: 'A listener can use the fixed plane to tell a change of pose from a change of shape. The goal is a stable decision about the upright object when the sensor sees it from a new angle. The orange samples sit more than 30 cm above the centre of the original upright bounding box. These are synthetic point clouds. The low table is 44 cm high, the chair is 85 cm and the lamp is 72 cm. Each has its own centre, and all use the same scale and camera. We rotate the right copy about y without moving its centre. The left chair is a visual reference only. The displayed 3 × 3 matrix is a hand-picked illustration of what the input T-Net could predict. Read points as rows and multiply on the right. A 78° correction leaves a 12° tilt, yet the same detector responds to the back again. The T-Net learns from task loss without a reference pose. The matrix can stretch or shear. The two heights still differ, so distinguish the goal of geometric invariance from the learned approximation here. Next, locate the two transforms in the architecture.',
   sources: [['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — §4.2, Joint Alignment Network', 'https://arxiv.org/abs/1612.00593'],
     ['PointNet official code — models/transform_nets.py, input_transform_net and feature_transform_net', 'https://github.com/charlesq34/pointnet/blob/master/models/transform_nets.py']],
   html: () => S.open() + '<g id="height28"></g>' + S.close,
   draw(c) {
-    const { correction, predict, applied } = c.p;
-    const turned = tip28(90 - applied * correction);
-    // The predicted matrix stays fixed while the points move. Enable alternatives once they settle.
+    const { compare, turn, correction, predict, applied } = c.p;
+    const phase = timing28(turn);
+    const solo = 1 - clamp01(1.8 * compare);
+    const others = clamp01((compare - .35) / .65) * (1 - phase(0, .19));
+    const move = phase(.15, .43), copy = phase(.32, .51), rotation = phase(.48, 1);
+    const reading = clamp01(2 * compare - 1);
+    let s = '';
+    if (others > 0) {
+      const [table, lamp] = comparisons28();
+      s += height28(c.g, 275, table, others, reading);
+      s += height28(c.g, 1325, lamp, others, reading);
+    }
+    s += height28(c.g, 800 - 466 * move, upright28, 1, reading, solo);
+    if (copy > 0) {
+      const turned = tip28(90 * rotation - applied * correction);
+      s += height28(c.g, 1266, turned, copy);
+      if (predict < .45) {
+        s += fade28(S.path('M705 428 Q800 315 895 428', Q28, 3) + S.arrow(887, 419, 902, 436, Q28, 3, { head: 17 }) +
+          middle28(800, 455, Math.round(90 * rotation) + '° turn', 31), copy * (1 - predict / .45));
+      }
+    }
     const choice = c.s.controls[0].els[0][1].parentElement;
     choice.style.visibility = applied === 1 ? 'visible' : 'hidden';
-    let s = height28(c.g, 334, upright28) + height28(c.g, 1266, turned);
-    if (predict < .45) {
-      s += S.g(S.path('M705 428 Q800 315 895 428', Q28, 3) + S.arrow(887, 419, 902, 436, Q28, 3, { head: 17 }) +
-        middle28(800, 455, '90° turn', 31), { attr: ` opacity="${1 - predict / .45}"` });
-    }
     if (predict > .45) {
-      s += S.g(middle28(800, 268, 'Input T-Net', 38, 'ink', 600) +
-        middle28(800, 312, 'Example correction · ' + Math.round(correction) + '°', 24, 'q') +
+      const reveal = (predict - .45) / .55;
+      s += fade28(middle28(800, 268, 'Input T-Net', 38, 'ink', 600) +
+        middle28(800, 312, Math.round(correction) + '° rotation', 24, 'q') +
         matrix28(800, 424, correction) +
-        middle28(800, 552, 'One matrix for all 3,090 points', 24), { attr: ` opacity="${(predict - .45) / .55}"` });
+        middle28(800, 552, 'One matrix for all 3,090 points', 24), reveal);
+      s += fade28(middle28(800, 827, 'T-net solves geometric invariance', 31), reveal * clamp01(1 - 4 * applied));
     }
-    const explanation = [
-      'Shuffling points preserves their heights. Tipping the chair hides the backrest from this test.',
-      'Why learn a different test for every angle? The T-Net learns to align the chair first.',
-      correction === 0 ? 'Without alignment, the entire chair falls below the 30 cm threshold.' :
+    if (applied > .65) {
+      const result = correction === 0 ? 'Without alignment, the entire chair falls below the 30 cm threshold.' :
         correction === 90 ? 'A full correction restores the original height. Learned alignment can be less precise.' :
-        'Even with 12° of tilt left, the same height test finds the backrest again.'
-    ];
-    const caption = c.beat === 2 ? S.g(middle28(800, 827, explanation[2], 31),
-      { attr: ` opacity="${clamp01((applied - .65) / .35)}"` }) : middle28(800, 827, explanation[c.beat], 31);
-    s += caption;
+        'Even with 12° of tilt left, the same height test finds the backrest again.';
+      s += fade28(middle28(800, 827, result, 31), clamp01((applied - .65) / .35));
+    }
     c.q('#height28').innerHTML = s;
   },
 });
@@ -269,8 +304,8 @@ const pool28 = [0, 1, 2].map(j => response28.reduce((best, row, i) => row[j] > r
 const maxima28 = pool28.map((i, j) => response28[i][j]);
 const parts28 = ['back', 'seat', 'leg'], hues28 = ['teal', 'blue', 'pink'];
 const caption28 = [
-  'The T-Net learns from classification errors. It needs no target angle.',
-  'The same small network turns each point’s coordinates into 64 features.',
+  '',
+  'Embed information',
   'The second T-Net aligns feature channels while the 3D points stay fixed.',
   'Each of the 1,024 channels can respond to a different pattern.',
   'Each channel keeps its highest score across all 3,090 points.',
@@ -281,14 +316,64 @@ const caption28 = [
 const pointer28 = (x, y, r = 10) =>
   S.circle(x, y, r + 1, 'var(--ground)', { stroke: 'var(--ink)', sw: 2 }) + S.circle(x, y, r - 4, A28);
 const line28 = (x, y, text) => middle28(x, y, text, 24, 'q');
-function zoomInput28(g) {
-  C.drawPoints(g, view28(271, 477, 387), () => ({ c: '#79ddd2', r: 1.95 }), input28);
-  C.drawPoints(g, view28(1330, 477, 387), q => ({ c: q.p[2] > .30 ? '#ffc581' : '#79ddd2', r: 1.95 }), corrected28);
-  return line28(271, 713, 'Turned 90°') + line28(1330, 713, 'After a 78° correction') +
-    S.arrow(495, 474, 603, 474) + S.arrow(997, 474, 1097, 474) +
-    middle28(800, 299, 'Inside the T-Net', 28, 'ink', 600) +
-    line28(800, 348, 'Shared MLP  →  max  →  dense layers') + matrix28(800, 474, exampleAngle28) +
-    line28(800, 614, 'Example prediction');
+// A miniature PointNet. Each column in this small feature grid contributes
+// its actual maximum to the strip. The dense head and rotation are schematic.
+const miniFeatures28 = Array.from({ length: 11 }, (_, row) => {
+  const [x, y, z] = input28[row * 277 + 5].p;
+  return Array.from({ length: 8 }, (_, j) => Math.max(0,
+    .25 + x * Math.cos(j * 2.4) + y * Math.sin(j * 2.4) + z * Math.cos(1.7 * j)));
+});
+const miniMax28 = miniFeatures28[0].map((_, j) => Math.max(...miniFeatures28.map(row => row[j])));
+function miniPointNet28() {
+  const y = 505;
+  let s = S.path('M435 372v-26H1110v26', Q28, 2) +
+    middle28(772, 322, 'PointNet', 32, 'ink', 600);
+  for (const [left, right] of [[374, 424], [623, 689], [873, 931], [1117, 1182]]) {
+    s += S.arrow(left, y, right, y);
+  }
+  miniFeatures28.forEach((row, i) => row.forEach((value, j) => {
+    const winner = value === miniMax28[j];
+    s += S.rect(446 + j * 20, y - 98 + i * 18, 16, 15, winner ? A28 : T28,
+      { op: winner ? 1 : .1 + .8 * value / miniMax28[j], rx: 2 });
+  }));
+  miniMax28.forEach((value, j) => {
+    s += S.rect(704 + j * 20, y - 12, 16, 24, A28, { op: .5 + .5 * value, rx: 2 });
+  });
+  // The last layer has nine outputs. Hidden layer widths are abbreviated.
+  const nodes = [7, 5, 9].map((n, i) =>
+    Array.from({ length: n }, (_, j) => [950 + 72 * i, y + (j - (n - 1) / 2) * (i === 1 ? 33 : 23)]));
+  for (let i = 1; i < nodes.length; i++) {
+    for (const [a, b] of nodes[i - 1]) for (const [x, yy] of nodes[i]) {
+      s += S.line(a, b, x, yy, 'var(--rule)', 1.35);
+    }
+  }
+  nodes.forEach((layer, i) => layer.forEach(([x, yy]) => {
+    s += S.circle(x, yy, 6.5, i === 2 ? A28 : T28);
+  }));
+  return s + line28(524, 684, 'Shared MLP') + line28(782, 684, 'Max pool') + line28(1022, 684, 'Dense layers');
+}
+const miniDiagram28 = miniPointNet28();
+function zoomInput28(g, p) {
+  const { reshape, applyMatrix } = p;
+  const t = timing28(applyMatrix);
+  const move = t(.12, .5), reveal = t(.38, .58), rotate = t(.54, 1);
+  const x = 201 + 70 * move, scale = 304 + 83 * move;
+  const y = 505 - 30 * move;
+  C.drawPoints(g, view28(x, y, scale), () => ({ c: '#79ddd2', r: 1.7 + .25 * move }), input28);
+  let s = fade28(miniDiagram28 + line28(201, 684, '3,090 × 3'), 1 - t(0, .2));
+  const mx = 1360 - 560 * move;
+  s += matrix28(mx, y, exampleAngle28, reshape);
+  s += fade28(line28(mx, 684, '78° rotation'), reshape * (1 - move));
+  if (reveal > 0) {
+    const turned = tip28(90 - exampleAngle28 * rotate);
+    C.drawPoints(g, view28(1330, 475, 387), q => ({
+      c: q.p[2] > cutoff28 ? '#ffc581' : '#79ddd2', r: 1.95, a: reveal
+    }), turned);
+    s += fade28(S.arrow(495, 475, 603, 475) + S.arrow(997, 475, 1097, 475) +
+      line28(271, 715, '90° tilt') + line28(800, 715, '78° rotation') +
+      line28(1330, 715, Math.round(90 - exampleAngle28 * rotate) + '° tilt'), reveal);
+  }
+  return s;
 }
 function zoomRows28(g, stage) {
   const v = C.view({ ox: 310, oy: 478, yaw: .5, scale: 432 });
@@ -363,8 +448,8 @@ function zoomParts28(g) {
 }
 
 const cues28 = [
-  'The small network shares weights across points, pools by max, then predicts nine matrix entries with dense layers. Each point gets the same transform. The displayed correction is the earlier example.',
-  'For the next examples, use the upright chair in its original frame. Follow three actual samples. One shared MLP reads each row independently with the same weights. Brighter marks mean a stronger response in that feature channel.',
+  'The input T-Net is a small PointNet. Follow the highlighted maximum of each column into the pooled vector. The dense layers predict nine numbers. Watch them form the 3 × 3 matrix from the chair example. Here it represents a rotation. The learned matrix can also stretch or shear.',
+  'For the next examples, use the upright chair in its original frame. Follow three actual samples. One shared MLP uses the same weights to turn each point’s three coordinates into 64 features. Brighter marks mean a stronger response in that feature channel.',
   'The second T-Net sees all 64-dimensional rows and predicts one 64 × 64 matrix. Swapping two channels is an easy example to see. The same swap happens in every row. Imagine the height cue appears in channel two in this pose. Moving it to channel one lets the next layer look in the same place across poses. A learned matrix can mix many channels.',
   'The next shared MLP widens each row to 1,024 channels. These three simple responses use height. A learned network chooses its own features.',
   'For each channel, ring a point that supplies its highest score. Only the scores go into the pooled vector. There is now one number per channel, independent of the order of the rows.',
@@ -374,17 +459,24 @@ const cues28 = [
 ];
 TALK.add({
   title: 'The architecture, end to end', minutes: 5, canvas: true,
-  base: { zoom: 0, cx: blocks28[0][0], cy: blocks28[0][1], focus: blocks28.map(() => 0) },
+  base: { zoom: 0, reshape: 0, applyMatrix: 0, cx: blocks28[0][0], cy: blocks28[0][1], focus: blocks28.map(() => 0) },
   beats: [
     { cue: 'Locate the two transforms. Follow the main path to a class label, then find the branch that keeps a feature row for each point.', dur: 860 },
-    ...blocks28.map(([cx, cy], i) => ({
-      cue: cues28[i], zoom: 1, cx, cy, focus: blocks28.map((_, j) => +(i === j)), dur: i === 6 ? 1750 : i === 0 || i === 5 ? 1000 : 740,
-    })),
+    ...blocks28.flatMap(([cx, cy], i) => {
+      const block = { cue: cues28[i], zoom: 1, cx, cy, focus: blocks28.map((_, j) => +(i === j)),
+        dur: i === 6 ? 1750 : i === 0 || i === 5 ? 1000 : 740 };
+      if (i !== 0) return [block];
+      return [
+        { ...block, demo: { key: 'reshape', seq: [0, 0, 1], dur: 1350 } },
+        { cue: 'Multiply every point by the same matrix. We started with a 90° tilt and predicted a 78° correction. The remaining 12° is fine for our height test. Classification errors train this little PointNet without a target angle.', reshape: 1, applyMatrix: 1, dur: 2100 },
+      ];
+    }),
     { cue: 'Find where the point axis disappears, and where the segmentation branch gets it back. Next, test max pooling on four points from this same chair.', zoom: 0, focus: blocks28.map(() => 0), dur: 880 },
   ],
-  notes: 'Walk Figure 2 of Qi et al. from input to output. The first T-Net predicts a coordinate transform for the set and the second predicts a feature transform. Each has a max pool inside it, so a transformed row can already depend on the whole set. The main max then reduces the point axis to a single vector. The classification head uses 512 and 256 hidden units before k class scores. For segmentation the schematic combines 64 local and 1,024 global features and predicts m scores per point. The examples use the synthetic chair, a hand-chosen rotation, illustrative fixed features, a two-channel swap and a toy chair versus stool rule. These show what the operations do. No trained weights were used. The later regularizer example tests how much freedom a transform has.',
+  notes: 'Walk Figure 2 of Qi et al. from input to output. The first T-Net predicts a coordinate transform for the set and the second predicts a feature transform. The inset shows eight example channels on eleven sampled rows, with one maximum highlighted per channel. The input transform in the reference implementation uses shared layers of width 64, 128 and 1,024, max pooling and dense layers of width 512 and 256. The last nine outputs include an identity bias and reshape into a 3 × 3 matrix. The hidden layers are drawn schematically. Each has a max pool inside it, so a transformed row can already depend on the whole set. The main max then reduces the point axis to a single vector. The classification head uses 512 and 256 hidden units before k class scores. For segmentation the schematic combines 64 local and 1,024 global features and predicts m scores per point. The examples use the synthetic chair, a hand-chosen rotation, illustrative fixed features, a two-channel swap and a toy chair versus stool rule. These show what the operations do. No trained weights were used. The later regularizer example tests how much freedom a transform has.',
   sources: [
     ['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — Fig. 2 and §4.2', 'https://arxiv.org/abs/1612.00593'],
+    ['PointNet official code — models/transform_nets.py, input_transform_net', 'https://github.com/charlesq34/pointnet/blob/master/models/transform_nets.py'],
     ['PointNet official code — models/pointnet_cls.py', 'https://github.com/charlesq34/pointnet/blob/master/models/pointnet_cls.py'],
   ],
   html: map28,
@@ -399,12 +491,12 @@ TALK.add({
       (active === 3 || active === 4) ? focus[3] + focus[4] : 0;
     const cloudAlpha = Math.max(alpha, clamp01((sameCloud - .5) * 2));
     const g = c.g;
-    const detail = active === 0 ? zoomInput28(g) :
+    const detail = active === 0 ? zoomInput28(g, c.p) :
       active === 3 || active === 4 ? zoomChannels28(g, active === 4) :
       active === 5 ? zoomHead28(g) :
       active === 7 ? zoomParts28(g) : zoomRows28(g, active);
     layer.style.opacity = alpha;
-    layer.innerHTML = detail + middle28(800, 813, caption28[active], 31);
+    layer.innerHTML = detail + (caption28[active] ? middle28(800, 813, caption28[active], 31) : '');
     if (cloudAlpha < 1) {
       g.save(); g.globalCompositeOperation = 'destination-in';
       g.globalAlpha = cloudAlpha; g.fillStyle = '#fff'; g.fillRect(0, 0, c.W, c.H); g.restore();
@@ -446,7 +538,6 @@ TALK.add({
     s += S.line(MX15 - 40, MY15 - 10, MX15 + 160 + 2.6 * CW15, MY15 - 10, 'var(--rule)', 2);
     s += `<g id="rows15"></g>` + S.close;
     return s + EX15.map(([n], i) => `<button class="abs btn" data-i id="tog15${i}" style="width:560px;height:64px;opacity:0" aria-label="Toggle point ${n}"></button>`).join('') +
-      h.ask('Predict', 'Which point wins each channel?', { x: 70, y: 90, w: 440, e: 1 }) +
       h.at(MX15, 790, h.tex(String.raw`g_c=\max_{i} h_c(x_i)\qquad g(PX)=g(X)`, { cls: 'sm' }), { b: 1 }) +
       h.at(70, 730, '', { cls: 'take', w: 480, b: 2, id: 'take15' });
   },
