@@ -5,46 +5,232 @@ const { h, svg: S, fmt } = TALK;
 const C = CHAIR;
 const rng = seed => () => { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296; };
 
-// ---------- 19 · Exercise: farthest from the selected set ----------
-const X19 = [0, 1, 4, 5, 10];
-const fx19 = x => 220 + x * 116, BASE19 = 600, DS = 36;
-const fpsChairRandom = (() => { const r = rng(91), idx = C.pts.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; })();
-TALK.slide(8, {
-  title: 'Farthest from the selected set',
-  canvas: true,
-  base: { d: [0, 1, 4, 5, 10], sel: [1, 0, 0, 0, 0], lab: 0, mode: 'fps' },
-  beats: [
-    { cue: 'To cover a cloud, place the next centre in the biggest gap. Try it in one dimension. Seed at 0. Each bar is the distance to the nearest selected centre. Ask the room: which point joins next — and once the bars update, which after that?' },
-    { cue: 'Largest bar: 10. Select it and update every bar.', sel: [1, 0, 0, 0, 1], d: [0, 1, 4, 5, 0], dur: 1000 },
-    { cue: 'Now 5 wins with distance 5. Farthest from the most recent centre alone would return toward 0.', sel: [1, 0, 0, 1, 1], d: [0, 1, 1, 0, 0], dur: 1000 },
-    { cue: 'A tie at distance 1: smallest coordinate wins, so 1 is fourth.', sel: [1, 1, 0, 1, 1], d: [0, 0, 1, 0, 0], dur: 1000 },
-    { cue: 'On the chair: 32 FPS centres against 32 random ones. Which covers the legs?', lab: 1 },
-  ],
-  controls: [{ type: 'choice', key: 'mode', label: '', options: [['fps', 'farthest point'], ['rand', 'random']], x: 1040, y: 780, b: 4 }],
-  html: () => `<div data-e="4">` + S.open() + S.line(fx19(-.5), BASE19, fx19(10.5), BASE19, 'var(--quiet)', 2) +
-    X19.map(x => S.text(fx19(x), BASE19 + 44, x, { size: 28, anchor: 'middle' })).join('') + S.text(fx19(10.5), BASE19 + 44, 'x (m)', { size: 24 }) +
-    `<g id="b19"></g>` + S.close +
-    h.ask('Predict', 'Which point joins the selected set next — and the one after?', { x: 1000, y: 110, w: 560 }) +
-    h.at(1000, 370, h.tex(String.raw`d_i\leftarrow\min\big(d_i,\ \lVert x_i-c_{\text{new}}\rVert\big)`, { cls: 'sm' }), { b: 1 }) +
-    h.at(1000, 450, h.tex(String.raw`c_{\text{next}}=\arg\max_i d_i`, { cls: 'sm' }), { b: 1 }) +
-    h.at(220, 760, 'Order: 0, 10, 5, then 1', { cls: 'take', b: 3 }) + `</div>` +
-    h.at(1040, 300, 'Same budget, 32 centres.<br><span class="small q">Farthest-point sampling spreads them;<br>random follows the density of samples.</span>', { cls: 'take', w: 520, b: 4 }),
-  draw(c) {
-    const p = c.p;
-    if (c.beat === 4) {
-      const set = new Set(p.mode === 'fps' ? C.fps(32) : fpsChairRandom.slice(0, 32));
-      C.drawPoints(c.g, C.view({ ox: 560, oy: 450, scale: 820 }), q => set.has(q.i) ? { c: '#ffc581', r: 9 } : { c: '#3b5450', r: 2 });
-      return;
-    }
-    let s = '';
-    X19.forEach((x, i) => {
-      const hh = p.d[i] * DS;
-      if (hh > .5) s += S.rect(fx19(x) - 26, BASE19 - 12 - hh, 52, hh, 'var(--teal)', { op: .75 }) + S.text(fx19(x), BASE19 - 24 - hh, p.d[i].toFixed(p.d[i] % 1 ? 1 : 0), { size: 26, anchor: 'middle', cls: 'ink' });
-      s += S.circle(fx19(x), BASE19, p.sel[i] > .5 ? 16 : 10, p.sel[i] > .5 ? 'var(--accent)' : 'var(--ink)');
+// ---------- Farthest-point sampling on the chair and on its front edge ----------
+(() => {
+const X = [0, 1, 4, 5, 10], budget = 32;
+const anchor = [.24, 0, .435];
+const edge = X.map(x => [.04 + .04 * x, 0, anchor[2]]);
+// Place five of the synthetic seat samples exactly on the lip for this exercise.
+// Both 3D methods see the same 3,090 points. The rest of the lecture is untouched.
+const marks = edge.map(p => C.nearest(p));
+const chair = C.pts.slice();
+marks.forEach((id, i) => { chair[id] = { ...chair[id], p: edge[i] }; });
+const xyz = chair.map(q => q.p);
+const shuffled = chair.map(q => q.i), random = rng(91);
+for (let i = shuffled.length - 1; i > 0; i--) {
+  const j = Math.floor(random() * (i + 1));
+  [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+}
+
+// Each step updates one distance to the nearest centre per point.
+// The first maximizer wins ties, so the smaller coordinate wins on the sorted line.
+function sample(points, distance, seed, count, fixedOrder) {
+  const nearest = points.map(() => Infinity), owner = [], chosen = [], history = [];
+  let next = seed;
+  for (let k = 0; k < count; k++) {
+    const centre = fixedOrder ? fixedOrder[k] : next;
+    chosen.push(centre);
+    next = 0;
+    points.forEach((p, i) => {
+      const d = distance(p, points[centre]);
+      if (d < nearest[i]) { nearest[i] = d; owner[i] = centre; }
+      if (nearest[i] > nearest[next]) next = i;
     });
-    c.q('#b19').innerHTML = s;
+    if (points === X) history.push(nearest.slice());
+  }
+  return { chosen, history, far: next, closest: owner[next], gap: nearest[next] };
+}
+const examples = X.map((_, i) => sample(X, (a,b) => Math.abs(a-b), i, 4));
+const randomSet = sample(xyz, C.dist, 0, budget, shuffled);
+const spatial = [];
+const clamp = t => Math.min(1, Math.max(0, t));
+const mix = (a,b,t) => a + (b-a)*t;
+const phase = (t,a,b) => {
+  const u = clamp((t-a)/(b-a));
+  return u*u*(3-2*u);
+};
+// Recover the animation clock for staggered events inside a single presenter step.
+const time = v => v < .5 ? Math.cbrt(v/4) : 1 - Math.cbrt((1-v)/4);
+const gold = 'var(--accent)', ground = 'var(--ground)', ink = 'var(--ink)';
+const fade = (s,a) => a <= 0 ? '' : a >= 1 ? s : S.g(s,{attr:` opacity="${a}"`});
+const label = (x,y,text,size=28,cls='ink',weight=400) =>
+  S.text(x,y,text,{size,cls,weight,anchor:'middle'});
+const dot = (x,y,r,color) => S.circle(x,y,r,color,{stroke:ground,sw:2.5});
+const ring = (x,y,r,color) => S.circle(x,y,r,'none',{stroke:color,sw:2.5});
+const baseY = 565, unit = 116;
+
+// Tilt the seat edge toward the screen, then move in about its midpoint.
+// Its marks always go through the same 3D camera as the seat itself.
+function viewOfEdge(view, progress) {
+  const [x,y] = C.proj(anchor,view);
+  const turn = phase(progress,0,.72), zoom = phase(progress,.13,.91);
+  return C.view({
+    c: anchor, yaw: view.yaw * (1-turn), pitch: view.pitch * (1-turn),
+    ox: mix(x,800,zoom), oy: mix(y,baseY,zoom),
+    scale: mix(view.scale,unit/.04,zoom)
+  });
+}
+function cloud(g,view,opacity,dim) {
+  if (opacity <= 0) return;
+  C.drawPoints(g,view,q=>({
+    c: '#79ddd2', r: Math.min(3.6,2.25*view.scale/640),
+    a: opacity*(1-.67*dim)*(q.n[1]>0 || q.n[2]<0 || q.n[0]<0 ? .48 : .96)
+  }),chair);
+}
+function centres(view,set,progress) {
+  let s = '';
+  set.chosen.forEach((id,i) => {
+    const a = clamp(progress*budget-i);
+    if (!a) return;
+    const [x,y] = C.proj(xyz[id],view);
+    s += fade(dot(x,y,9,gold),a);
+  });
+  return s;
+}
+function worstGap(view,set) {
+  const [x,y] = C.proj(xyz[set.far],view);
+  const [u,v] = C.proj(xyz[set.closest],view);
+  return S.line(x,y,u,v,ground,6) + S.line(x,y,u,v,ink,2.6,{dash:'7 5'}) +
+    dot(u,v,9,gold) + dot(x,y,6,ink) + ring(x,y,14,ink);
+}
+
+function ruler(c, positions, data, opacity, z, returning) {
+  const step = Math.max(0,Math.min(3,Math.floor(c.p.round))), next = Math.min(step+1,3);
+  const t = time(c.p.round-step), update = phase(t,.23,.86);
+  const active = i => {
+    const k = data.chosen.indexOf(i);
+    return k < 0 || k > step+1 ? 0 : k <= step ? 1 : phase(t,.06,.38);
+  };
+  let graph = label(800,107,'Distance to nearest centre',32,'teal',600);
+  let dots = '', bars = '';
+  // Connect each centre to the most distant sample it serves on each side.
+  // At a midpoint two links meet, showing the equal distances to both centres.
+  const guides = k => data.chosen.slice(0,k+1).map(id=>{
+    const nearest = X.map((x,i)=>Math.abs(x-X[id])===data.history[k][i] ? i : id);
+    return [Math.min(...nearest),Math.max(...nearest)].map(j=> j === id ? '' :
+      S.line(positions[id][0],baseY,positions[j][0],baseY-38*data.history[k][j],
+        'var(--quiet)',2,{dash:'6 7'})).join('');
+  }).join('');
+  const links = fade(guides(step),1-update)+fade(guides(next),update);
+  const [first,last] = [positions[0],positions[4]];
+  const line = S.line(...first,...last,ground,9) + S.line(...first,...last,'var(--quiet)',2.5);
+  positions.forEach(([x,y],i) => {
+    const amount = active(i), r = mix(8,11,z);
+    const before = data.history[step][i], after = data.history[next][i];
+    const d = mix(before,after,update);
+    const top = baseY-38*d;
+    if (d > .01) {
+      const changing = before !== after;
+      const textAlpha = changing ? Math.abs(2*update-1) : 1;
+      const value = update < .5 ? before : after;
+      const winner = i === data.chosen[step+1] ? phase(t,0,.15)*(1-update) : 0;
+      bars += S.rect(x-21,top,42,38*d,'var(--teal)',{op:.75,rx:3}) +
+        fade(S.rect(x-21,top,42,38*d,gold,{rx:3}),winner);
+      if (value) bars += fade(label(x,top-18,value,32,'teal',600),textAlpha);
+    }
+    graph += label(x,baseY+58,X[i],30,'ink',600);
+    const seed = i === data.chosen[0];
+    const goldAlpha = seed ? 1 : amount*(1-phase(returning,0,.18));
+    dots += dot(x,y,r,ink) + fade(dot(x,y,r+2,gold)+ring(x,y,r+6,gold),goldAlpha);
+    const button = c.q('#seed19-'+i);
+    const w = mix(26,60,z);
+    button.disabled = !((c.beat === 2 || c.beat === 3) && opacity > .8);
+    button.setAttribute('aria-pressed',String(i===data.chosen[0]));
+    Object.assign(button.style,{left:x-w/2+'px',top:y-26+'px',width:w+'px',display:button.disabled?'none':'block'});
+  });
+  const seed = positions[data.chosen[0]];
+  const side = seed[0] < 800 ? -1 : 1, tx = 800+side*460;
+  const seedCaption = S.path(`M${seed[0]} ${seed[1]+19} v57 H${tx-side*99}`,gold,2) +
+    label(tx,seed[1]+85,'First centre',27,'acc',600);
+  let order=label(581,752,'Centres',27,'q');
+  data.chosen.forEach((id,i)=>{
+    const x = 697+126*i;
+    order += fade((i ? S.arrow(x-88,742,x-38,742) : '')+label(x,753,X[id],34,'acc',600),active(id));
+  });
+  const chart = phase(z,.82,1)*opacity;
+  const eq = c.q('#rule19');
+  const eqOpacity = chart*phase(c.p.round,1.1,2);
+  eq.style.opacity = eqOpacity;
+  eq.setAttribute('aria-hidden',String(!eqOpacity));
+  const ticks = phase(z,.67,.95);
+  return fade(links+bars,chart)+fade(line+dots,opacity)+
+    fade(seedCaption,opacity*(1-phase(z,0,.24))*(1-phase(returning,0,.15)))+
+    fade(graph+order+label(800,823,'Seat edge  ·  4 cm per unit',23,'q'),ticks*opacity);
+}
+
+TALK.slide(8, {
+  title: 'Farthest-point sampling', canvas: true,
+  base: { random:0, edge:0, zoom:0, round:0, back:0, compare:0 },
+  beats: [
+    { cue: 'We have 3,090 points and a budget of 32 centres for local PointNets. Where would you put them?' },
+    { cue: 'Take a random sample of 32. Trace the white segment from the foot to its nearest gold centre. The worst gap here is 39.3 cm. How could we use those 32 choices more evenly?', random:1, dur:1350 },
+    { cue: 'Look at the front edge of the seat. Keep just the five marked samples. The gold point is our first centre. Use the left end for the worked example or click any marker to try a different start.', edge:1, dur:1200 },
+    { cue: 'Follow that same gold point as the edge turns face on. The five points lie on one straight line. The numbers below are positions, the bars above are distances to the nearest centre. Which point is farthest?', zoom:1, dur:2050 },
+    { cue: 'Starting at 0, we take 10. Each point now measures its distance to the closer of the two ends. Pause here. Where is the largest remaining gap?', round:1, dur:1200 },
+    { cue: 'On the default run, 5 wins. Now 4 is only one unit from 5. S is the set of selected centres. Read the formula from left to right. Find the closest centre for each sample, then take the sample with the largest of those distances. Which points tie?', round:2, dur:1250 },
+    { cue: 'At the default start, 1 and 4 both have distance one. Take the smaller position, 1. The remaining point is still one unit from 5. The tie rule is a choice.', round:3, dur:1100 },
+    { cue: 'Keep the same first centre. Bring back all 3,090 points and rerun the selection in three dimensions. Now each distance uses x, y and z. Follow the new centres to the legs.', back:1, dur:2950 },
+    { cue: 'Compare the longest white segment on each chair. Both use 32 centres. Read the largest distance from any sample to its closest centre. We have locations for our local PointNets. Which neighbours belong to each one?', compare:1, dur:1250 }
+  ],
+  notes: 'The opening random sample uses a reproducible shuffle with seed 91. A white ring marks the worst-covered sample and the dashed segment connects it to its closest centre. The length shown is the 3D distance. For this demonstration five seat samples are placed exactly on the front lip, 4 cm per coordinate unit. The other 3,085 samples are unchanged. Both samplers use this same synthetic chair. We restrict the problem to collinear points so that 3D distances between the five are preserved up to units. Projecting the whole chair onto one axis would lose information. On the line each bar measures distance to the nearest selected centre. On each advance choose the largest bar, update all distances, then pause. Returning to 3D reuses only the seed and computes the full selection again. A different seed can change the result. An isolated outlier can attract a centre. The comparison is for this cloud and this random draw.',
+  exercise: 'Let the audience choose the first centre on the seat edge. Start at the left end for the worked example. Call for the next centre before each reveal. Repeat with a different first point.',
+  answer: 'Starting at 0 gives 10, 5 and then 1. Once 0 and 10 are selected, the distances are 0, 1, 4, 5 and 0. Adding 5 changes the distance at 4 to 1. Resolve ties by the smaller coordinate.',
+  html: () => S.open()+'<g id="fps19"></g>'+S.close+
+    h.at(100,183,h.tex(String.raw`d_i=\min_{c\in S}\lVert x_i-c\rVert \qquad c_{\mathrm{next}}=\underset{x_i}{\arg\max}\;d_i`,{cls:'sm'}),{id:'rule19',w:1400,align:'center'})+
+    X.map((value,i)=>`<button type="button" id="seed19-${i}" aria-label="Start at position ${value}" class="abs" style="height:52px;padding:0;border:0;background:transparent;border-radius:50%;cursor:pointer"></button>`).join(''),
+  enter(c) {
+    const figure = c.q('#fps19');
+    figure.dataset.seed = '0';
+    X.forEach((_,i)=>{
+      c.q('#seed19-'+i).onclick = e => {
+        e.stopPropagation();
+        figure.dataset.seed = String(i);
+        TALK.redraw();
+      };
+    });
   },
+  draw(c) {
+    const {random:r,edge:e,zoom,back,compare:b} = c.p;
+    const figure = c.q('#fps19'), seed = Number(figure.dataset.seed);
+    const fps = spatial[seed] || (spatial[seed]=sample(xyz,C.dist,marks[seed],budget));
+    const returning = time(back), reveal = phase(returning,.56,.96);
+    const z = time(zoom)*(1-phase(returning,0,.58));
+    const edgeTime = time(e), focus = phase(edgeTime,.2,.86)*(1-phase(returning,.44,.70));
+    const gap = phase(time(r),.64,1)*(1-phase(edgeTime,0,.32));
+    const highlight = phase(edgeTime,.27,.8)*(1-phase(returning,.48,.65));
+    const normal = C.view({ox:800+380*b,oy:425,scale:650-92*b,yaw:.50,pitch:.32});
+    const close = C.view({...normal,scale:mix(normal.scale,736,focus),yaw:mix(.50,.32,focus),pitch:mix(.32,.39,focus)});
+    const view = viewOfEdge(close,z);
+    const visible = 1-phase(z,.25,.78);
+    cloud(c.g,view,visible,clamp(r*.74+highlight*.26));
+    let s = '';
+    const count = phase(time(r),0,.63);
+    const initial = 1-phase(edgeTime,0,.35);
+    s += fade(centres(view,randomSet,count),initial);
+    s += fade(worstGap(view,randomSet),gap);
+    s += fade(label(800,815,'3,090 points',30,'ink',600),1-phase(time(r),0,.22));
+    s += fade(label(800,66,'32 random centres',32,'ink',600),initial*phase(time(r),0,.38));
+    const gapLabel = (x,set) => label(x,810,'Largest gap   '+(100*set.gap).toFixed(1)+' cm',30,'ink',600);
+    s += fade(gapLabel(800,randomSet),gap);
+    s += ruler(c,edge.map(p=>C.proj(p,view).slice(0,2)),examples[seed],highlight,z,returning);
+    if (back>0) {
+      const t = phase(time(b),.38,1);
+      s += centres(view,fps,Math.max(reveal,phase(returning,.46,.50)/budget));
+      s += fade(label(normal.ox,66,'Farthest-point sampling',32,'ink',600),reveal);
+      s += fade(label(normal.ox,812,'32 centres',30,'acc',600),reveal*(1-phase(time(b),0,.28)));
+      s += fade(worstGap(view,fps)+gapLabel(normal.ox,fps),t);
+      if (t) {
+        const left = C.view({...normal,ox:420});
+        cloud(c.g,left,t,.74);
+        s += fade(centres(left,randomSet,1)+worstGap(left,randomSet)+gapLabel(left.ox,randomSet)+
+          label(left.ox,66,'Random sampling',32,'ink',600),t);
+      }
+      s += fade(label(800,837,'32 centres each',25,'q'),t);
+    }
+    figure.innerHTML=s;
+  }
 });
+})();
 
 // ---------- 20 · Radius and kNN encode different assumptions ----------
 const rows20 = [['dense', [.05, .1, .2, .5]], ['sparse', [.1, .6, 1]], ['empty ball', [.6, 1, 1.4]]];

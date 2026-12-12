@@ -244,7 +244,7 @@ const TALK = (() => {
       ${s.answer ? `<details><summary>Answer</summary><p>${esc(s.answer)}</p></details>` : ''}
       ${s.sources && s.sources.length ? `<p class="src"><b>Sources.</b> ${s.sources.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p>` : ''}
       <p class="next">${esc(nxt)}</p>
-      <p class="keys">→ / Space / PageDown advance · ← / PageUp reverse · Home / End · R replay step · G contents · N notes window · Shift+N notes overlay</p>`;
+      <p class="keys">→ / Space / PageDown advance · ← / PageUp reverse · Home / End · F full screen · R replay step · G contents · N notes window · Shift+N notes overlay</p>`;
   }
   function updateNotes() {
     if ($('notesDlg').open) $('notesBody').innerHTML = notesHTML();
@@ -284,6 +284,41 @@ const TALK = (() => {
   }
   function toggleToc() { const d = $('tocDlg'); if (d.open) d.close(); else { buildToc(); d.showModal(); } }
 
+  // Keep the entire deck, including notes and contents, inside the fullscreen root.
+  const inFullScreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  let hideTimer, noticeTimer;
+  function showNavigation() {
+    if (!inFullScreen()) return;
+    document.documentElement.classList.remove('idle');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => document.documentElement.classList.add('idle'), 1800);
+  }
+  function syncFullScreen() {
+    const active = inFullScreen(), root = document.documentElement;
+    clearTimeout(hideTimer);
+    root.classList.toggle('presenting', active);
+    root.classList.toggle('idle', active);
+    const text = active ? 'Exit full screen' : 'Enter full screen';
+    $('fullscreen').setAttribute('aria-label', text);
+    $('fullscreen').title = text + ' (F)';
+    $('screenNotice').hidden = true;
+    fit();
+  }
+  async function toggleFullScreen() {
+    const root = document.documentElement;
+    $('fullscreen').blur();
+    try {
+      if (inFullScreen()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    } catch {
+      const notice = $('screenNotice');
+      notice.textContent = 'Full screen is unavailable here. Open the lecture in a browser tab.';
+      notice.hidden = false;
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => { notice.hidden = true; }, 3500);
+    }
+  }
+
   // ---------- input ----------
   function onKey(e) {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
@@ -291,6 +326,11 @@ const TALK = (() => {
     if (k === 'n' || k === 'N') { e.preventDefault(); if (e.shiftKey) toggleOverlay(); else toggleNotes(); return; }
     if (k === 'g' || k === 'G') { e.preventDefault(); toggleToc(); return; }
     if ($('tocDlg').open || $('notesDlg').open) return;
+    if (k === 'f' || k === 'F' || (k === 'Escape' && inFullScreen())) {
+      e.preventDefault();
+      if (!e.repeat) toggleFullScreen();
+      return;
+    }
     if (k === ' ' && e.target.closest && e.target.closest('button,a,summary,input')) return;
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); go(idx + 1); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(idx - 1); }
@@ -313,6 +353,10 @@ const TALK = (() => {
     slides.forEach((s, si) => s.beats.forEach((_, b) => flat.push({ s: si, b })));
     fit(); addEventListener('resize', fit);
     document.addEventListener('keydown', onKey);
+    $('fullscreen').onclick = toggleFullScreen;
+    document.addEventListener('fullscreenchange', syncFullScreen);
+    document.addEventListener('webkitfullscreenchange', syncFullScreen);
+    document.addEventListener('pointermove', showNavigation, { passive: true });
     $('back').onclick = e => { e.stopPropagation(); go(idx - 1); };
     $('next').onclick = e => { e.stopPropagation(); go(idx + 1); };
     $('closeNotes').onclick = () => $('notesDlg').close();
