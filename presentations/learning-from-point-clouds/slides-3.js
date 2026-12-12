@@ -1016,7 +1016,8 @@ TALK.slide(7, {
   html: () => {
     let s = S.open();
     for (const v of [86, 87, 88, 89, 90]) s += S.line(bx(v), 170, bx(v), 680, 'var(--faint)', 1) + S.text(bx(v), 720, v, { size: 24, anchor: 'middle' });
-    s += S.text(bx(88), 770, 'test overall accuracy (%) · axis starts at 86', { size: 23, anchor: 'middle' });
+    s += S.text(bx(88), 120, 'ModelNet40 performance', { size: 28, anchor: 'middle', cls: 'ink' });
+    s += S.text(bx(88), 770, 'test overall accuracy (%)', { size: 23, anchor: 'middle' });
     r18.forEach(([lab, v], i) => {
       const y = 210 + i * 100, hl = i === 2 || i === 3;
       s += S.text(720, y + 10, lab, { size: 27, anchor: 'end', cls: 'ink' });
@@ -1026,7 +1027,7 @@ TALK.slide(7, {
     });
     s += S.g(S.line(bx(86.9), 450, bx(87.4), 450, 'var(--accent)', 4) + S.text(bx(87.15), 484, '+0.5', { size: 28, anchor: 'middle', cls: 'acc' }), { b: 1, e: 2 });
     s += S.g(S.path(`M${bx(87.1)} 190 V 590`, 'var(--accent)', 2, { dash: '6 6' }) + S.text(bx(88.15), 165, '+2.1 points, two changes', { size: 26, anchor: 'middle', cls: 'acc' }), { b: 2, e: 3 });
-    return s + S.close + h.at(760, 815, 'Differences are percentage points, without reported uncertainty.', { cls: 'small q', b: 3 });
+    return s + S.close;
   },
 });
 })();

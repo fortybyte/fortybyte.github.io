@@ -211,7 +211,7 @@ TALK.slide(19, {
   html: () => {
     let s = S.open();
     for (let v = 79; v <= 87; v++) s += S.line(bx30(v), 170, bx30(v), 600, 'var(--faint)', 1) + (v % 2 ? '' : S.text(bx30(v), 640, v, { size: 24, anchor: 'middle' }));
-    s += S.text(bx30(83), 690, 'overall accuracy (%) · axis starts at 79', { size: 23, anchor: 'middle' });
+    s += S.text(bx30(83), 690, 'overall accuracy (%)', { size: 23, anchor: 'middle' });
     r30.forEach(([lab, v, e], i) => {
       const y = 220 + i * 110;
       s += S.text(700, y + 10, lab, { size: 28, anchor: 'end', cls: i === 2 ? 'acc' : 'ink' });

@@ -116,7 +116,7 @@ TALK.slide(22, {
   html: () => {
     let s = S.open();
     for (let v = 75; v <= 90; v += 5) s += S.line(140, y33(v), 1110, y33(v), 'var(--faint)', 1) + S.text(124, y33(v) + 8, v, { size: 22, anchor: 'end' });
-    s += S.text(124, 150, 'OA (%)', { size: 21, anchor: 'end' }) + S.text(140, 828, 'axis starts at 75', { size: 20, cls: 'dim' });
+    s += S.text(124, 150, 'OA (%)', { size: 21, anchor: 'end' });
     r33.forEach(([a, b, v, e, k], i) => {
       const x = x33(i), col = k === 'base' ? 'var(--quiet)' : k === 'rec' ? 'var(--teal)' : 'var(--blue)';
       const beat = i < 2 ? 0 : i < 4 ? 1 : 2;
