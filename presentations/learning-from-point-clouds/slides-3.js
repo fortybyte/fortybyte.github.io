@@ -1007,6 +1007,7 @@ TALK.slide(6, {
 const r18 = [['No transform', 87.1], ['Input transform', 87.9], ['Feature transform, no regularizer', 86.9], ['Feature transform + regularizer', 87.4], ['Both transforms, regularized', 89.2]];
 const bx = v => 760 + (v - 86) / 4 * 700;
 TALK.slide(7, {
+  fix: [["PointNet's shared point encoding is elegant, but it does not explicitly build metric neighborhoods. The next module introduces that local structure.", "Move from benchmark shapes to two applications. Can a set model find a car among laser returns and label the furniture in a room?"]],
   beats: [
     { cue: 'Reported ModelNet40 overall accuracy, PointNet Table 5. Not a run of ours.' },
     { cue: 'Which pair isolates the regularizer? The two feature-transform rows: +0.5 points.' },

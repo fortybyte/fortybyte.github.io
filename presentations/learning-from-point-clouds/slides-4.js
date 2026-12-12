@@ -11,11 +11,10 @@ const fx19 = x => 220 + x * 116, BASE19 = 600, DS = 36;
 const fpsChairRandom = (() => { const r = rng(91), idx = C.pts.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; })();
 TALK.slide(8, {
   title: 'Farthest from the selected set',
-  lead: { head: "PointNet sees each point alone, then the whole object. Nothing in between.", sub: "PointNet++ adds the middle: <b>pick centres → gather neighbours → a small PointNet per group</b>, repeated at coarser scales. Step one is picking the centres.", cue: "Name the gap: PointNet has no neighbourhoods. PointNet++ samples centres, gathers their neighbours and runs a small PointNet on each group. Step one is choosing centres." },
   canvas: true,
   base: { d: [0, 1, 4, 5, 10], sel: [1, 0, 0, 0, 0], lab: 0, mode: 'fps' },
   beats: [
-    { cue: 'Seed at 0. Each bar is the distance to the nearest selected centre. Ask the room: which point joins next — and once the bars update, which after that?' },
+    { cue: 'To cover a cloud, place the next centre in the biggest gap. Try it in one dimension. Seed at 0. Each bar is the distance to the nearest selected centre. Ask the room: which point joins next — and once the bars update, which after that?' },
     { cue: 'Largest bar: 10. Select it and update every bar.', sel: [1, 0, 0, 0, 1], d: [0, 1, 4, 5, 0], dur: 1000 },
     { cue: 'Now 5 wins with distance 5. Farthest from the most recent centre alone would return toward 0.', sel: [1, 0, 0, 1, 1], d: [0, 1, 1, 0, 0], dur: 1000 },
     { cue: 'A tie at distance 1: smallest coordinate wins, so 1 is fourth.', sel: [1, 1, 0, 1, 1], d: [0, 0, 1, 0, 0], dur: 1000 },
