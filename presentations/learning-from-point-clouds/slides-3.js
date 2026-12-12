@@ -123,15 +123,19 @@ function matrix28(x, y, degrees) {
   }));
   return s;
 }
-function height28(g, x, points) {
-  const v = view28(x, 406, 448), cutoff = .30;
-  const plane = [[-.46, -.32], [-.46, .32], [.46, .32], [.46, -.32]].map(([u, w]) => C.proj([u, w, cutoff], v));
+const cutoff28 = .30;
+function plane28(v) {
+  const plane = [[-.46, -.32], [-.46, .32], [.46, .32], [.46, -.32]].map(([u, w]) => C.proj([u, w, cutoff28], v));
   const outline = 'M' + plane.map(([u, w]) => u + ' ' + w).join('L') + 'Z';
-  C.drawPoints(g, v, q => q.p[2] > cutoff ? { c: '#ffc581', r: 2.85 } : { c: '#79ddd2', r: 2.05, a: .85 }, points);
+  return S.path(outline, A28, 1.7, { dash: '7 6', fill: 'rgba(255,197,129,.063)', op: .8 });
+}
+function height28(g, x, points) {
+  const v = view28(x, 406, 448);
+  C.drawPoints(g, v, q => q.p[2] > cutoff28 ? { c: '#ffc581', r: 2.85 } : { c: '#79ddd2', r: 2.05, a: .85 }, points);
   const highest = Math.max(...points.map(q => q.p[2]));
-  return S.path(outline, A28, 1.7, { dash: '7 6', fill: 'rgba(255,197,129,.063)', op: .8 }) +
+  return plane28(v) +
     middle28(x, 140, '30 cm above centre', 23, 'acc') +
-    middle28(x, 703, (100 * highest).toFixed(1) + ' cm', 42, highest > cutoff ? 'acc' : 'ink', 600) +
+    middle28(x, 703, (100 * highest).toFixed(1) + ' cm', 42, highest > cutoff28 ? 'acc' : 'ink', 600) +
     middle28(x, 740, 'maximum height above centre', 23, 'q');
 }
 TALK.add({
@@ -171,7 +175,9 @@ TALK.add({
         correction === 90 ? 'A full correction restores the original height. Learned alignment can be less precise.' :
         'Even with 12° of tilt left, the same height test finds the backrest again.'
     ];
-    s += middle28(800, 827, explanation[c.beat], 31);
+    const caption = c.beat === 2 ? S.g(middle28(800, 827, explanation[2], 31),
+      { attr: ` opacity="${clamp01((applied - .65) / .35)}"` }) : middle28(800, 827, explanation[c.beat], 31);
+    s += caption;
     c.q('#height28').innerHTML = s;
   },
 });
@@ -253,9 +259,11 @@ const local28 = C.pts.map(({p: [x, y, z]}) => {
 // Example feature transform exchanges channels 1 and 2 and leaves the rest fixed.
 // Three of the later channels respond to high points, seat height, and low points.
 const transformed28 = local28.map(([u, v, ...rest]) => [v, u, ...rest]);
+// A score above 0.5 is the same test as crossing the 30 cm plane.
+const heightScore28 = z => clamp01(.5 + (z - cutoff28) / .25);
 const response28 = transformed28.map(([height]) => {
   const z = height * .85;
-  return [Math.max(0, (z - .6) / .25), Math.max(0, 1 - Math.abs(z - .414) / .08), Math.max(0, 1 - z / .36)];
+  return [heightScore28(z - centre28[2]), Math.max(0, 1 - Math.abs(z - .414) / .08), Math.max(0, 1 - z / .36)];
 });
 const pool28 = [0, 1, 2].map(j => response28.reduce((best, row, i) => row[j] > response28[best][j] ? i : best, 0));
 const maxima28 = pool28.map((i, j) => response28[i][j]);
@@ -266,7 +274,7 @@ const caption28 = [
   'The second T-Net aligns feature channels while the 3D points stay fixed.',
   'Each of the 1,024 channels can respond to a different pattern.',
   'Each channel keeps its highest score across all 3,090 points.',
-  'The classifier uses the pooled features to choose one label for the whole cloud.',
+  'Our 30 cm test mistakes the sideways chair for a stool. Alignment fixes that error.',
   'Every point keeps its own features and gets the same summary of the chair.',
   'A shared MLP predicts a part label for each point.',
 ];
@@ -328,15 +336,18 @@ function zoomChannels28(g, max) {
     return line28(x, 258, label) + (max ? pointer28(u, w, 12) + middle28(x, 711, 'max  ' + maxima28[j].toFixed(2), 30, 'acc mono') : '');
   }).join('') + (!max ? line28(800, 714, 'Three example channels. Brighter points score higher.') : '');
 }
+const stool28 = upright28.filter(q => C.pts[q.i].part !== 'Back');
 function zoomHead28(g) {
-  return [C.pts, C.pts.filter(q => q.part !== 'Back')].map((points, j) => {
-    const score = Math.max(...points.map(q => response28[q.i][0])), x = 459 + j * 682;
-    C.drawPoints(g, C.view({ ox: x, oy: 442, yaw: .5, scale: 332 }), q => ({
-      c: response28[q.i][0] > .03 ? '#ffc581' : '#79ddd2', r: 1.85
-    }), points);
-    return line28(x, 655, 'Peak response to height   ' + score.toFixed(2)) +
-      middle28(x, 714, score > .5 ? '“chair”' : '“stool”', 39, 'acc', 600);
-  }).join('') + line28(800, 252, 'In this example, a height score above 0.5 means “chair”.');
+  // Hold the camera and threshold fixed. First change the pose, then show the upright stool.
+  return [input28, corrected28, stool28].map((points, j) => {
+    const height = Math.max(...points.map(q => q.p[2]));
+    const score = heightScore28(height);
+    const x = 315 + j * 485, v = view28(x, 449, 316);
+    C.drawPoints(g, v, q => ({ c: q.p[2] > cutoff28 ? '#ffc581' : '#79ddd2', r: 1.85 }), points);
+    return plane28(v) + line28(x, 253, ['Sideways chair', 'After alignment', 'Stool'][j]) +
+      line28(x, 657, (height * 100).toFixed(1) + ' cm  ·  score ' + score.toFixed(2)) +
+      middle28(x, 713, score > .5 ? '“chair”' : '“stool”', 39, 'acc', 600);
+  }).join('');
 }
 function zoomParts28(g) {
   const v = C.view({ ox: 636, oy: 481, scale: 465, yaw: .5 });
@@ -357,7 +368,7 @@ const cues28 = [
   'The second T-Net sees all 64-dimensional rows and predicts one 64 × 64 matrix. Swapping two channels is an easy example to see. The same swap happens in every row. Imagine the height cue appears in channel two in this pose. Moving it to channel one lets the next layer look in the same place across poses. A learned matrix can mix many channels.',
   'The next shared MLP widens each row to 1,024 channels. These three simple responses use height. A learned network chooses its own features.',
   'For each channel, ring a point that supplies its highest score. Only the scores go into the pooled vector. There is now one number per channel, independent of the order of the rows.',
-  'For this toy decision, the high-point maximum above 0.5 means chair. Remove the back and the same rule says stool. The actual fully connected classifier uses the entire vector and learns its class scores.',
+  'Here is the payoff for aligning the chair. The toy classifier predicts chair if the height score exceeds 0.5, meaning a point cleared our 30 cm plane. Before alignment it calls the chair a stool. A partial correction is enough for it to tell the two objects apart. The actual fully connected classifier uses the entire vector and learns its class scores.',
   'For segmentation we still need point identity. Join the local 64 to a copy of the global 1,024 for each original row. Read the first three entries of each side.',
   'A shared per-point MLP reads each combined row and gives it a part score for each possible label. The example colours are the same generated labels we started with.',
 ];
