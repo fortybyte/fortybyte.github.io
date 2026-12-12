@@ -49,7 +49,7 @@ function depthImage() { // a small real depth map, rendered from the audience's 
   g2.putImageData(id, 0, 0); return depthCv = cv;
 }
 const SMX = [140, 268, 396, 524, 652], SMY = 470, SMS = 100; // the small row on the left
-function drawReps(g, t = 1, z = 0, s2 = 0) {
+function drawReps(g, t = 1, z = 0, s2 = 0, includeCloud = true) {
   // t: the split into the lineup; s2: shrink the lineup to a small row on the left; z: zoom into the point copy.
   const L = (a, b, u) => a + (b - a) * u;
   const cx = 760, cy = 470, cs = 820; // copies start at the model's own size and place
@@ -76,6 +76,7 @@ function drawReps(g, t = 1, z = 0, s2 = 0) {
       return m < .011 ? { c: '#ffd6a3', r: L(1.9, 1.1, s2), a: ai } : null;
     });
   }
+  if (!includeCloud) return;
   // The point copy last: it survives the zoom and grows into the working chair.
   const pz = C.view({ yaw: L(REPYAW, .68, u), ox: L(px(1), 760, u), oy: L(py(), 470, u), scale: L(ps(), 820, u) });
   C.drawPoints(g, pz, () => ({ c: '#79ddd2', r: L(L(1.6, .95, s2), 2.5, u), a: Math.min(1, t * 1.8) }));
@@ -198,10 +199,10 @@ function drawOutputs1B(g, alpha) {
 
 TALK.add({
   title: 'One network for the raw set', minutes: 3, canvas: true,
-  base: { ln: 1, sh: 0, dg: 0 },
+  base: { zoom: 0, sh: 0, dg: 0 },
   beats: [
-    { cue: 'Pick the lineup back up: which of these should a network take as input? For years the honest answer was: whichever fits a network we already had — voxels for 3D convolution, images for 2D.' },
-    { cue: 'The raw set resists. A point cloud is a tensor of rows — x, y, z in metres — in whatever order the sensor or the file produced. The ringed point is the yellow row.', ln: 0, dur: 0 },
+    { cue: 'Pick the lineup back up: which of these should a network take as input? For years the honest answer was: whichever fits a network we already had — voxels for 3D convolution, images for 2D.', dur: 1200 },
+    { cue: 'The raw set resists. A point cloud is a tensor of rows — x, y, z in metres — in whatever order the sensor or the file produced. The ringed point is the yellow row.', zoom: 1, dur: 1350 },
     { cue: 'Shuffle the rows. The tensor changes completely; the chair does not move. 3,090 rows have 3,090! orderings, and every one is the same chair.', sh: 1, dur: 1400 },
     { cue: 'The 2017 promise, PointNet: skip the conversion. Feed the scattered, unordered set directly, end-to-end, and let one backbone serve many tasks. Module 1 builds the symmetry that makes it possible; modules 2 and 3 add neighbourhoods and modern recipes; module 4 measures what the promise bought; module 5 brings it to 2024.', dg: 1, dur: 850 },
   ],
@@ -209,8 +210,8 @@ TALK.add({
   sources: [['Qi, Su, Mo & Guibas, PointNet: Deep Learning on Point Sets for 3D Classification and Segmentation, CVPR 2017', 'https://arxiv.org/abs/1612.00593']],
   html: () =>
     // beat 1: the lineup again, tagged by what each mode was made to fit
-    [['solid mesh', ''], ['point cloud', '<span class="acc" style="font-size:34px;font-weight:600">?</span>'], ['voxel grid', 'made to fit 3D convolution'], ['depth image', 'made to fit 2D convolution'], ['LiDAR rings', 'often projected to 2D']].map(([lab, tag], i) =>
-      h.at(REPX[i] - 150, 680, `<div class="ink">${lab}</div><div class="tiny teal" style="margin-top:2px">${tag}</div>`, { cls: 'small', w: 300, align: 'center', b: 0, e: 1 })).join('') +
+    h.at(0, 0, [['solid mesh', ''], ['point cloud', '<span class="acc" style="font-size:34px;font-weight:600">?</span>'], ['voxel grid', 'made to fit 3D convolution'], ['depth image', 'made to fit 2D convolution'], ['LiDAR rings', 'often projected to 2D']].map(([lab, tag], i) =>
+      h.at(REPX[i] - 150, 680, `<div class="ink">${lab}</div><div class="tiny teal" style="margin-top:2px">${tag}</div>`, { cls: 'small', w: 300, align: 'center' })).join(''), { id: 'lineup-labels', w: 1600 }) +
     overview1B(),
   draw(c) {
     const p = c.p, g = c.g;
@@ -219,17 +220,40 @@ TALK.add({
     const diagram = c.q('#pointnet-overview');
     diagram.style.opacity = show;
     diagram.setAttribute('aria-hidden', String(!show));
-    if (p.ln > .5) { drawReps(g); return; }
-
-    // Keep the shuffled chair in view as the tensor gives way to the tasks.
-    const input = C.view({ ox: 400 - 130 * t, oy: 480 - 76 * t, scale: 540 - 20 * t, yaw: .68 + (REPYAW - .68) * t });
-    C.drawPoints(g, input, q => q.i === 0 && t < .25
-      ? { c: '#ffd54a', r: 4, ring: '#ffd54a' }
-      : { c: '#79ddd2', r: 2.2 + .24 * t, a: 1 - t * (rear1B(q) ? .42 : 0) });
-    if (show) drawOutputs1B(g, show);
-    if (t < .25) {
+    // Fade the other four views as one layer, leaving the cloud at full opacity.
+    const z = clamp01(p.zoom), surround = clamp01(1 - 4 * z);
+    const labels = c.q('#lineup-labels');
+    labels.style.opacity = surround;
+    labels.setAttribute('aria-hidden', String(!surround));
+    if (surround) {
+      drawReps(g, 1, 0, 0, false);
       g.save();
-      g.globalAlpha = 1 - 4 * t;
+      g.globalCompositeOperation = 'destination-out';
+      g.globalAlpha = 1 - surround;
+      g.fillRect(0, 0, c.W, c.H);
+      g.restore();
+    }
+
+    // Track the second chair from the lineup through the tensor to the tasks.
+    const input = C.view({
+      ox: REPX[1] + (400 - REPX[1]) * z - 130 * t,
+      oy: REPY + (480 - REPY) * z - 76 * t,
+      scale: REPS + (540 - REPS) * z - 20 * t,
+      yaw: REPYAW + (.68 - REPYAW) * z * (1 - t)
+    });
+    const reveal = clamp01((z - .78) / .22) * clamp01(1 - 4 * t);
+    C.drawPoints(g, input, q => ({
+      c: '#79ddd2', r: 1.6 + .6 * z + .24 * t, a: 1 - t * (rear1B(q) ? .42 : 0)
+    }));
+    if (show) drawOutputs1B(g, show);
+    if (reveal) {
+      g.save();
+      g.globalAlpha = reveal;
+      const [x, y] = C.proj(C.pts[0].p, input);
+      g.fillStyle = g.strokeStyle = '#ffd54a';
+      g.lineWidth = 2.5;
+      g.beginPath(); g.arc(x, y, 4, 0, 2 * Math.PI); g.fill();
+      g.beginPath(); g.arc(x, y, 9, 0, 2 * Math.PI); g.stroke();
       const x0 = 880, y0 = 260, dy = 62;
       g.textBaseline = 'middle';
       g.font = '24px ui-monospace, Menlo, monospace';

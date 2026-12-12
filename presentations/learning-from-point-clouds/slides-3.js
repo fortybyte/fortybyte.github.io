@@ -12,7 +12,7 @@ const clamp01 = x => Math.max(0, Math.min(1, x));
 const easeS = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 TALK.add({
   title: 'Symmetric functions', minutes: 3, canvas: true,
-  base: { pm: 0 },
+  base: { pm: 0, expand: 0 },
   beats: [
     { cue: 'Four chair points, four rows — and we need one summary of the set. Three candidates, computed on the right: keep the first row, add the rows channelwise, take the channelwise max.' },
     { cue: 'Shuffle the rows: the chair has not moved. “First row” now reports a different point; the sum and the max have not budged. A function with that property — any reordering, same output — is a symmetric function.', pm: 1, dur: 1400 },
@@ -23,44 +23,21 @@ TALK.add({
     ['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — §4.3 and Thm. 1', 'https://arxiv.org/abs/1612.00593'],
     ['Zaheer et al., Deep Sets, NeurIPS 2017', 'https://arxiv.org/abs/1703.06114'],
   ],
-  html: () => S.open() + `<g id="m12b"></g>` + S.close +
-    h.at(RX12 - 60, 640, h.tex(String.raw`f(x_{\pi(1)},\dots,x_{\pi(n)})=f(x_1,\dots,x_n)\ \ \forall\,\pi`, { cls: 'sm' }), { w: 620, b: 2 }) +
-    h.at(RX12 + 640, 640, h.tex(String.raw`\gamma\bigl(\textstyle\max_i\, h(x_i)\bigr)`, { cls: 'sm' }), { w: 300, b: 2 }) +
-    h.at(RX12 + 640, 720, 'symmetric for <b>any</b> per-row h, any readout γ', { cls: 'small q', w: 360, b: 2 }),
-  draw(c) {
-    const p = c.p, g = c.g, v = C.view({ ox: 280, oy: 470, scale: 440 });
-    const e = easeS(clamp01(p.pm)), sel = new Set(P12);
-    C.drawPoints(g, v, q => sel.has(q.i) ? { c: '#ffc581', r: 6 } : { c: '#3d5552', r: 1.6 });
-    const rows = P12.map(i => C.pts[i].p), L = (a, b, u) => a + (b - a) * u;
-    const ord = p.pm > .5 ? PRM12 : [0, 1, 2, 3];
-    let s = '';
-    rows.forEach((pt, r) => {
-      const y = L(RY12 + r * RH12, RY12 + PRM12.indexOf(r) * RH12, e);
-      const [x2, y2] = C.proj(pt, v);
-      s += S.line(x2 + 6, y2, RX12 - 10, y + 26, 'var(--accent)', 1, { attr: ' opacity=".4"' });
-      s += S.rect(RX12, y, 250, RH12 - 12, 'var(--teal)', { op: .85, rx: 3 });
-      s += S.text(RX12 + 14, y + 38, pt.map(t => t.toFixed(2)).join('  '), { size: 22, fill: '#111', cls: 'mono' });
-    });
-    const fst = rows[ord[0]], sum = [0, 1, 2].map(d => rows.reduce((t, q) => t + q[d], 0)), mx = [0, 1, 2].map(d => Math.max(...rows.map(q => q[d])));
-    const out = [['first row', fst, p.pm > .5], ['sum', sum, false], ['max', mx, false]];
-    out.forEach(([lab, val, bad], r) => {
-      const y = RY12 + 20 + r * 92;
-      s += S.text(RX12 + 320, y, lab, { size: 25, cls: bad ? 'red' : 'q' });
-      s += S.text(RX12 + 320, y + 38, val.map(t => t.toFixed(2)).join('  '), { size: 26, cls: bad ? 'red mono' : 'teal mono' });
-      if (p.pm > .5) s += S.text(RX12 + 320 + 240, y + 38, bad ? '≠' : '✓', { size: 28, cls: bad ? 'red' : 'acc' });
-    });
-    c.q('#m12b').innerHTML = s;
-  },
+  html: () => rowFrame(true),
+  draw: drawRows,
 });
 
 // ---------- 13 · One shared MLP, applied to every row ----------
-const pick13 = [5, 40, 220, 610, 990, 1500, 2100, 2600, 3050]; // chair rows shown in the matrix
+// Retain the four shuffled rows in order and insert the five new samples between them.
+const shuffled12 = PRM12.map(i => P12[i]);
+const pick13 = [5, shuffled12[0], 220, shuffled12[1], 990, shuffled12[2], 2100, shuffled12[3], 3050];
 const RX = 640, RY0 = 170, RH13 = 56;
 const wC = c => 162 + 560 * Math.log2(c) / 10; // drawn width for c channels; wide enough at c=3 for all three printed values
 TALK.slide(2, {
   fix: [["The two transform networks also consume sets. Next we inspect what those transforms learn and what their regularizer does not guarantee.", "Max pooling ignores row order. Next, turn the chair. Will its highest point still be at the same height?"]],
   canvas: true,
-  base: { lc: Math.log2(3), col: 0, head: 0 },
+  fromPrevious: { key: 'expand', dur: 1250 },
+  base: { expand: 1, pm: 1, lc: Math.log2(3), col: 0, head: 0 },
   beats: [
     { cue: 'Nine of the 1024 rows, each a chair point: x, y, z.' },
     { cue: 'The same 3→64→64 map runs on every row. Its weights do not depend on N.', lc: 6, dur: 1200 },
@@ -68,31 +45,84 @@ TALK.slide(2, {
     { cue: 'Which axis disappears? Channelwise max over the points.', col: 1, dur: 1300 },
     { cue: 'The classifier reads one 1024-vector and emits 40 logits.', head: 1 },
   ],
-  html: () => S.open() + `<g id="m13"></g>` + S.close +
-    h.at(RX, 100, '<span class="small q" id="lab13"></span>') +
+  html: () => rowFrame(false) +
     h.at(RX, 760, '3 × 64 weights + 64 biases, for any number of points', { cls: 'small q', b: 1, e: 2 }) +
     h.at(RX, 760, 'B × 1024 points × 1024 channels → B × 1024 channels: the point axis is gone.', { cls: 'take', b: 3, e: 4 }) +
     h.at(RX, 740, h.table([['global', 'classifier', 'output'], ['1024', '512 → 256 → 40', '40 logits']], { style: 'font-size:27px' }), { b: 4 }),
-  draw(c) {
-    const p = c.p, v = C.view({ ox: 290, oy: 470, scale: 480 }), sel = new Set(pick13);
-    C.drawPoints(c.g, v, q => sel.has(q.i) ? { c: '#ffc581', r: 6 } : { c: '#3d5552', r: 1.8 });
-    const ch = Math.round(2 ** p.lc), w = wC(2 ** p.lc), col = p.col;
-    let s = '';
-    pick13.forEach((pi, r) => {
-      const y = RY0 + r * RH13 * (1 - col) + col * (RY0 + 4 * RH13 - RY0);
-      const [x2, y2] = C.proj(C.pts[pi].p, v);
-      if (col < .05) s += S.line(x2 + 6, y2, RX - 10, y + 22, 'var(--accent)', 1, { attr: ` opacity="${.45 * (1 - col * 20)}"` });
-      s += S.rect(RX, y, w, RH13 - 10, col > .5 && r ? 'none' : 'var(--teal)', { op: col > .02 ? (r ? .9 * (1 - col) : .9) : .85, rx: 3 });
-      if (ch === 3 && col < .5) s += S.text(RX + 14, y + 33, C.pts[pi].p.map(t => t.toFixed(2)).join('  '), { size: 22, fill: '#111', cls: 'mono' });
-    });
-    if (col > .5) { s += S.rect(RX, RY0 + 4 * RH13, w, RH13 - 10, 'var(--accent)', { rx: 3 }); s += S.text(RX + w + 18, RY0 + 4 * RH13 + 34, 'max over N', { size: 25, cls: 'acc' }); }
-    if (p.head > .01) {
-      [512, 256, 40].forEach((k, i) => { s += S.rect(RX + 90 + i * 220, 470 + 30, wC(k) * .25, 40, 'var(--blue)', { op: p.head, rx: 3 }); });
-    }
-    c.q('#m13').innerHTML = s;
-    c.q('#lab13').textContent = col > .5 ? 'one vector per cloud · 1024 channels' : `N rows × ${ch} channels`;
-  },
+  draw: drawRows,
 });
+
+function rowFrame(symmetry) {
+  const beat = symmetry ? 2 : undefined;
+  const equations =
+    h.at(RX12 - 60, 640, h.tex(String.raw`f(x_{\pi(1)},\dots,x_{\pi(n)})=f(x_1,\dots,x_n)\ \ \forall\,\pi`, { cls: 'sm' }), { w: 620, b: beat }) +
+    h.at(RX12 + 640, 640, h.tex(String.raw`\gamma\bigl(\textstyle\max_i\, h(x_i)\bigr)`, { cls: 'sm' }), { w: 300, b: beat }) +
+    h.at(RX12 + 640, 720, 'symmetric for <b>any</b> per-row h, any readout γ', { cls: 'small q', w: 360, b: beat });
+  return S.open() + '<g id="point-rows"></g>' + S.close +
+    h.at(0, 0, equations, { id: 'symmetry-eqs', w: 1600 }) +
+    h.at(RX, 100, '<span class="small q" id="lab13"></span>');
+}
+
+function reductions(pm) {
+  const rows = P12.map(i => C.pts[i].p);
+  const ord = pm > .5 ? PRM12 : [0, 1, 2, 3];
+  let s = '';
+  const fst = rows[ord[0]], sum = [0, 1, 2].map(d => rows.reduce((t, q) => t + q[d], 0)), mx = [0, 1, 2].map(d => Math.max(...rows.map(q => q[d])));
+  const out = [['first row', fst, pm > .5], ['sum', sum, false], ['max', mx, false]];
+  out.forEach(([lab, val, bad], r) => {
+    const y = RY12 + 20 + r * 92;
+    s += S.text(RX12 + 320, y, lab, { size: 25, cls: bad ? 'red' : 'q' });
+    s += S.text(RX12 + 320, y + 38, val.map(t => t.toFixed(2)).join('  '), { size: 26, cls: bad ? 'red mono' : 'teal mono' });
+    if (pm > .5) s += S.text(RX12 + 320 + 240, y + 38, bad ? '≠' : '✓', { size: 28, cls: bad ? 'red' : 'acc' });
+  });
+  return s;
+}
+
+function drawRows(c) {
+  const { pm, expand, lc = Math.log2(3), col = 0, head = 0 } = c.p;
+  // Let the comparison and equations clear before opening the gaps.
+  const phase = timing28(expand);
+  const results = 1 - phase(0, .38), spread = phase(.19, .82), added = phase(.67, 1);
+  const mix = (a, b) => a + (b - a) * spread;
+  const v = C.view({ ox: mix(280, 290), oy: 470, scale: mix(440, 480) });
+  const dots = { c: '#3d5552', r: mix(1.6, 1.8) };
+  const marked = { c: '#ffc581', r: 6 };
+  C.drawPoints(c.g, v, q => {
+    if (P12.includes(q.i)) return marked;
+    if (added && pick13.includes(q.i)) return { ...marked, a: added };
+    return dots;
+  });
+
+  const shuffle = easeS(clamp01(pm));
+  const ch = Math.round(2 ** lc), w = wC(2 ** lc);
+  const x = mix(RX12, RX);
+  let s = '';
+  pick13.forEach((pi, r) => {
+    const original = P12.indexOf(pi);
+    if (original < 0 && !added) return;
+    const oldSlot = original + (PRM12.indexOf(original) - original) * shuffle;
+    const targetY = RY0 + (r + (4 - r) * col) * RH13;
+    const y = original < 0 ? targetY : mix(RY12 + oldSlot * RH12, targetY);
+    const [x2, y2] = C.proj(C.pts[pi].p, v);
+    let row = '';
+    if (col < .05) row += S.line(x2 + 6, y2, x - 10, y + mix(26, 22), 'var(--accent)', 1, { attr: ` opacity="${mix(.4, .45) * (1 - col * 20)}"` });
+    row += S.rect(x, y, mix(250, w), mix(RH12 - 12, RH13 - 10), col > .5 && r ? 'none' : 'var(--teal)', { op: col > .02 ? (r ? .9 * (1 - col) : .9) : .85, rx: 3 });
+    if (ch === 3 && col < .5) row += S.text(x + 14, y + mix(38, 33), C.pts[pi].p.map(t => t.toFixed(2)).join('  '), { size: 22, fill: '#111', cls: 'mono' });
+    s += original < 0 && added < 1 ? fade28(row, added) : row;
+  });
+  if (results) s += fade28(reductions(pm), results);
+  if (col > .5) { s += S.rect(RX, RY0 + 4 * RH13, w, RH13 - 10, 'var(--accent)', { rx: 3 }); s += S.text(RX + w + 18, RY0 + 4 * RH13 + 34, 'max over N', { size: 25, cls: 'acc' }); }
+  if (head > .01) {
+    [512, 256, 40].forEach((k, i) => { s += S.rect(RX + 90 + i * 220, 470 + 30, wC(k) * .25, 40, 'var(--blue)', { op: head, rx: 3 }); });
+  }
+  c.q('#point-rows').innerHTML = s;
+  const equations = c.q('#symmetry-eqs'), label = c.q('#lab13');
+  equations.style.opacity = results;
+  equations.setAttribute('aria-hidden', String(!results));
+  label.style.opacity = added;
+  label.setAttribute('aria-hidden', String(!added));
+  label.textContent = col > .5 ? 'one vector per cloud · 1024 channels' : `N rows × ${ch} channels`;
+}
 
 // ---------- Why align a point cloud? ----------
 // Centre the box chair once. Positive tilt maps the backrest toward +x.

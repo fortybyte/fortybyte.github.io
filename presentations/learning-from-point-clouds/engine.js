@@ -168,6 +168,10 @@ const TALK = (() => {
     const forwardStep = i === prevIdx + 1 && !opt.instant;
     if (f.s !== slideOn) {
       const old = slides[slideOn];
+      // Adjacent slides can draw the same scene at two ends of a shared parameter.
+      const join = old && !opt.instant && !reduced.matches && Math.abs(i - prevIdx) === 1
+        && (forwardStep ? s : old).fromPrevious;
+      const start = join && cur[join.key];
       if (old && old.leave) old.leave();
       const layer = $('layer');
       layer.classList.add('noanim');
@@ -175,13 +179,15 @@ const TALK = (() => {
       renderTex(layer);
       buildControls(s);
       cur = Object.assign({}, target);
+      if (join) cur[join.key] = start;
       if (!s.canvas) { g().setTransform(1, 0, 0, 1, 0, 0); g().clearRect(0, 0, $('cv').width, $('cv').height); }
       slideOn = f.s;
       reveal(f.b);
       if (s.enter) s.enter(ctx());
       draw();
       void layer.offsetWidth; layer.classList.remove('noanim');
-      if (!reduced.matches && !opt.instant && prev) {
+      if (join) tweenTo(target, join.dur);
+      else if (!reduced.matches && !opt.instant && prev) {
         const dir = f.s > prev.s ? 1 : -1;
         for (const el of [layer, $('cv'), $('controls')])
           el.animate([{ opacity: 0, transform: `translateX(${48 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1.08)' });
@@ -199,7 +205,11 @@ const TALK = (() => {
   function replay() {
     const f = flat[idx], s = slides[f.s];
     if (f.b > 0) { stopTween(); stopDemo(); cur = Object.assign({}, params(s, f.b - 1)); idx = idx - 1; reveal(f.b - 1); draw(); setTimeout(() => go(idx + 1), 60); }
-    else { slideOn = -1; go(idx); }
+    else if (s.fromPrevious && idx > 0) {
+      const next = idx;
+      go(next - 1, { instant: true });
+      go(next);
+    } else { slideOn = -1; go(idx); }
   }
   function slideStart(si) { return flat.findIndex(f => f.s === si); }
 
