@@ -175,7 +175,7 @@ TALK.slide(23, {
     s += S.close;
     return s +
       h.at(110, 730, 'Gather logits to every original point, then one argmax. Never interpolate class IDs.', { cls: 'small q', w: 640, e: 1 }) +
-      h.ask('Exercise · 7 min', 'Use the two true-class rows: TP, FP and FN for each class, then IoU and OA.', { x: 110, y: 700, w: 700, b: 1, e: 2 }) +
+      h.ask('Predict', 'From this matrix: how far apart can IoU and overall accuracy sit?', { x: 110, y: 700, w: 700, b: 1, e: 2 }) +
       h.at(1290, 260, '<div style="font-size:30px">IoU<sub>A</sub> = 80 / 110</div><div class="acc huge">72.73%</div>', { b: 2 }) +
       h.at(1290, 440, '<div style="font-size:30px">IoU<sub>B</sub> = 90 / 120</div><div class="acc huge">75.00%</div>', { b: 3 }) +
       h.at(960, 580, '<div style="font-size:30px">mIoU = <b class="acc">73.86%</b> &nbsp;&nbsp; OA = 170 / 200 = <b>85%</b></div>', { w: 620, b: 4 }) +
@@ -252,6 +252,7 @@ const gains36 = seed36.map(sd => 100 * (acc36(runs35, sd, 'SO(3)', 'rotated_accu
 const gMean = gains36.reduce((a, b) => a + b) / 3, gSD = Math.sqrt(gains36.reduce((a, g) => a + (g - gMean) ** 2, 0) / 2);
 const tMean = aug => 100 * TR.runs.filter(r => r.augmentation === aug).reduce((a, r) => a + r.accuracy, 0) / 3;
 TALK.slide(25, {
+  title: 'Paired gains and a point-count transfer',
   fix: [["Finish by asking what new evidence would be needed for unseen shape families, scenes or sensors.", "Finish by asking what new evidence would be needed for unseen shape families, scenes or sensors. Then the lineage’s latest turn, module 5: neighbourhoods from a sort instead of a search, and supervision from the geometry itself."]],
   beats: [
     { cue: 'Rotated test accuracy, 192 objects, paired by seed. Subtract within each seed before averaging.' },
@@ -277,7 +278,7 @@ TALK.slide(25, {
     s += S.g(S.text(X36[2] - 18, y36(tMean('none')) + 40, tMean('none').toFixed(2) + '%', { size: 26, anchor: 'end', cls: 'pink' }) + S.text(X36[3] + 18, y36(tMean('SO(3)')) + 8, tMean('SO(3)').toFixed(2) + '%', { size: 26, cls: 'teal' }), { b: 3 });
     s += S.close;
     return s +
-      h.ask('Exercise · 8 min', 'Compute three paired gains and their mean.', { x: 700, y: 150, w: 520, e: 1 }) +
+      h.ask('Predict', 'Paired by seed: how big is the rotation gain, and how steady across seeds?', { x: 700, y: 150, w: 520, e: 1 }) +
       h.at(700, 130, `<div class="small q">paired gain (pp)</div><div style="font-size:28px;line-height:1.5">${gains36.map((g, i) => `${seed36[i]}: ${g.toFixed(2)}`).join('<br>')}</div><div style="font-size:28px;margin-top:6px">mean <b class="acc">${gMean.toFixed(2)}</b> · SD ${gSD.toFixed(2)}</div>`, { w: 300, b: 1, e: 2 }) +
       h.at(160, 820, 'SD across three paired seeds on one fixed test set; not an object-level confidence interval.', { cls: 'small q', w: 1300, b: 1, e: 3 }) +
       h.at(160, 820, 'This probes point-count shift on the same objects, not new shape families.', { cls: 'small q', w: 1300, b: 3 });

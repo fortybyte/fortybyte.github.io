@@ -47,10 +47,11 @@ const mv = (M, v) => [M[0][0] * v[0] + M[0][1] * v[1], M[1][0] * v[0] + M[1][1] 
 function F25(x, al) { const a = mv(W1, x).map((t, i) => t + B1[i]); const hv = a.map(t => Math.max(0, t)); const f = mv(W2, hv); return x.map((t, i) => t + al * f[i]); }
 function J25(al) { const a = mv(W1, X0).map((t, i) => t + B1[i]); const D = a.map(t => t > 0 ? 1 : 0); const JF = [[0, 0], [0, 0]]; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) JF[i][j] += W2[i][k] * D[k] * W1[k][j]; return [[1 + al * JF[0][0], al * JF[0][1]], [al * JF[1][0], 1 + al * JF[1][1]]]; }
 TALK.slide(14, {
+  title: 'Why does the shortcut help training?',
   fix: [['two in the residual lab and one to reveal. Set alpha to zero, then one; compare analytic Jv with finite differences. Its two-dimensional example differs from this scalar exercise.', 'two on the α slider and one to reveal. Set alpha to zero, then one; compare analytic Jv with finite differences. Its two-dimensional example differs from this scalar exercise.']],
   base: { al: 0, lab: 0 },
   beats: [
-    { cue: 'PointMLP stacks sixteen residual blocks. Why does the shortcut help training? One tiny block by hand: x = 2, W1 = 3, W2 = 0.5, no biases, L = y²/2. Find y, L, ∂L/∂x, ∂L/∂W1, ∂L/∂W2.' },
+    { cue: 'PointMLP stacks sixteen residual blocks. Why does the shortcut help training? One tiny block: x = 2, W1 = 3, W2 = 0.5, no biases, L = y²/2. Ask: what reaches x on the way back — and what would without the shortcut?' },
     { cue: 'Forward: a = 6, h = 6, the branch adds 3, y = 5, L = 12.5.' },
     { cue: 'Backward: g = 5. The branch returns 7.5, the shortcut adds 5: 12.5.' },
     { cue: 'Parameter gradients: ∂L/∂W2 = g·h = 30, ∂L/∂W1 = 2.5·x = 5.' },
@@ -74,7 +75,7 @@ TALK.slide(14, {
     s += S.text(28, y + 80, 'forward', { size: 21, cls: 'dim', b: 1 }) + S.text(28, y + 130, 'backward', { size: 21, cls: 'dim', b: 2 });
     s += `</g><g id="lab25"></g>` + S.close;
     return s +
-      h.ask('Exercise · 8 min', 'x = 2, W₁ = 3, W₂ = 0.5, b = 0, L = y²/2. Find y, L, ∂L/∂x, ∂L/∂W₁, ∂L/∂W₂.', { x: 140, y: 560, w: 700, e: 1 }) +
+      h.ask('Predict', 'x = 2, W₁ = 3, W₂ = 0.5, L = y²/2. What reaches x on the way back — with and without the shortcut?', { x: 140, y: 560, w: 700, e: 1 }) +
       h.at(140, 560, h.tex(String.raw`\frac{\partial L}{\partial x}=g+W_1^{\top}D\,W_2^{\top}g,\qquad D=\mathrm{diag}\big(\mathbf 1[a>0]\big)`, { cls: 'sm' }), { b: 2, e: 4 }) +
       h.at(140, 680, '∂L/∂W₂ = g h = <b>30</b> &nbsp; ∂L/∂W₁ = (W₂ᵀg) x = <b>5</b> &nbsp; biases 2.5 and 5', { cls: 'take', w: 1300, b: 3, e: 4 }) +
       h.at(140, 760, 'Valid for active ReLU, no BN, no output activation: the identity term does not guarantee stability.', { cls: 'small q', w: 1300, b: 3, e: 4 }) +

@@ -425,7 +425,7 @@ const E15 = [.90, .05, 1.00]; // a stray return, about a metre off the chair
 const h15 = p => [p[2], p[0], Math.hypot(p[0] - C.centroid[0], p[1] - C.centroid[1], p[2] - C.centroid[2])];
 const MX15 = 740, MY15 = 270, RW = 74, CW15 = 170;
 TALK.add({
-  title: 'Exercise: max pooling and critical points', minutes: 8, canvas: true,
+  title: 'Which points carry the max?', minutes: 8, canvas: true,
   base: { ord: [0, 1, 2, 3], pres: [1, 1, 1, 1], stray: 0, showMax: 0, crit: 0 },
   beats: [
     { cue: 'Four marked chair points, and three channels that each ask one question of a single point: how high is it (z), how far sideways (x), how far from the chair’s centre. The set’s summary is the channelwise max. Predict each channel’s winner before revealing.' },
@@ -446,7 +446,7 @@ TALK.add({
     s += S.line(MX15 - 40, MY15 - 10, MX15 + 160 + 2.6 * CW15, MY15 - 10, 'var(--rule)', 2);
     s += `<g id="rows15"></g>` + S.close;
     return s + EX15.map(([n], i) => `<button class="abs btn" data-i id="tog15${i}" style="width:560px;height:64px;opacity:0" aria-label="Toggle point ${n}"></button>`).join('') +
-      h.ask('Exercise · 8 min', 'Each channel asks one question of one point. Predict the winners; then reorder, delete C, delete D, and let a stray point in.', { x: 70, y: 90, w: 440 }) +
+      h.ask('Predict', 'Which point wins each channel?', { x: 70, y: 90, w: 440, e: 1 }) +
       h.at(MX15, 790, h.tex(String.raw`g_c=\max_{i} h_c(x_i)\qquad g(PX)=g(X)`, { cls: 'sm' }), { b: 1 }) +
       h.at(70, 730, '', { cls: 'take', w: 480, b: 2, id: 'take15' });
   },

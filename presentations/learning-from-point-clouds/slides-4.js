@@ -10,11 +10,12 @@ const X19 = [0, 1, 4, 5, 10];
 const fx19 = x => 220 + x * 116, BASE19 = 600, DS = 36;
 const fpsChairRandom = (() => { const r = rng(91), idx = C.pts.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; })();
 TALK.slide(8, {
-  lead: { head: "PointNet sees each point alone, then the whole object. Nothing in between.", sub: "PointNet++ adds the middle: <b>pick centres → gather neighbours → a small PointNet per group</b>, repeated at coarser scales. Step one is picking the centres.", cue: "Name the gap: PointNet has no neighbourhoods. PointNet++ samples centres, gathers their neighbours and runs a small PointNet on each group. Step one is choosing centres, which is this exercise." },
+  title: 'Farthest from the selected set',
+  lead: { head: "PointNet sees each point alone, then the whole object. Nothing in between.", sub: "PointNet++ adds the middle: <b>pick centres → gather neighbours → a small PointNet per group</b>, repeated at coarser scales. Step one is picking the centres.", cue: "Name the gap: PointNet has no neighbourhoods. PointNet++ samples centres, gathers their neighbours and runs a small PointNet on each group. Step one is choosing centres." },
   canvas: true,
   base: { d: [0, 1, 4, 5, 10], sel: [1, 0, 0, 0, 0], lab: 0, mode: 'fps' },
   beats: [
-    { cue: 'Seed at 0. Each bar is the distance to the nearest selected centre. Find the next two, then the fourth.' },
+    { cue: 'Seed at 0. Each bar is the distance to the nearest selected centre. Ask the room: which point joins next — and once the bars update, which after that?' },
     { cue: 'Largest bar: 10. Select it and update every bar.', sel: [1, 0, 0, 0, 1], d: [0, 1, 4, 5, 0], dur: 1000 },
     { cue: 'Now 5 wins with distance 5. Farthest from the most recent centre alone would return toward 0.', sel: [1, 0, 0, 1, 1], d: [0, 1, 1, 0, 0], dur: 1000 },
     { cue: 'A tie at distance 1: smallest coordinate wins, so 1 is fourth.', sel: [1, 1, 0, 1, 1], d: [0, 0, 1, 0, 0], dur: 1000 },
@@ -24,7 +25,7 @@ TALK.slide(8, {
   html: () => `<div data-e="4">` + S.open() + S.line(fx19(-.5), BASE19, fx19(10.5), BASE19, 'var(--quiet)', 2) +
     X19.map(x => S.text(fx19(x), BASE19 + 44, x, { size: 28, anchor: 'middle' })).join('') + S.text(fx19(10.5), BASE19 + 44, 'x (m)', { size: 24 }) +
     `<g id="b19"></g>` + S.close +
-    h.ask('Exercise · 8 min', 'Start at 0 in {0, 1, 4, 5, 10}. Find the next two centres, then the fourth with smallest-coordinate tie breaking.', { x: 1000, y: 110, w: 560 }) +
+    h.ask('Predict', 'Which point joins the selected set next — and the one after?', { x: 1000, y: 110, w: 560 }) +
     h.at(1000, 370, h.tex(String.raw`d_i\leftarrow\min\big(d_i,\ \lVert x_i-c_{\text{new}}\rVert\big)`, { cls: 'sm' }), { b: 1 }) +
     h.at(1000, 450, h.tex(String.raw`c_{\text{next}}=\arg\max_i d_i`, { cls: 'sm' }), { b: 1 }) +
     h.at(220, 760, 'Order: 0, 10, 5, then 1', { cls: 'take', b: 3 }) + `</div>` +
