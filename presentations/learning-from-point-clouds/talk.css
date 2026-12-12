@@ -80,9 +80,6 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline:2px solid v
 #nav button { width:46px; height:46px; font-size:24px; color:var(--quiet); background:transparent; border:0; border-radius:6px; cursor:pointer }
 #nav button:hover { background:var(--faint) }
 #nav button:disabled { opacity:.25; cursor:default }
-#fullscreen svg { vertical-align:middle }
-#fullscreen .contract, .presenting #fullscreen .expand { display:none }
-.presenting #fullscreen .contract { display:inline }
 .presenting.idle #stage { cursor:none }
 .presenting.idle #stage #nav:not(:focus-within),
 .presenting.idle #scrub:not(:focus-visible):not(:active) { opacity:0; pointer-events:none }

@@ -298,15 +298,11 @@ const TALK = (() => {
     clearTimeout(hideTimer);
     root.classList.toggle('presenting', active);
     root.classList.toggle('idle', active);
-    const text = active ? 'Exit full screen' : 'Enter full screen';
-    $('fullscreen').setAttribute('aria-label', text);
-    $('fullscreen').title = text + ' (F)';
     $('screenNotice').hidden = true;
     fit();
   }
   async function toggleFullScreen() {
     const root = document.documentElement;
-    $('fullscreen').blur();
     try {
       if (inFullScreen()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
       else await (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
@@ -353,7 +349,6 @@ const TALK = (() => {
     slides.forEach((s, si) => s.beats.forEach((_, b) => flat.push({ s: si, b })));
     fit(); addEventListener('resize', fit);
     document.addEventListener('keydown', onKey);
-    $('fullscreen').onclick = toggleFullScreen;
     document.addEventListener('fullscreenchange', syncFullScreen);
     document.addEventListener('webkitfullscreenchange', syncFullScreen);
     document.addEventListener('pointermove', showNavigation, { passive: true });
