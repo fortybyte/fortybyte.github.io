@@ -5,10 +5,11 @@
 const { h, svg: S } = TALK;
 const C = CHAIR;
 const src = {
-  vehicle: ['Qi et al., Frustum PointNets, CVPR 2018 · Fig. 1 and §B.1', 'https://arxiv.org/pdf/1711.08488'],
-  office: ['Qi et al., PointNet, CVPR 2017 · Table 3 and Fig. 4', 'https://arxiv.org/pdf/1612.00593#page=7'],
-  scan: ['Qi et al., PointNet++, NeurIPS 2017 · Figs. 5–6, ScanNet', 'https://arxiv.org/pdf/1706.02413#page=7'],
-  density: ['Qi et al., PointNet++ · Fig. 1, Structure Sensor', 'https://arxiv.org/pdf/1706.02413#page=2'],
+  vehicle: ['Qi, Liu, Wu, Su & Guibas, Frustum PointNets, CVPR 2018 · Fig. 1 and §B.1 · Camera and LiDAR views cropped to remove toolbars', 'https://arxiv.org/pdf/1711.08488'],
+  office: ['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 · S3DIS, Table 3 and Fig. 4, third pair', 'https://arxiv.org/pdf/1612.00593#page=7'],
+  scan: ['Qi, Yi, Su & Guibas, PointNet++, NeurIPS 2017 · Fig. 6, ScanNet · Matched crops and zoom', 'https://arxiv.org/pdf/1706.02413#page=7'],
+  accuracy: ['Qi et al., PointNet++ · Fig. 5, ScanNet · Accuracy replotted with drops in percentage points', 'https://arxiv.org/pdf/1706.02413#page=6'],
+  density: ['Qi et al., PointNet++ · Fig. 1, Structure Sensor · Depth view cropped to the scan', 'https://arxiv.org/pdf/1706.02413#page=2'],
   method: ['Qi et al., PointNet++ · §§1, 3.2–3.4, Figs. 2–3', 'https://arxiv.org/pdf/1706.02413']
 };
 const panel = (id, file, nativeWidth, alt, bg='transparent') =>
@@ -23,7 +24,6 @@ const overlay=() => S.open()+'<g id="exhibit"></g>'+S.close;
 const put=(c,s)=>{c.q('#exhibit').innerHTML=s;};
 const label=(x,y,t,size=27,cls='ink',weight=400)=>S.text(x,y,t,{size,cls,weight,anchor:'middle'});
 const fade=(s,a)=>a<=0?'':S.g(s,{attr:` opacity="${a}"`});
-const credit=t=>label(800,837,t,20,'q');
 const clip=a=>Math.max(0,Math.min(1,a));
 const mix=(a,b,t)=>a+(b-a)*t;
 
@@ -49,8 +49,7 @@ TALK.add({
     frame(c,'carBox',828,194,706,[82,83,896,602],clip(4*b-3));
     const cx=x+w/2;
     put(c,label(cx,y-24,'Camera proposal',27)+fade(label(cx,460,'LiDAR returns',27),clip(4*d-3))+
-      fade(label(1181,165,'Frustum PointNet v1  ·  3D box',27)+label(1181,727,'Reorder the returns and each point keeps its label.',25,'q'),clip(4*b-3))+
-      credit('Qi et al.  ·  Frustum PointNets  ·  CVPR 2018, Fig. 1'));
+      fade(label(1181,165,'Frustum PointNet v1  ·  3D box',27)+label(1181,727,'Reorder the returns and each point keeps its label.',25,'q'),clip(4*b-3)));
   }
 });
 
@@ -74,8 +73,7 @@ TALK.add({
     frame(c,'officeOut',1147-w/2,y,w,[0,0,689,619],clip(4*t-3));
     put(c,label(x+w/2,y-26,'S3DIS  ·  XYZ + colour',28)+fade(label(1147,y-26,'PointNet labels',28),clip(4*t-3))+
       fade(label(800,691,'Mean IoU across 13 classes',25,'q')+label(500,754,'Hand-crafted features   20.12%',31)+
-        S.arrow(766,742,842,742)+label(1087,754,'PointNet   47.71%',32,'acc',600),m)+
-      credit('Qi et al.  ·  PointNet  ·  CVPR 2017, Fig. 4 and Table 3'));
+        S.arrow(766,742,842,742)+label(1087,754,'PointNet   47.71%',32,'acc',600),m));
   }
 });
 
@@ -87,7 +85,6 @@ function roomLegend(y) {
   return [['Wall','#ff3030'],['Floor','#ffdb00'],['Desk','#3838ff'],['Bed','#ff00ff'],['Chair','#00f400']]
     .map(([n,col],i)=>S.circle(417+172*i,y-8,8,col)+S.text(438+172*i,y,n,{size:24,cls:'q'})).join('');
 }
-const roomCredit=credit('Qi et al.  ·  PointNet++  ·  NeurIPS 2017, Fig. 6  ·  ScanNet, geometry only');
 TALK.add({
   title:'PointNet finds the room but misses the bed', minutes:1.5,
   base:{pred:0,focus:0},
@@ -104,8 +101,8 @@ TALK.add({
     const {pred:p,focus:f}=c.p, w=720-66*p, cx=800-355*p, crop=full.map((v,i)=>mix(v,bed[i],f));
     frame(c,'truth',cx-w/2,157,w,crop);
     frame(c,'flat',828,157,654,crop,clip(5*p-4));
-    put(c,label(cx,123,'ScanNet reference',30)+fade(label(1155,123,'PointNet',30),clip(5*p-4))+
-      roomLegend(768-41*p)+fade(label(800,782,'The bed blends into the wall.',29),f)+roomCredit);
+    put(c,label(cx,123,'ScanNet reference',30)+fade(label(1155,123,'PointNet  ·  geometry only',30),clip(5*p-4))+
+      roomLegend(768-41*p)+fade(label(800,782,'The bed blends into the wall.',29),f));
   }
 });
 
@@ -259,8 +256,7 @@ TALK.add({
     frame(c,'sensorRGB',78,156,684,[0,0,1296,968],photo);
     frame(c,'sensorCloud',838,156,684,[12,143,874,652.8],photo);
     let s=fade(label(420,124,'Camera view',30)+label(1180,124,'Depth samples',30)+
-      label(800,745,'Distant surfaces have fewer samples.',32)+
-      credit('Qi et al.  ·  PointNet++  ·  Fig. 1  ·  Structure Sensor'),photo);
+      label(800,745,'Distant surfaces have fewer samples.',32),photo);
     if(demo>0){
       let plot=label(800,78,'Synthetic partition  ·  front view',23,'q');
       const y=391,scale=466,r=.20+.20*w;
@@ -295,7 +291,7 @@ const scores=[
 ];
 function comparison(t) {
   const X=p=>516+38*(p-65), reveal=clip(3*t-2);
-  let s=label(800,94,'ScanNet  ·  Per-voxel label accuracy',38,'ink',600);
+  let s=label(800,94,'ScanNet  ·  Per-voxel accuracy from geometry alone',38,'ink',600);
   s+=S.circle(675-170*t,162,8,'var(--teal)')+S.text(698-170*t,171,'Standard test',{size:27});
   s+=fade(S.circle(825,162,8,'var(--ground)',{stroke:'var(--accent)',sw:3})+
     S.text(848,171,'Uneven virtual scans',{size:27})+label(1444,251,'Drop',25,'q'),t);
@@ -310,8 +306,7 @@ function comparison(t) {
     s+=S.circle(x,y,11,'var(--teal)')+label(x,y-27,std.toFixed(1)+'%',27,'teal',600);
     s+=fade(label(x2,y+49,thin.toFixed(1)+'%',27,'acc',600)+label(1444,y+10,(std-thin).toFixed(1)+' pts',28,'ink',600),reveal);
   });
-  return s+fade(label(800,768,'Single-scale grouping loses the most accuracy on uneven scans.',29),reveal)+
-    credit('Qi et al.  ·  PointNet++  ·  NeurIPS 2017, Fig. 5  ·  ScanNet, geometry only');
+  return s+fade(label(800,768,'Single-scale grouping loses the most accuracy on uneven scans.',29),reveal);
 }
 TALK.add({
   title:'Does PointNet++ recover the bed?',minutes:2,
@@ -322,7 +317,7 @@ TALK.add({
     {cue:'The authors simulated non-uniform scans of the same kind of scenes. The single-scale model loses 10.6 percentage points. Multi-scale grouping trained with point dropout loses 4.1. To build one of these models we first need centres that cover the cloud. Where should the next centre go?',uneven:1,dur:1100}
   ],
   notes:'In this geometry-only evaluation the benefit of the hierarchy and the cost of relying on local samples can both be seen. PointNet starts lower and loses 5.9 points, less than single scale. The comparison changes grouping and training together. It cannot isolate the effect of each. Fig. 5 also reports MRG with dropout at 83.4% and 76.2%. The plotted values are a subset transcribed from the figure. Figure 6 labels its middle column as the authors’ method without naming a variant. Avoid assigning an aggregate score to this individual room. The 13-class Stanford mean IoU belongs to a different dataset and metric.',
-  sources:[src.scan],
+  sources:[src.scan,src.accuracy],
   html:()=>roomPanel('roomRef','reference','ScanNet reference labels')+
     roomPanel('roomPN','pointnet','PointNet prediction with bed points coloured red')+
     roomPanel('roomPP','hierarchy','PointNet++ prediction with the recovered magenta bed')+overlay(),
@@ -332,9 +327,9 @@ TALK.add({
     ['roomRef','roomPN','roomPP'].forEach((id,i)=>{
       const x=292+508*i;
       frame(c,id,x-242,209,484,full,rooms);
-      s+=label(x,175,['Reference','PointNet','PointNet++'][i],31,'ink',600);
+      s+=label(x,175,['ScanNet reference','PointNet','PointNet++'][i],31,'ink',600);
     });
-    put(c,fade(s+roomLegend(650)+label(800,750,'PointNet++ recovers much of the bed and desk.',30)+roomCredit,rooms)+
+    put(c,fade(s+roomLegend(650)+label(800,750,'PointNet++ recovers much of the bed and desk.',30),rooms)+
       fade(comparison(uneven),clip(t*2-1)));
   }
 });
