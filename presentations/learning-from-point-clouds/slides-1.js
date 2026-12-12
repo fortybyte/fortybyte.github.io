@@ -98,9 +98,8 @@ TALK.slide(1, {
   controls: [{ key: 'n', label: 'Points', min: 48, max: 3090, x: 560, y: 820, b: 4, e: 5, fmt: v => fmt.n(Math.round(v)) }],
   html: () =>
     h.at(1110, 640, '<span class="pink">●</span> legs &nbsp; <span class="blue">●</span> seat &nbsp; <span class="teal">●</span> back<div class="small q" style="margin-top:6px">generated part IDs</div>', { cls: 'small', b: 5, e: 6 }) +
-    h.at(1030, 420, 'Camera frame: x right, y down, z forward, in metres.', { cls: 'small q', w: 480, b: 6 }) +
     h.at(1030, 300, '<span class="teal">●</span> seen by this camera<br><span class="dimc">●</span> not observed', { cls: 'small q', b: 6 }) +
-    h.at(1030, 640, 'Behind the observed surface:<br><b>unknown</b>, not empty.', { cls: 'take', b: 6 }) +
+    h.at(1030, 640, 'Point clouds have <b>only one perspective</b>.', { cls: 'take', b: 6 }) +
     h.at(790, 190, h.table([
       ['Source', 'What is measured', 'Typical missingness'],
       ['RGB-D', 'pixel + axial depth', 'occlusion, invalid depth'],
@@ -201,7 +200,7 @@ TALK.add({
   title: 'One network for the raw set', minutes: 3, canvas: true,
   base: { ln: 1, sh: 0, dg: 0 },
   beats: [
-    { cue: 'Pick the lineup back up: which of these should a network eat? For years the honest answer was: whichever fits a network we already had — voxels for 3D convolution, images for 2D.' },
+    { cue: 'Pick the lineup back up: which of these should a network take as input? For years the honest answer was: whichever fits a network we already had — voxels for 3D convolution, images for 2D.' },
     { cue: 'The raw set resists. A point cloud is a tensor of rows — x, y, z in metres — in whatever order the sensor or the file produced. The ringed point is the yellow row.', ln: 0, dur: 0 },
     { cue: 'Shuffle the rows. The tensor changes completely; the chair does not move. 3,090 rows have 3,090! orderings, and every one is the same chair.', sh: 1, dur: 1400 },
     { cue: 'The 2017 promise, PointNet: skip the conversion. Feed the scattered, unordered set directly, end-to-end, and let one backbone serve many tasks. Module 1 builds the symmetry that makes it possible; modules 2 and 3 add neighbourhoods and modern recipes; module 4 measures what the promise bought; module 5 brings it to 2024.', dg: 1, dur: 850 },
@@ -210,7 +209,6 @@ TALK.add({
   sources: [['Qi, Su, Mo & Guibas, PointNet: Deep Learning on Point Sets for 3D Classification and Segmentation, CVPR 2017', 'https://arxiv.org/abs/1612.00593']],
   html: () =>
     // beat 1: the lineup again, tagged by what each mode was made to fit
-    h.at(REPX[0] - 150, 150, 'which of these should a network eat?', { cls: 'small q', w: 500, b: 0, e: 1 }) +
     [['solid mesh', ''], ['point cloud', '<span class="acc" style="font-size:34px;font-weight:600">?</span>'], ['voxel grid', 'made to fit 3D convolution'], ['depth image', 'made to fit 2D convolution'], ['LiDAR rings', 'often projected to 2D']].map(([lab, tag], i) =>
       h.at(REPX[i] - 150, 680, `<div class="ink">${lab}</div><div class="tiny teal" style="margin-top:2px">${tag}</div>`, { cls: 'small', w: 300, align: 'center', b: 0, e: 1 })).join('') +
     overview1B(),
