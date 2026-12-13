@@ -4,7 +4,7 @@
 // animate from the state currently on screen, so an interrupted move continues
 // from where it stopped. Elements carry data-b / data-e to appear on beat b and
 // leave on beat e.
-const TALK_TITLE = 'Image compression: from PCA to JPEG';
+const TALK_TITLE = 'Applications of PCA in Compression';
 const TALK = (() => {
   const W = 1600, H = 900;
   const slides = [], modules = [];
@@ -182,6 +182,9 @@ const TALK = (() => {
       s.enter?.(ctx()); draw();
     }
     const opacity=alpha();
+    // Adjacent stops on one scene use the normal parameter tween, including
+    // reverse navigation and retargeting while the camera is moving.
+    if(s.continuous && s.continuous===slides[slideOn]?.continuous) slideOn=si;
     if(si!==slideOn) {
       if(instant) {mount();stageEl.style.opacity=1;return;}
       if(carry){
@@ -262,7 +265,7 @@ const TALK = (() => {
     const f = flat[idx], s = slides[f.s];
     navigation.update(idx);
     $('srdesc').textContent = s.title + (s.beats.length > 1 ? `, step ${f.b + 1} of ${s.beats.length}` : '');
-    document.title = s.title + ' · ' + TALK_TITLE;
+    document.title = s.title===TALK_TITLE ? TALK_TITLE : s.title + ' · ' + TALK_TITLE;
     history.replaceState(null, '', `#${f.s + 1}.${f.b + 1}`);
   }
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

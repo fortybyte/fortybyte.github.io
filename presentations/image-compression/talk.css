@@ -118,9 +118,4 @@ img.paper { display:block; border-radius:4px; object-fit:contain }
 .box.learned {border-color:var(--pink)}
 .eq .katex-display {text-align:left}
 .ctl output {min-width:65px}
-#sendPhoto {
-  display:flex; align-items:center; justify-content:center; gap:14px;
-  width:179px; height:62px; background:var(--teal); color:#111;
-  border:0; border-radius:32px; font:600 27px var(--sans); cursor:pointer;
-}
-#sendPhoto:hover { background:#a9e9de }
+#coverTitle { line-height:1.08; font-size:92px; letter-spacing:-.045em }

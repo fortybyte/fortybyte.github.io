@@ -18,7 +18,7 @@ TALK.add({
 
 const made = [
   ['Photo: Eileen Collins, NASA portrait (public domain), via scikit-image’s astronaut test image', 'public domain', 'https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut'],
-  ['Live panels (simulated chat, fictional server rental, packed RGB PCA, held-out PCA, AC Huffman tree, quality slider, 8 × 8 numbers, rotating ruler, keep-k rebuild and error map, which-error-can-you-see, divide and round, neighbour-difference scatter, return to the photo): this browser’s JPEG encoder and the DCT in lib.js, computed from the photo at run time', 'made for this talk', ''],
+  ['Live panels (computer-to-computer transfer, fictional server rental, packed RGB PCA, held-out PCA, AC Huffman tree, quality slider, 8 × 8 numbers, rotating ruler, keep-k rebuild and error map, which-error-can-you-see, divide and round, neighbour-difference scatter, return to the photo): this browser’s JPEG encoder and the DCT in lib.js, computed from the photo at run time', 'made for this talk', ''],
   ['Pair sample and lattice · seed 12345. Triple sample · seed 98765. Energy and rate curves use analysis.js and figures.js. Symbol and step charts use saved results from make_figures.py.', 'made for this talk', ''],
   ['Image panels (PCA and DCT patterns, colour channels, quality ladder, blocking gradient, JPEG text, red-on-blue text, generation loss): build/make_data.py with Pillow (libjpeg); gradient and text are synthetic', 'made for this talk', ''],
 ];

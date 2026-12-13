@@ -8,24 +8,6 @@ const HID = 3 * 8 + 4, RIGHT = 3 * 8 + 5;  // hidden pixel and its right neighbo
 const yAt = (y, x) => IMG.Y[y * IMG.N + x];
 
 // ---------- 1 · Same photo, fewer bytes ----------
-TALK.module('A photo is numbers');
-TALK.add({
-  title:TALK_TITLE, minutes:0,
-  html:()=>h.at(100,392,'Image compression<span class="acc">:</span> from PCA to JPEG',{cls:'title',w:1400,align:'center'})
-});
-TALK.add({
-  title:'What arrived in the chat?', minutes:1, canvas:true,
-  base:{sent:0,zoom:0},
-  beats:[
-    {},
-    {sent:1,dur:1110},
-    {zoom:1,dur:1440},
-  ],
-  enter({q}){ q('#sendPhoto').onclick=()=>{if(TALK.flat[TALK.index].b===0)TALK.go(TALK.index+1);}; },
-  sources: [['scikit-image astronaut test image (NASA, public domain)', 'https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut']],
-  html:()=>h.at(470,747,'<button type="button" id="sendPhoto" aria-label="Send the photo to Jules in this demo">Send <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2 L23 12 L2 22 L5 13 L15 12 L5 11Z"/></svg></button>',{e:1}),
-  draw({g,p}){PhotoChat.draw(g,p,IMG.jpegImg(5).img);}
-});
 StorageDemo.servers(false);
 TALK.add({
   carry:'values',title:'From the received JPEG to two pixels',minutes:3,canvas:true,

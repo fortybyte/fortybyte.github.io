@@ -90,7 +90,7 @@ const StorageDemo=(()=>{
   function servers(after){
     const raw=bill(IMG.A.rawBytes);
     TALK.add({
-      title:after?'The storage bill after PCA':'What does the chat service pay?',minutes:2,canvas:true,
+      title:after?'The storage bill after PCA':'What does the messaging service pay?',minutes:2,canvas:true,
       base:{days:after?30:1,change:0,k:5},
       beats:after?[
         {},
@@ -103,7 +103,7 @@ const StorageDemo=(()=>{
       ],
       ...(after?{controls:[{key:'k',label:'PCA patterns',min:0,max:12,x:853,y:786,b:2}]}:{}),
       sources,
-      html:()=>h.at(80,76,'<div class="axis">Fictional chat service · storage only</div><div class="big">10 million photos a day</div>')+
+      html:()=>h.at(80,76,'<div class="axis">Fictional messaging service · storage only</div><div class="big">10 million photos a day</div>')+
         h.at(80,758,'<div class="axis">10 TB per server　·　$240 per server per month</div>')+
         h.at(854,76,'<div id="kind" class="axis"></div><div class="big" id="size"></div>')+
         h.at(854,245,'<div class="axis" id="volume"></div><div class="metric" id="machines"></div>')+
@@ -114,7 +114,7 @@ const StorageDemo=(()=>{
         const bytes=after?encode(k).bytes:IMG.A.rawBytes;
         const total=bill((1-p.change)*IMG.A.rawBytes+p.change*bytes,days);
         rack(g,total.tb);
-        // Keep Jules’s crop registered beside the cost of storing this version.
+        // Keep the receiver’s crop registered beside the cost of storing this version.
         g.save();g.imageSmoothingQuality='high';
         g.drawImage(IMG.src,160,64,128,128,1288,291,236,236);
         if(after&&p.change>0){
@@ -162,7 +162,7 @@ const StorageDemo=(()=>{
       draw({g,p,q}){
         g.drawImage(IMG.src,84,140,650,650);g.globalAlpha=p.mix;
         g.drawImage(encode(5).image,84,140,650,650);
-        q('#version').textContent=p.mix>.5?'Decoded PCA photo':'Maya’s original';
+        q('#version').textContent=p.mix>.5?'Decoded PCA photo':'Original photo';
       }
     });
     servers(true);
