@@ -1,5 +1,5 @@
 'use strict';
-// Presenter-driven talk engine.
+// Talk engine.
 // A slide owns a sequence of beats. Each beat sets parameters; numeric parameters
 // animate from the state currently on screen, so an interrupted move continues
 // from where it stopped. Elements carry data-b / data-e to appear on beat b and
@@ -8,7 +8,7 @@ const TALK_TITLE = 'Image compression: from PCA to JPEG';
 const TALK = (() => {
   const W = 1600, H = 900;
   const slides = [], modules = [];
-  let flat = [], idx = 0, cur = {}, slideOn = -1, tweenRaf = 0, demoRaf = 0, demoOn = false;
+  let flat = [], idx = 0, cur = {}, slideOn = -1, demoRaf = 0, demoOn = false;
   let navigation = null;
   const $ = id => document.getElementById(id);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -26,13 +26,17 @@ const TALK = (() => {
   }
 
   // ---------- parameters ----------
-  const META = new Set(['dur', 'demo']);
+  const META = new Set(['dur', 'demo','inspect']);
   function params(s, b) {
     const p = Object.assign({}, s.base || {});
-    for (let i = 0; i <= b; i++) for (const [k, v] of Object.entries(s.beats[i])) if (!META.has(k)) p[k] = v;
+    for (const beat of s.beats.slice(0,b+1)) {
+      if (beat.demo) p[beat.demo.key] = beat.demo.seq.at(-1);
+      for (const key of Object.keys(beat)) if (!META.has(key)) p[key]=beat[key];
+    }
     return p;
   }
-  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const ease = t => t*t*t*(10+t*(-15+6*t));
+  const unit = t => Math.max(0, Math.min(1,t));
   function lerp(a, b, t) {
     if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * t;
     if (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every(x => typeof x === 'number')) return a.map((x, i) => x + (b[i] - x) * t);
@@ -41,21 +45,36 @@ const TALK = (() => {
 
   // ---------- drawing ----------
   function ctx() {
-    const f = flat[idx], s = slides[f.s];
+    const f = flat[displayed], s = slides[f.s];
     return { p: cur, beat: f.b, s, g: g(), W, H, layer: $('layer'), q: sel => $('layer').querySelector(sel), qa: sel => [...$('layer').querySelectorAll(sel)] };
   }
   function draw() {
     const c = ctx();
     if (c.s.canvas) { c.g.setTransform(1, 0, 0, 1, 0, 0); c.g.clearRect(0, 0, $('cv').width, $('cv').height); c.g.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    if (c.s.draw) c.s.draw(c);
+    if (c.s.draw) { c.g.save(); c.s.draw(c); c.g.restore(); }
     syncControls();
   }
-  function reveal(b) {
-    const nodes = [...$('layer').querySelectorAll('[data-b],[data-e]'), ...$('controls').querySelectorAll('[data-b],[data-e]')];
-    for (const el of nodes) {
+  // A reveal is an opacity track. Retarget from the currently painted frame.
+  function tracks(b) {
+    const nodes = stage().querySelectorAll('[data-b],[data-e]');
+    return Array.from(nodes, el => {
       const on = b >= (+el.dataset.b || 0) && (el.dataset.e === undefined || b < +el.dataset.e);
-      el.classList.toggle('off', !on); if (on) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', 'true');
-      if (el.matches('input,button')) el.tabIndex = on ? 0 : -1;
+      const from = +(el.dataset.progress ?? el.style.opacity ?? 0);
+      el.inert = !on;
+      if (on) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden','true');
+      return {el, from, to:+on};
+    });
+  }
+  function paint(list,t,replace) {
+    for (const {el,from,to} of list) {
+      const u = replace ? (to ? (t-.36)/.64 : t/.34) : t;
+      const progress=from+(to-from)*ease(unit(u));
+      el.style.opacity = progress;
+      if (el.classList.contains('sweep')) {
+        el.style.clipPath='inset(0 '+100*(1-progress)+'% 0 0)';
+        el.style.opacity=progress>0?1:0;
+        el.dataset.progress=progress;
+      }
     }
   }
   function renderTex(root) {
@@ -77,7 +96,7 @@ const TALK = (() => {
         const lab = document.createElement('span'); lab.textContent = d.label; if (d.label) wrap.append(lab);
         d.els = d.options.map(([val, text]) => {
           const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = text;
-          bt.onclick = e => { e.stopPropagation(); stopDemo(); cur[d.key] = val; draw(); };
+          bt.onclick = e => { e.stopPropagation(); stopDemo(); hand=d.key; cur[d.key] = val; draw(); };
           wrap.append(bt); return [val, bt];
         });
       } else {
@@ -86,9 +105,9 @@ const TALK = (() => {
         const inp = document.createElement('input'); inp.type = 'range'; inp.id = id;
         inp.min = d.min; inp.max = d.max; inp.step = d.step || 1;
         const out = document.createElement('output'); out.htmlFor = id;
-        inp.addEventListener('input', e => { e.stopPropagation(); stopDemo(); cur[d.key] = +inp.value; draw(); });
+        inp.addEventListener('input', e => { e.stopPropagation(); stopDemo(); hand=d.key; cur[d.key] = +inp.value; draw(); });
         inp.addEventListener('keydown', e => e.stopPropagation());
-        inp.addEventListener('pointerdown', e => e.stopPropagation());
+        inp.addEventListener('pointerdown', e => { e.stopPropagation(); stopDemo(); hand=d.key; });
         wrap.append(lab, inp, out); d.inp = inp; d.out = out;
       }
       box.append(wrap);
@@ -98,86 +117,143 @@ const TALK = (() => {
     for (const d of ctlDefs) {
       if (d.type === 'choice') { for (const [val, bt] of d.els) bt.setAttribute('aria-pressed', String(cur[d.key] === val)); continue; }
       const v = cur[d.key];
-      if (document.activeElement !== d.inp || demoOn) d.inp.value = v;
+      d.inp.value = v;
       d.out.textContent = d.fmt ? d.fmt(v) : String(Math.round(v));
     }
   }
 
   // ---------- motion ----------
-  function stopTween() { cancelAnimationFrame(tweenRaf); tweenRaf = 0; }
-  function stopDemo() { cancelAnimationFrame(demoRaf); demoRaf = 0; demoOn = false; }
-  function tweenTo(target, dur, then) {
-    stopTween();
-    const from = Object.assign({}, cur), keys = new Set([...Object.keys(from), ...Object.keys(target)]);
-    if (reduced.matches || dur <= 0) { Object.assign(cur, target); draw(); then && then(); return; }
-    const t0 = performance.now();
-    const step = now => {
-      const t = Math.min(1, (now - t0) / dur), e = ease(t);
-      for (const k of keys) cur[k] = k in target ? lerp(from[k], target[k], e) : from[k];
-      draw();
-      if (t < 1) tweenRaf = requestAnimationFrame(step); else { tweenRaf = 0; then && then(); }
-    };
-    tweenRaf = requestAnimationFrame(step);
-  }
-  // A demonstration sweeps one parameter through keyframes, then holds the last.
-  function runDemo(demo) {
-    stopDemo();
-    const seq = demo.seq, dur = demo.dur || 2600;
-    if (reduced.matches) { cur[demo.key] = seq[seq.length - 1]; draw(); return; }
-    const t0 = performance.now(), n = seq.length - 1; demoOn = true;
-    const step = now => {
-      const t = Math.min(1, (now - t0) / dur), k = Math.min(n - 1, Math.floor(t * n)), u = ease(t * n - k);
-      cur[demo.key] = seq[k] + (seq[k + 1] - seq[k]) * (t === 1 ? 1 : u);
-      if (demo.round) cur[demo.key] = Math.round(cur[demo.key]);
-      draw();
-      if (t < 1) demoRaf = requestAnimationFrame(step); else { demoRaf = 0; demoOn = false; draw(); }
-    };
-    demoRaf = requestAnimationFrame(step);
-  }
 
-  // ---------- navigation ----------
-  function go(i, opt = {}) {
-    if (i < 0 || i >= flat.length) return;
-    stopTween(); stopDemo();
-    const prevIdx = idx, prev = flat[prevIdx];
-    idx = i;
-    const f = flat[idx], s = slides[f.s], beat = s.beats[f.b];
-    const target = params(s, f.b);
-    const forwardStep = i === prevIdx + 1 && !opt.instant;
-    if (f.s !== slideOn) {
-      const old = slides[slideOn];
-      if (old && old.leave) old.leave();
-      const layer = $('layer');
-      layer.classList.add('noanim');
-      layer.innerHTML = s.html ? s.html(target) : '';
-      renderTex(layer);
-      buildControls(s);
-      cur = Object.assign({}, target);
-      if (!s.canvas) { g().setTransform(1, 0, 0, 1, 0, 0); g().clearRect(0, 0, $('cv').width, $('cv').height); }
-      slideOn = f.s;
-      reveal(f.b);
-      if (s.enter) s.enter(ctx());
-      draw();
-      void layer.offsetWidth; layer.classList.remove('noanim');
-      if (!reduced.matches && !opt.instant && prev) {
-        const dir = f.s > prev.s ? 1 : -1;
-        for (const el of [layer, $('cv'), $('controls')])
-          el.animate([{ opacity: 0, transform: `translateX(${48 * dir}px)` }, { opacity: 1, transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1.08)' });
-      }
-      if (beat.demo && forwardStep) runDemo(beat.demo);
-      else if (beat.demo) { cur[beat.demo.key] = beat.demo.seq[beat.demo.seq.length - 1]; draw(); }
-    } else {
-      reveal(f.b);
-      const after = () => { if (beat.demo && forwardStep) runDemo(beat.demo); };
-      if (beat.demo && !forwardStep) target[beat.demo.key] = beat.demo.seq[beat.demo.seq.length - 1];
-      tweenTo(target, opt.instant ? 0 : (beat.dur ?? 900), after);
+  function stopDemo() { cancelAnimationFrame(demoRaf); demoRaf = 0; demoOn = false; }
+  let hand=null,bridge=null;
+  let displayed = 0, sceneFrame = 0, replayTimer = 0;
+  function animate(ms,frame,done) {
+    const start=performance.now();
+    function tick(now) {
+      const t=unit((now-start)/ms);
+      frame(t);
+      if(t<1) sceneFrame=requestAnimationFrame(tick);
+      else { sceneFrame=0; done?.(); }
     }
-    syncChrome();
+    sceneFrame=requestAnimationFrame(tick);
+  }
+  function runDemo({key,seq,dur,round}) {
+    const values=[cur[key],...seq.slice(1)];
+    const n=values.length-1, start=performance.now();
+    demoOn=true;
+    function step(now) {
+      const t=unit((now-start)/dur), j=Math.min(n-1,Math.floor(t*n));
+      const val=lerp(values[j],values[j+1],ease(t*n-j));
+      cur[key]=round?Math.round(val):val;
+      draw();
+      if(t<1) demoRaf=requestAnimationFrame(step); else stopDemo();
+    }
+    demoRaf=requestAnimationFrame(step);
+  }
+  function go(i,opt={}) {
+    if (!flat[i]) return;
+    const pending=bridge;
+    if(pending && !opt.instant && !reduced.matches && pending.indices.includes(i)){
+      cancelAnimationFrame(sceneFrame);idx=i;syncChrome();pending.move(i);return;
+    }
+    const interrupted=!!pending;
+    if(pending){pending.finish();bridge=null;}
+    const handBefore=hand; hand=null; clearTimeout(replayTimer); cancelAnimationFrame(sceneFrame); stopDemo();
+    const forward=i===idx+1||opt.replay;
+    idx=i; syncChrome();
+    const {s:si,b}=flat[i],s=slides[si],beat=s.beats[b];
+    const instant=opt.instant||reduced.matches||slideOn<0;
+    const demo=!instant&&forward&&beat.demo;
+    const target=params(s,b);
+    const stageEl=stage(), alpha=()=>stageEl.style.opacity===''?1:+stageEl.style.opacity;
+    const carry = !interrupted && alpha()===1 && Math.abs(i-displayed)===1 && !instant && stageEl.querySelector('[data-carry]') && s.carry &&
+      (slides[slideOn]?.carry===s.carry) && (b===0||b===s.beats.length-1) &&
+      +stageEl.querySelector('[data-carry]').parentNode.style.opacity===1;
+    function mount() {
+      slides[slideOn]?.leave?.();
+      displayed=i; slideOn=si;
+      const layer=$('layer');
+      layer.innerHTML=s.html?.(target)||'';
+      renderTex(layer); buildControls(s);
+      cur={...target};
+      if(demo) cur[demo.key]=demo.seq[0];
+      if(!s.canvas) g().clearRect(0,0,W,H);
+      paint(tracks(b),1,false);
+      s.enter?.(ctx()); draw();
+    }
+    const opacity=alpha();
+    if(si!==slideOn) {
+      if(instant) {mount();stageEl.style.opacity=1;return;}
+      if(carry){
+        const tag=stageEl.querySelector('[data-carry]');
+        const box=tag.parentNode;
+        const shared=box.cloneNode(true);
+        shared.removeAttribute('data-b');shared.removeAttribute('data-e');
+        shared.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+        shared.removeAttribute('inert');shared.removeAttribute('aria-hidden');
+        shared.setAttribute('aria-hidden','true');
+        shared.style.pointerEvents='none';
+        const layer=$('layer');
+        const pieces=[$('cv'),$('controls'),layer];
+        const fade=v=>pieces.forEach(el=>el.style.opacity=v);
+        stageEl.append(shared);box.style.opacity=0;
+        const indices=[Math.min(displayed,i),Math.max(displayed,i)];
+        let position=forward?0:1;
+        // Reuse mount functions for both ends. The readout stays outside the fading layers.
+        const rebuild=at=>{
+          if(at===i){mount();return;}
+          const f=flat[at],spec=slides[f.s];
+          displayed=at;slideOn=f.s;cur=params(spec,f.b);
+          layer.innerHTML=spec.html(cur);renderTex(layer);buildControls(spec);paint(tracks(f.b),1,false);draw();
+        };
+        function finish(){
+          shared.remove();fade(1);
+          layer.querySelector('[data-carry]').parentNode.style.opacity=1;
+        }
+        function move(at){
+          const start=position,end=indices.indexOf(at);
+          animate(Math.max(180,960*Math.abs(end-start)),t=>{
+            position=lerp(start,end,ease(t));
+            const desired=indices[+(position>=.5)];
+            if(displayed!==desired){rebuild(desired);layer.querySelector('[data-carry]').parentNode.style.opacity=0;}
+            shared.style.top=lerp(472,205,position)+'px';
+            shared.style.left=lerp(920,950,position)+'px';
+            fade(ease(Math.abs(2*position-1)));
+          },()=>{finish();bridge=null;});
+        }
+        bridge={indices,move,finish};move(i);
+        return;
+      }
+      // A change of subject clears the outgoing frame before mounting the next.
+      animate(190*opacity+1,t=>stageEl.style.opacity=opacity*Math.cos(t*Math.PI/2),()=>{
+        mount();
+        animate(320,t=>stageEl.style.opacity=Math.sin(t*Math.PI/2),()=>{if(demo&&hand!==demo.key) runDemo(demo);});
+      });
+      return;
+    }
+    displayed=i;
+    const list=tracks(b),replace=list.some(v=>v.from>0&&!v.to);
+    const from={...cur};
+    // Keep an inspected reconstruction fixed while revealing its residual.
+    if(forward && beat.inspect && handBefore===beat.inspect)target[beat.inspect]=from[beat.inspect];
+    // The demonstrator or the user's hand owns this key for the entire move.
+    const keys=Object.keys(target).filter(k=>k!==demo?.key && target[k]!==from[k]);
+    if(instant) {cur=target;paint(list,1,false);stageEl.style.opacity=1;draw();return;}
+    if(demo) runDemo(demo);
+    const duration=beat.dur || (list.some(v=>v.el.classList.contains("sweep") && v.from!==v.to)?870:replace?630:440);
+    function frame(t) {
+      stageEl.style.opacity=opacity+(1-opacity)*ease(t);
+      for (const k of keys) if(k!==hand)cur[k]=lerp(from[k],target[k],ease(t));
+      paint(list,t,replace);
+      if(keys.length || s.followLabels)draw();
+    }
+    animate(duration,frame);
   }
   function replay() {
-    const f = flat[idx], s = slides[f.s];
-    if (f.b > 0) { stopTween(); stopDemo(); cur = Object.assign({}, params(s, f.b - 1)); idx = idx - 1; reveal(f.b - 1); draw(); setTimeout(() => go(idx + 1), 60); }
-    else { slideOn = -1; go(idx); }
+    const at=idx;
+    if(flat[at].b===0){go(at,{instant:true});return;}
+    go(at-1,{instant:true});
+    replayTimer=setTimeout(()=>go(at,{replay:true}),150);
   }
   function slideStart(si) { return flat.findIndex(f => f.s === si); }
 
@@ -226,7 +302,7 @@ const TALK = (() => {
     fit(); addEventListener('resize', fit);
     document.addEventListener('keydown', onKey);
     // Shared projection controls: yellow scrubber and chevrons; the forward chevron replays at the end.
-    navigation = ProjectionControls.mount({ count: flat.length, goTo: i => go(i, { instant: Math.abs(i - idx) !== 1 }), replayAtEnd: true });
+    navigation = ProjectionControls.mount({ count: flat.length, goTo: i => go(i, { instant: document.activeElement?.closest(".projection-seek") || Math.abs(i - idx) !== 1 }), replayAtEnd: true });
     $('closeToc').onclick = () => $('tocDlg').close();
     let down = null;
     const st = stage();

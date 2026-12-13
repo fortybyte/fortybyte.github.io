@@ -25,13 +25,15 @@ svg .mono { font-family:var(--mono) }
 .take { font-size:32px; color:var(--ink); max-width:1300px }
 .take b { color:var(--accent); font-weight:600 }
 
-/* Reveal: visible when data-b <= beat < data-e. */
-[data-b],[data-e] { transition:opacity .45s ease, transform .6s cubic-bezier(.2,.9,.3,1.12) }
-.off { opacity:0 !important; transform:translateY(16px); pointer-events:none }
-.off.fade { transform:none }
-svg .off { transform:none }
-@media (prefers-reduced-motion: reduce) { [data-b],[data-e] { transition:none } }
-
+/* The engine synchronises DOM opacity with the canvas clock. */
+#stage { font-variant-numeric:tabular-nums }
+.abs img { display:block }
+.ctl { white-space:nowrap }
+.ctl input[type=range] { cursor:ew-resize }
+.title { font-size:91px; font-weight:600; letter-spacing:-.046em; line-height:1.12 }
+.metric { font-size:72px; font-weight:600; letter-spacing:-.04em; line-height:1.18 }
+.axis { font-size:25px; color:var(--quiet) }
+.trace { font-size:36px; letter-spacing:-.02em }
 /* Projected tables */
 table.t { border-collapse:collapse; font-variant-numeric:tabular-nums }
 table.t th { font-weight:400; color:var(--dim); font-size:24px; text-align:left; padding:0 28px 10px 0; border-bottom:1px solid var(--rule) }
@@ -59,7 +61,7 @@ pre.code .c { color:var(--dim) } pre.code .k { color:var(--teal) } pre.code .bad
 /* In-figure controls */
 #controls { position:absolute; left:0; top:0; width:0; height:0 }
 .ctl { position:absolute; display:flex; align-items:center; gap:18px; font-size:24px; color:var(--quiet) }
-.ctl input[type=range] { width:320px; accent-color:var(--teal) }
+.ctl input[type=range] { width:280px; accent-color:var(--teal) }
 .ctl output { font-variant-numeric:tabular-nums; color:var(--ink); min-width:90px }
 .ctl button, .btn { font:inherit; font-size:22px; color:var(--quiet); background:transparent; border:1px solid var(--rule); border-radius:6px; padding:6px 14px; cursor:pointer }
 .ctl button[aria-pressed=true], .btn[aria-pressed=true] { color:var(--ground); background:var(--teal); border-color:var(--teal) }
@@ -109,3 +111,16 @@ img.paper { display:block; border-radius:4px; object-fit:contain }
 .tok.nz { color:#111; background:var(--accent); border-color:var(--accent); font-weight:600 }
 .tok.eob { color:var(--teal); border-color:var(--teal) }
 .take b.teal { color:var(--teal) } .take b.pink { color:var(--pink) }
+.scale {height:28px;background:linear-gradient(90deg,#000,white);margin-top:18px}
+.ends {display:flex;justify-content:space-between;margin-top:8px;font-size:24px}
+.box {border:none;border-radius:0;border-top:2px solid var(--rule);height:128px}
+.box.lossy {border-color:var(--red)}
+.box.learned {border-color:var(--pink)}
+.eq .katex-display {text-align:left}
+.ctl output {min-width:65px}
+#sendPhoto {
+  display:flex; align-items:center; justify-content:center; gap:14px;
+  width:179px; height:62px; background:var(--teal); color:#111;
+  border:0; border-radius:32px; font:600 27px var(--sans); cursor:pointer;
+}
+#sendPhoto:hover { background:#a9e9de }

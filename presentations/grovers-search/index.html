@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finding 101 · Quantum computing and Grover’s algorithm</title>
+<link rel="stylesheet" href="projection.css"><link rel="stylesheet" href="katex/projection.css">
+<script src="projection.js"></script><script src="katex/katex.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden}main{position:absolute;left:50%;top:calc(50% - 24px);transform:translate(-50%,-50%);width:min(96vw,calc((100svh - 66px)*2));aspect-ratio:2;container-type:inline-size}
+article{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqw;font-size:2.15cqw;text-align:center}
+svg.plot{width:100%;height:auto;display:block;overflow:visible;font-variant-numeric:tabular-nums}
+text{fill:var(--projection-ink)}b,output,a{color:var(--projection-yellow);font-weight:600}
+small{color:var(--projection-muted);font-size:1.65cqw}.row{display:flex;align-items:center;justify-content:center;gap:2.5cqw}.tools{display:flex;align-items:center;justify-content:center;gap:1.1cqw;min-height:4cqw;font-size:1.85cqw}
+button{background:none;border:1px solid var(--projection-rule);color:inherit;font:inherit;padding:.57cqw 1.15cqw;cursor:pointer;border-radius:.45cqw}button:hover,button[aria-pressed=true]{color:var(--projection-yellow);border-color:currentColor}button:focus-visible,input:focus-visible{outline:2px solid var(--projection-yellow)}
+input[type=range]{accent-color:var(--projection-yellow);width:26cqw}
+.eq{font-size:2.35cqw;min-height:5cqw;display:grid;place-items:center}.eq .katex-display{margin:0}
+.crop{overflow:hidden;position:relative}.crop img{display:block;width:100%}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqw;width:73cqw}.chips button{font:3cqw monospace;height:11cqw}.chips button:disabled{opacity:.55}.chips button.win{opacity:1;border-color:var(--projection-yellow);color:var(--projection-yellow)}
+.refs{width:91%;display:grid;gap:.82cqw;font-size:1.72cqw;text-align:left}.refs div{padding-top:.6cqw;border-top:1px solid var(--projection-rule);line-height:1.33}a{text-underline-offset:.22em;text-decoration-thickness:1px}
+@media(prefers-reduced-motion:no-preference){.enter{animation:come .32s ease-out}.rise{animation:up .32s ease-out}@keyframes come{from{opacity:.25;transform:translateX(16px)}}@keyframes up{from{opacity:.1;transform:translateY(9px)}}}
+
+article.register{justify-content:flex-start;gap:.4cqw}
+.register #motion,.register #live{margin-top:.45cqw}
+.register .eq{min-height:4.5cqw}
+.register .tools{min-height:3.7cqw}
+article.published{justify-content:flex-start;padding-top:2.5cqw}
+article.published img{aspect-ratio:1470/480}
+article.published small{margin-top:.7cqw}
+article.published .eq{font-size:2.15cqw}
+@media(prefers-reduced-motion:no-preference){.enter{animation-duration:.69s}.rise{animation-duration:.62s}}
+</style></head><body><main id="stage" aria-label="Quantum computing lecture"></main>
+<img hidden alt="" src="media/willow-fig1.png" id="willow-fig1"><img hidden alt="" src="media/brown.jpg" id="brown"><img hidden alt="" src="media/figgatt-fig3.jpg" id="figgatt-fig3"><script src="lecture.js"></script><script src="show.js"></script></body></html>
