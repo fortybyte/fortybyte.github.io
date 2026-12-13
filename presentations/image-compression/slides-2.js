@@ -10,11 +10,10 @@ TALK.module('JPEG’s shortcut: the DCT');
 TALK.add({
   title: 'Learned patterns versus cosine patterns', minutes: 4,
   beats: [
-    { cue: 'The 15 PCA patterns from this photo, again.' },
-    { cue: 'Now 15 patterns from a fixed formula: products of cosines. No photo was used.' },
-    { cue: 'Same family, nearly in the same order.' },
+    { },
+    { },
+    { },
   ],
-  notes: 'Left: learned from 60,000 tiles of this one photo (same image as two slides ago). Right: the 2-D discrete cosine transform (DCT) patterns, which come from a formula and are identical for every photo. Ask the room to match a few pairs: the horizontal and vertical ramps, the checkerboard-like saddle, the stripes. The match is not exact (signs flip, some swap places, PCA mixes a few), but it is close. This is not a coincidence: Ahmed, Natarajan and Rao introduced the DCT in 1974 precisely because it approximates the optimal PCA (Karhunen–Loève) transform for signals whose neighbouring samples are strongly correlated, which is what we measured on the scatter plot.',
   sources: [['Ahmed, Natarajan & Rao, Discrete Cosine Transform, IEEE Trans. Computers (1974)', 'https://doi.org/10.1109/T-C.1974.223784']],
   html: () =>
     h.at(80, 120, '<div class="small acc">learned from this photo (PCA)</div>', { w: 700 }) +
@@ -29,11 +28,10 @@ TALK.add({
 TALK.add({
   title: 'The DCT keeps almost as much as PCA', minutes: 2,
   beats: [
-    { cue: 'The chart from before: pixels and PCA.' },
-    { cue: 'Add the DCT. Predict: above, below or on top of PCA?' },
-    { cue: 'Nearly on top: the fixed patterns cost almost nothing.' },
+    { },
+    { },
+    { },
   ],
-  notes: 'Return to the earlier chart with the same axes and the same photo. Ask for a prediction before the teal curve appears. At 10 numbers, PCA keeps the share printed on the chart and the DCT is within about one percentage point; the only visible gap is the very first number, where PCA’s first pattern is tuned to this photo’s dominant edge directions. All three curves are computed by build/make_data.py on the same 4,096 tiles and drawn by build/make_figures.py on the same axes.',
   sources: [],
   html: () => energyImg('fig_energy_c', 'The pixel and PCA curves from before', { e: 1 }) +
     energyImg('fig_energy_d', 'The PCA curve with the DCT curve almost exactly on top of it', { b: 1 }) +
@@ -44,10 +42,9 @@ TALK.add({
 TALK.add({
   title: 'Why JPEG uses cosines, not PCA', minutes: 3,
   beats: [
-    { cue: 'If PCA is optimal, why not use it? Three practical reasons, plus the near-tie you just saw.' },
+    { },
     {}, {},
   ],
-  notes: 'Walk the rows. The decisive one in 1992 was the second: PCA patterns depend on the image, so they would have to be computed for each photo and stored in the file; with 64 patterns of 64 numbers that is 4,096 extra numbers per image, and the decoder would need them before it could show anything. The DCT is the same everywhere, has fast algorithms related to the FFT, and for natural photos is within a whisker of PCA, as the last chart showed. The trade-off is general: a learned transform adapts to the data but must be paid for; a fixed one is free but only near-optimal. Learned compression (the last section) revisits this trade-off with neural networks.',
   sources: [['Wallace, The JPEG Still Picture Compression Standard (1992)', 'https://doi.org/10.1109/30.125072']],
   html: () => h.at(120, 130, h.table([
     ['', '<span class="acc">PCA</span>', '<span class="teal">DCT</span>'],
@@ -63,12 +60,11 @@ TALK.add({
   canvas: true,
   base: { co: 0 },
   beats: [
-    { cue: 'All 64 DCT patterns. Rows: vertical frequency. Columns: horizontal frequency.' },
-    { cue: 'Top-left is smooth. Bottom-right is fine detail.' },
-    { cue: 'Our tile, rewritten as 64 amounts, one per pattern.', co: 1 },
-    { cue: 'Most amounts are close to zero, and the big ones sit top-left.' },
+    { },
+    { },
+    { co: 1 },
+    { },
   ],
-  notes: 'Every 8 × 8 tile is exactly some mix of these 64 patterns; the amounts are the DCT coefficients. JPEG first subtracts 128 so brightness is centred on zero; the top-left amount is then the tile’s average (times 8), and the others say how much of each ripple is needed. Our hair-edge tile has a strong top-left corner and a few sizeable low-frequency amounts because it contains an edge; most of the grid is small. Small amounts are cheap to store or drop, so this redistribution is what makes compression possible. Nothing has been thrown away yet: the inverse DCT returns the exact tile.',
   sources: [],
   html: () =>
     h.at(110, 130, '<img src="img/dct_full.png" alt="All 64 DCT patterns on an 8 by 8 grid, smooth at the top left and finest at the bottom right" style="width:600px">') +
@@ -112,12 +108,11 @@ TALK.add({
   canvas: true,
   base: { k: 1 },
   beats: [
-    { cue: 'One amount per tile: only the average. Every tile becomes a flat square.' },
-    { cue: 'Add amounts in zigzag order, smooth first.', demo: { key: 'k', seq: [1, 6, 64, 10], dur: 6000, round: true } },
-    { cue: '10 of 64 amounts. Compare with the original.', k: 10, dur: 0 },
+    { },
+    { demo: { key: 'k', seq: [1, 6, 64, 10], dur: 6000, round: true } },
+    { k: 10, dur: 0 },
   ],
   controls: [{ key: 'k', label: 'amounts kept per tile', min: 1, max: 64, x: 840, y: 810, b: 1 }],
-  notes: 'Live: each tile of the face is rebuilt from only its first k DCT amounts, in the zigzag order from smooth to fine. At k = 1 every tile is flat: that is exactly the blocking artifact from the opening slide, and we will return to it. The sweep shows the image sharpening quickly: by k = 6 the face is recognisable, by 10 it is hard to tell apart at this size, and 64 is lossless. JPEG does not literally keep the first k: it keeps whatever survives quantization, which we will see next, but the idea is the same.',
   sources: [],
   html: () =>
     h.at(120, 80, '<span class="small q">original (brightness only)</span>', { w: 640 }) +

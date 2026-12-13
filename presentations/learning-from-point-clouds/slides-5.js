@@ -7,14 +7,13 @@ const C = CHAIR;
 // ---------- 28 · Trace the official PointMLP base factory ----------
 const st28 = [['embed', 1024, 64], ['1', 512, 128], ['2', 256, 256], ['3', 128, 512], ['4', 64, 1024]];
 TALK.slide(17, {
-  fix: [["Next we separate similarly named residual MLP models.", "Next: why sixteen stacked residual blocks still train."]],
-  lead: { head: "Does local processing need a clever geometric operator?", sub: "PointMLP (2022) says no: <b>residual MLPs on kNN groups, plus one normalization step</b>. First the whole architecture, then each ingredient.", cue: "Frame the module: PointMLP claims plain residual MLPs are enough if grouping and normalization are right. Show the whole architecture first; the next slides open up its residual blocks and its geometric affine." },
+  lead: { head: "Does local processing need a clever geometric operator?", sub: "PointMLP (2022) says no: <b>residual MLPs on kNN groups, plus one normalization step</b>. First the whole architecture, then each ingredient." },
   beats: [
-    { cue: 'Embedding: 1024 points, xyz → 64 channels, pointwise.' },
-    { cue: 'Stage 1: FPS halves the centres, kNN gathers 24, normalized neighbours concatenate with the anchor: 2C.' },
-    { cue: 'Each stage halves centres and doubles width. Pre blocks act on neighbours, post blocks on centres.' },
-    { cue: 'Read the factory overrides: k = 24, use_xyz = False, normalize = anchor, bias = False.' },
-    { cue: 'Which tensor dominates memory? S × K × 2C is the same at every stage.' },
+    { },
+    { },
+    { },
+    { },
+    { },
   ],
   html: () => {
     let s = S.open();
@@ -48,14 +47,13 @@ function F25(x, al) { const a = mv(W1, x).map((t, i) => t + B1[i]); const hv = a
 function J25(al) { const a = mv(W1, X0).map((t, i) => t + B1[i]); const D = a.map(t => t > 0 ? 1 : 0); const JF = [[0, 0], [0, 0]]; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 2; k++) JF[i][j] += W2[i][k] * D[k] * W1[k][j]; return [[1 + al * JF[0][0], al * JF[0][1]], [al * JF[1][0], 1 + al * JF[1][1]]]; }
 TALK.slide(14, {
   title: 'Why does the shortcut help training?',
-  fix: [['two in the residual lab and one to reveal. Set alpha to zero, then one; compare analytic Jv with finite differences. Its two-dimensional example differs from this scalar exercise.', 'two on the α slider and one to reveal. Set alpha to zero, then one; compare analytic Jv with finite differences. Its two-dimensional example differs from this scalar exercise.']],
   base: { al: 0, lab: 0 },
   beats: [
-    { cue: 'PointMLP stacks sixteen residual blocks. Why does the shortcut help training? One tiny block: x = 2, W1 = 3, W2 = 0.5, no biases, L = y²/2. Ask: what reaches x on the way back — and what would without the shortcut?' },
-    { cue: 'Forward: a = 6, h = 6, the branch adds 3, y = 5, L = 12.5.' },
-    { cue: 'Backward: g = 5. The branch returns 7.5, the shortcut adds 5: 12.5.' },
-    { cue: 'Parameter gradients: ∂L/∂W2 = g·h = 30, ∂L/∂W1 = 2.5·x = 5.' },
-    { cue: 'A 2D block whose residual branch is scaled by α. At α = 0 the block is the identity, so its Jacobian J sends v to v exactly. Turn α up and compare the analytic Jv with finite differences.', lab: 1, demo: { key: 'al', seq: [0, 1, .5], dur: 3000 } },
+    { },
+    { },
+    { },
+    { },
+    { lab: 1, demo: { key: 'al', seq: [0, 1, .5], dur: 3000 } },
   ],
   controls: [{ key: 'al', label: 'α', min: 0, max: 1, step: .01, x: 120, y: 800, b: 4, fmt: v => v.toFixed(2) }],
   html: () => {
@@ -102,11 +100,11 @@ const blocks26 = Array.from({ length: 8 }, (_, b) => b);
 TALK.slide(15, {
   base: { hl: 0 },
   beats: [
-    { cue: 'Offsets from each sampled centre’s feature: axes B, S, K, C.' },
-    { cue: 'The paper: an RMS over S, K and C for each cloud.', hl: 1 },
-    { cue: 'The released code: torch.std on the flattened offsets, centred, correction = 1. Never across B.', hl: 1 },
-    { cue: 'One shared denominator per cloud; α and β stay channelwise.' },
-    { cue: 'With B = 8, how many denominators?', hl: 2 },
+    { },
+    { hl: 1 },
+    { hl: 1 },
+    { },
+    { hl: 2 },
   ],
   html: () => {
     let s = S.open();
@@ -134,12 +132,11 @@ TALK.slide(15, {
 // ---------- 27 · A four-number normalization audit ----------
 const nl27 = v => 220 + v * 220, Y27 = 520;
 TALK.slide(16, {
-  fix: [["Next we locate this operation inside the complete released base architecture.", "Next we separate PointMLP from a similarly named image model."], ["Next we separate PointMLP from a similarly named image model.", "If time is short, skip this slide: slide 15 states the rule, and this audit can move to the lab. Next we separate PointMLP from a similarly named image model."]],
   beats: [
-    { cue: 'Anchor (1, 1); neighbours (1, 1) and (3, 5). Flatten the offsets: [0, 0, 2, 4].' },
-    { cue: 'Paper: square, average, root. √(20/4) = 2.236.' },
-    { cue: 'Code: subtract the mean 1.5, divide by M − 1 = 3. √(11/3) = 1.915.' },
-    { cue: 'The numerator is still Δ, not Δ − 1.5, so normalized offsets need not have zero mean.' },
+    { },
+    { },
+    { },
+    { },
   ],
   html: () => {
     let s = S.open() + S.line(nl27(-.3), Y27, nl27(5.3), Y27, 'var(--quiet)', 2);
@@ -169,9 +166,9 @@ TALK.slide(18, {
   canvas: true,
   base: { thin: 0 },
   beats: [
-    { cue: 'Two models are both called residual MLPs. ResMLP, for images, mixes fixed patches; PointMLP builds coordinate neighbourhoods. The name alone does not say which points interact.' },
-    { cue: 'Thin one chair leg to two samples. Ask for 24 nearest neighbours from the lower one.', thin: 1 },
-    { cue: 'The operator stays defined, but the support has left the leg. Measure neighbour radii and crossings.' },
+    { },
+    { thin: 1 },
+    { },
   ],
   html: () => h.at(100, 140, h.table([
     ['', 'PointMLP', 'Image ResMLP'],
@@ -201,12 +198,11 @@ TALK.slide(18, {
 const r30 = [['Without pre-extraction', 82.8, 0], ['Without post-extraction', 84.7, .2], ['Without geometric affine', 81.5, 1.4], ['Full PointMLP', 85.4, .3]];
 const bx30 = v => 740 + (v - 79) / 8 * 760;
 TALK.slide(19, {
-  fix: [["The values belong to the verified arXiv v1 table; later summaries may carry different uncertainty. ", ""]],
   beats: [
-    { cue: 'Reported ScanObjectNN PB_T50_RS (the hardest ScanObjectNN variant: boxes translated, rotated and scaled) overall accuracy, PointMLP v1 Table 5, mean ± run variation.' },
-    { cue: 'Removing the affine module costs 3.9 points here, with the widest spread.' },
-    { cue: '±0.0 is a rounded value, not zero uncertainty, and the run count for this table is not restated.' },
-    { cue: 'The affine module bundles centring, scaling and learned parameters. Ablate them separately.' },
+    { },
+    { },
+    { },
+    { },
   ],
   html: () => {
     let s = S.open();

@@ -11,10 +11,9 @@ const lad = [['original', 'q_orig', null], ['quality 95', 'q95', 95], ['quality 
 TALK.add({
   title: 'The quality ladder', minutes: 2,
   beats: [
-    { cue: 'The same face crop at three settings. Any difference?' },
-    { cue: 'Three lower settings. Name what you see.' },
+    { },
+    { },
   ],
-  notes: 'Back to the photo from the opening, now with Pillow’s libjpeg encoder so the sizes are reproducible (the build script records them; the browser’s encoder in the opening gives slightly different sizes). Sizes are for the whole 512 × 512 photo; the panels show the face, enlarged three times with no smoothing so individual pixels are visible. Down to 50 the damage is hard to find. At 15, 5 and 2 ask the room to name what they see: squares, ripples near edges, colour smudges. The next four slides take those one at a time and trace each to a step in the pipeline.',
   sources: [['Pillow (libjpeg) used to encode the ladder', 'https://python-pillow.org/']],
   html: () => lad.map(([t, f, q], i) => {
     const x = 120 + (i % 3) * 340, y = 90 + Math.floor(i / 3) * 400;
@@ -29,11 +28,10 @@ const rdAt = q => FD.rd.find(r => r[0] === q);
 TALK.add({
   title: 'Every quality setting is a point on one curve', minutes: 3,
   beats: [
-    { cue: 'Encode this photo at twenty quality settings. Across: file size in bits per pixel. Up: how close to the original.' },
-    { cue: 'The ladder you just saw, as points on the curve.' },
-    { cue: 'Every lossy codec makes this one trade. The quality slider just picks a point.' },
+    { },
+    { },
+    { },
   ],
-  notes: 'This is rate–distortion, the central object of lossy compression in the NeurIPS tutorial. Rate R: bits per pixel (file size × 8 ÷ 512²). Distortion D: here peak signal-to-noise ratio (PSNR, in decibels, over the RGB pixels; higher means less error), computed by build/make_figures.py from Pillow’s libjpeg at qualities 2 to 95. The curve rises steeply at first and then flattens: going from quality 50 to 95 more than triples the file for 6.2 dB, which is about 4 times less squared error. On the first advance, tie the units together once: the quality-50 file of 27.7 KB is 0.85 bits per pixel. The equation is the objective behind every codec: choose the encoding that minimises bits plus λ times error; λ sets the exchange rate, and JPEG’s quality setting is a crude stand-in for it. Shannon’s rate–distortion theory says that for a given source there is a lowest possible curve that no codec can cross; codecs differ in how close they get. We will compare curves of different codecs at the end.',
   sources: [['Shannon, Coding Theorems for a Discrete Source with a Fidelity Criterion (1959)', 'https://doi.org/10.1109/9780470544242.ch21'], ['Yang, Mandt & Theis, An Introduction to Neural Data Compression, §3 rate–distortion theory (2023)', 'https://arxiv.org/abs/2202.06533']],
   html: () =>
     h.at(110, 110, '<img src="img/fig_rd_a.png" alt="Curve of PSNR against bits per pixel for JPEG on this photo, rising steeply then flattening" style="width:780px;height:600px">', { e: 1 }) +
@@ -49,11 +47,10 @@ TALK.add({
 TALK.add({
   title: 'Artifact 1: blocking', minutes: 3,
   beats: [
-    { cue: 'A smooth sky-like gradient, enlarged four times.' },
-    { cue: 'Saved at quality 10. Where are the edges coming from?' },
-    { cue: 'Each tile kept only its average: the k = 1 picture from before.' },
+    { },
+    { },
+    { },
   ],
-  notes: 'Cause: quantization. At low quality the divisors are so large that, for a smooth tile, every amount except the top-left one rounds to zero, so each 8 × 8 tile is rebuilt as a flat square of its average brightness. Inside a tile that is fine; at the border between tiles the averages differ by a step, and the eye is extremely sensitive to straight edges in a smooth area. Blocking is worst exactly where the image is smoothest. Point back to the k = 1 panel of the live reconstruction. Modern codecs (H.264, AV1, AVIF) apply a deblocking filter after decoding for this reason.',
   sources: [REDUCIBLE],
   html: () =>
     h.at(70, 150, '<img class="px" src="img/block_orig.png" alt="A smooth blue gradient" style="width:700px;height:420px">') +
@@ -67,11 +64,10 @@ TALK.add({
 TALK.add({
   title: 'Artifact 2: ringing near edges', minutes: 4,
   beats: [
-    { cue: 'One row of pixels crossing a sharp edge: dark, then bright. Rebuild it from only the smoothest cosines. Predict the shape.' },
-    { cue: 'Four, ten and thirty-two of 64 cosines. Look next to the edge.' },
-    { cue: 'Missing fine cosines leave ripples on both sides of the edge. Now in a real JPEG of text.' },
+    { },
+    { },
+    { },
   ],
-  notes: 'Cause: quantization again, but now on a tile with a sharp edge. A sharp step needs many fine cosines; with only the first k of them the rebuilt row overshoots and ripples on both sides of the edge (the Gibbs phenomenon). The curves are computed by build/make_figures.py for this 64-sample row: the overshoot is 15 levels with 4 cosines, 14 with 10 and still 10 with 32; adding cosines makes the ripples narrower but they do not go away. In JPEG the fine cosines are exactly the ones quantization zeroes, so text, line art and sharp outlines get halos of ripples, confined to the 8 × 8 tiles that contain the edge. That is why screenshots and diagrams should be PNG, not JPEG. The letter images are a real JPEG at quality 12, enlarged five times.',
   sources: [REDUCIBLE],
   html: () =>
     h.at(160, 70, '<img src="img/fig_gibbs_a.png" alt="A step from 50 to 200 halfway along a row of 64 pixels" style="width:1280px;height:400px">', { e: 1 }) +
@@ -89,12 +85,11 @@ const bl = [['original', 'bleed_orig', 'q'], ['JPEG quality 30, colour halved (u
 TALK.add({
   title: 'Artifact 3: colour bleeding', minutes: 3,
   beats: [
-    { cue: 'Red letters on blue, enlarged seven times.' },
-    { cue: 'A normal JPEG at quality 30. Look at the letter edges.' },
-    { cue: 'Same quality, but colour kept at full resolution. Which step caused the smear?' },
-    { cue: 'Mostly the colour shrinking, not the DCT.' },
+    { },
+    { },
+    { },
+    { },
   ],
-  notes: 'Cause: chroma subsampling (shrinking the colour), with quantization of the colour channels adding to it. Red-on-blue is the worst case because the two colours have similar brightness, so the edge lives almost entirely in the colour channels, which JPEG keeps at half resolution. The middle panel shows smeared, purplish edges; the right panel uses the same quality but disables subsampling (“4:4:4”), and the edges are much cleaner. This controlled comparison isolates the step responsible. Practical upshot: many encoders let you turn subsampling off for graphics with saturated colour edges.',
   sources: [],
   html: () => bl.map(([t, f, cls], i) =>
     h.at(70 + i * 500, 170, `<img class="px" src="img/${f}.png" alt="Red text on blue, ${t}" style="width:460px;height:322px"><div class="small ${cls}" style="margin-top:12px">${t}</div>`, { w: 470, b: i })).join('') +
@@ -106,12 +101,11 @@ const gens = [['saved once', 1], ['saved 50 times', 50], ['saved 200 times', 200
 TALK.add({
   title: 'Artifact 4: generation loss', minutes: 3,
   beats: [
-    { cue: 'Save once.' },
-    { cue: 'Open, nudge one pixel, save again. Fifty times.' },
-    { cue: 'Two hundred times. Each save shifts the 8 × 8 grid, then rounds again.' },
-    { cue: 'Hold. Ask: what does the internet call this? Then reveal. Then say the fix: edit from the original, export once.' },
+    { },
+    { },
+    { },
+    { },
   ],
-  notes: 'Cause: repeated quantization on a shifting grid. Each round opens the JPEG, shifts it by one pixel (as cropping, rotating or re-posting a meme does), and saves again at a random quality between 55 and 85. Rounding an already-rounded number on the same grid changes little, but once the 8 × 8 grid moves, every tile mixes pieces of old tiles and is rounded afresh, so the errors pile up: colour drifts, edges grow halos, texture turns to mush. On the last advance, pause on the 200-save face and ask what the internet calls this before revealing “deep-fried”: the meme culture name for exactly this process (re-saving, re-cropping, often with extra sharpening and saturation). Someone usually says it before the reveal; let them. The fix is to edit from the original and export once.',
   sources: [],
   html: () => gens.map(([t, n], i) =>
     h.at(70 + i * 500, 150, `<img class="px" src="img/gen${n}.png" alt="Face crop ${t}" style="width:460px;height:460px"><div class="small ${i ? 'acc' : 'ink'}" style="margin-top:12px">${t}</div>`, { w: 470, b: i })).join('') +
@@ -126,10 +120,9 @@ TALK.add({
   canvas: true,
   base: { q: 5 },
   beats: [
-    { cue: 'The opening photo at quality 5. You can now name every artifact.' },
+    { },
     {}, {}, {},
   ],
-  notes: 'Return to the evidence we opened with: same photo, same browser encoder, quality 5. Ask the room to point at each artifact and say which step caused it before revealing each row. Blocking on the cheek and background: flat tiles from quantization. Ripples around the hair and suit edges: missing fine cosines. Colour smudged across the flag and the badge: shrunken colour. Generation loss is not visible in a single save but is why this image would get worse if someone re-saved it. Close the loop on the opening question: JPEG throws away the numbers your eye is least likely to miss — fine detail and fine colour — after rotating each tile into a recipe where those numbers are small.',
   sources: [],
   html: () => h.at(870, 110, h.table([
     ['you see', 'because', 'step'],

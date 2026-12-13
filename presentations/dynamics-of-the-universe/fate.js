@@ -158,19 +158,15 @@
   window.fateScenes=[
     {key:'dust-curvature',title:'Give the same dust three curvatures',
       tex:String.raw`\dot a^{\,2}=\frac{c_m}{a}-K,\qquad \Lambda=0`,
-      notes:'Wrase, pp. 3–4, Eqs. (6) and (9), Figure 3. Keep the same positive matter constant cₘ in all three dust solutions. Set c = 1 and measure both cosmic time and the scale factor in units of cₘ. A dot denotes a cosmic-time derivative. Each curve emerges from the big-bang limit. Matter decelerates all three. The common early behavior separates as curvature matters.\n\nFollow the dotted closed branch, K = +1. At time πcₘ/2 its tangent is horizontal and its scale factor equals cₘ. Ask whether its next motion is expansion, contraction, or permanent rest. The solid open curve has K = −1 and the dashed flat curve K = 0.',
       draw:(svg,w,h,p)=>dustHistory(svg,w,h,p,false)},
     {key:'dust-turnaround',title:'Follow the closed branch through maximum size',
       tex:String.raw`\ddot a=-\frac{c_m}{2a^2}<0`,
-      notes:'Keep the axes and marked turning point fixed. Wrase, Eq. (2) with p = 0 and Eq. (9), gives negative acceleration through turnaround. The closed branch therefore contracts and reaches the crunch at t = πcₘ. The open model expands without bound. Its speed tends to a positive constant.\n\nThe flat model has a proportional to t to the two-thirds power. Its expansion speed tends to zero only at infinite time. Every finite point on the expanding flat history still has positive speed. Ask what single test predicts whether a turnaround occurs.',
       draw:(svg,w,h,p)=>dustHistory(svg,w,h,p,true)},
     {key:'dust-potential',title:'Read the same turnaround as an energy crossing',
       tex:String.raw`\tfrac12\dot a^2+V(a)=-\tfrac K2,\qquad V=-\frac{c_m}{2a}`,
-      notes:'Wrase, Eq. (10), Figure 4. Change the horizontal axis from time to scale factor. Vertical position now measures effective potential or the constant mechanical-analogy energy. Their gap E − V is half the squared expansion speed. Follow the closed state along the potential until that gap vanishes at a/cₘ = 1. This is the marked turnaround from the preceding history. Sizes to its right would require negative squared speed.\n\nRead the flat energy line at zero. The dust potential approaches it from below and never reaches it at finite scale. The open line lies higher still. A universe permanently at rest would require both zero speed and zero acceleration. Where would the potential need to touch the energy line?',
       draw:dustPotential},
     {key:'einstein-static',title:'A static closed universe sits at the summit',
       tex:String.raw`V=-\frac{c_m}{2a}-\frac{\Lambda a^2}{6},\qquad a_E=\Lambda^{-1/2}`,
-      notes:'Wrase, Eqs. (11)–(13), Figure 5. Introduce positive vacuum energy and zoom the axes to the closed level. Keep cₘ fixed and choose Λcₘ² = 4/9. The displayed potential then reaches −1/2 at its maximum, a_E/cₘ = 3/2. Here the constraint permits zero speed and the force, minus the slope, vanishes. The matter density equals twice the vacuum density. The closed universe can remain at that size.\n\nTrace a small displacement to either side and predict the direction of acceleration. The maximum allows a static solution while also making it sensitive to homogeneous perturbations.',
       draw:staticPotential}
   ];
 })();

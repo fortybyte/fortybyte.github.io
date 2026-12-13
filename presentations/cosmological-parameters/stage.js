@@ -2,7 +2,7 @@
 const el=id=>document.getElementById(id);
 const frame=el('frame'),svg=el('drawing'),film=el('film'),bar=el('progress'),equation=el('equation'),fraction=el('fraction');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let at=-1,animation=0,phase=1,speaker=null;
+let at=-1,animation=0,phase=1;
 const sources=[
  ['Alan Guth, MIT OpenCourseWare, 8.286 (Fall 2013). Adapted lecture sequence and derivations.','Lecture 18 · spectrum and Λ','https://ocw.mit.edu/courses/8-286-the-early-universe-fall-2013/resources/lecture-18-cosmic-microwave-background-spectrum-and-the-cosmological-constant/','Lecture 19 · ages and distances','https://ocw.mit.edu/courses/8-286-the-early-universe-fall-2013/resources/lecture-19-the-cosmological-constant/','MIT material and its adaptation · CC BY-NC-SA 4.0','https://creativecommons.org/licenses/by-nc-sa/4.0/'],
  ['NASA COBE mission and HEASARC/LAMBDA. Spacecraft clean-room photograph and 43-bin FIRAS monopole spectrum. Intensities, residuals and 1σ errors from the archive, wavenumbers converted to GHz.','COBE photograph','https://science.nasa.gov/mission/cobe/','FIRAS data and calibration','https://lambda.gsfc.nasa.gov/product/cobe/firas_monopole_spect.html','Fixsen et al. (1996)','https://arxiv.org/abs/astro-ph/9605054'],
@@ -62,10 +62,6 @@ function demonstrateSlider(scene){
    else sweepFrame=0;
  }
  update(clock);
-}
-function notes(){
- if(!speaker||speaker.closed)return;
- const s=scenes[at];speaker.postMessage({type:'lecture-cue',title:s.title||s.alt||s.key,place:(at+1)+' / '+scenes.length,notes:s.notes,tex:s.tex},'*');
 }
 let photo=el('photo'),photoRequest=0;
 function setPhoto(name,alt,caption=''){
@@ -141,7 +137,7 @@ function openScene(index,animate=true){
  if(s.spectrumStep!==undefined){
    const target=s.spectrumStep;
    const from=motion&&old?.spectrumStep!==undefined?phase:target;
-   phase=from;draw();notes();
+   phase=from;draw();
    if(from!==target){
      const start=performance.now(),duration=Math.abs(target-from)*1300;
      function advanceSpectrum(now){
@@ -154,10 +150,9 @@ function openScene(index,animate=true){
    return;
  }
  const moving=['added-volume','history','same-rate','geometry','verdict'].includes(s.key)&&motion&&index===prev+1;
- phase=moving?0:1;draw();notes();
+ phase=moving?0:1;draw();
  if(moving){const start=performance.now();function tick(now){const t=Math.min(1,(now-start)/1450);phase=t*t*(3-2*t);draw();if(t<1)animation=requestAnimationFrame(tick);}animation=requestAnimationFrame(tick);}
 }
-function toggleNotes(){if(speaker&&!speaker.closed){speaker.close();speaker=null;return;}speaker=window.open('notes.html','mit-parameters-notes','popup,width=680,height=640');}
 function key(e){
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.target?.type==='range'&&['ArrowRight','ArrowLeft','ArrowDown','ArrowUp','Home','End','PageDown','PageUp'].includes(e.key))return;
@@ -165,12 +160,9 @@ function key(e){
  if(['ArrowRight','PageDown',' '].includes(e.key))openScene(at+1);
  else if(['ArrowLeft','PageUp'].includes(e.key))openScene(at-1);
  else if(e.key==='Home'||e.key==='End')openScene(e.key==='Home'?0:scenes.length-1,false);
- else if(e.key.toLowerCase()==='n')toggleNotes();
- else if(e.key==='Escape'&&speaker&&!speaker.closed)speaker.close();
  else if(e.key.toLowerCase()==='p')toggleFilm();else return;
  e.preventDefault();
 }
-window.addEventListener('message',e=>{if(!speaker||e.source!==speaker)return;if(e.data?.type==='lecture-notes-ready')notes();else if(e.data?.type==='lecture-key')key({key:e.data.key,preventDefault(){}});});
 document.addEventListener('keydown',key);el('prev').onclick=()=>openScene(at-1);el('next').onclick=()=>{
  if(at===scenes.length-1){demonstrated.clear();filmShown=false;fraction.value=fraction.max;openScene(0,false);}
  else openScene(at+1);
@@ -183,5 +175,4 @@ visual.onpointercancel=()=>touch=null;
 visual.onpointerup=e=>{if(!touch||e.pointerId!==touch[2])return;const dx=e.clientX-touch[0],dy=e.clientY-touch[1];touch=null;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.35)openScene(at+(dx<0?1:-1));else if(Math.hypot(dx,dy)<9){if(scenes[at].film&&!filmFinished)toggleFilm();else openScene(at+1);}};
 const resize=new ResizeObserver(()=>{fitMath();draw();});resize.observe(visual);resize.observe(el('words'));
 reduced.addEventListener('change',()=>{if(reduced.matches){stopSweep();cancelAnimationFrame(animation);phase=scenes[at].spectrumStep??1;draw();document.getAnimations().forEach(a=>a.cancel());if(scenes[at].film)filmStill();}});
-window.addEventListener('pagehide',()=>{if(speaker&&!speaker.closed)speaker.close();});
 openScene(0,false);

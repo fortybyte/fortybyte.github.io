@@ -124,7 +124,7 @@ function prepareCoda(reduceMotion){
  const scene=document.querySelector('#composition .bad-apple-scene');if(!scene)return;
  const video=scene.querySelector('#bad-apple'),wrap=scene.querySelector('#premiere-cover-wrap'),blind=scene.querySelector('#premiere-blind');
  // Unmuted playback can be refused without a fresh user activation in this
- // window (e.g. when the advance came from the presenter-notes window): retry
+ // window. Retry
  // on the next real key or pointer press instead of failing silently.
  const start=()=>video.play().catch(()=>{
   const retry=()=>{if(video.isConnected)video.play().catch(()=>{});};

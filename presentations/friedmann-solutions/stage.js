@@ -1,7 +1,7 @@
 'use strict';
 const stage=document.querySelector('#stage'),position=document.querySelector('#position');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let current=-1,animation=0,displayed=null,origin=null,privateWindow=null,paused=false,elapsed=0,last=0;
+let current=-1,animation=0,displayed=null,origin=null,paused=false,elapsed=0,last=0;
 position.max=scenes.length-1;
 function renderInstrument(spec,value){
   displayed={id:spec.id,value};
@@ -41,19 +41,13 @@ function go(i,replay=false){
   }else displayed=null;
   position.value=i;position.style.setProperty('--progress',(100*i/(scenes.length-1))+'%');
   position.setAttribute('aria-valuetext',(i+1)+' of '+scenes.length+' · '+scene.title);
-  history.replaceState(null,'','#'+(i+1));syncNotes();
-}
-function syncNotes(){if(privateWindow&&!privateWindow.closed)privateWindow.postMessage({type:'friedmann-notes',i:current,total:scenes.length,title:scenes[current].title,body:scenes[current].notes,next:scenes[current+1]?.title||'End of lecture'},'*')}
-function notes(){
-  if(privateWindow&&!privateWindow.closed){privateWindow.focus();return}
-  privateWindow=window.open('notes.html','friedmannPrivateNotes','popup,width=650,height=730');
+  history.replaceState(null,'','#'+(i+1));
 }
 function control(key){
   if(['ArrowRight','ArrowDown',' ','PageDown'].includes(key))go(current+1);
   else if(['ArrowLeft','ArrowUp','PageUp'].includes(key))go(current-1);
   else if(key==='Home')go(0);
   else if(key==='End')go(scenes.length-1);
-  else if(key.toLowerCase()==='n')notes();
   else if(key.toLowerCase()==='r')go(current,true);
   else if(key.toLowerCase()==='p'){
     if(animation){cancelAnimationFrame(animation);animation=0;paused=true}
@@ -61,7 +55,6 @@ function control(key){
   }else return false;
   return true;
 }
-window.addEventListener('message',e=>{if(e.source!==privateWindow)return;if(e.data==='ready')syncNotes();else if(typeof e.data?.key==='string')control(e.data.key)});
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('a'))return;if(control(e.key))e.preventDefault()});
 position.addEventListener('input',()=>go(Number(position.value)));
 let down=null;

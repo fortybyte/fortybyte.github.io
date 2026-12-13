@@ -12,11 +12,10 @@ const rows = [
 ];
 TALK.add({
   title: 'What to take away', minutes: 3,
-  notes: 'One line per module. Read them aloud as a checklist rather than a summary, and ask which one the room found least obvious. The closing question applies to every number in the talk, reported or measured: what was measured, what changed, and what was assumed? Then move to further reading and leave the references up for questions.',
   sources: [],
   beats: [
-    { cue: 'One takeaway per module. Read them as a checklist.' },
-    { cue: 'The question to ask of every claim, ours included.' },
+    { },
+    { },
   ],
   html: () =>
     h.at(110, 70, '<div class="lead-lbl" style="margin:0">What to take away</div>', { w: 900 }) +

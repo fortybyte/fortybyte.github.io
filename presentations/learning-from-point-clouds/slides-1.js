@@ -11,7 +11,6 @@ const camView = { yaw: -.35, pitch: .28 };
 TALK.module('Opening');
 TALK.add({
   title: 'An Introduction to PointNets', minutes: 0, canvas: true,
-  notes: 'Title card. Leave it up while people settle. The chair on the right is a real 3D model of a painted kitchen chair (Painted Wooden Chair 01 by Kuutti Siitonen, Poly Haven, CC0). On the next slide it dissolves into samples of its surface, which then glide into the simplified chair used for the rest of the talk. This lecture follows one lineage: PointNet, PointNet++, then the modern residual recipes (PointMLP, PointNeXt) and what controlled trials say about them. Sensors, frames and voxel pipelines are the companion lecture, Point Clouds: Measurements, Voxels and Surfaces.',
   sources: [],
   html: () => h.at(110, 330, '<div style="font-size:76px;line-height:1.08;font-weight:500;color:var(--ink)">An Introduction<br>to PointNets</div>', { w: 820 }),
   draw(c) { C.model.draw(c.g, C.view({ ox: 1150, oy: 480, scale: 640 })); },
@@ -82,19 +81,16 @@ function drawReps(g, t = 1, z = 0, s2 = 0, includeCloud = true) {
   C.drawPoints(g, pz, () => ({ c: '#79ddd2', r: L(L(1.6, .95, s2), 2.5, u), a: Math.min(1, t * 1.8) }));
 }
 TALK.slide(1, {
-  fix: [["The supplied CVPR video is retained as contextual reading; its transcript and timestamps could not be verified, so no exact technical claim is attributed to a video moment. ", ""],
-    ['Ask what lies behind the front surface of a chair.', 'Ask what lies behind the front surface of a chair. The split beat shows the one chair become five records at once, all computed live from the same model: the solid six-box mesh; its 3,090 surface samples; voxel occupancy at 6 cm; a real depth image rendered from the audience’s own viewpoint, with dark holes where that view sees nothing; and LiDAR-style rings, the points a front-left camera can see, on horizontal range bands. The projection carries no captions: name each record aloud and ask which sensor or pipeline produces it. Then pull back so the five sit as a small row on the left while the missingness table records what each sensor cannot say; put the table away and zoom into the point set, the representation this lecture lives in.'],
-    ['Next we turn a depth pixel into a metric coordinate.', 'Next, the talk’s thesis: one network that reads this raw set directly.']],
   canvas: true,
   base: { rep: 0, sm: 0, pz: 0, n: C.N, part: 0, vis: 0, ox: 760, scale: 820, yaw: .68 },
   beats: [
-    { cue: 'Start from the thing itself: a real chair — a continuous surface in space.' },
-    { cue: 'Record it, and you must choose how. One object splits into five records: a solid mesh, surface points, occupied cells, a depth image, LiDAR returns. Name each aloud; nothing on screen does.', rep: 1, dur: 1800 },
-    { cue: 'Pull back: the five shrink to a row on the left, and the missingness table takes the stage. Different sensors leave different holes — read the missingness column against the row of records.', sm: 1, dur: 1100 },
-    { cue: 'Put the table away. This talk lives in the second record — zoom in: 3,090 samples of the surface, in metres, and nothing else.', pz: 1, dur: 1400 },
-    { cue: 'Primer moment: sweep the point budget, then let someone take the slider.', demo: { key: 'n', seq: [3090, 48, 480], dur: 3200, round: true } },
-    { cue: 'Colour by the generated part ID. It is bookkeeping, not a prediction.', n: C.N, part: 1 },
-    { cue: 'Now only one camera looks at the chair. What lies behind the surface it sees?', part: 0, vis: 1, yaw: .2, dur: 1300 },
+    { },
+    { rep: 1, dur: 1800 },
+    { sm: 1, dur: 1100 },
+    { pz: 1, dur: 1400 },
+    { demo: { key: 'n', seq: [3090, 48, 480], dur: 3200, round: true } },
+    { n: C.N, part: 1 },
+    { part: 0, vis: 1, yaw: .2, dur: 1300 },
   ],
   controls: [{ key: 'n', label: 'Points', min: 48, max: 3090, x: 560, y: 820, b: 4, e: 5, fmt: v => fmt.n(Math.round(v)) }],
   html: () =>
@@ -201,12 +197,11 @@ TALK.add({
   title: 'One network for the raw set', minutes: 3, canvas: true,
   base: { zoom: 0, sh: 0, dg: 0 },
   beats: [
-    { cue: 'Pick the lineup back up: which of these should a network take as input? For years the honest answer was: whichever fits a network we already had — voxels for 3D convolution, images for 2D.', dur: 1200 },
-    { cue: 'The raw set resists. A point cloud is a tensor of rows — x, y, z in metres — in whatever order the sensor or the file produced. The ringed point is the yellow row.', zoom: 1, dur: 1350 },
-    { cue: 'Shuffle the rows. The tensor changes completely; the chair does not move. 3,090 rows have 3,090! orderings, and every one is the same chair.', sh: 1, dur: 1400 },
-    { cue: 'The 2017 promise, PointNet: skip the conversion. Feed the scattered, unordered set directly, end-to-end, and let one backbone serve many tasks. Module 1 builds the symmetry that makes it possible; modules 2 and 3 add neighbourhoods and modern recipes; module 4 measures what the promise bought; module 5 brings it to 2024.', dg: 1, dur: 850 },
+    { dur: 1200 },
+    { zoom: 1, dur: 1350 },
+    { sh: 1, dur: 1400 },
+    { dg: 1, dur: 850 },
   ],
-  notes: 'This sequence states the talk’s thesis before any math, in the 2017 PointNet talk’s own terms: end-to-end learning for scattered, unordered point data, one unified framework for many tasks. Beat 1 carries the five-mode lineup forward with its motive exposed: the voxel grid and the depth image are not neutral choices — they exist because 3D and 2D convolution already existed — and the companion lecture (Point Clouds: Measurements, Voxels and Surfaces) prices the conversion: quantization bounds, a 687.5 MiB dense bill, mostly-empty cells. Beats 2–3: the raw set as a tensor; the ring and the yellow row are the same point, so the room can watch identity survive the shuffle while the tensor is rewritten. With 3,090 rows there are 3,090! orderings — beyond astronomical — and a usable network must answer identically on all of them; that is exactly the property module 1 proves for shared-MLP-plus-max. Beat 4 adapts Figure 1 of Qi et al. (CVPR 2017). Follow the same seat point through the three tasks. The object is a chair, the point belongs to the seat, and in a room it belongs to the chair. Scene parsing takes the whole room as input. The floor and walls are synthetic, and the colours show example labels. Each task uses the PointNet design with its own training and output head. Keep the promise honest and say so: order symmetry is not pose robustness (module 4 measures that directly), and the unified framework of 2017 still groups and samples by hand in its descendants. The talk exists to test this slide, not to preach it.',
   sources: [['Qi, Su, Mo & Guibas, PointNet: Deep Learning on Point Sets for 3D Classification and Segmentation, CVPR 2017', 'https://arxiv.org/abs/1612.00593']],
   html: () =>
     // beat 1: the lineup again, tagged by what each mode was made to fit

@@ -1,10 +1,10 @@
 'use strict';
 const scenes=stageLecture([...window.openingScenes,...window.densityScenes.slice(0,2),...window.radiationFieldScenes,...window.densityScenes.slice(2),...window.lawScenes,...window.fateScenes.flatMap(scene=>scene.key==="einstein-static"?[scene,...window.interludeScenes]:[scene]),...window.topologyScenes,...window.historyScenes,...window.supernovaScenes,...window.ageScenes,
- {key:'references',title:'References',notes:'The central lecture is Timm Wrase’s Dynamics of the universe. The M4 opening, the fixed-rate age test using an independently estimated stellar age, and the controlled numerical comparisons are additions for this presentation.'}]);
+ {key:'references',title:'References'}]);
 const get=id=>document.getElementById(id),plate=get('plate'),math=get('math'),main=document.querySelector('main');
 const position=get('position');position.max=scenes.length-1;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let current=-1, progress=1, frame=0, notesWindow=null;
+let current=-1, progress=1, frame=0;
 function resizeMath(){
  if(!math.firstElementChild||math.hidden)return;
  math.style.fontSize='';
@@ -17,11 +17,6 @@ function render(){
  const scene=scenes[current];if(!scene?.draw)return;
  const {width,height}=plate.getBoundingClientRect();if(!width||!height)return;
  plate.setAttribute('viewBox','0 0 '+width+' '+height);plate.replaceChildren();scene.draw(plate,width,height,progress);
-}
-function syncNotes(){
- if(!notesWindow||notesWindow.closed)return;
- const scene=scenes[current];
- notesWindow.postMessage({type:'lecture-cue',title:scene.title,notes:scene.notes,tex:scene.tex,place:(current+1)+' / '+scenes.length},'*');
 }
 function go(i,animate=true){
  i=Math.max(0,Math.min(scenes.length-1,i));if(i===current)return;
@@ -47,7 +42,7 @@ function go(i,animate=true){
  math.hidden=ref||!projectedTex;math.replaceChildren();
  if(projectedTex){katex.render(projectedTex,math,{displayMode:true,throwOnError:true});resizeMath();document.fonts.ready.then(resizeMath);}
  get('prev').disabled=i===0;get('next').textContent=ref?'↺':'→';get('next').setAttribute('aria-label',ref?'Replay presentation':'Next slide');
- plate.setAttribute('aria-label',scene.title);syncNotes();
+ plate.setAttribute('aria-label',scene.title);
  const continuous=Boolean(scene.track);
  const target=scene.phase??1;
  const move=animate&&!reduced.matches&&Math.abs(i-prev)===1;
@@ -93,21 +88,10 @@ function togglePlayback(){
  if(!still.hidden||film.ended)film.currentTime=0;still.hidden=true;film.hidden=false;film.play().catch(()=>{film.hidden=true;still.hidden=false;});
 }
 get('film-stage').onclick=togglePlayback;
-function toggleNotes(){
- if(notesWindow&&!notesWindow.closed){notesWindow.close();notesWindow=null;return;}
- notesWindow=window.open('notes.html','wrase-speaker','popup,width=680,height=650');
-}
-window.addEventListener('message',e=>{
- if(!notesWindow||e.source!==notesWindow)return;
- if(e.data?.type==='lecture-notes-ready'){syncNotes();return;}
- if(e.data?.type==='lecture-key'&&typeof e.data.key==='string')handleKey({key:e.data.key,preventDefault(){},target:document.body});
-});
 function handleKey(e){
  if(e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.target===position&&['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key))return;
  if(e.key.toLowerCase()==='p'&&scenes[current].film){e.preventDefault();togglePlayback();return;}
- if(e.key.toLowerCase()==='n'){e.preventDefault();toggleNotes();return;}
- if(e.key==='Escape'&&notesWindow&&!notesWindow.closed){notesWindow.close();notesWindow=null;return;}
  if(e.key===' '&&e.target.closest?.('button,a'))return;
  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(current+1);}
  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(current-1);}
@@ -123,5 +107,4 @@ plate.addEventListener('pointerup',e=>{if(!down||down[2]!==e.pointerId)return;co
  if(Math.abs(dx)>42&&Math.abs(dx)>1.35*Math.abs(dy))go(current+(dx<0?1:-1));else if(Math.hypot(dx,dy)<10)go(current+1);});
 const layoutObserver=new ResizeObserver(()=>{resizeMath();render();});layoutObserver.observe(main);layoutObserver.observe(plate);
 reduced.addEventListener('change',()=>{if(reduced.matches){if(scenes[current].film)updateFilm(scenes[current],null,false);cancelAnimationFrame(frame);progress=scenes[current].phase??1;for(const a of document.getAnimations())a.cancel();render();}});
-window.addEventListener('pagehide',()=>{if(notesWindow&&!notesWindow.closed)notesWindow.close();});
 go(0,false);

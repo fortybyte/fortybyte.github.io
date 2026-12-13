@@ -144,19 +144,16 @@
     {
       key:'normalized-power-law',title:'One clock and one tangent for all the histories',
       tex:String.raw`\frac{a}{a_0}=\left(1+\frac{\tau}{\beta}\right)^\beta,\quad \beta=\frac{2}{3(1+w)}`,
-      notes:'Wrase §3, Eqs. (22)–(24), (26)–(28). For one dominant, separately conserved, constant-w fluid in a flat expanding model, Friedmann gives H/H₀ = (a/a₀)^{−3(1+w)/2}. Integrate from today and set τ = H₀(t−t₀). For w > −1 the branch begins at τ = −β, equivalent to Wrase’s a/a₀ = (t/t₀)^β when the clock starts at the Big Bang. Dust gives β = 2/3, so its age is two thirds of one Hubble time.\n\nHold the point at τ = 0. Its height is one, and its slope is one because we chose the same present a₀ and H₀. Ask whether the other histories must therefore have the same age. For w < −1 the normalized expression still applies on the positive-base branch, but the singular endpoint is in its future.',
       draw:(s,w,h,p)=>histories(s,w,h,p,false)
     },
     {
       key:'matched-expansion-histories',title:'Radiation, dust, coasting and vacuum at the same Hubble rate',
       tex:String.raw`w=-1:\qquad H=H_0,\qquad \frac{a}{a_0}=e^{\tau}`,
-      notes:'Wrase §3, Eqs. (24)–(30). Compare the histories through the same present point and tangent. On the future end of the graph, one Hubble time gives √3 ≈ 1.73 for radiation, (5/2)^(2/3) ≈ 1.84 for dust, 2 for coasting and e ≈ 2.72 for vacuum. Look to the past as well: in a pure flat expanding de Sitter chart, the scale factor approaches zero as τ tends to minus infinity. This statement concerns that chart’s cosmic time.\n\nThe dashed coasting line can describe empty negative-curvature Milne space. Its term −K/a² has the same scaling in Friedmann’s equation as an effective w = −1/3 contribution. The Milne model has zero material density. An actual flat universe filled with a w = −1/3 fluid can share its scale-factor history.',
       draw:(s,w,h,p)=>histories(s,w,h,p,true)
     },
     {
       key:'density-cosmic-time',title:'Two different fluids share a time exponent',
       tex:String.raw`\rho(t)=\frac{1}{6\pi G(1+w)^2t^2}`,
-      notes:'The horizontal axis now measures time since each model’s Big Bang, expressed in the same arbitrary unit T. Both axes are logarithmic. The new ordinate is the physical fluid density multiplied by 6πGT². Dust starts at one and radiation at 9/16 when t = T. Both lose a factor of four on each doubling of t.\n\nWrase §3, Eq. (31) follows from H = 2/[3(1+w)t] and H² = 8πGρ/3. The displayed age interpretation assumes a flat, expanding single-fluid universe with constant w > −1. Vacuum has constant density. Empty Milne has no material density. During transitions between multiple components one cannot assign this time exponent to each component.',
       draw:densities
     }
   ];
@@ -164,19 +161,16 @@
     {
       key:'euclidean-light-path',title:'What does spatial flatness tell us about a light path?',
       tex:String.raw`K=0,\qquad \boldsymbol{x}\in\mathbb{R}^3`,
-      notes:'Wrase §4, p. 9. This is a comoving spatial slice through the line joining one galaxy to one observer. The cropped grid extends indefinitely. Track a single light signal along their straight connecting geodesic. FLRW expansion changes the conversion from comoving distance to travel time. Here we draw the projected ray path.\n\nAsk whether measuring local triangles or local curvature can tell the observer that the grid extends uniquely to infinity. Keep the galaxy, observer, coordinates and all local distances fixed for the next comparison.',
       draw:(s,w,h,p)=>topology(s,w,h,p,false)
     },
     {
       key:'periodic-boundary',title:'Where does the ray go next?',
       tex:String.raw`K=0,\qquad x\sim x+L`,
-      notes:'Follow the second ray from the galaxy to the right boundary. Both dashed edges represent the same comoving position. Hold here and ask the audience to point to where the ray will continue and in which direction. Advance when they have made a prediction. Wrase §4, p. 9.',
       duration:1500,draw:(s,w,h,p)=>topology(s,w,h,p*.35/.57,true)
     },
     {
       key:'periodic-light-path',title:'Two directions can lead to one galaxy',
       tex:String.raw`K=0,\qquad x\sim x+L`,
-      notes:'Wrase §4, p. 9. Identify the two dashed edges of one comoving period. A ray traveling right from the galaxy exits at L and reappears at 0 with its direction preserved. It reaches the same observer from the opposite direction to the direct ray. This model has one periodic direction, with spatial topology S¹ × ℝ²; identifying all three independent directions would give a flat three-torus.\n\nThe two comoving lengths are 0.43L and 0.57L. Light observed along these paths at the same time generally left at different epochs. Multiple images require a sufficiently small period relative to the observable travel distance. The effect comes from global identification, with no mass deflecting the light. This is a possibility permitted by flat geometry, not evidence of a detection.',
       duration:1250,draw:(s,w,h,p)=>topology(s,w,h,(.35+.22*p)/.57,true)
     }
   ];

@@ -162,19 +162,16 @@ TALK.slide(8, {
   title: 'Farthest-point sampling', canvas: true,
   base: { random:0, edge:0, zoom:0, round:0, back:0, compare:0 },
   beats: [
-    { cue: 'We have 3,090 points and a budget of 32 centres for local PointNets. Where would you put them?' },
-    { cue: 'Take a random sample of 32. Trace the white segment from the foot to its nearest gold centre. The worst gap here is 39.3 cm. How could we use those 32 choices more evenly?', random:1, dur:1350 },
-    { cue: 'Look at the front edge of the seat. Keep just the five marked samples. The gold point is our first centre. Use the left end for the worked example or click any marker to try a different start.', edge:1, dur:1200 },
-    { cue: 'Follow that same gold point as the edge turns face on. The five points lie on one straight line. The numbers below are positions, the bars above are distances to the nearest centre. Which point is farthest?', zoom:1, dur:2050 },
-    { cue: 'Starting at 0, we take 10. Each point now measures its distance to the closer of the two ends. Pause here. Where is the largest remaining gap?', round:1, dur:1200 },
-    { cue: 'On the default run, 5 wins. Now 4 is only one unit from 5. S is the set of selected centres. Read the formula from left to right. Find the closest centre for each sample, then take the sample with the largest of those distances. Which points tie?', round:2, dur:1250 },
-    { cue: 'At the default start, 1 and 4 both have distance one. Take the smaller position, 1. The remaining point is still one unit from 5. The tie rule is a choice.', round:3, dur:1100 },
-    { cue: 'Keep the same first centre. Bring back all 3,090 points and rerun the selection in three dimensions. Now each distance uses x, y and z. Follow the new centres to the legs.', back:1, dur:2950 },
-    { cue: 'Compare the longest white segment on each chair. Both use 32 centres. Read the largest distance from any sample to its closest centre. We have locations for our local PointNets. Which neighbours belong to each one?', compare:1, dur:1250 }
+    { },
+    { random:1, dur:1350 },
+    { edge:1, dur:1200 },
+    { zoom:1, dur:2050 },
+    { round:1, dur:1200 },
+    { round:2, dur:1250 },
+    { round:3, dur:1100 },
+    { back:1, dur:2950 },
+    { compare:1, dur:1250 }
   ],
-  notes: 'The opening random sample uses a reproducible shuffle with seed 91. A white ring marks the worst-covered sample and the dashed segment connects it to its closest centre. The length shown is the 3D distance. For this demonstration five seat samples are placed exactly on the front lip, 4 cm per coordinate unit. The other 3,085 samples are unchanged. Both samplers use this same synthetic chair. We restrict the problem to collinear points so that 3D distances between the five are preserved up to units. Projecting the whole chair onto one axis would lose information. On the line each bar measures distance to the nearest selected centre. On each advance choose the largest bar, update all distances, then pause. Returning to 3D reuses only the seed and computes the full selection again. A different seed can change the result. An isolated outlier can attract a centre. The comparison is for this cloud and this random draw.',
-  exercise: 'Let the audience choose the first centre on the seat edge. Start at the left end for the worked example. Call for the next centre before each reveal. Repeat with a different first point.',
-  answer: 'Starting at 0 gives 10, 5 and then 1. Once 0 and 10 are selected, the distances are 0, 1, 4, 5 and 0. Adding 5 changes the distance at 4 to 1. Resolve ties by the smaller coordinate.',
   html: () => S.open()+'<g id="fps19"></g>'+S.close+
     h.at(100,183,h.tex(String.raw`d_i=\min_{c\in S}\lVert x_i-c\rVert \qquad c_{\mathrm{next}}=\underset{x_i}{\arg\max}\;d_i`,{cls:'sm'}),{id:'rule19',w:1400,align:'center'})+
     X.map((value,i)=>`<button type="button" id="seed19-${i}" aria-label="Start at position ${value}" class="abs" style="height:52px;padding:0;border:0;background:transparent;border-radius:50%;cursor:pointer"></button>`).join(''),
@@ -240,13 +237,12 @@ const lab20 = (() => { const r = rng(2020), out = []; for (let i = 0; i < 900; i
 const Q20 = [.02, 0], L20 = { cx: 760, cy: 450, k: 300 };
 TALK.slide(9, {
   canvas: true,
-  fix: [['two in the neighbors lab. Reduce right-side density and compare fixed radius with fixed k. The lab uses r=0.36 and k=12, distinct from this table.', 'two on the density slider. Reduce right-side density and compare fixed radius with fixed k. The slider uses r=0.36 and k=12, distinct from this table.']],
   base: { rad: 0, knn: 0, lab: 0, dens: 1 },
   beats: [
-    { cue: 'Query at 0, excluded. Three clouds, sorted distances in metres.' },
-    { cue: 'Radius r = 0.25: fixed physical support, variable count. One ball is empty.', rad: 1 },
-    { cue: 'k = 2: fixed count. In sparse clouds the support stretches to 0.6 and 1.0 m.', knn: 1 },
-    { cue: 'Thin the right side. The ball keeps its 0.36 m radius; kNN keeps 12 and reaches farther.', lab: 1, demo: { key: 'dens', seq: [1, .12, .35], dur: 3200 } },
+    { },
+    { rad: 1 },
+    { knn: 1 },
+    { lab: 1, demo: { key: 'dens', seq: [1, .12, .35], dur: 3200 } },
   ],
   controls: [{ key: 'dens', label: 'right-side density', min: .05, max: 1, step: .01, x: 960, y: 800, b: 3, fmt: v => Math.round(v * 100) + '%' }],
   html: () => `<div data-e="3">` + S.open() + rows20.map(([lab, ds], r) => {
@@ -291,11 +287,11 @@ TALK.slide(10, {
   canvas: true,
   base: { cen: 0, grp: 0, tx: 0, rot: 0, panel: 0 },
   beats: [
-    { cue: 'Unit-ball chair. FPS picks 512 centres for SA1.', cen: 1 },
-    { cue: 'Each centre gathers up to 32 neighbours within r = 0.2 in normalized units, not 20 cm.', grp: 1 },
-    { cue: 'Subtract the centre. Translate the whole chair: the local group does not change.', panel: 1, tx: .35, dur: 1600 },
-    { cue: 'Rotate the chair instead: the local coordinates rotate too. Translation cancels; rotation does not.', tx: 0, rot: .9, dur: 1800 },
-    { cue: 'The single-scale grouping (SSG) classifier trace. Where do 131 and 259 come from?', panel: 0, rot: 0, grp: 0 },
+    { cen: 1 },
+    { grp: 1 },
+    { panel: 1, tx: .35, dur: 1600 },
+    { tx: 0, rot: .9, dur: 1800 },
+    { panel: 0, rot: 0, grp: 0 },
   ],
   html: () => h.at(1110, 120, '<span class="small q">group around one centre, p − c</span>', { b: 2, e: 4 }) +
     h.at(1110, 700, h.tex(String.raw`(\mathbf p+\mathbf t)-(\mathbf c+\mathbf t)=\mathbf p-\mathbf c`, { cls: 'sm' }), { b: 2, e: 3 }) +
@@ -341,10 +337,10 @@ TALK.slide(11, {
   canvas: true,
   base: { theta: 0, drop: 0 },
   beats: [
-    { cue: 'One centre, three radii in unit-ball coordinates. Count the points in each ball, before the cap.' },
-    { cue: 'Each branch has its own MLP; concatenate 64 + 128 + 128 = 320.' },
-    { cue: 'Random input dropout: one θ per cloud from U(0, 0.95), then drop each point with probability θ.', drop: 1, demo: { key: 'theta', seq: [0, .9, .5], dur: 3000 } },
-    { cue: 'Compare single-scale (SSG) and multi-scale grouping (MSG), each with and without input dropout, under matched budgets; occlusion is a separate test.' },
+    { },
+    { },
+    { drop: 1, demo: { key: 'theta', seq: [0, .9, .5], dur: 3000 } },
+    { },
   ],
   controls: [{ key: 'theta', label: 'θ (drop probability)', min: 0, max: .95, step: .01, x: 120, y: 810, b: 2, fmt: v => v.toFixed(2) }],
   html: () => h.at(1000, 150, h.table([['branch', 'radius', 'cap K', 'channels', 'in ball'], ...radii22.map(([r, k, ch], i) => [['small', 'middle', 'large'][i], r, k, ch, `<span id="n22_${i}"></span>`])], { num: [1, 2, 3, 4], style: 'font-size:27px' })) +
@@ -376,11 +372,11 @@ TALK.slide(11, {
 const P23 = [800 - 300, 450], nb23 = [[1, 2, -.3], [2, 8, 2.2], [2, 8, 4.0]]; // distance, feature, angle
 TALK.slide(12, {
   beats: [
-    { cue: 'A fine point needs a feature. Its three coarse neighbours sit at 1, 2 and 2 m with features 2, 8, 8. Predict f̂.' },
-    { cue: 'Inverse squared distances: 1, ¼, ¼.' },
-    { cue: 'Normalize by 1.5: weights ⅔, ⅙, ⅙. f̂ = 4.' },
-    { cue: 'Then concatenate the saved fine-resolution skip features and apply a shared MLP.' },
-    { cue: 'Porting trap: the kernel already returns squared distance. Squaring again gives fourth-power weights.' },
+    { },
+    { },
+    { },
+    { },
+    { },
   ],
   html: () => {
     let s = S.open();
@@ -405,12 +401,11 @@ TALK.slide(12, {
 
 // ---------- 24 · Reported comparison: hierarchy and input budget ----------
 TALK.slide(13, {
-  fix: [["Keep the source label Ours rather than silently assigning an unverified SSG or MSG identity to that table row. ", "The paper does not say whether this row is SSG or MSG, so do not assign it one. "]],
   beats: [
-    { cue: 'Reported ModelNet40 accuracy, PointNet++ Table 2. Read the input and point columns.' },
-    { cue: 'Matched xyz, 1024 points: 89.2 to 90.7, +1.5 points.' },
-    { cue: 'The 91.9 row changes two factors at once: normals and 5000 points.' },
-    { cue: 'Propose the missing factorial experiment, holding architecture and recipe fixed.' },
+    { },
+    { },
+    { },
+    { },
   ],
   html: () => h.at(100, 130, h.table([
     ['Variant', 'Input', 'Points', 'Accuracy (%)'],

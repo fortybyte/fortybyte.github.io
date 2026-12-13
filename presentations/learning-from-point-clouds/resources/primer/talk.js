@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const definitions={sample:['Point budget',48,3090,1,480],voxel:['Cell width (cm)',2,16,1,7],neighbors:['Radius (cm)',3,25,1,12]};
 const equations={grid:String.raw`\mathbf v=\left\lfloor\frac{\mathbf p-\mathbf o}{s}\right\rfloor`,mlp:String.raw`h_i=W_2\,\mathrm{ReLU}(W_1p_i+b_1)+b_2`,poolAfter:String.raw`g_c=\max_i h_{ic}`,residual:String.raw`y=h+F(h)`,metric:String.raw`\mathrm{IoU}=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}+\mathrm{FN}}`};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let slideIndex=0,animation=0,notesWin=null,currentValue=0;
+let slideIndex=0,animation=0,currentValue=0;
 ctx.scale(2,2);
 function renderFigure(){drawFigure(slides[slideIndex].mode,currentValue);}
 function updateValue(v){currentValue=v;const slider=$('variable');if(slider){slider.value=v;$('value').textContent=v.toLocaleString();}renderFigure();}
@@ -16,19 +16,6 @@ function demo(spec){
   }
   animation=requestAnimationFrame(frame);
 }
-function notes(){
-  if(!notesWin||notesWin.closed) return;
-  const s=slides[slideIndex],d=notesWin.document;
-  d.title='Presenter notes';d.body.replaceChildren();
-  d.body.style='background:#111;color:#eee;font:22px/1.55 system-ui;padding:4vw;max-width:850px';
-  const section=d.createElement('small');section.textContent=(slideIndex+1)+' / '+slides.length;d.body.append(section);
-  const h=d.createElement('h1');h.textContent=s.title;d.body.append(h);
-  const p=d.createElement('p');p.textContent=s.notes;d.body.append(p);
-  s.refs.forEach(i=>{const a=d.createElement('a');a.href=sources[i][3];a.textContent=sources[i][0]+' — '+sources[i][1];a.target='_blank';a.style='color:#79ddd2;display:block';d.body.append(a);});
-  const keys=d.createElement('p');keys.textContent='← / → or Space to advance. R replays the current step. Drag the bottom bar to jump.';d.body.append(keys);
-  notesWin.onkeydown=key;
-}
-function openNotes(){notesWin=window.open('','pointCloudPresenter','width=820,height=680');notes();}
 function go(i,animate=true){
   cancelDemo();slideIndex=Math.max(0,Math.min(slides.length-1,i));const s=slides[slideIndex],isRef=s.mode==='refs';
   history.replaceState(null,'','#'+(slideIndex+1));document.title=s.title+' · Point-cloud learning';
@@ -53,14 +40,14 @@ function go(i,animate=true){
     if(spec){$('controls').innerHTML='<label for="variable">'+spec[0]+' &nbsp; <output id="value"></output></label><input type="range" id="variable">';
       const a=$('variable');[a.min,a.max,a.step]=spec.slice(1,4);a.onpointerdown=cancelDemo;a.onkeydown=cancelDemo;a.oninput=()=>{cancelDemo();updateValue(Number(a.value));};updateValue(currentValue);if(animate)demo(spec);}
     else renderFigure();
-  } notes();
+  }
 }
 function key(e){if(e.target?.matches?.('input,button,a')&&['ArrowLeft','ArrowRight',' ','Home','End','Enter'].includes(e.key))return;
   if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();go(slideIndex+1);}
   else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(slideIndex-1);}
   else if(e.key==='Home'){e.preventDefault();go(0);}else if(e.key==='End'){e.preventDefault();go(slides.length-1);}
-  else if(e.key.toLowerCase()==='n')openNotes();else if(e.key.toLowerCase()==='r')go(slideIndex);
+  else if(e.key.toLowerCase()==='r')go(slideIndex);
 }
-$('prev').onclick=()=>go(slideIndex-1);$('next').onclick=()=>go(slideIndex+1);$('replay').onclick=()=>go(slideIndex);$('notes').onclick=openNotes;
+$('prev').onclick=()=>go(slideIndex-1);$('next').onclick=()=>go(slideIndex+1);$('replay').onclick=()=>go(slideIndex);
 $('progress').oninput=e=>go(+e.target.value-1,false);document.addEventListener('keydown',key);window.onhashchange=()=>go((parseInt(location.hash.slice(1))||1)-1,false);
 go((parseInt(location.hash.slice(1))||1)-1,false);document.fonts.ready.then(renderFigure);

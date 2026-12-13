@@ -10,19 +10,13 @@ credits.push({name:'Projection and type',credits:[
   {label:'Fira Sans',detail:'Carrois Type Design and Mozilla. Local Regular and SemiBold fonts. SIL Open Font License in fonts/OFL.txt.',url:'fonts/OFL.txt'},
   {label:'KaTeX 0.16.22',detail:'Local renderer and embedded fonts. MIT and SIL Open Font License. Equations remain editable in the chapter scripts.',url:'katex/LICENSE'}
 ]});
-frames.push({episode:'References',name:'Sources and image credits',notes:'Select a chapter for its historical sources, data transformations and image credits. Home returns to the first plate.',html:
+frames.push({episode:'References',name:'Sources and image credits',html:
   '<section class="credit-page"><h1>Sources and image credits</h1>'+credits.map(ep =>
     '<details><summary>'+escapeText(ep.name)+'</summary><ul class="credit-list">'+ep.credits.map(c =>
       '<li><a href="'+escapeText(c.url)+'" target="_blank" rel="noopener noreferrer">'+escapeText(c.label)+'</a><span>'+escapeText(c.detail)+'</span></li>'
     ).join('')+'</ul></details>').join('')+'</section>'});
 let position = -1;
-let presenter;
 let previousLayers=new Set();
-function publishNotes(){
-  if (presenter && !presenter.closed) presenter.postMessage({type:'history-cue',position,total:frames.length,
-    episode:frames[position].episode,name:frames[position].name,notes:frames[position].notes,
-    entries:frames.map(f=>f.episode+' · '+f.name)},'*');
-}
 // Retain unchanged plates, plot axes and equations when a new layer is revealed.
 function alignChildren(live, incoming){
   for(let i=0;i<incoming.childNodes.length;i++){
@@ -61,11 +55,7 @@ function go(target,replay=false){
   progress.style.setProperty('--pct',(100*next/(frames.length-1))+'%');
   progress.setAttribute('aria-valuetext',f.name);
   stage.setAttribute('aria-label',f.name);screenArea.scrollTop=0;
-  history.replaceState(null,'','#'+(next+1));publishNotes();
-}
-function notesWindow(){
-  if(presenter && !presenter.closed){presenter.focus();return;}
-  presenter=window.open('notes.html','cosmologyHistoryNotes','popup=yes,width=680,height=780');
+  history.replaceState(null,'','#'+(next+1));
 }
 function navigation(key){
   switch(key){
@@ -73,7 +63,6 @@ function navigation(key){
     case 'ArrowLeft':case 'ArrowUp':case 'Backspace':case 'PageUp':go(position-1);break;
     case 'Home':go(0);break;case 'End':go(frames.length-1);break;
     case 'r':case 'R':go(position,true);break;
-    case 'n':case 'N':notesWindow();break;
     case 'f':case 'F':if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{});break;
     default:return false;
   }return true;
@@ -81,12 +70,6 @@ function navigation(key){
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.altKey||e.ctrlKey||e.target.closest('input,button,summary,a,select'))return;
   if(navigation(e.key))e.preventDefault();
-});
-window.addEventListener('message',e=>{
-  if(!presenter||e.source!==presenter)return;
-  if(e.data?.type==='history-ready')publishNotes();
-  if(e.data?.type==='history-key')navigation(e.data.key);
-  if(e.data?.type==='history-go')go(e.data.target);
 });
 progress.addEventListener('input',()=>go(Number(progress.value)-1));
 let gesture;

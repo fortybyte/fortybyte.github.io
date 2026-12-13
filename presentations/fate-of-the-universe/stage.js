@@ -1,7 +1,7 @@
 'use strict';
 const display=document.querySelector('#composition'),screenArea=document.querySelector('#screen');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let current=-1,notes=null,anim=null,previousStart=null,elapsed=0,running=false,inFlight=0;
+let current=-1,anim=null,previousStart=null,elapsed=0,running=false,inFlight=0;
 let manualValue=null; // slider takeover value for the active motion
 let filmPlaying=true; // embedded film state, toggled by P
 let derivationLines=[],derivationStep=0;
@@ -78,12 +78,8 @@ function showDerivationStep(step){
 }
 function advance(direction){
  const step=derivationStep+direction;
- if(step>=0 && step<scenes[current].steps){showDerivationStep(step);noteUpdate();}
+ if(step>=0 && step<scenes[current].steps){showDerivationStep(step);}
  else go(current+direction,false,direction<0);
-}
-function noteUpdate(){
- if(!notes||notes.closed||current<0)return;
- const s=scenes[current];notes.postMessage({type:'lecture-cue',place:`Fates of the universe · ${current+1} of ${scenes.length}`+(s.steps>1?` · Step ${derivationStep+1} of ${s.steps}`:''),title:s.title,notes:s.notes,tex:''},'*');
 }
 function drawMotion(){
  const m=MOTIONS[anim];if(!m||!display.querySelector('#motion'))return;
@@ -147,12 +143,7 @@ function go(i,force=false,showLast=false,requestedStep=null){
   display.getAnimations().forEach(a=>a.cancel());
   display.animate([{transform:'translateX('+((dest>=prev)?14:-14)+'px)',opacity:.65},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'ease-out'});
  }
- screenArea.scrollTop=0;history.replaceState(null,'','#'+(current+1));startMotion();if(enteringMap)landOnGraph(tracers);noteUpdate();
-}
-function openNotes(){
- if(notes&&!notes.closed){notes.close();notes=null;return;}
- notes=window.open('notes.html','fatesPresenter','popup=yes,width=650,height=690');
- if(notes)notes.focus();
+ screenArea.scrollTop=0;history.replaceState(null,'','#'+(current+1));startMotion();if(enteringMap)landOnGraph(tracers);
 }
 const fullscreenButton=document.querySelector('#fullscreen');
 const fullscreenStatus=document.querySelector('#fullscreen-status');
@@ -182,7 +173,6 @@ function keys(k){
  else if(k==='Home')go(0);else if(k==='End')go(scenes.length-1);
  else if(k.toLowerCase()==='f' && document.fullscreenEnabled)toggleFullscreen();
  else if(k==='Escape' && document.fullscreenElement)toggleFullscreen();
- else if(k.toLowerCase()==='n')openNotes();
  else if(k.toLowerCase()==='r')go(current,true);
  else if(k.toLowerCase()==='p'&&display.querySelector('video:not([hidden])')){
   const video=display.querySelector('video');
@@ -193,7 +183,6 @@ function keys(k){
   filmPlaying=!filmPlaying;
  }
  else if(k.toLowerCase()==='p'&&MOTIONS[anim]){if(running)stopFrame();else if(!reduce.matches&&manualValue===null&&elapsed<MOTIONS[anim].dur){running=true;inFlight=requestAnimationFrame(tick);}}
- else if(k==='Escape'&&notes&&!notes.closed){notes.close();notes=null;}
  else return false;return true;
 }
 document.addEventListener('keydown',e=>{
@@ -204,7 +193,6 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('a,button')&&['Enter',' '].includes(e.key))return;
  if(keys(e.key))e.preventDefault();
 });
-window.addEventListener('message',e=>{if(!notes||e.source!==notes)return;if(e.data?.type==='lecture-notes-ready')noteUpdate();if(e.data?.type==='lecture-key')keys(e.data.key);});
 display.addEventListener('click',e=>{
  const b=e.target.closest('[data-film]');if(!b)return;
  const f=display.querySelector('#film');
@@ -252,7 +240,7 @@ const positions=scenes.flatMap((scene,i)=>{
 });
 const navigation=ProjectionControls.mount({count:positions.length,replayAtEnd:true,goTo:index=>{
  const {i,step}=positions[index];
- if(i===current){showDerivationStep(step);noteUpdate();}
+ if(i===current){showDerivationStep(step);}
  else go(i,false,false,step);
 }});
 go((parseInt(location.hash.slice(1),10)||1)-1);

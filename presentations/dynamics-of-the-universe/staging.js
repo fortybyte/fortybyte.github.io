@@ -1,9 +1,9 @@
 // Each interpretation is a separate click after the audience has seen the evidence.
 (() => {
   const moments = {
-    'energy-in-the-cell': ['Negative pressure adds energy', 'to an expanding patch.', 'Return to the same imaginary boundary. The energy bookkeeping depends on the work done as it expands. Explain why this is a statement about a comoving patch.'],
-    'dust-clock': ['These stars are older', 'than the dust universe.', 'Compare the near edge of the age band with the amber origin. Even the lower end exceeds the entire time this model allows, before allowing for the time needed to form the stars.'],
-    'mixed-clock': ['This universe has time', 'to form Messier 4.', 'Both curves pass through today with the same tangent. Their different integrated expansion histories yield different ages. This cluster can falsify the dust model without uniquely measuring the matter fraction.']
+    'energy-in-the-cell': ['Negative pressure adds energy', 'to an expanding patch.'],
+    'dust-clock': ['These stars are older', 'than the dust universe.'],
+    'mixed-clock': ['This universe has time', 'to form Messier 4.']
   };
   window.stageLecture = function(sequence) {
     return sequence.flatMap(scene => {
@@ -11,7 +11,7 @@
       if(!moment)return [scene];
       const callback=scene.key==='mixed-clock'?{tex:String.raw`13.9\ {\rm Gyr}-12.7\ {\rm Gyr}\simeq1.2\ {\rm Gyr}`,draw:window.returnToCluster}:{};
       return [scene,{...scene,key:scene.key+'-reading',baseKey:scene.key,claim:moment.slice(0,2),
-        title:moment[0]+' '+moment[1],notes:moment[2],draw:(svg,w,h)=>scene.draw(svg,w,h,1),...callback}];
+        title:moment[0]+' '+moment[1],draw:(svg,w,h)=>scene.draw(svg,w,h,1),...callback}];
     });
   };
   window.compositionFor = function(key) {

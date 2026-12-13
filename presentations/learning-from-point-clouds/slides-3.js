@@ -14,11 +14,10 @@ TALK.add({
   title: 'Symmetric functions', minutes: 3, canvas: true,
   base: { pm: 0, expand: 0 },
   beats: [
-    { cue: 'Four chair points, four rows — and we need one summary of the set. Three candidates, computed on the right: keep the first row, add the rows channelwise, take the channelwise max.' },
-    { cue: 'Shuffle the rows: the chair has not moved. “First row” now reports a different point; the sum and the max have not budged. A function with that property — any reordering, same output — is a symmetric function.', pm: 1, dur: 1400 },
-    { cue: 'The definition, and the trick that scales it: wrap any per-row map h inside a symmetric reduction and the whole thing stays symmetric, whatever h is. Max is the reduction PointNet picks; the next slide builds the h.' },
+    { },
+    { pm: 1, dur: 1400 },
+    { },
   ],
-  notes: 'This slide owns the one word the whole module leans on. Beat 1 shows the three candidates computed live from the four highlighted chair rows — read the actual numbers aloud, they are metres. Beat 2 is the experiment: the permutation is applied to the rows while the chair stands still; “first row” flips to another point’s coordinates while sum and max keep every digit. That is the definition made operational: f(x_π(1),…,x_π(n)) = f(x_1,…,x_n) for every permutation π. Note the candidates aggregate each channel independently, exactly as PointNet will. Beat 3 states the composition rule that makes this an architecture rather than a curiosity: γ(max_i h(x_i)) is symmetric for ANY per-row h and any readout γ, so the design problem reduces to choosing h rich enough that the max keeps what matters — Theorem 1 in the paper says with enough channels this family can approximate any continuous set function (Deep Sets makes the same point with sum). Sum, mean and max are all symmetric; the paper’s ablation prefers max, and the critical-points slide later shows what max alone remembers. Next slide: the h — one shared MLP applied to every row.',
   sources: [
     ['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — §4.3 and Thm. 1', 'https://arxiv.org/abs/1612.00593'],
     ['Zaheer et al., Deep Sets, NeurIPS 2017', 'https://arxiv.org/abs/1703.06114'],
@@ -34,16 +33,15 @@ const pick13 = [5, shuffled12[0], 220, shuffled12[1], 990, shuffled12[2], 2100, 
 const RX = 640, RY0 = 170, RH13 = 56;
 const wC = c => 162 + 560 * Math.log2(c) / 10; // drawn width for c channels; wide enough at c=3 for all three printed values
 TALK.slide(2, {
-  fix: [["The two transform networks also consume sets. Next we inspect what those transforms learn and what their regularizer does not guarantee.", "Max pooling ignores row order. Next, turn the chair. Will its highest point still be at the same height?"]],
   canvas: true,
   fromPrevious: { key: 'expand', dur: 1250 },
   base: { expand: 1, pm: 1, lc: Math.log2(3), col: 0, head: 0 },
   beats: [
-    { cue: 'Nine of the 1024 rows, each a chair point: x, y, z.' },
-    { cue: 'The same 3→64→64 map runs on every row. Its weights do not depend on N.', lc: 6, dur: 1200 },
-    { cue: 'Widen to 1024 channels. Every row still belongs to one input point.', lc: 10, dur: 1200 },
-    { cue: 'Which axis disappears? Channelwise max over the points.', col: 1, dur: 1300 },
-    { cue: 'The classifier reads one 1024-vector and emits 40 logits.', head: 1 },
+    { },
+    { lc: 6, dur: 1200 },
+    { lc: 10, dur: 1200 },
+    { col: 1, dur: 1300 },
+    { head: 1 },
   ],
   html: () => rowFrame(false) +
     h.at(RX, 760, '3 × 64 weights + 64 biases, for any number of points', { cls: 'small q', b: 1, e: 2 }) +
@@ -194,14 +192,13 @@ TALK.add({
   title: 'Why PointNet learns to align the cloud', minutes: 2, canvas: true,
   base: { compare: 0, turn: 0, correction: exampleAngle28, predict: 0, applied: 0 },
   beats: [
-    { cue: 'Suppose we want to classify objects by height. Does any point reach more than 30 cm above the centre? Look at the chair. Which part clears the plane?', dur: 750 },
-    { cue: 'Try the same cutoff on the table and the lamp. The table falls short. The chair and lamp clear it. If I turn the chair on its side, should its class change?', compare: 1, dur: 950 },
-    { cue: 'Watch the copy on the right. We turn the same 3,090 points through 90°. The maximum falls from 42.5 to 24 cm. The chair still has its backrest, but the test misses it.', turn: 1, dur: 2700 },
-    { cue: 'We want the decision to survive a change of pose. The T-Net reads the whole cloud and predicts a single matrix to align every point. It learns a useful alignment without guaranteeing exact invariance to every rotation.', predict: 1, dur: 550 },
-    { cue: 'Apply the matrix. A partial correction brings the backrest above the plane again. Try zero, 78 and 90 degrees. The classification loss rewards a useful transform without supplying a correct angle. Learned alignment does not guarantee rotation invariance.', applied: 1, dur: 1750 },
+    { dur: 750 },
+    { compare: 1, dur: 950 },
+    { turn: 1, dur: 2700 },
+    { predict: 1, dur: 550 },
+    { applied: 1, dur: 1750 },
   ],
   controls: [{ key: 'correction', label: 'Correction', type: 'choice', options: [[0, '0°'], [78, '78°'], [90, '90°']], x: 620, y: 604, b: 4 }],
-  notes: 'A listener can use the fixed plane to tell a change of pose from a change of shape. The goal is a stable decision about the upright object when the sensor sees it from a new angle. The orange samples sit more than 30 cm above the centre of the original upright bounding box. These are synthetic point clouds. The low table is 44 cm high, the chair is 85 cm and the lamp is 72 cm. Each has its own centre, and all use the same scale and camera. We rotate the right copy about y without moving its centre. The left chair is a visual reference only. The displayed 3 × 3 matrix is a hand-picked illustration of what the input T-Net could predict. Read points as rows and multiply on the right. A 78° correction leaves a 12° tilt, yet the same detector responds to the back again. The T-Net learns from task loss without a reference pose. The matrix can stretch or shear. The two heights still differ, so distinguish the goal of geometric invariance from the learned approximation here. Next, locate the two transforms in the architecture.',
   sources: [['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — §4.2, Joint Alignment Network', 'https://arxiv.org/abs/1612.00593'],
     ['PointNet official code — models/transform_nets.py, input_transform_net and feature_transform_net', 'https://github.com/charlesq34/pointnet/blob/master/models/transform_nets.py']],
   html: () => S.open() + '<g id="height28"></g>' + S.close,
@@ -480,10 +477,10 @@ function zoomParts28(g) {
 // Stay on the feature T-Net while inspecting two channels of its 64 × 64
 // transform. The other 62 form an identity block, so the 2D penalty is exact.
 const study28 = [
-  { cue: 'We just swapped two features on every point. What stops a learned matrix from flattening them into one? The chair example used three coordinates. Here A acts on 64 learned features. Keep 62 fixed and start the other two at the identity. The circle tests lengths and the F marks orientation.', study: 1, dur: 750 },
-  { cue: 'Turn the two feature axes through the same 78° we used for the chair. The F turns, yet the circle stays round. The rows of A still have unit length and are perpendicular. AAᵀ is the identity and the penalty stays zero throughout the turn.', angle: exampleAngle28, dur: 1350 },
-  { cue: 'Double the first channel. The circle stretches into an ellipse. The first diagonal entry of AAᵀ is now four. The squared difference from one is nine. This penalty discourages distortion during training.', angle: 0, stretch: 2, dur: 1500 },
-  { cue: 'Return to the channel swap. It reflects the F across the diagonal and preserves every length. That earns zero penalty too. The penalty is soft, so training can also accept some distortion. Now follow the aligned features into the next shared MLP.', angle: 90, stretch: 1, flip: -1, dur: 1550 },
+  { study: 1, dur: 750 },
+  { angle: exampleAngle28, dur: 1350 },
+  { angle: 0, stretch: 2, dur: 1500 },
+  { angle: 90, stretch: 1, flip: -1, dur: 1550 },
 ];
 function studyHTML28() {
   return '<div id="study28" hidden>' +
@@ -528,35 +525,24 @@ function drawStudy28(c, opacity) {
   c.q('#studyPlot28').innerHTML = s;
 }
 
-const cues28 = [
-  'The input T-Net is a small PointNet. Follow the highlighted maximum of each column into the pooled vector. The dense layers predict nine numbers. Watch them form the 3 × 3 matrix from the chair example. Here it represents a rotation. The learned matrix can also stretch or shear.',
-  'For the next examples, use the upright chair in its original frame. Follow three actual samples. One shared MLP uses the same weights to turn each point’s three coordinates into 64 features. Brighter marks mean a stronger response in that feature channel.',
-  'The second T-Net sees all 64-dimensional rows and predicts one 64 × 64 matrix. Swapping two channels is an easy example to see. The same swap happens in every row. Imagine the height cue appears in channel two in this pose. Moving it to channel one lets the next layer look in the same place across poses. A learned matrix can mix many channels.',
-  'The next shared MLP widens each row to 1,024 channels. These three simple responses use height. A learned network chooses its own features.',
-  'For each channel, ring a point that supplies its highest score. Only the scores go into the pooled vector. There is now one number per channel, independent of the order of the rows.',
-  'Here is the payoff for aligning the chair. The toy classifier predicts chair if the height score exceeds 0.5, meaning a point cleared our 30 cm plane. Before alignment it calls the chair a stool. A partial correction is enough for it to tell the two objects apart. The actual fully connected classifier uses the entire vector and learns its class scores.',
-  'For segmentation we still need point identity. Join the local 64 to a copy of the global 1,024 for each original row. Read the first three entries of each side.',
-  'A shared per-point MLP reads each combined row and gives it a part score for each possible label. The example colours are the same generated labels we started with.',
-];
 TALK.add({
   title: 'The architecture, end to end', minutes: 12, canvas: true,
   base: { zoom: 0, reshape: 0, applyMatrix: 0, study: 0, angle: 0, stretch: 1, flip: 1,
     cx: blocks28[0][0], cy: blocks28[0][1], focus: blocks28.map(() => 0) },
   beats: [
-    { cue: 'Locate the two transforms. Follow the main path to a class label, then find the branch that keeps a feature row for each point.', dur: 860 },
+    { dur: 860 },
     ...blocks28.flatMap(([cx, cy], i) => {
-      const block = { cue: cues28[i], zoom: 1, cx, cy, focus: blocks28.map((_, j) => +(i === j)),
+      const block = { zoom: 1, cx, cy, focus: blocks28.map((_, j) => +(i === j)),
         dur: i === 6 ? 1750 : i === 0 || i === 5 ? 1000 : 740 };
       if (i === 2) return [block, ...study28];
       if (i !== 0) return [block];
       return [
         { ...block, demo: { key: 'reshape', seq: [0, 0, 1], dur: 1350 } },
-        { cue: 'Multiply every point by the same matrix. We started with a 90° tilt and predicted a 78° correction. The remaining 12° is fine for our height test. Classification errors train this little PointNet without a target angle.', reshape: 1, applyMatrix: 1, dur: 2100 },
+        { reshape: 1, applyMatrix: 1, dur: 2100 },
       ];
     }),
-    { cue: 'Find where the point axis disappears, and where the segmentation branch gets it back. Next, those two heads side by side: one label for the set, or one for every point.', zoom: 0, focus: blocks28.map(() => 0), dur: 880 },
+    { zoom: 0, focus: blocks28.map(() => 0), dur: 880 },
   ],
-  notes: 'Walk Figure 2 of Qi et al. from input to output. The first T-Net predicts a coordinate transform for the set and the second predicts a feature transform. The inset shows eight example channels on eleven sampled rows, with one maximum highlighted per channel. The input transform in the reference implementation uses shared layers of width 64, 128 and 1,024, max pooling and dense layers of width 512 and 256. The last nine outputs include an identity bias and reshape into a 3 × 3 matrix. The hidden layers are drawn schematically. Each has a max pool inside it, so a transformed row can already depend on the whole set. The main max then reduces the point axis to a single vector. The classification head uses 512 and 256 hidden units before k class scores. For segmentation the schematic combines 64 local and 1,024 global features and predicts m scores per point. The examples use the synthetic chair, a hand-chosen rotation, illustrative fixed features, a two-channel swap and a toy chair versus stool rule. These show what the operations do. No trained weights were used. Pause at the feature T-Net for the four views of regularization. A acts on features, whose axes need not correspond to physical directions. Only the first two channels change here. The displayed loss is the squared Frobenius norm in Equation 2. The orange F distinguishes rotation from reflection. The final reflection exchanges the same two channels as the preceding table. An orthogonality penalty encourages the network to preserve distances and information. It cannot guarantee exact rotation invariance or a unique alignment. As a numerical check, setting all 64 channels to zero gives a penalty of 64. The original classification code uses tf.nn.l2_loss, half the sum of squared entries across the batch, with weight 0.001. Averaging over examples changes the effective weight.',
   sources: [
     ['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — Fig. 2 and §4.2, Eq. 2', 'https://arxiv.org/abs/1612.00593'],
     ['PointNet official code — models/transform_nets.py, input_transform_net', 'https://github.com/charlesq34/pointnet/blob/master/models/transform_nets.py'],
@@ -596,11 +582,10 @@ TALK.add({
 // ---------- 16 · Classification and segmentation need different heads ----------
 const blk = (x, y, w, hh, col, lab, sub, o = {}) => S.g(S.rect(x, y, w, hh, col, { rx: 4, op: .85 }) + S.text(x + w / 2, y + hh + 34, lab, { size: 24, anchor: 'middle', cls: 'ink' }) + (sub ? S.text(x + w / 2, y + hh + 64, sub, { size: 21, anchor: 'middle' }) : ''), o);
 TALK.slide(5, {
-  fix: [["Do not silently substitute the schematic dimensions when reproducing that code.", "Do not silently substitute the schematic dimensions when reproducing that code; this is notes-only detail, so mention it only if someone asks about reproduction."], ["Next we trace how training gradients reach those shared weights.", "Next, test max pooling on four points from this same chair."]],
   beats: [
-    { cue: 'So far, one label per chair. Segmentation needs one per point. Classification: one global vector, one label per set.' },
-    { cue: 'Segmentation keeps a row per point: concatenate local 64 with the broadcast global 1024.' },
-    { cue: 'Permute the input rows and the output labels permute the same way: equivariance.' },
+    { },
+    { },
+    { },
   ],
   html: () => S.open() +
     blk(100, 150, 300, 40, 'var(--accent)', 'global 1024', '') + S.arrow(420, 170, 500, 170, 'var(--quiet)') + blk(520, 150, 220, 40, 'var(--blue)', '512 → 256', '') + S.arrow(760, 170, 840, 170, 'var(--quiet)') + blk(860, 150, 60, 40, 'var(--ink)', 'K', 'one label per set') +
@@ -630,17 +615,16 @@ TALK.add({
   title: 'Which points carry the max?', minutes: 8, canvas: true,
   base: { ord: [0, 1, 2, 3], pres: [1, 1, 1, 1], stray: 0, showMax: [0, 0, 0], crit: 0 },
   beats: [
-    { cue: 'Four marked chair points, and three channels that each ask one question of a single point: how high is it (z), how far sideways (x), how far from the chair’s centre. The set’s summary is the channelwise max. Predict each channel’s winner before revealing.' },
-    { cue: 'Start with z. A is at the top of the backrest, 0.85 m above the floor. Which point sticks out farthest along x?', showMax: [1, 0, 0], dur: 280 },
-    { cue: 'D wins x at 0.46 m. Now consider distance from the centre in all three dimensions. Can the same point win twice?', showMax: [0, 1, 0], dur: 280 },
-    { cue: 'D also lies farthest from the centre, 0.56 m away. Watch what happens to these three answers when the rows move.', showMax: [0, 0, 1], dur: 280 },
-    { cue: 'Read all three maxima together as the rows change order. The chair stays fixed and every maximum keeps its value.', ord: [2, 0, 3, 1], showMax: [1, 1, 1], dur: 1200 },
-    { cue: 'Delete C, the seat-middle point: all three maxima are untouched. The summary never saw C — it wins nothing.', pres: [1, 1, 0, 1] },
-    { cue: 'Restore C and remove D. B now reaches farthest sideways at 0.44 m. A is farthest from the centre at 0.45 m. Removing one point changed two maxima.', pres: [1, 1, 1, 0] },
-    { cue: 'Restore D, and let one stray return appear a metre off the chair: E hijacks all three channels at once. Max is robust to losing points, not to gaining junk.', pres: [1, 1, 1, 1], stray: 1, dur: 900 },
-    { cue: 'Drop the stray and ring the winners: {A, D} is a critical set — keep those two and every maximum survives. Now hand it over: click rows on and off.', stray: 0, crit: 1 },
+    { },
+    { showMax: [1, 0, 0], dur: 280 },
+    { showMax: [0, 1, 0], dur: 280 },
+    { showMax: [0, 0, 1], dur: 280 },
+    { ord: [2, 0, 3, 1], showMax: [1, 1, 1], dur: 1200 },
+    { pres: [1, 1, 0, 1] },
+    { pres: [1, 1, 1, 0] },
+    { pres: [1, 1, 1, 1], stray: 1, dur: 900 },
+    { stray: 0, crit: 1 },
   ],
-  notes: 'This is the max-pool theorem rehearsed on the object itself, with features honest enough to check by eye. The three channels are a stand-in for learned ones: height z, sideways position x, and distance from the chair’s centroid — each is a per-point function, exactly the shape of one PointNet channel, and the room can verify every number against the marked chair. Invite a prediction before each reveal. In steps 2–4, highlight just one column and its winning point. A wins height at 0.85 m. D wins both sideways position at 0.46 m and distance from the centre at 0.56 m. Step 5 combines the maxima and reorders the rows. In steps 6–7 remove C, then restore it and remove D. Removing C changes nothing. Without D, B wins sideways position at 0.44 m and A wins distance from the centre at 0.45 m. In step 8 a stray return takes all three maxima. Step 9 identifies the critical set {A, D}. Toggle rows to see which points preserve the original summary. Next, repeat the experiment with 1,024 fixed example channels on four objects.',
   sources: [['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — §5.3 and Thm. 2', 'https://arxiv.org/abs/1612.00593']],
   html: () => {
     let s = S.open();
@@ -908,15 +892,14 @@ TALK.add({
   title: 'Critical points and upper bounds', minutes: 4, canvas: true,
   base: { focus: 0, critical: 0, upper: 0, grid: 0, keep: 0, add: 0 },
   beats: [
-    { cue: 'We kept A and D because together they supplied all three maxima. What can we keep from this chair? Colour shows depth, from blue at the back to red at the front.' },
-    { cue: 'Use a simple example. Each channel has a fixed target in space. It scores each point by negative squared distance, so the nearest one wins. This ring marks the winner for the first target.', focus: 1, dur: 640 },
-    { cue: 'Now do that for 1,024 fixed targets. A point can win more than once. Drop the other points and recompute every maximum.', focus: 0, critical: 1, dur: 1050 },
-    { cue: 'Start from the original chair and try adding points. Keep a candidate only if it comes no closer to any target than the original winner. The pooled vector stays the same.', critical: 0, upper: 1, dur: 1150 },
-    { cue: 'Try three more shapes. Before the next reveal, predict which details of the table, mug and lamp will survive.', upper: 0, grid: 1, dur: 880 },
-    { cue: 'Compare each column. Can you still trace the handle and the legs using only winners?', keep: 1, dur: 880 },
-    { cue: 'The last row includes all original points plus the accepted samples. Within each column, keep the winners and add any subset of the allowed points. Every maximum stays fixed. Which winner got the gradient in the matrix exercise?', add: 1, dur: 880 },
+    { },
+    { focus: 1, dur: 640 },
+    { focus: 0, critical: 1, dur: 1050 },
+    { critical: 0, upper: 1, dur: 1150 },
+    { upper: 0, grid: 1, dur: 880 },
+    { keep: 1, dur: 880 },
+    { add: 1, dur: 880 },
   ],
-  notes: 'Theorem 2 of Qi et al. applies to any fixed point function followed by channelwise max. This demonstration uses four synthetic objects and a transparent scoring rule. The trained network in Figure 7 learns its scores. Here each of 1,024 channels scores a point by its negative squared distance to a fixed spatial target. The first target is beside the backrest. The remaining targets follow a Halton sequence. We centre and scale each original once, then freeze the frame and targets. A point can win several channels. For ties we retain the first winner, so the critical set suffices and need not be unique. To sample the upper bound we test 100,000 candidate positions per object and include only those that raise no maximum. The bottom row includes the original points. Every set containing all selected winners and contained in that upper bound has exactly the original pooled vector. Each comparison recomputes the maxima. Recentring, refitting a transform or changing batch statistics can change scores. Next, follow gradients through the winning entries.',
   sources: [['Qi, Su, Mo & Guibas, PointNet, CVPR 2017 — Thm. 2 and Fig. 7', 'https://arxiv.org/abs/1612.00593']],
   html: () => intro15() + compare15(),
   enter(c) {
@@ -995,13 +978,12 @@ TALK.add({
 // ---------- 17 · Max routes gradients; shared weights accumulate ----------
 const G17 = { A: [1, 0, 0], B: [0, 0, 0], C: [0, 0, 0], D: [0, 2, 3] };
 TALK.slide(6, {
-  fix: [["Allocate two minutes to backpropagation, two to historical settings and two to training diagnostics.", "Allocate three minutes to backpropagation and ties, and three to training diagnostics; the historical settings below are for questions, not the screen."]],
   base: {},
   beats: [
-    { cue: 'The exercise’s matrix again. Upstream gradient on the pooled vector: (1, 2, 3).' },
-    { cue: 'The direct route reaches only each channel’s winner: A takes the height gradient, D takes the other two. B and C get zeros.' },
-    { cue: 'Shared weights still collect a contribution from every winning row.' },
-    { cue: 'Ties: torch.amax splits equally; max(dim) picks one index.' },
+    { },
+    { },
+    { },
+    { },
   ],
   html: () => {
     let s = S.open();
@@ -1037,12 +1019,11 @@ TALK.slide(6, {
 const r18 = [['No transform', 87.1], ['Input transform', 87.9], ['Feature transform, no regularizer', 86.9], ['Feature transform + regularizer', 87.4], ['Both transforms, regularized', 89.2]];
 const bx = v => 760 + (v - 86) / 4 * 700;
 TALK.slide(7, {
-  fix: [["PointNet's shared point encoding is elegant, but it does not explicitly build metric neighborhoods. The next module introduces that local structure.", "Move from benchmark shapes to two applications. Can a set model find a car among laser returns and label the furniture in a room?"]],
   beats: [
-    { cue: 'Reported ModelNet40 overall accuracy, PointNet Table 5. Not a run of ours.' },
-    { cue: 'Which pair isolates the regularizer? The two feature-transform rows: +0.5 points.' },
-    { cue: 'None to both: +2.1 points, but two components changed at once.' },
-    { cue: 'No run-level uncertainty is reported. Do not claim significance.' },
+    { },
+    { },
+    { },
+    { },
   ],
   html: () => {
     let s = S.open();

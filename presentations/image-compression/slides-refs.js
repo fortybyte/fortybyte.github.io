@@ -10,7 +10,6 @@ const refs = [...src].map(([u, l]) => `<li><a href="${h.esc(u)}" target="_blank"
 const half = Math.ceil(refs.length / 2);
 TALK.add({
   title: 'References', minutes: 0,
-  notes: 'Leave this up for questions. Every source cited on any slide, in order of first use. The figure credits, with reuse terms and processing, are on the next slide.',
   sources: [],
   html: () =>
     h.at(80, 60, `<ol class="refs">${refs.slice(0, half).join('')}</ol>`, { w: 700 }) +
@@ -28,7 +27,6 @@ for (const s of TALK.slides) for (const c of s.credits || []) if (!pub.some(p =>
 const item = ([what, terms, url]) => `<li>${url ? `<a href="${h.esc(url)}" target="_blank" rel="noopener">${h.esc(what)}</a>` : h.esc(what)} <span class="dimc">· ${h.esc(terms)}</span></li>`;
 TALK.add({
   title: 'Figure credits', minutes: 0,
-  notes: 'Published figures are reproduced from each paper’s arXiv source files by build/make_papers.py, with the figure and panel named here. Nonlinear Transform Coding is CC BY 4.0. The Blau & Michaeli and HiFiC figures carry only arXiv’s non-exclusive distribution licence: they are shown in this classroom talk with credit, and their reuse rights must be cleared (or the panels replaced) before the deck is published or shared publicly. Fira Sans: SIL Open Font License. KaTeX: MIT.',
   sources: [],
   html: () =>
     h.at(80, 60, `<div class="small q" style="margin-bottom:10px">published figures</div><ul class="refs">${pub.map(item).join('')}</ul>`, { w: 1440 }) +

@@ -11,19 +11,19 @@ const cellXY = (year, cat, k) => [X0 + (year - Y0) * CW + 20 + (k % 4) * 26, R0 
 const pos = new Map(), count = {};
 for (const p of LIB.papers) { const c = LIB.cats.indexOf(p.cat), key = p.year + ',' + c; const k = count[key] = (count[key] ?? -1) + 1; pos.set(p, cellXY(p.year, c, k)); }
 const BEATS = [
-  { cue: 'NeurIPS 2016–2025: 71 point-cloud papers, by year and model family, with posters and slides where the authors uploaded them. PointNet itself appeared at CVPR 2017, so this NeurIPS map starts with PointNet++ and Deep Sets, the same year.', hl: [1, 0, 0, 0, 0, 1, 0], picks: ['PointNet++', 'Deep Sets', 'PointCNN'] },
-  { cue: 'Backbones kept improving on points and voxels. PointNeXt (module 4) is here; PVCNN mixes the two.', hl: [1, 1, 0, 0, 0, 0, 0], picks: ['PointNeXt', 'Point-Voxel CNN', 'Spherical Frustum'] },
-  { cue: 'From 2022: attention, then state-space models that serialise points into sequences.', hl: [0, 0, 1, 1, 0, 0, 0], picks: ['Point Transformer V2', 'PointMamba', 'How Many Tokens'] },
-  { cue: 'The biggest recent row: pre-training, masked autoencoding and transfer from images and text.', hl: [0, 0, 0, 0, 1, 0, 0], picks: ['Point-M2AE', 'PointGPT', 'OpenShape', 'Concerto'] },
-  { cue: 'Theory, equivariance and robustness run through the whole decade; detection and augmentation work on LiDAR.', hl: [0, 0, 0, 0, 0, 1, 1], picks: ['SE(3)-Transformers', 'Smooth, exact rotational', 'PolarMix'] },
-  { cue: 'These four NeurIPS tutorials cover related methods used in point-cloud learning.', hl: [1, 1, 1, 1, 1, 1, 1], picks: [] },
+  { hl: [1, 0, 0, 0, 0, 1, 0], picks: ['PointNet++', 'Deep Sets', 'PointCNN'] },
+  { hl: [1, 1, 0, 0, 0, 0, 0], picks: ['PointNeXt', 'Point-Voxel CNN', 'Spherical Frustum'] },
+  { hl: [0, 0, 1, 1, 0, 0, 0], picks: ['Point Transformer V2', 'PointMamba', 'How Many Tokens'] },
+  { hl: [0, 0, 0, 0, 1, 0, 0], picks: ['Point-M2AE', 'PointGPT', 'OpenShape', 'Concerto'] },
+  { hl: [0, 0, 0, 0, 0, 1, 1], picks: ['SE(3)-Transformers', 'Smooth, exact rotational', 'PolarMix'] },
+  { hl: [1, 1, 1, 1, 1, 1, 1], picks: [] },
 ];
 const pickHTML = (picks, b) => h.at(X0 - 230, 700, picks.map(t => { const p = find(t); return `<div style="margin-bottom:4px"><span class="q">${p.year}</span> ${h.esc(p.title)} <span class="tiny">· <a href="${h.esc(p.url)}" target="_blank" rel="noopener">NeurIPS page</a></span></div>`; }).join(''), { cls: 'small libpick', w: 1440, b, e: b + 1 });
 TALK.module('Further reading');
 TALK.add({
   title: 'Further reading: NeurIPS 2016–2025', minutes: 0,
   base: { hl: BEATS[0].hl },
-  beats: BEATS.map(({ cue, hl }) => ({ cue, hl, dur: 700 })),
+  beats: BEATS.map(({ hl }) => ({ hl, dur: 700 })),
   html: () => {
     let s = S.open();
     for (let y = Y0; y <= 2025; y++) s += S.text(X0 + (y - Y0) * CW + CW / 2, R0 - 18, String(y), { size: 20, anchor: 'middle', cls: 'dim' });
@@ -47,7 +47,6 @@ TALK.add({
   draw(c) {
     c.p.hl.forEach((w, k) => { const g = c.q('#lc' + k), l = c.q('#lr' + k); if (g) g.style.opacity = .16 + .84 * w; if (l) l.style.opacity = .4 + .6 * w; });
   },
-  notes: 'A reading map of point-cloud papers at NeurIPS. Each dot is one main-track NeurIPS paper, placed by year and model family; teal dots also have the authors’ slides or poster. Each dot and highlighted title opens the conference page for that paper. Use it during questions or as a reading list: start from PointNet++ and PointNeXt, which the talk covers, then follow one row forward. NeurIPS has never run a tutorial on point clouds; the four nearest (geometric deep learning 2017, optimal transport 2017, message passing 2021, geometric machine learning 2025) are listed on the last step. The 2020 equivariant networks tutorial has video only and is not included.',
   sources: [['NeurIPS proceedings', 'https://proceedings.neurips.cc/']],
 });
 })();

@@ -40,7 +40,7 @@
       .bg-spectrum{align-content:center;grid-template-rows:auto 108px;grid-template-columns:1fr;gap:10px}
       .bg-spectrum .bg-readout{height:108px;justify-content:flex-start;padding:0 12px}
       .bg-spectrum svg{max-height:none}
-      
+
       .bg-paired-values{grid-template-columns:auto auto;align-items:center;gap:12px}
       .bg-paired-values .bg-unit{font-size:clamp(24px,6.5vw,35px)}
       .bg-spectral-prompt .bg-words{font-size:clamp(18px,4.8vw,27px)}
@@ -100,68 +100,55 @@
     frames:[
       {
         name:'What is entering this horn?',
-        html:horn(value('6.7 K')+small('Zenith · 4.08 GHz')),
-        notes:'Give the room a look at Bell Labs’ Holmdel horn. The NASA photograph dates from 1962, before these 1964–65 measurements. The satellite-communications instrument was already here. Penzias and Wilson calibrated it by switching to a cold reference load. They measured the total effective antenna temperature at the zenith. This number expresses received radio power in temperature units. Where could that power come from if the sky itself supplied very little? Invite the atmosphere, warm metal and the ground. Ask what should change when the horn tilts through more air.'
+        html:horn(value('6.7 K')+small('Zenith · 4.08 GHz'))
       },
       {
         name:'Account for the local noise',
-        html:horn(budget(false)),
-        notes:'Keep the horn and the measured total in place. The change with elevation gave the atmosphere’s contribution at the zenith. Engineering measurements bounded antenna losses and radiation leaking in from the ground. In the discovery paper the combined allowance was 0.9 K. Let someone do the subtraction aloud. If air or a warm seam explains the rest, what should depend on direction, season or a repair?'
+        html:horn(budget(false))
       },
       {
         name:'A coating in the throat of the horn',
-        html:deposit(false),
-        notes:'Point to the narrow end of the real horn next to the equipment cab. Wilson described finding a coating there. Read his phrase aloud, straight, then give the room a beat to identify it. The 1962 photo locates the throat. The substance itself was inside. The wording comes from his retrospective Nobel lecture in 1978, p. 475.'
+        html:deposit(false)
       },
       {
         name:'Identify the occupants',
-        html:deposit(true),
-        notes:'Give the room a silent beat to read the two words. Leave the punch line on screen without repeating it aloud. Two pigeons had been roosting in the narrow part. Warm material that absorbs microwaves also emits them, so this was a real instrumental suspect. Ask for a prediction: if the deposits supply the whole excess, what should happen to the reading after eviction and cleaning? Wait for an answer before advancing.'
+        html:deposit(true)
       },
       {
         name:'A surplus that persisted',
-        html:horn(words('Cleaning lowered the reading only slightly.')+budget(true)+observers),
-        notes:'After eviction and cleanup Wilson recalled only a small decrease. A more thorough cleaning and taping of riveted joints in spring 1965 gave only a minor reduction in the overall reading. The 1965 paper separately reports that the seam-taping test produced no observable change. These accounts give no separate before-and-after numerical values for pigeon removal. Return to the published zenith budget. Its residual of 3.5 ± 1.0 K is the 1965 measurement at 4.08 GHz. These 1982 portraits show the two Bell Labs observers. Penzias and Wilson reported no measurable polarization or seasonal variation from July 1964 to April 1965 and isotropy within the limits of their observations. These are stronger grounds for a sky signal than subtraction alone. Hold at the gold number. Could a radio observation at one frequency establish where the signal came from?'
+        html:horn(words('Cleaning lowered the reading only slightly.')+budget(true)+observers)
       },
       {
         name:'One radio channel becomes a point',
-        html:chart(0,small('Bell Labs · measured radio excess')+value('3.5 ± 1.0 K'),small('Princeton · proposed origin')+words('Radiation from an earlier hot phase')),
-        notes:'The residual from the horn is now the black diamond and its uncertainty. Frequency increases to the right. Hold. In 1948, building on Gamow’s early-universe work, Ralph Alpher and Robert Herman estimated a present residual radiation temperature of order 5 K. The Princeton group independently pursued a hot-phase relic. Dicke, Peebles, Roll and Wilkinson proposed that interpretation in the companion 1965 letter. They even considered a hot phase following an earlier contraction. The two letters answered different questions. Which frequencies would make a thermal origin harder to imitate?'
+        html:chart(0,small('Bell Labs · measured radio excess')+value('3.5 ± 1.0 K'),small('Princeton · proposed origin')+words('Radiation from an earlier hot phase'))
       },
       {
         name:'Choose a frequency where the predictions part',
-        html:chart(1,''),
-        notes:'These are two illustrative possibilities constrained by the one radio datum. The dashed line continues the same radio brightness temperature. It is a test extrapolation, not a published steady-state prediction. The solid line is the Planck spectrum of a 2.725 K sky, shown retrospectively using the later normalization. Radio brightness temperature is power expressed on a low-frequency scale. Even a blackbody at a single physical temperature gives a falling radio brightness temperature at high frequency. Both curves give 2.63 K at 4.08 GHz, inside the Holmdel error bar. Ask where to look and whether the radio thermometer there should still read about 2.6 K. Roll and Wilkinson’s independent follow-up at 3.2 cm was published in 1966. The widest separation in this sketch lies at much higher frequency.'
+        html:chart(1,'')
       },
       {
         name:'Inspect the FIRAS measurements',
-        html:chart(2,small('NASA COBE / FIRAS · 43 channels')),
-        notes:'Hold with both prediction curves removed. Ask the room to trace the points from low to high frequency, recall which prediction they favored, and point to a channel that would expose a difference. Take an answer before advancing. The 43 points are the released sky-average spectrum after instrumental calibration and Galactic foreground modeling. Their uncertainties are smaller than the plotting symbols here. Mather and colleagues reported a preliminary spectrum in 1990. These points use the later full-data analysis of Fixsen and colleagues, with the LAMBDA release normalization.'
+        html:chart(2,small('NASA COBE / FIRAS · 43 channels'))
       },
       {
         name:'Compare the FIRAS channels with both predictions',
-        html:chart(3,small('NASA COBE / FIRAS · 43 channels')),
-        notes:'The two curves return beneath the same points. Trace the measurements with a finger. Which curve do they follow? Ask someone to point to the separation at a common frequency. Hold here to let the room compare before selecting any channel or reading off a value.'
+        html:chart(3,small('NASA COBE / FIRAS · 43 channels'))
       },
       {
         name:'Read one FIRAS channel',
-        html:chart(4,'',readings(false)),
-        notes:'Keep both predictions on the unchanged axes. At 163 GHz, trace straight up from the ring around the observed 0.47 K point to the open square on the flat extrapolation at 2.63 K. The square is a prediction, the ring encloses a measurement. Ask the room which survives. Is this truly a colder part of the sky, or a different unit for the power received? Keep your finger on the ring.'
+        html:chart(4,'',readings(false))
       },
       {
         name:'Connect the two readings of one channel',
-        html:chart(5,'',readings(true)),
-        notes:'The radio plot stays exactly where it was. Trace the dotted guide from its ring down to the same frequency in the native intensity plot. The 0.47 K reading is 383.478 MJy/sr, close to the peak in power per unit frequency and solid angle. Each pair of marks comes from the same measurement. At each frequency, multiplying radio brightness temperature by 2kν²/c² gives intensity in SI units. Give both fixed plots a full pause. Invite a listener to follow the thermal curve on either side of the ring before naming the physical inference.'
+        html:chart(5,'',readings(true))
       },
       {
         name:'One thermal shape across the sky',
-        html:chart(5,'',words('One thermal spectrum fits the sky.')+small('Blackbody temperature · 2.725 K')),
-        notes:'The smooth curve has one physical temperature, 2.725 K. All 43 measurements follow both sides of it. The published archive combines the 2.725 K blackbody with measured residuals. Agreement with the thermal shape comes from the measured differential spectrum. The black points and blue curve coincide to this plotting precision. The simple steady-state picture had no primordial thermal bath. A near-perfect thermal spectrum across the sky was a strong positive prediction of a hotter past. It could not establish a first instant.'
+        html:chart(5,'',words('One thermal spectrum fits the sky.')+small('Blackbody temperature · 2.725 K'))
       },
       {
         name:'Heat remembers a stage, not every rate',
-        html:chart(5,'',words('Did expansion slow all the way to the present?')),
-        notes:'Let the thermal shape remain. Stretching photons cools an initially thermal radiation field while preserving its Planck shape. Different expansion histories can stretch wavelengths by the same total factor. This spectrum by itself gives no record of the expansion rate at each time along the journey. Return to the distance and redshift pair. If we could measure it far beyond the nearby galaxies, what would the departure from their straight line tell us? Hand over to the supernova image.'
+        html:chart(5,'',words('Did expansion slow all the way to the present?'))
       }
     ],
     credits:[

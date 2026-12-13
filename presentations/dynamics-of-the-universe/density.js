@@ -117,25 +117,21 @@
     {
       key: 'comoving-cell', title: 'Keep the same piece of the universe',
       tex: String.raw`L=a\ell,\qquad V=(a\ell)^3`,
-      notes: 'Choose a homogeneous patch bounded by marks at fixed comoving coordinates. Its coordinate edge is ℓ. A physical ruler reads aℓ. Each readout is divided by its own starting value. Gold dots stand for conserved nonrelativistic tracers, and the lavender wave marks a representative wavelength in a freely propagating radiation bath. The wire is an imaginary boundary. Individual photons can cross it.\n\nHold on the seven dots and the spacing of the three crests. Ask what a second ruler reading would show if every physical edge doubled. This original geometric calculation follows Timm Wrase, Lecture 2, pp. 2–3, Figures 1 and 2. The diagrams represent the homogeneous expansion of unbound separations.',
       draw: (svg,w,h) => drawRegion(svg,w,h,1,false)
     },
     {
       key: 'double-the-cell', title: 'A photon pays twice',
       tex: String.raw`\lambda\propto a,\qquad E_{\gamma}=\frac{hc}{\lambda}`, 
-      notes: 'Hold the same comoving coordinates and move the scale factor continuously from one to two. The initial wire stays in place as a reference. All three dimensions double, so volume increases eightfold. Follow two adjacent crests. Their separation doubles too, so each photon carries half its initial energy. The animation moves through scale factor, with no assumption of a constant expansion rate in time.\n\nCold matter retains its rest energy in the expanding region. The number density of freely propagating photons in a homogeneous bath falls eightfold while each photon also reddens. Ask the audience to predict the two density ratios before advancing. Wrase, pp. 2–3, Figures 1–2 and Eqs. (6)–(7).',
       draw: (svg,w,h,p) => drawRegion(svg,w,h,1+clamp(p),true)
     },
     {
       key: 'density-scaling', title: 'Read three dilution laws from one doubling',
       tex: String.raw`p=w\rho,\qquad \frac{\rho}{\rho_{\rm i}}=\left(\frac{a}{a_{\rm i}}\right)^{-3(1+w)}`,
-      notes: 'Each component starts at its own reference density of one. Read vertical position as a ratio to that initial density. Each horizontal grid step halves or doubles the value. The three lines follow cold matter (w = 0), freely propagating radiation (w = 1/3), and a cosmological constant (w = −1). At twice the scale factor their densities are 1/8, 1/16, and 1. These normalized curves show dilution rates. The relative cosmic abundances need separate initial data.\n\nWrase, pp. 1–3, Eqs. (3)–(8). In units with c = 1, the continuity equation reads ρ̇ + 3H(ρ+p) = 0. For a separately conserved component with constant w, integrating this equation gives the displayed exponent. Ask how total energy in our patch could change if its vacuum density stays fixed.',
       draw: (svg,w,h,p) => drawComparison(svg,w,h,p,false)
     },
     {
       key: 'energy-in-the-cell', title: 'Negative pressure and the energy of the patch',
       tex: String.raw`E=\rho V,\qquad \mathrm d(\rho V)=-p\,\mathrm dV`,
-      notes: 'Follow exactly the same three components, now counting all the energy in that comoving volume. Multiply each earlier density by the volume factor of eight. Cold matter keeps its energy, radiation retains half, and the patch contains eight times its original vacuum energy. The last result satisfies the local conservation law because vacuum pressure is negative. An expanding spacetime generally lacks the time-translation symmetry required for a globally conserved energy. Wrase, p. 3, Eq. (8) and the following discussion.\n\nThis is the time component of covariant stress-energy conservation. Turn from the contents of our region to its expansion history. Wrase, p. 1, Eqs. (1)–(4), sets H = ȧ/a. The Friedmann constraint reads H² + K/a² = 8πGρ/3. The acceleration equation reads ä/a = −4πG(ρ+3p)/3, with c = 1 and vacuum included in ρ and p. Dust slows expansion, while a positive cosmological constant contributes positive acceleration.',
       draw: (svg,w,h,p) => drawComparison(svg,w,h,p,true)
     }
   ];

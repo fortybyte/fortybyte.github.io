@@ -151,17 +151,15 @@
 
   window.interludeScenes=[
     {key:'balance-table',title:'Can the scale factor balance here?',full:true,track:'ridge',phase:0,
-      notes:'The preceding potential maximum has become a tactile relief. Read horizontal distance as scale factor x = a/cₘ and the height as V(x) = −1/(2x) − 2x²/27. The width of the relief only gives a view of the profile. It has no cosmological meaning. The camera, zero point, and vertical exaggeration stay fixed. Wrase, Eq. (13), Figure 5.\n\nThe gold marker rests at x = 1.50, the exact static solution for K = +1 and Λcₘ² = 4/9. Its velocity and acceleration are both zero. Leave it here as long as desired. Ask what would happen in a universe prepared just to its right with the small outward speed allowed by the same energy.',
       draw:board},
     {key:'balance-departure',title:'A nearby universe moves away from the summit',full:true,track:'ridge',phase:1,duration:5000,
-      notes:'A separate neighboring solution starts at x = 1.55 with positive dx/dτ and the same energy −1/2. The crest mark stays at 1.50. A five-second reveal spans Δτ = 4.5 in matter-length units τ = t/cₘ, with c = 1. The display eases playback near the endpoints. The gold trace holds each visited position. Look for increasing displacement from the crest and a drop in potential. Wrase, Eq. (13), Figure 5.\n\nThe marker follows the Friedmann energy constraint using the exact outgoing speed (x−3/2)√[(4x+12)/(27x)] and inversion of its analytic time integral. It represents a cosmic scale factor. No rolling inertia, friction, or motion along the width enters the calculation. The next time plot keeps the outward endpoint at precisely this time. Pause there before adding the inward neighbor.',
       draw:board},
     {key:'balance-history',title:'Locate the ridge endpoint in cosmic time',full:true,track:'ridge',phase:2,
-      notes:'Follow the amber ball into the inset. On the graph find the matching amber point at Δt/cₘ = 4.50, a/cₘ = 2.36. The full curve uses exactly the same outward trajectory from 1.55 as the moving ball. The horizontal dashed level is the stationary solution at 1.50. Ask what the other side of the ridge predicts before advancing.',draw:board},
+      draw:board},
     {key:'static-instability',title:'Try a small inward displacement',full:true,track:'ridge',phase:3,duration:2100,
-      notes:'Keep the gold outward orbit and its endpoint fixed. The dashed mint orbit starts at 1.45 with the inward velocity allowed by the same Friedmann energy. The same exact time integral gives the opposite branch. It ends at a = 0 at finite time, before the 4.50 endpoint of the outward solution. The model ends at that singularity. The exactly static solution stays at 1.50.',draw:board},
+      draw:board},
     {key:'static-instability-reading',title:'Why the static solution is unstable',full:true,track:'ridge',phase:4,
       tex:String.raw`\delta\ddot a=\Lambda\,\delta a\quad\text{(linear order)}`,
-      notes:'The acceleration perturbation has the sign of the displacement near equilibrium. The linearized equation has a growing mode. The plotted curves solve the full nonlinear constraint, including well beyond the linear regime. Wrase, Equation 13 and Figure 5.',draw:board}
+      draw:board}
   ];
 })();

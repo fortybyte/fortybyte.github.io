@@ -1,13 +1,9 @@
 'use strict';
 const display=document.querySelector('#composition'),screenArea=document.querySelector('#screen'),progress=document.querySelector('#progress');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let current=-1,notes=null,anim=null,previousStart=null,elapsed=0,running=false,inFlight=0;
+let current=-1,anim=null,previousStart=null,elapsed=0,running=false,inFlight=0;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function stopFrame(){cancelAnimationFrame(inFlight);running=false;previousStart=null;}
-function noteUpdate(){
- if(!notes||notes.closed||current<0)return;
- const s=scenes[current];notes.postMessage({type:'lecture-cue',place:`Proper distance · ${current+1} of ${scenes.length}`,title:s.title,notes:s.notes,tex:''},'*');
-}
 let state={time:1,length:0,ray:0};
 let selectedScale=.25, motionStart, motionGoal, duration=0, mode=null;
 let localStroke=null, chartDuration=0;
@@ -128,21 +124,14 @@ function go(i,force=false){
   display.animate([{transform:'translateX('+((dest>=prev)?14:-14)+'px)',opacity:.65},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'ease-out'});
  }
  progress.max=scenes.length-1;progress.value=current;progress.style.setProperty('--pc',(100*current/(scenes.length-1))+'%');progress.setAttribute('aria-valuetext',s.title);
- screenArea.scrollTop=0;history.replaceState(null,'','#'+(current+1));startMotion(prev,force);noteUpdate();
-}
-function openNotes(){
- if(notes&&!notes.closed){notes.close();notes=null;return;}
- notes=window.open('notes.html','properDistancePresenter','popup=yes,width=650,height=690');
- if(notes)notes.focus();
+ screenArea.scrollTop=0;history.replaceState(null,'','#'+(current+1));startMotion(prev,force);
 }
 function keys(k){
  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k))go(current+1);
  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k))go(current-1);
  else if(k==='Home')go(0);else if(k==='End')go(scenes.length-1);
- else if(k.toLowerCase()==='n')openNotes();
  else if(k.toLowerCase()==='r')go(current,true);
  else if(k.toLowerCase()==='p'&&anim){if(running)stopFrame();else if(!reduce.matches&&elapsed<duration){running=true;inFlight=requestAnimationFrame(tick);}}
- else if(k==='Escape'&&notes&&!notes.closed){notes.close();notes=null;}
  else return false;return true;
 }
 document.addEventListener('keydown',e=>{
@@ -150,7 +139,6 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('input,a')&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Home','End','Enter',' '].includes(e.key))return;
  if(keys(e.key))e.preventDefault();
 });
-window.addEventListener('message',e=>{if(!notes||e.source!==notes)return;if(e.data?.type==='lecture-notes-ready')noteUpdate();if(e.data?.type==='lecture-key')keys(e.data.key);});
 progress.addEventListener('input',()=>go(Number(progress.value)));
 let pointer=null;
 screenArea.addEventListener('pointerdown',e=>{if(!e.target.closest('input,a,label'))pointer=[e.clientX,e.clientY];});

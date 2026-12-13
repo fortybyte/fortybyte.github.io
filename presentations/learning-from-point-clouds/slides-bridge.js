@@ -32,11 +32,10 @@ TALK.add({
   title:'Which returns belong to the car?', minutes:1.5,
   base:{depth:0,box:0},
   beats:[
-    {cue:'A camera detector found a car. How much road, wall and empty space might also lie inside that red rectangle? We need a box in metres. This is a later use of PointNet from 2018.'},
-    {cue:'The laser returns are sparse. The order in which we list them has no geometric meaning. Follow the car across the two views. The camera box narrows the search to a frustum, but several surfaces can share it.',depth:1,dur:850},
-    {cue:'Frustum PointNet v1 labels each candidate point as car or background. It pools the foreground to estimate the 3D box. With a fixed set of foreground points, reordering them leaves the pooled feature unchanged. A proposal that misses the car gives the network no chance to recover it.',box:1,dur:1000},
+    {},
+    {depth:1,dur:850},
+    {box:1,dur:1000},
   ],
-  notes:'The original PointNet treats the input as a set. Its symmetric maximum handles arbitrary row order, and learned alignment can reduce pose sensitivity. It does not guarantee invariance under every rotation. This later detector shows why that combination matters in a pipeline. Frustum PointNets v1 uses PointNet for point masks and bounding boxes. Its T-Net predicts a centre translation. The v2 variant uses PointNet++ for hierarchical features. The figure illustrates the pipeline and does not identify a particular checkpoint. This 2018 example is an application, separate from the 2017 motivation for PointNet++. Next, take away the camera proposal and label an entire room.',
   sources:[src.vehicle],
   html:()=>panel('carRGB','car-rgb.png',1242,'Camera view of a car with a red 2D proposal')+
     panel('carDepth','car-depth.png',1242,'Depth returns from the same street scene')+
@@ -58,11 +57,10 @@ TALK.add({
   title:'Labelling an entire room with PointNet', minutes:1.5,
   base:{result:0,metric:0},
   beats:[
-    {cue:'Find a chair behind the long table. Which of its points belong together even with the table hiding part of the seat? This is a coloured point cloud from the original PointNet paper.'},
-    {cue:'The network assigns a category to each point. Look at the chairs in red and the table in purple. If you reorder the rows, the labels travel with their points. The room was processed in one-metre blocks.',result:1,dur:920},
-    {cue:'Across 13 categories, mean intersection over union rose from 20.12% for the authors’ hand-crafted baseline to 47.71% for PointNet. Now take colour away. Can geometry alone tell furniture from a wall?',metric:1,dur:650}
+    {},
+    {result:1,dur:920},
+    {metric:1,dur:650}
   ],
-  notes:'The Stanford indoor study used 271 rooms across six areas. Training sampled 4,096 points per 1 m × 1 m block, with XYZ, RGB and normalised room position. A local per-point feature and the block summary support segmentation. The baseline used an MLP with additional hand-crafted density, curvature and normal features. The two mIoUs come from Table 3 over the evaluation, never this single room. A block crop gives context, but there is no learned hierarchy of nested neighbourhoods inside that block. Next we change dataset and protocol to the geometry-only ScanNet study. The colours change too.',
   sources:[src.office],
   html:()=>panel('officeIn','office-scan.jpg',672,'S3DIS coloured point cloud of a meeting room')+
     panel('officeOut','office-labels.jpg',689,'PointNet class labels showing red chairs and a purple table')+overlay(),
@@ -89,11 +87,10 @@ TALK.add({
   title:'PointNet finds the room but misses the bed', minutes:1.5,
   base:{pred:0,focus:0},
   beats:[
-    {cue:'Here is a different room from ScanNet. These colours are reference labels. Find the magenta bed against the red wall. Both networks in this experiment receive geometry alone.'},
-    {cue:'Each point gets its own features plus the same pooled description of its input block. The floor and walls are easy to recognise in the PointNet output. Compare the bed and desk with the reference. Where did the furniture go?',pred:1,dur:850},
-    {cue:'Look at the bed. Many of its points receive the wall label. Shuffling the input or aligning the whole room gives us no rule for which points to group together. What could the points beside it tell us?',focus:1,dur:1150}
+    {},
+    {pred:1,dur:850},
+    {focus:1,dur:1150}
   ],
-  notes:'The top row of Figure 6 in the 2017 PointNet++ paper supplies all three registered views of this room. Keep the authors’ colours. The key shows a subset of classes. The paired images illustrate a failure on one example. They do not establish its cause or imply that PointNet always misses furniture. The authors motivate their design by the lack of explicit local metric structure and by uneven point density. We will return to these exact points after deriving their solution.',
   sources:[src.scan],
   html:()=>roomPanel('truth','reference','Reference labels with a magenta bed and blue desk')+
     roomPanel('flat','pointnet','PointNet labels much of the bed as wall')+overlay(),
@@ -144,12 +141,11 @@ TALK.add({
   title:'What does the point next door tell us?', minutes:2,canvas:true,
   base:{shared:0,local:0,answer:0},
   beats:[
-    {cue:'Put the same sample at the same coordinates in two small rooms. On the left it sits on a bed. On the right it sits on a partition. What can we infer from the marked point alone?'},
-    {cue:'Give our toy encoder two channels, z and minus z. Max pool each channel across the room and add them to get the height range. We get 240 cm twice. A classifier given just that range and the marked coordinates would have to give the same answer.',shared:1,dur:600},
-    {cue:'Keep the physical radius fixed at twenty centimetres. Shift the origin to the marked point and measure the same height range over just its neighbours. Which patch changes height?',local:1,dur:1250},
-    {cue:'Compare the highest and lowest neighbours in each ball. Zero height range on the bed. Twenty centimetres up plus twenty down gives forty on the partition. The same symmetric operation now picks up the surface orientation. What changed was which points pooled together.',answer:1,dur:600}
+    {},
+    {shared:1,dur:600},
+    {local:1,dur:1250},
+    {answer:1,dur:600}
   ],
-  notes:'A listener can point to the nearby samples that distinguish two equal-height queries. This constructed test fixes h(p) = (z, −z), uses no alignment, and shares identical room extrema. It exhibits a collision for these two channels only. A learned PointNet can choose different features. The architectural limitation is that every point receives the same pooled context within its input set. The model has no explicit sequence of distance-based neighbourhoods. Coordinates and the camera are fixed across the pair. Near the query we sample each surface on a 4 cm grid. The highlighted samples satisfy Euclidean distance at most 20 cm. The displayed local function is one illustrative feature computed as max(z) + max(−z). The real network learns many such functions.',
   sources:[src.method],
   html:()=>overlay(),
   draw(c){
@@ -191,12 +187,11 @@ TALK.add({
   title:'PointNet++ builds a hierarchy of neighbourhoods',minutes:2,canvas:true,
   base:{sample:0,group:0,repeat:0},
   beats:[
-    {cue:'Qi and colleagues wanted the progression from small patterns to larger ones that makes CNNs useful. Where should a filter go if there is no pixel grid? Start with the same unordered chair.'},
-    {cue:'Choose actual samples as centres. Farthest-point sampling spreads them across the occupied shape. The next centre fills the largest remaining gap. The example uses 32 centres.',sample:1,dur:850},
-    {cue:'Gather the points inside a ball around each centre. A radius fixes the physical extent. Subtract the centre, apply a shared MLP, then max pool within the group. The result is one feature vector per centre. In our example one channel measures the height range from the bed experiment. A trained network learns its own features.',group:1,dur:1000},
-    {cue:'Now each centre has both a location and a feature. Sample again and group nearby centres over a wider region. A larger feature can combine evidence from the seat, the back and the joints. The network uses the same recipe with new weights at each level. What if a patch barely contains any samples?',repeat:1,dur:1050}
+    {},
+    {sample:1,dur:850},
+    {group:1,dur:1000},
+    {repeat:1,dur:1050}
   ],
-  notes:'This is the authors’ stated design rationale in the introduction and Section 3.2. The hierarchy borrows the growth of receptive fields from convolutional networks. Sampling and Euclidean balls replace a fixed grid. Relative XYZ features describe the local shape and can be concatenated with features from the previous layer. Each neighbourhood uses the same weights within a level. The 32 and 8 centres, 16 and 38 cm radii and the height feature are teaching choices. All points and memberships are computed in 3D. Disk outlines are the projected bounds of the balls. A point can project inside the outline yet lie outside the sphere. At the last level each dot represents one first-level centre. Its size encodes the height range within its first ball. The rings show the centres chosen again. For dense outputs PointNet++ later interpolates features and uses skip connections.',
   sources:[src.method],
   html:()=>overlay(),
   draw(c){
@@ -243,11 +238,10 @@ TALK.add({
   title:'One radius can leave a patch almost empty',minutes:2,canvas:true,
   base:{test:0,wide:0},
   beats:[
-    {cue:'Look at the chairs near the sensor and the surfaces farther away. Which have gaps? Range, viewing angle and occlusion change how many samples land on a patch. This is a real Structure Sensor capture from the opening of the PointNet++ paper.'},
-    {cue:'Return to our partition and face it head on. Keep one sample in four along both axes on the right. Each ball has the same radius. The sparse one has only five samples including the centre. What would we gain and lose by widening it?',test:1,dur:800},
-    {cue:'A wider ball gathers more evidence, but can mix the bed and the wall near an edge. Multi-scale grouping keeps both radii. A small PointNet encodes each scale and the network concatenates the vectors. During training, random point dropout exposes the network to sparse inputs so it can learn how much to rely on each scale.',wide:1,dur:1050}
+    {},
+    {test:1,dur:800},
+    {wide:1,dur:1050}
   ],
-  notes:'The difficulty arises from grouping itself. A flat global PointNet can be relatively stable when points disappear. Requiring detailed local measurements introduces a dependence on density. A fixed neighbour count also changes the physical extent when sampling varies. These invented grids keep a centre and use the same partition as the previous calculation. The centre is included in each count. No sensor density was inferred from the images. In the paper, multi-scale grouping (MSG) spends more computation at several radii per centre. A cheaper alternative, multi-resolution grouping (MRG), combines the previous level with a feature computed directly from the underlying points. Input dropout randomly discards points during training, distinct from dropping hidden units.',
   sources:[src.density,src.method],
   html:()=>panel('sensorRGB','sensor-rgb.jpg',1296,'Photograph of the indoor scene seen by the Structure Sensor')+
     panel('sensorCloud','sensor-xyz.png',905,'Depth scan of the same scene, with large gaps in the distance','white')+overlay(),
@@ -312,11 +306,10 @@ TALK.add({
   title:'Does PointNet++ recover the bed?',minutes:2,
   base:{chart:0,uneven:0},
   beats:[
-    {cue:'Return to the same room. Find the magenta bed and blue desk. PointNet++ recovers much of both, although some labels still differ from the reference. How typical is that improvement?'},
-    {cue:'Now look across the ScanNet evaluation. The metric here is the fraction of correctly labelled voxels. Even one radius per layer improves on PointNet. If sampling becomes uneven, which result would you trust least?',chart:1,dur:800},
-    {cue:'The authors simulated non-uniform scans of the same kind of scenes. The single-scale model loses 10.6 percentage points. Multi-scale grouping trained with point dropout loses 4.1. To build one of these models we first need centres that cover the cloud. Where should the next centre go?',uneven:1,dur:1100}
+    {},
+    {chart:1,dur:800},
+    {uneven:1,dur:1100}
   ],
-  notes:'In this geometry-only evaluation the benefit of the hierarchy and the cost of relying on local samples can both be seen. PointNet starts lower and loses 5.9 points, less than single scale. The comparison changes grouping and training together. It cannot isolate the effect of each. Fig. 5 also reports MRG with dropout at 83.4% and 76.2%. The plotted values are a subset transcribed from the figure. Figure 6 labels its middle column as the authors’ method without naming a variant. Avoid assigning an aggregate score to this individual room. The 13-class Stanford mean IoU belongs to a different dataset and metric.',
   sources:[src.scan,src.accuracy],
   html:()=>roomPanel('roomRef','reference','ScanNet reference labels')+
     roomPanel('roomPN','pointnet','PointNet prediction with bed points coloured red')+
