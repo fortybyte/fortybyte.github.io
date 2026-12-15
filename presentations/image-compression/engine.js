@@ -1,10 +1,6 @@
 'use strict';
-// Talk engine.
-// A slide owns a sequence of beats. Each beat sets parameters; numeric parameters
-// animate from the state currently on screen, so an interrupted move continues
-// from where it stopped. Elements carry data-b / data-e to appear on beat b and
-// leave on beat e.
-const TALK_TITLE = 'Applications of PCA in Compression';
+
+const TALK_TITLE = 'Linear Algebra Behind JPEGs';
 const TALK = (() => {
   const W = 1600, H = 900;
   const slides = [], modules = [];
@@ -15,7 +11,6 @@ const TALK = (() => {
   const stage = () => $('stage');
   const g = () => $('cv').getContext('2d');
 
-  // ---------- registration ----------
   function module(title) { modules.push({ title, slides: [] }); }
   function add(spec) {
     spec.module = modules.length - 1;
@@ -25,7 +20,6 @@ const TALK = (() => {
     slides.push(spec);
   }
 
-  // ---------- parameters ----------
   const META = new Set(['dur', 'demo','inspect']);
   function params(s, b) {
     const p = Object.assign({}, s.base || {});
@@ -38,12 +32,13 @@ const TALK = (() => {
   const ease = t => t*t*t*(10+t*(-15+6*t));
   const unit = t => Math.max(0, Math.min(1,t));
   function lerp(a, b, t) {
+    if(t>=1)return b;
+    if(t<=0)return a;
     if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * t;
     if (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every(x => typeof x === 'number')) return a.map((x, i) => x + (b[i] - x) * t);
     return t < 1 ? (t > 0 ? b : a) : b;
   }
 
-  // ---------- drawing ----------
   function ctx() {
     const f = flat[displayed], s = slides[f.s];
     return { p: cur, beat: f.b, s, g: g(), W, H, layer: $('layer'), q: sel => $('layer').querySelector(sel), qa: sel => [...$('layer').querySelectorAll(sel)] };
@@ -53,8 +48,9 @@ const TALK = (() => {
     if (c.s.canvas) { c.g.setTransform(1, 0, 0, 1, 0, 0); c.g.clearRect(0, 0, $('cv').width, $('cv').height); c.g.setTransform(dpr, 0, 0, dpr, 0, 0); }
     if (c.s.draw) { c.g.save(); c.s.draw(c); c.g.restore(); }
     syncControls();
+    c.s.afterDraw?.(c);
   }
-  // A reveal is an opacity track. Retarget from the currently painted frame.
+
   function tracks(b) {
     const nodes = stage().querySelectorAll('[data-b],[data-e]');
     return Array.from(nodes, el => {
@@ -84,7 +80,6 @@ const TALK = (() => {
     }
   }
 
-  // ---------- figure controls ----------
   let ctlDefs = [];
   function buildControls(s) {
     const box = $('controls'); box.replaceChildren(); ctlDefs = s.controls || [];
@@ -96,7 +91,7 @@ const TALK = (() => {
         const lab = document.createElement('span'); lab.textContent = d.label; if (d.label) wrap.append(lab);
         d.els = d.options.map(([val, text]) => {
           const bt = document.createElement('button'); bt.type = 'button'; bt.textContent = text;
-          bt.onclick = e => { e.stopPropagation(); stopDemo(); hand=d.key; cur[d.key] = val; draw(); };
+          bt.onclick = e => { e.stopPropagation(); stopDemo(); unpause(); hand=d.key; cur[d.key] = val; draw(); };
           wrap.append(bt); return [val, bt];
         });
       } else {
@@ -104,10 +99,10 @@ const TALK = (() => {
         const lab = document.createElement('label'); lab.htmlFor = id; lab.textContent = d.label;
         const inp = document.createElement('input'); inp.type = 'range'; inp.id = id;
         inp.min = d.min; inp.max = d.max; inp.step = d.step || 1;
-        const out = document.createElement('output'); out.htmlFor = id;
-        inp.addEventListener('input', e => { e.stopPropagation(); stopDemo(); hand=d.key; cur[d.key] = +inp.value; draw(); });
-        inp.addEventListener('keydown', e => e.stopPropagation());
-        inp.addEventListener('pointerdown', e => { e.stopPropagation(); stopDemo(); hand=d.key; });
+        const out = document.createElement('output'); out.setAttribute('for',id);
+        inp.addEventListener('input', e => { e.stopPropagation(); stopDemo(); unpause(); hand=d.key; cur[d.key] = +inp.value; draw(); });
+        inp.addEventListener('keydown', e => { if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))e.stopPropagation(); });
+        inp.addEventListener('pointerdown', e => { e.stopPropagation(); stopDemo(); unpause(); hand=d.key; });
         wrap.append(lab, inp, out); d.inp = inp; d.out = out;
       }
       box.append(wrap);
@@ -119,18 +114,29 @@ const TALK = (() => {
       const v = cur[d.key];
       d.inp.value = v;
       d.out.textContent = d.fmt ? d.fmt(v) : String(Math.round(v));
+      d.inp.setAttribute('aria-valuetext',d.out.textContent);
     }
   }
 
-  // ---------- motion ----------
-
   function stopDemo() { cancelAnimationFrame(demoRaf); demoRaf = 0; demoOn = false; }
   let hand=null,bridge=null;
+
+  let pausedAt=null, delay=0;
+  const now=()=>(pausedAt??performance.now())-delay;
+  function unpause(){
+    if(pausedAt!==null){delay+=performance.now()-pausedAt;pausedAt=null;}
+  }
+  function pause(){
+    if(pausedAt!==null)unpause();
+    else if(sceneFrame||demoOn)pausedAt=performance.now();
+
+  }
   let displayed = 0, sceneFrame = 0, replayTimer = 0;
   function animate(ms,frame,done) {
-    const start=performance.now();
-    function tick(now) {
-      const t=unit((now-start)/ms);
+    const start=now();
+    function tick() {
+      if(pausedAt!==null){sceneFrame=requestAnimationFrame(tick);return;}
+      const t=unit((now()-start)/ms);
       frame(t);
       if(t<1) sceneFrame=requestAnimationFrame(tick);
       else { sceneFrame=0; done?.(); }
@@ -139,10 +145,11 @@ const TALK = (() => {
   }
   function runDemo({key,seq,dur,round}) {
     const values=[cur[key],...seq.slice(1)];
-    const n=values.length-1, start=performance.now();
+    const n=values.length-1, start=now();
     demoOn=true;
-    function step(now) {
-      const t=unit((now-start)/dur), j=Math.min(n-1,Math.floor(t*n));
+    function step() {
+      if(pausedAt!==null){demoRaf=requestAnimationFrame(step);return;}
+      const t=unit((now()-start)/dur), j=Math.min(n-1,Math.floor(t*n));
       const val=lerp(values[j],values[j+1],ease(t*n-j));
       cur[key]=round?Math.round(val):val;
       draw();
@@ -152,14 +159,18 @@ const TALK = (() => {
   }
   function go(i,opt={}) {
     if (!flat[i]) return;
+    unpause();
     const pending=bridge;
     if(pending && !opt.instant && !reduced.matches && pending.indices.includes(i)){
       cancelAnimationFrame(sceneFrame);idx=i;syncChrome();pending.move(i);return;
     }
     const interrupted=!!pending;
     if(pending){pending.finish();bridge=null;}
-    const handBefore=hand; hand=null; clearTimeout(replayTimer); cancelAnimationFrame(sceneFrame); stopDemo();
+    const handBefore=hand; hand=null; clearTimeout(replayTimer); cancelAnimationFrame(sceneFrame); sceneFrame=0; stopDemo();
     const forward=i===idx+1||opt.replay;
+    const leavingIndex=displayed, leaving=flat[leavingIndex];
+    const outgoing=slides[leaving.s].beats[leaving.b];
+    const reverseTime=i===displayed-1?(outgoing.dur||(outgoing.demo?1190:0)):0;
     idx=i; syncChrome();
     const {s:si,b}=flat[i],s=slides[si],beat=s.beats[b];
     const instant=opt.instant||reduced.matches||slideOn<0;
@@ -177,13 +188,14 @@ const TALK = (() => {
       renderTex(layer); buildControls(s);
       cur={...target};
       if(demo) cur[demo.key]=demo.seq[0];
-      if(!s.canvas) g().clearRect(0,0,W,H);
+      if(!s.canvas) {
+        const c=g();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,c.canvas.width,c.canvas.height);
+      }
       paint(tracks(b),1,false);
       s.enter?.(ctx()); draw();
     }
     const opacity=alpha();
-    // Adjacent stops on one scene use the normal parameter tween, including
-    // reverse navigation and retargeting while the camera is moving.
+
     if(s.continuous && s.continuous===slides[slideOn]?.continuous) slideOn=si;
     if(si!==slideOn) {
       if(instant) {mount();stageEl.style.opacity=1;return;}
@@ -201,8 +213,21 @@ const TALK = (() => {
         const fade=v=>pieces.forEach(el=>el.style.opacity=v);
         stageEl.append(shared);box.style.opacity=0;
         const indices=[Math.min(displayed,i),Math.max(displayed,i)];
+        const tile=document.createElement('canvas'),ctx2=tile.getContext('2d');
+        const art=slides[flat[indices[0]].s].carryArt;
+        tile.setAttribute('aria-hidden','true');
+        tile.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+        stageEl.prepend(tile);
+        function paintTile(t,shrink){
+          if(tile.width!==$('cv').width||tile.height!==$('cv').height){
+            tile.width=$('cv').width;tile.height=$('cv').height;
+          }
+          ctx2.setTransform(dpr,0,0,dpr,0,0);
+          ctx2.clearRect(0,0,W,H);
+          art?.(ctx2,t,shrink);
+        }
         let position=forward?0:1;
-        // Reuse mount functions for both ends. The readout stays outside the fading layers.
+
         const rebuild=at=>{
           if(at===i){mount();return;}
           const f=flat[at],spec=slides[f.s];
@@ -210,24 +235,26 @@ const TALK = (() => {
           layer.innerHTML=spec.html(cur);renderTex(layer);buildControls(spec);paint(tracks(f.b),1,false);draw();
         };
         function finish(){
-          shared.remove();fade(1);
+          shared.remove();tile.remove();fade(1);
           layer.querySelector('[data-carry]').parentNode.style.opacity=1;
         }
         function move(at){
           const start=position,end=indices.indexOf(at);
-          animate(Math.max(180,960*Math.abs(end-start)),t=>{
-            position=lerp(start,end,ease(t));
+          animate(Math.max(180,1450*Math.abs(end-start)),t=>{
+            position=lerp(start,end,t);
             const desired=indices[+(position>=.5)];
             if(displayed!==desired){rebuild(desired);layer.querySelector('[data-carry]').parentNode.style.opacity=0;}
-            shared.style.top=lerp(472,205,position)+'px';
-            shared.style.left=lerp(920,950,position)+'px';
-            fade(ease(Math.abs(2*position-1)));
+            const u=ease(unit((position-.33)/.46));
+            paintTile(u,ease(unit((position-.21)/.39)));
+            shared.style.top=lerp(472,205,ease(unit((position-.07)/.45)))+'px';
+            shared.style.left=lerp(920,950,u)+'px';
+            fade(ease(unit((Math.abs(2*position-1)-.58)/.42)));
           },()=>{finish();bridge=null;});
         }
         bridge={indices,move,finish};move(i);
         return;
       }
-      // A change of subject clears the outgoing frame before mounting the next.
+
       animate(190*opacity+1,t=>stageEl.style.opacity=opacity*Math.cos(t*Math.PI/2),()=>{
         mount();
         animate(320,t=>stageEl.style.opacity=Math.sin(t*Math.PI/2),()=>{if(demo&&hand!==demo.key) runDemo(demo);});
@@ -235,39 +262,56 @@ const TALK = (() => {
       return;
     }
     displayed=i;
-    const list=tracks(b),replace=list.some(v=>v.from>0&&!v.to);
+    const list=tracks(b);
+
+    const replace=list.some(v=>v.from>0&&!v.to) ||
+      (i<leavingIndex && list.some(v=>v.to&&v.from<1&&v.el.hasAttribute('data-e')));
     const from={...cur};
-    // Keep an inspected reconstruction fixed while revealing its residual.
-    if(forward && beat.inspect && handBefore===beat.inspect)target[beat.inspect]=from[beat.inspect];
-    // The demonstrator or the user's hand owns this key for the entire move.
+
+    const inspecting=forward?beat.inspect:i===leavingIndex-1?s.beats[leaving.b]?.inspect:null;
+    if(inspecting&&handBefore===inspecting&&!opt.instant){
+      target[inspecting]=from[inspecting];hand=inspecting;
+    }
+
     const keys=Object.keys(target).filter(k=>k!==demo?.key && target[k]!==from[k]);
     if(instant) {cur=target;paint(list,1,false);stageEl.style.opacity=1;draw();return;}
     if(demo) runDemo(demo);
-    const duration=beat.dur || (list.some(v=>v.el.classList.contains("sweep") && v.from!==v.to)?870:replace?630:440);
+    const duration=reverseTime || beat.dur || (list.some(v=>v.el.classList.contains("sweep") && v.from!==v.to)?870:replace?630:440);
     function frame(t) {
       stageEl.style.opacity=opacity+(1-opacity)*ease(t);
       for (const k of keys) if(k!==hand)cur[k]=lerp(from[k],target[k],ease(t));
       paint(list,t,replace);
-      if(keys.length || s.followLabels)draw();
+      if((keys.length || s.followLabels || t===1)&&!demoOn)draw();
     }
     animate(duration,frame);
   }
   function replay() {
     const at=idx;
-    if(flat[at].b===0){go(at,{instant:true});return;}
+    if(at===0){go(at,{instant:true});return;}
     go(at-1,{instant:true});
     replayTimer=setTimeout(()=>go(at,{replay:true}),150);
   }
   function slideStart(si) { return flat.findIndex(f => f.s === si); }
 
-  // ---------- chrome: scrubber, buttons, contents ----------
   function syncChrome() {
     const f = flat[idx], s = slides[f.s];
     navigation.update(idx);
+    const scrub=document.querySelector('.projection-seek input');
+    scrub.setAttribute('aria-valuetext',`Slide ${f.s+1} of ${slides.length}, step ${f.b+1} of ${s.beats.length}`);
+    document.querySelectorAll('.projection-arrow').forEach((arrow,j)=>{
+      arrow.title=j?(idx===flat.length-1?'Replay presentation':'Next step'):'Previous step';
+      arrow.setAttribute('aria-label',arrow.title);
+    });
     $('srdesc').textContent = s.title + (s.beats.length > 1 ? `, step ${f.b + 1} of ${s.beats.length}` : '');
-    document.title = s.title===TALK_TITLE ? TALK_TITLE : s.title + ' · ' + TALK_TITLE;
-    history.replaceState(null, '', `#${f.s + 1}.${f.b + 1}`);
+    document.title = s.title===TALK_TITLE ? TALK_TITLE : s.title + ' — ' + TALK_TITLE;
+    const hash=`#${f.s + 1}.${f.b + 1}`;
+    if(location.hash!==hash) {
+      clearTimeout(retryHash);
+      try {history.replaceState(null, '', hash);}
+      catch(e){if(e.name!=='SecurityError')throw e;retryHash=setTimeout(syncChrome,1500);}
+    }
   }
+  let retryHash;
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function buildToc() {
     const body = $('tocBody'); const cs = flat[idx].s;
@@ -276,13 +320,13 @@ const TALK = (() => {
   }
   function toggleToc() { const d = $('tocDlg'); if (d.open) d.close(); else { buildToc(); d.showModal(); } }
 
-  // ---------- input ----------
   function onKey(e) {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     const k = e.key;
     if (k === 'g' || k === 'G') { e.preventDefault(); toggleToc(); return; }
     if ($('tocDlg').open) return;
-    if (k === ' ' && e.target.closest && e.target.closest('button,a,summary,input')) return;
+    if (k === ' ' && e.target.closest?.('button,a,summary')) return;
+    if (k === 'p' || k === 'P') { e.preventDefault(); pause(); return; }
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); go(idx + 1); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(idx - 1); }
     else if (k === 'Home') { e.preventDefault(); go(0, { instant: true }); }
@@ -291,7 +335,10 @@ const TALK = (() => {
   }
   let dpr = 1;
   function fit() {
-    const k = Math.min(innerWidth / W, innerHeight / H);
+
+    const clearance=60, limit=Math.max(1,innerHeight-clearance);
+    const k = Math.min(innerWidth / W, innerHeight / H, limit / 840);
+    stage().style.top = Math.min(innerHeight/2,limit-390*k)+'px';
     document.documentElement.style.setProperty('--k', k);
     const want = Math.min(3, Math.max(1, (window.devicePixelRatio || 1) * k));
     if (Math.abs(want - dpr) > .01 || $('cv').width !== Math.round(W * want)) {
@@ -304,7 +351,7 @@ const TALK = (() => {
     slides.forEach((s, si) => s.beats.forEach((_, b) => flat.push({ s: si, b })));
     fit(); addEventListener('resize', fit);
     document.addEventListener('keydown', onKey);
-    // Shared projection controls: yellow scrubber and chevrons; the forward chevron replays at the end.
+
     navigation = ProjectionControls.mount({ count: flat.length, goTo: i => go(i, { instant: document.activeElement?.closest(".projection-seek") || Math.abs(i - idx) !== 1 }), replayAtEnd: true });
     $('closeToc').onclick = () => $('tocDlg').close();
     let down = null;
@@ -313,6 +360,7 @@ const TALK = (() => {
       if (e.button !== 0 || e.target.closest('a,button,input,label,[data-i],.projection-navigation')) return;
       down = { x: e.clientX, y: e.clientY, id: e.pointerId };
     });
+    st.addEventListener('pointercancel',()=>{down=null;});
     st.addEventListener('pointerup', e => {
       if (!down || down.id !== e.pointerId) return;
       const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null;
@@ -326,24 +374,23 @@ const TALK = (() => {
       const si = Math.max(1, Math.min(slides.length, +m[1])) - 1, b = Math.max(1, Math.min(slides[si].beats.length, +(m[2] || 1))) - 1;
       return Math.max(0, flat.findIndex(f => f.s === si && f.b === b));
     };
-    // A typed or bookmarked #slide.beat jumps there; our own hash writes match idx and are ignored.
+
     addEventListener('hashchange', () => { const t = fromHash(); if (t !== idx) go(t, { instant: true }); });
     go(fromHash(), { instant: true });
   }
 
-  // ---------- authoring helpers ----------
   const rv = (b, e) => (b !== undefined && b !== null ? ` data-b="${b}"` : '') + (e !== undefined && e !== null ? ` data-e="${e}"` : '');
   const h = {
     esc,
     rv,
-    // Positioned block. o: {w, cls, b, e, style, align}
+
     at(x, y, content, o = {}) {
       const st = `left:${x}px;top:${y}px;` + (o.w ? `width:${o.w}px;` : '') + (o.align ? `text-align:${o.align};` : '') + (o.style || '');
       return `<div class="abs ${o.cls || ''}" style="${st}"${rv(o.b, o.e)}${o.id ? ` id="${o.id}"` : ''}>${content}</div>`;
     },
     tex(tex, o = {}) { return `<div class="eq ${o.cls || ''}" data-tex="${esc(tex)}"${o.inline ? ' data-inline' : ''}></div>`; },
     itex(tex) { return `<span data-tex="${esc(tex)}" data-inline></span>`; },
-    // Table. rows[0] is the header. o.rowB[i] reveals body row i; o.cellB['r,c'] reveals a cell's content; o.hl rows/cells.
+
     table(rows, o = {}) {
       const head = rows[0] ? `<tr>${rows[0].map((c, j) => `<th class="${(o.num || []).includes(j) ? 'num' : ''}">${c}</th>`).join('')}</tr>` : '';
       const body = rows.slice(1).map((r, i) => {

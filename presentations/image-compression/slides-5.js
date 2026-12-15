@@ -1,192 +1,478 @@
 'use strict';
-// Module 6 · After JPEG: learned transform coding (the NeurIPS 2022 tutorial's second half)
-// Every figure here is a published panel; see build/make_papers.py and the credits slide.
+
 (() => {
-const { h } = TALK;
-
-const FD = window.FIGDATA;
-const NTC = ['Ballé et al., Nonlinear Transform Coding, IEEE JSTSP (2021)', 'https://arxiv.org/abs/2007.03034'];
-const TUT = ['NeurIPS 2022 tutorial: Data Compression with Machine Learning', 'https://neurips.cc/virtual/2022/tutorial/55811'];
-const YMT = ['Yang, Mandt & Theis, An Introduction to Neural Data Compression (2023)', 'https://arxiv.org/abs/2202.06533'];
-const cred = t => `<span class="tiny dimc">${t}</span>`;
-const fig = (src, alt, w, hh) => `<img class="paper" src="img/papers/${src}" alt="${alt}" style="width:${w}px;height:${hh}px">`;
-
-// ---------- 27 · PCA is a linear transform code ----------
-TALK.module('After JPEG');
-let TRI = null; // 22,000 neighbour triples from the photo, as two differences
-function triData() {
-  if (TRI) return TRI;
-  let seed = 98765;
-  const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-  const pts = [];
-  while (pts.length < 22000) {
-    const y = Math.floor(rnd() * 512), x = 1 + Math.floor(rnd() * 510);
-    const m = IMG.Y[y * 512 + x];
-    const d1 = IMG.Y[y * 512 + x - 1] - m, d2 = IMG.Y[y * 512 + x + 1] - m;
-    if (Math.abs(d1) <= 64 && Math.abs(d2) <= 64) pts.push([d1, d2]);
-  }
-  return TRI = pts;
+const {h,fmt}=TALK;
+TALK.module('Learned compression and fidelity');
+const paper=(n,loc)=>['Ballé et al., Nonlinear Transform Coding, IEEE JSTSP 2021\n'+loc,'https://arxiv.org/pdf/2007.03034#page='+n];
+const grid=paper(1,'Fig. 1, optimized partitions for a curved source');
+const kodak=paper(10,'Fig. 11, Kodak PSNR panel');
+const knit=paper(12,'Fig. 14, kodim15 at two nearby rates');
+const mentzer=['Mentzer et al., High-Fidelity Generative Image Compression, NeurIPS 2020\nFig. 1, right-hand detail crops','https://arxiv.org/pdf/2006.09965#page=2'];
+const shannon=['Shannon, A Mathematical Theory of Communication, §6','https://doi.org/10.1002/j.1538-7305.1948.tb01338.x'];
+const pigment={ink:'#f2f0e9',quiet:'#bdbbb5',teal:'#86d8ca',red:'#ff8f87',pink:'#ef9fca',focus:'#ffd54a'};
+const unit=t=>Math.max(0,Math.min(1,t));
+const mix=(a,b,t)=>a+(b-a)*t;
+function label(g,s,x,y,size,col='ink',align='left',weight=400){
+  g.textAlign=align;g.textBaseline='middle';g.fillStyle=pigment[col]||col;
+  g.font=weight+' '+size+'px "Fira Sans",sans-serif';g.fillText(s,x,y);
 }
-TALK.add({
-  title: 'Straight rulers, curved data', minutes:2,
-  canvas: true,
-  base: { tr: 0 },
-  beats: [
-    { },
-    { tr: 1 },
-    { },
-    { },
-  ],
-  sources: [NTC, TUT],
-  credits: [['Ballé et al. 2021, Fig. 1 (left and right panels), shown uncropped', 'CC BY 4.0', NTC[1]]],
-  html: () =>
-    h.at(80, 160, `<img src="img/fig_cells.png" alt="Our pixel pairs with the rounding grid on the PCA rulers" style="width:440px;height:440px">`, { e: 1 }) +
-    h.at(80, 612, '<span class="small q">our pixel pairs, rounded on the PCA rulers</span>', { w: 460, e: 1 }) +
-    h.at(80, 640, '<span class="small q">22,000 triples · seed 98765<br>Our pixel is yellow</span>', { w: 480, b: 1 }) +
-    h.at(600, 110, fig('ntc_fig1_linear.png', 'A banana-shaped distribution with a straight parallelogram grid of cells; many cells and code points fall off the data', 860, 681), { b: 2 }) +
-    h.at(600, 110, fig('ntc_fig1_nonlinear.png', 'The same distribution with a curved grid whose cells follow the banana and whose code points lie on it', 860, 681), { b: 3, cls:"sweep" }) +
-    h.at(600, 800, '<span class="small acc">best straight (linear) grid</span>', { w: 500, b: 2, e: 3 }) +
-    h.at(600, 800, '<span class="small pink">learned curved (nonlinear) grid</span>', { w: 500, b: 3 }) +
-    h.at(80, 736, '<span class="tiny q">Curved test distribution at right<br>Ballé et al. · Fig. 1</span>', { w: 480, b: 2 }) +
-    h.at(600, 60, '<span class="small q">colour: how likely a point is · pink dots: the values the decoder can output</span>', { w: 900, b: 2 }),
-  draw(c) {
-    const p = c.p; if (!p.tr || p.tr < .01) return;
-    const g = c.g, T = { x: 80, y: 160, w: 440 };
-    const sx = v => T.x + (v + 64) / 128 * T.w, sy = v => T.y + T.w - (v + 64) / 128 * T.w;
-    g.globalAlpha = Math.max(0,(p.tr-.35)/.65);
-    g.strokeStyle = '#494946'; g.lineWidth = 1.5;
-    g.strokeRect(T.x, T.y, T.w, T.w);
-    g.beginPath(); g.moveTo(sx(0), T.y); g.lineTo(sx(0), T.y + T.w); g.moveTo(T.x, sy(0)); g.lineTo(T.x + T.w, sy(0)); g.stroke();
-    g.fillStyle = 'rgba(242,240,233,.28)';
-    for (const [a, b] of triData()) g.fillRect(sx(a) - .9, sy(b) - .9, 1.8, 1.8);
-    const blk = IMG.runBlock(), HID = TALK.shared.HID;
-    g.fillStyle = '#ffd54a'; g.strokeStyle = '#111'; g.lineWidth = 2;
-    g.beginPath(); g.arc(sx(blk[HID - 1] - blk[HID]), sy(blk[HID + 1] - blk[HID]), 6, 0, 7); g.fill(); g.stroke();
-    g.fillStyle = '#bdbbb5'; g.font = '20px "Fira Sans", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.fillText('left − mid', T.x + T.w / 2, T.y + T.w + 32);
-    g.save(); g.translate(T.x - 20, T.y + T.w / 2); g.rotate(-Math.PI / 2); g.fillText('right − mid', 0, 0); g.restore();
-    g.fillText('±64 brightness levels', T.x + T.w / 2, T.y - 14);
-    g.globalAlpha = 1;
-  },
-});
+function line(g,x,y,u,v,col,w=2){
+  g.beginPath();g.strokeStyle=col;g.lineWidth=w;g.moveTo(x,y);g.lineTo(u,v);g.stroke();
+}
+function dot(g,x,y,r,col){
+  g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();
+}
+const fig=(f,alt,w)=>'<img src="img/papers/'+f+'.png" alt="'+h.esc(alt)+'" style="width:'+w+'px;height:auto">';
 
-contextExperiment();
-// ---------- 28 · Learning the transform ----------
-const cols = [
-  ['8 × 8 DCT', 'neural network <i>g</i><sub>a</sub>'],
-  ['divide<br>and round', 'round'],
-  ['Huffman code', 'arithmetic code,<br>learned <i>p</i>'],
-  ['inverse<br>DCT', 'neural network <i>g</i><sub>s</sub>'],
-];
-const cx = i => 110 + i * 360;
-TALK.add({
-  title: 'Learning the transform', minutes:3,
-  beats: [
-    { },
-    { },
-    { },
-    { },
-  ],
-  sources: [['Ballé, Laparra & Simoncelli, End-to-end Optimized Image Compression, ICLR 2017', 'https://arxiv.org/abs/1611.01704'], ['Ballé, Minnen, Singh, Hwang & Johnston, Variational Image Compression with a Scale Hyperprior, ICLR 2018', 'https://arxiv.org/abs/1802.01436'], YMT, ['JPEG AI overview (ITU-T T.840.1 | ISO/IEC 6048-1:2025)', 'https://jpeg.org/jpegai/']],
-  html: () =>
-    h.at(110, 120, '<span class="small q">JPEG</span>', { w: 300 }) +
-    h.at(110, 330, '<span class="small pink">learned</span>', { w: 300, b: 1 }) +
-    cols.map(([j, l], i) =>
-      h.at(cx(i), 160, `<div class="box"><span>${j}</span></div>`, { w: 300 }) +
-      h.at(cx(i), 370, `<div class="box learned"><span>${l}</span></div>`, { w: 300, b: 1 })).join('') +
-    h.at(110, 575, '<span class="small q">together, <i>g</i><sub>a</sub>, round and <i>g</i><sub>s</sub> draw the curved grid you just saw</span>', { w: 1000, b: 1, e: 2 }) +
-    h.at(110, 560, h.tex(String.raw`L=\underbrace{\mathbb E\big[-\log_2 p(\hat y)\big]}_{\text{bits}}\;+\;\lambda\,\underbrace{\mathbb E\,\lVert x-\hat x\rVert^2}_{\text{error}}`, { cls: 'sm' }), { b: 2 }) +
-    h.at(900, 560, h.tex(String.raw`\operatorname{round}(y)\;\to\; y+u,\quad u\sim\mathcal U\big[-\tfrac12,\tfrac12\big]`, { cls: 'sm' }), { b: 3 }) +
-    h.at(900, 660, '<span class="small q">in training only: adding noise preserves the input gradient</span>', { w: 620, b: 3 }) +
-    h.at(110, 760, 'JPEG AI · ISO/IEC 6048-1 (2025)', { cls: 'take small', w: 1400, b:3 }),
-});
+const strip=(()=>{
+  let seed=2468;
+  const random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)+.5)/4294967296;
+  const points=[];
+  for(let i=0;i<3000;i++){
+    const d=Math.sqrt(-2*Math.log(random())),phase=2*Math.PI*random();
+    const u=2.2*d*Math.cos(phase),v=.3*d*Math.sin(phase);
+    points.push([u,v],[-u,v]);
+  }
+  return points;
+})();
 
-// ---------- 29 · Does it beat JPEG? ----------
-TALK.add({
-  title: 'Does a learned codec beat JPEG?', minutes:2,
-  beats: [
-    { },
-    { },
-  ],
-  sources: [NTC],
-  credits: [['Ballé et al. 2021, Fig. 11, left panel (PSNR on Kodak); right panel omitted', 'CC BY 4.0', NTC[1]]],
-  html: () =>
-    h.at(110, 90, fig('ntc_fig11_kodak_psnr.png', 'Chart of PSNR against bits per pixel on the Kodak photos: JPEG dotted lowest; BPG black; four learned models in colour, the best highest', 1020, 680)) +
-    h.at(1180, 110, '<span class="small q">Kodak · 24 photos</span>', { w: 360 }) +
-    h.at(449,400,'<div style="width:5px;height:215px;background:#713d80"></div>',{b:1,cls:'marker'})+
-    h.at(1180, 260, '<div class="small q">at 0.5 bits per pixel</div><div class="big">≈ 5 dB</div><div class="small acc">higher PSNR than JPEG</div>', { w: 360, b: 1 }) +
-    h.at(1180, 470, '<span class="small">JPEG reaches the same PSNR at about <b class="acc">1.2</b> bits per pixel.</span>', { w: 360, b: 1 }) +
-    '',
-});
+function curve(u,v,bend){
+  if(!bend)return [u,v];
+  const a=bend*u/4,r=4/bend+v;
+  return [r*Math.sin(a),v-2*r*Math.sin(a/2)**2];
+}
+function priceArc(bend){
+  const H=m=>{let h=0;for(const n of m.values()){const p=n/strip.length;h-=p*Math.log2(p);}return h;};
+  const hist=[new Map(),new Map(),new Map()];
+  let sse=0;
+  for(const [u,v] of strip){
+    const [x,y]=curve(u,v,bend),i=Math.round(2*x),j=Math.round(2*y);
+    const k=[i,j,128*i+j];
+    for(let n=0;n<3;n++)hist[n].set(k[n],1+(hist[n].get(k[n])||0));
 
-// ---------- 30 · Same bits, different damage ----------
-TALK.add({
-  title: 'Same bits, different damage', minutes:1,
-  beats: [
-    { },
-    { },
-  ],
-  sources: [NTC],
-  credits: [['Ballé et al. 2021, Fig. 14, shown uncropped (kodim15 from the Kodak set)', 'CC BY 4.0', NTC[1]]],
-  html: () =>
-    h.at(100, 80, fig('ntc_fig14_kodim15.png', 'The same photo of a child compressed two ways at about 0.07 bits per pixel; left blurrier with smeared sweater, right with knit texture and a sharper eye; zoomed crops below', 1400, 704)) +
-    h.at(100, 800, '<span class="small q">BPG · 0.0738 bits per pixel</span>', { w: 700, b: 1 }) +
-    h.at(800, 800, '<span class="small pink">learned · 0.0713 bits per pixel</span>', { w: 700, align: 'right', b: 1 }),
-});
+    if(bend===0||bend===1){
+      const [a,b]=curve(u,v,1),[c,d]=curve(i/2,j/2,1-bend);
+      sse+=(a-c)**2+(b-d)**2;
+    }
+  }
+  return {bits:[H(hist[0])+H(hist[1]),H(hist[2])],mse:sse/strip.length};
+}
+const straight=priceArc(1),unrolled=priceArc(0);
 
-// ---------- 31 · Low error is not the same as looking real ----------
-const HF = [['orig', 'original', 'ink', ''], ['bpg1x', 'BPG · 0.224 bpp', 'q', '28.3 dB'], ['bpg2x', 'BPG · 0.446 bpp', 'q', '31.2 dB'], ['hific', 'HiFiC (learned) · 0.198 bpp', 'pink', '27.3 dB']];
-const HIFIC = 'https://arxiv.org/abs/2006.09965';
+const cellU=3.5,cellCount=strip.filter(([u,v])=>Math.round(u*2)===2*cellU&&Math.round(v*2)===0).length;
 TALK.add({
-  title: 'Low error is not the same as looking real', minutes:2,
-  beats: [
-    { },
-    { },
-    { },
-    { },
-  ],
-  sources: [['Mentzer, Toderici, Tschannen & Agustsson, High-Fidelity Generative Image Compression, NeurIPS 2020', HIFIC], ['Blau & Michaeli, The Perception-Distortion Tradeoff, CVPR 2018', 'https://arxiv.org/abs/1711.06077'], ['Blau & Michaeli, Rethinking Lossy Compression: The Rate-Distortion-Perception Tradeoff, ICML 2019', 'https://arxiv.org/abs/1901.07821'], YMT],
-  credits: [['Mentzer et al. 2020, Fig. 1, right-hand set of four inset crops of eight (original, BPG 0.224 bpp, BPG 0.446 bpp, HiFiC^Lo 0.198 bpp), from the paper’s source files, each enlarged 1.35× with no smoothing; plus a registered 4× zoom of one 80 × 54-pixel patch of the original and HiFiC crops; PSNR values are our measurement', 'arXiv non-exclusive licence; private teaching use only', HIFIC], ['Blau & Michaeli 2018, Fig. 1, shown uncropped', 'arXiv non-exclusive licence; private teaching use only', 'https://arxiv.org/abs/1711.06077']],
-  html: () =>
-    HF.map(([f, lab, cls, db], i) =>
-      h.at(90 + i * 365, 90, `<img class="px" src="img/papers/hific_fig1_${f}.png" alt="Hair crop ${i + 1}" style="width:345px;height:235px">`) +
-      h.at(90 + i * 365, 331, `<span class="small q">${'ABCD'[i]}</span>`, { w: 345, e: 1 }) +
-      h.at(90 + i * 365, 331, `<span class="small ${cls}">${lab}</span>`, { w: 345, b: 1 }) +
-      (db ? h.at(90 + i * 365, 381, `<span class="small ${i === 3 ? 'pink' : 'q'}">${db} vs original</span>`, { w: 345, b: 2 }) : '')).join('') +
-    h.at(90, 423, cred('a portrait from Mentzer et al. 2020 · PSNR measured on these crops'), { w: 900 }) +
-    h.at(90, 470, '<img class="px" src="img/papers/hific_fig1_orig_zoom.png" alt="The same patch of the original hair enlarged four times" style="width:420px;height:284px">', { b: 2, e: 3 }) +
-    h.at(540, 470, '<img class="px" src="img/papers/hific_fig1_hific_zoom.png" alt="The same patch of the HiFiC hair enlarged four times; strands are sharp but placed differently" style="width:420px;height:284px">', { b: 2, e: 3 }) +
-    h.at(90, 764, '<span class="small ink">original, same patch, 4×</span>', { w: 420, b: 2, e: 3 }) +
-    h.at(540, 764, '<span class="small pink">HiFiC, same patch, 4×</span>', { w: 420, b: 2, e: 3 }) +
-    h.at(1010, 520, 'Compare the <b>position</b> of each strand.', { cls: 'take', w: 520, b: 2, e: 3 }) +
-    h.at(90, 465, `<img class="paper" src="img/papers/bm2018_fig1.png" alt="Perception against distortion: an impossible region bounded by a curve; algorithms can trade distortion for perceptual quality but not cross the curve" style="width:500px;height:330px;padding:10px 14px;background:#fff;box-sizing:content-box">`, { b: 3 }) +
-    h.at(90, 826, cred('lower on the vertical axis = more realistic'), { w: 700, b: 3 }) +
-    h.at(800, 520, 'Plausible texture can hide a <b>reconstruction error</b>.', { cls: 'take', w: 720, b: 3 }),
-});
-
-// ---------- 32 · Every codec throws something away ----------
-TALK.add({
-  title:'Which detail can we trust?',minutes:2,canvas:true,
-  base:{mix:0,err:0},
+  title:'Can a curved grid beat straight rulers?',canvas:true,base:{arc:0},
   beats:[
     {},
-    {mix:1,dur:1020},
-    {err:1,dur:952},
+    {arc:1,dur:1100},
+    {arc:2,dur:2100},
+    {arc:3,dur:1900},
+    {arc:4,dur:840}
   ],
-  sources:[TUT,YMT],
-  html:()=>h.at(870,206,'<div class="axis">Original · 8 × 8</div><div class="metric">64 pixels</div>',{e:1})+
-    h.at(870,206,'<div class="axis">Reconstructed luma · quality 50</div><div class="metric acc" id="kept"></div><div class="axis">nonzero coefficients</div>',{b:1})+
-    h.at(870,448,'<div class="axis">Largest absolute error</div><div class="metric red" id="worst"></div><div class="axis">brightness levels</div>',{b:2})+
-    h.at(870,734,'<span class="trace">Keep the original for measurements.</span>',{b:2,w:670}),
+  sources:[grid,shannon],
+  html:()=>h.at(74,29,'Simulation',{cls:'axis'})+
+    h.at(1075,593,'<div class="axis">Mean squared distance</div>'+
+      '<div class="trace" style="margin-top:14px">Straight grid <span style="float:right">'+straight.mse.toFixed(5)+'</span></div>'+
+      '<div class="trace">Curved grid <span style="float:right">'+unrolled.mse.toFixed(5)+'</span></div>',{b:4,w:443}),
+  draw({g,p}){
+    const intro=unit(p.arc),unroll=unit(p.arc-1),back=unit(p.arc-2);
+
+    const bend=1-unit(unroll/.94),shape=bend+back;
+    const scale=mix(54,84,shape),cx=mix(800,545,intro),cy=mix(440,604,shape);
+    const screen=(u,v,k)=>{const [x,y]=curve(u,v,k);return [cx+x*scale,cy+y*scale];};
+    const bits=bend===0?unrolled.bits:bend===1?straight.bits:priceArc(bend).bits;
+
+    if(intro){
+      g.save();g.beginPath();g.rect(34,84,1025,702);g.clip();
+      g.strokeStyle='#545753';g.lineWidth=1.1;
+      const top=-1.75-4.5*bend;
+      g.globalAlpha=.65*intro;
+      for(let i=-18;i<=17;i++){
+        const u=i*.5+.25;
+        line(g,...screen(u,top,back),...screen(u,1.75,back),'#545753',1.15);
+      }
+      for(let j=-13;j<4;j++){
+        const v=j*.5+.25;
+        g.globalAlpha=.65*intro*unit(1+(v-top)*2);
+        if(!g.globalAlpha)continue;
+        g.beginPath();
+        for(let i=0;i<=160;i++){
+          const pt=screen(-8.75+17.5*i/160,v,back);
+          i?g.lineTo(...pt):g.moveTo(...pt);
+        }
+        g.stroke();
+      }
+      g.restore();
+    }
+    const column=unit((intro-.6)/.4)*(1-unit(unroll*5));
+    if(column){
+      g.globalAlpha=column;
+      g.fillStyle='rgba(255,213,74,.12)';
+      g.fillRect(cx-.25*scale,84,.5*scale,cy+1.75*scale-84);
+      for(const side of [-.25,.25])line(g,cx+side*scale,84,cx+side*scale,cy+1.75*scale,pigment.focus,2);
+    }
+    g.globalAlpha=1;g.fillStyle='rgba(134,216,202,.65)';
+    for(const [u,v] of strip){
+      const [x,y]=screen(u,v,shape);
+      g.fillRect(x-1.7,y-1.7,3.4,3.4);
+    }
+    const cell=unit((unroll-.94)/.06);
+    if(cell){
+      const [x,y]=screen(cellU,0,back);
+      g.globalAlpha=cell;
+      g.beginPath();
+      for(const sign of [-1,1])for(let i=0;i<=20;i++){
+        g.lineTo(...screen(cellU+sign*(.25-i/40),.25*sign,back));
+      }
+      g.closePath();g.strokeStyle=pigment.focus;g.lineWidth=3.5;g.stroke();
+      dot(g,x,y,9,'#111');dot(g,x,y,6,'#ef3599');
+      const lx=mix(x,585,back),ly=mix(y-172,244,back);
+      const norm=Math.hypot(lx-x,ly-y);
+      line(g,lx,ly+61,x+(lx-x)*.44*scale/norm,y+(ly-y)*.44*scale/norm,pigment.focus,2);
+      label(g,cellCount+' pairs',lx,ly,34,'focus','center',600);
+      label(g,'1 decoder output',lx,ly+37,27,'ink','center');
+    }
+    g.globalAlpha=unit((intro-.58)/.42);
+    label(g,'Ideal average cost',1075,126,35);
+    for(let i=0;i<2;i++){
+      const y=211+i*188;
+      label(g,i?'Joint code':'Separate codes',1075,y,30,'quiet');
+      label(g,bits[i].toFixed(2)+' bits per pair',1075,y+55,44,i?'teal':'pink','left',600);
+      g.fillStyle='#393a3a';g.fillRect(1075,y+95,straight.bits[0]*66,19);
+      g.fillStyle=i?pigment.teal:pigment.pink;g.fillRect(1075,y+95,bits[i]*66,19);
+    }
+  }
+});
+TALK.add({
+  title:'Learned quantization boundaries',beats:[
+    {},
+    {dur:1600}
+  ],
+  sources:[grid],
+  credits:[['Ballé et al., Fig. 1. Both original panels, registered wipe.','CC BY 4.0',grid[1]]],
+  html:()=>h.at(70,63,fig('ntc_fig1_linear','Optimized linear code with straight grid lines over a curved density',960))+
+    h.at(70,63,fig('ntc_fig1_nonlinear','Nonlinear code with curved boundaries around the same density',960),{cls:'sweep',b:1})+
+    h.at(1094,300,'Linear transform',{cls:'big',e:1})+
+    h.at(1094,300,'Nonlinear transform',{cls:'big pink',b:1})+
+    h.at(1094,432,'<span style="display:inline-block;width:20px;height:20px;background:#fce525;margin-right:16px"></span>High input density')+
+    h.at(1094,491,'<span style="display:inline-block;width:20px;height:20px;background:#ef3599;border-radius:50%;margin-right:16px"></span>Decoder output')
+});
+contextExperiment();
+
+const trainSource=['Ballé, Laparra & Simoncelli, ICLR 2017\nEnd-to-end Optimized Image Compression, §§2–3','https://arxiv.org/pdf/1611.01704#page=4'];
+const tex=(s,size='')=>h.tex(s,{cls:size});
+TALK.add({
+  title:'A learned image codec',canvas:true,
+  base:{learn:0,r:0,d:0},
+  beats:[
+    {},
+    {learn:1,dur:1200},
+    {r:1,dur:840},
+    {d:1,dur:950}
+  ],
+  sources:[trainSource,paper(9,'Fig. 10, analysis and synthesis with conditional coding'),['ITU-T T.81, Annex F, sequential DCT coding','https://www.w3.org/Graphics/JPEG/itu-t81.pdf'],['NASA, Eileen Collins portrait via scikit-image','https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut']],
+  html:()=>h.at(70,65,'JPEG',{cls:'trace teal',e:1})+h.at(70,65,'Learned codec',{cls:'trace pink',b:1})+
+    ['Input','Transform','Rounded','Recovered','Output'].map((s,i)=>h.at(i*344+1,217,s,{cls:'axis',w:240,align:'center'})).join('')+
+    ['x', 'y','\\hat y','\\hat y','\\hat x'].map((s,i)=>h.at(67+344*i,278,tex(s,'lg'),{w:108,style:'display:flex;justify-content:center'})).join('')+
+    [ ['DCT and scale','Encoder network'],['Round','Round'],['Huffman coding','Learned probabilities'],['Rescale and invert','Decoder network'] ].map(([a,b],i)=>
+      h.at(144+344*i,362,a,{w:298,align:'center',...(a===b?{}:{e:1})})+
+      (a===b?'':h.at(144+344*i,362,b,{w:298,align:'center',cls:'pink',b:1}))).join('')+
+    h.at(846,264,'Lossless',{w:260,align:'center',cls:'axis'})+
+    h.at(275,577,tex('L=\\underbrace{\\textcolor{#86d8ca}{\\mathbb E[-\\log_2 p(\\hat y)]}}_{\\text{average ideal bits}}','lg'),{id:'bitTerm'})+
+    h.at(747,577,tex('+\\;\\lambda\\,\\underbrace{\\textcolor{#ef9fca}{\\mathbb E\\lVert x-\\hat x\\rVert^2}}_{\\text{average squared error}}','lg'),{id:'errorTerm'}),
   draw({g,p,q}){
-    const tile=IMG.runBlock(),Q=IMG.qtable(50),v=IMG.dct(tile.map(x=>x-128)).map((x,i)=>Math.round(x/Q[i]));
-    const back=IMG.idct(v.map((x,i)=>x*Q[i])).map(x=>Math.max(0,Math.min(255,Math.round(x+128))));
-    const delta=back.map((x,i)=>Math.abs(x-Math.round(tile[i]))),peak=Math.max(...delta);
-    IMG.drawBlock(g,tile.map((x,i)=>x+(back[i]-x)*p.mix),84,82,92);
-    g.globalAlpha=p.err;
-    IMG.drawNums(g,delta,84,82,92,{size:30,fill:(i,d)=>d===peak?'#ff8f87':'rgba(17,17,17,.8)',color:(i,d)=>d===peak?'#111':'#f2f0e9'});
-    q('#kept').textContent=v.filter(x=>x).length+' / 64';
-    q('#worst').textContent=peak;
+    if(p.learn<1){
+      const {original}=singlePixel(),y=IMG.dct(original.tile.map(v=>v-128))[1]/IMG.qtable(50)[1];
+      g.save();g.globalAlpha=unit(1-p.learn*3);
+      IMG.drawBlock(g,original.tile,49,531,18);IMG.drawBlock(g,original.image,1425,531,18);
+      label(g,'First horizontal detail',463,525,26,'quiet','center');
+      for(const [x,v] of [[465,y.toFixed(2)],[809,original.coeff[1]],[1153,original.coeff[1]]]){
+        label(g,fmt.minus(v),x,603,65,x===465?'ink':'teal','center',600);
+      }
+      g.restore();
+    }
+    q('#bitTerm').style.opacity=unit((p.r-.35)/.65);
+    q('#errorTerm').style.opacity=unit((p.d-.35)/.65);
+    for(let i=0;i<4;i++){
+      const x=167+i*344,y=314,c=i===1?pigment.ink:'rgb('+[134,216,202].map((v,j)=>Math.round(mix(v,[239,159,202][j],p.learn))).join(',')+')';
+      line(g,x,y,x+248,y,c,2.5);
+      for(let j of [-1,1])line(g,x+233,y+j*8,x+248,y,c,2.5);
+    }
+    if(p.r){
+      g.globalAlpha=unit(3*p.r);g.strokeStyle=pigment.teal;g.lineWidth=3;
+      g.setLineDash([700,700]);g.lineDashOffset=700*(1-p.r);
+      g.beginPath();g.moveTo(976,425);g.bezierCurveTo(976,513,535,455,535,557);g.stroke();
+    }
+    if(p.d){
+      g.globalAlpha=unit(3*p.d);g.strokeStyle=pigment.pink;g.lineWidth=3;
+      g.setLineDash([550,550]);g.lineDashOffset=550*(1-p.d);
+      g.beginPath();g.moveTo(1496,365);g.bezierCurveTo(1496,543,1120,456,1120,557);g.stroke();
+    }
+  }
+});
+TALK.add({
+  title:'Training through a rounding step',canvas:true,
+  base:{move:0,noise:0,second:0},
+  beats:[
+    {},
+    {move:1,dur:1150},
+    {noise:1,dur:1100},
+    {second:1,dur:1250}
+  ],
+  sources:[trainSource],
+  html:()=>h.at(958,86,'Encoding',{cls:'axis'})+
+    h.at(958,143,tex('\\textcolor{#86d8ca}{\\hat y=\\operatorname{round}(y)}'))+
+    h.at(958,243,tex('\\frac{d\\hat y}{dy}=0\\ \\text{away from jumps}','sm'),{id:'flatSlope'})+
+    h.at(958,401,'Training only',{cls:'axis',b:2})+
+    h.at(958,458,tex('\\textcolor{#ef9fca}{\\tilde y=y+u}'),{b:2})+
+    h.at(958,555,tex('u\\sim\\mathcal U[-\\tfrac12,\\tfrac12]','sm'),{b:2})+
+    h.at(958,665,tex('\\frac{d\\tilde y}{dy}=1\\ \\text{for fixed }u','sm'),{id:'noiseSlope'})+
+    h.at(487,154,tex('\\textcolor{#ef9fca}{u=0.2}','sm'),{id:'drawnNoise'}),
+  draw({g,p,q}){
+    q('#flatSlope').style.opacity=unit((p.move-.73)/.27);
+    q('#noiseSlope').style.opacity=unit((p.second-.73)/.27);
+    const X=x=>160+x*220,Y=y=>745-y*202;
+    for(let i=0;i<=3;i++){
+      line(g,X(0),Y(i),X(3),Y(i),'#383838',1.6);label(g,i,X(0)-35,Y(i),27,'quiet','center');
+      line(g,X(i),Y(0),X(i),Y(3),'#383838',1.6);label(g,i,X(i),Y(0)+37,27,'quiet','center');
+    }
+    label(g,'Output',128,80,28);label(g,'Input',854,745,28);
+    const x=.67+.66*unit(p.move*(1-unit(p.noise*1.55))+p.second);
+    const noise=unit((p.noise-.47)/.53);
+    g.save();g.beginPath();g.rect(X(0),Y(3),660,606);g.clip();
+    g.globalAlpha=noise;g.fillStyle='rgba(239,159,202,.18)';g.beginPath();
+    for(let [a,b] of [[0,-.5],[3,2.5],[3,3.5],[0,.5]])g.lineTo(X(a),Y(b));
+    g.fill();line(g,X(0),Y(.2),X(3),Y(3.2),pigment.pink,4);
+    g.restore();
+    for(let j=0;j<=3;j++)line(g,X(Math.max(0,j-.5)),Y(j),X(Math.min(3,j+.5)),Y(j),pigment.teal,6);
+    g.setLineDash([7,7]);line(g,X(x),Y(0),X(x),Y(Math.max(1,(x+.2)*noise)),pigment.quiet,2);g.setLineDash([]);
+    dot(g,X(x),Y(1),11,pigment.teal);
+    dot(g,X(x),Y(0),9,pigment.focus);
+    g.globalAlpha=noise;
+    dot(g,X(x),Y(x+.2),10,pigment.pink);
+    q('#drawnNoise').style.opacity=noise;
+  }
+});
+TALK.add({
+  title:'Comparing Kodak reconstructions at a fixed rate',base:{pin:0,gap:0},followLabels:true,
+  beats:[
+    {},
+    {pin:1,dur:840},
+    {gap:1,dur:1500}
+  ],
+  sources:[kodak],
+  credits:[['Ballé et al., Fig. 11. Kodak PSNR panel with lecture cursor.','CC BY 4.0',kodak[1]]],
+  html:()=>h.at(62,78,fig('ntc_fig11_kodak_psnr','Original Kodak PSNR curves for JPEG, BPG and four learned entropy models',1089))+
+    h.at(1200,145,'Kodak',{cls:'big'})+
+    h.at(1200,205,'0.50 bits per pixel',{cls:'axis'})+
+    h.at(1200,315,'<div class="axis">JPEG 4:2:0</div><div class="big">≈ 28.7 dB</div>',{id:'jpegRead'})+
+    h.at(1200,450,'<div class="axis">FA + channel BA</div><div class="big">≈ 33.8 dB</div>',{id:'learnedRead'})+
+    h.at(1200,606,'<div class="axis">PSNR gain over JPEG</div><div class="metric acc">≈ 5 dB</div>',{id:'gain'})+
+    '<svg class="full" viewBox="0 0 1600 900"><g transform="translate(62 78) scale(.825)" fill="none" stroke="#592079" stroke-width="5"><path id="pin" stroke-dasharray="8 7"/><path id="gap"/><circle id="bottom" cx="442" cy="680" r="12"/><circle id="top" cx="442" cy="411" r="12"/></g></svg>',
+  draw({p,q}){
+    q('#pin').setAttribute('d','M442,774V'+mix(774,680,p.pin));
+    q('#gap').setAttribute('d','M442,680V'+mix(680,411,p.gap));
+    q('#bottom').style.opacity=unit((p.pin-.80)*5);
+    q('#top').style.opacity=unit((p.gap-.80)*5);
+    q('#jpegRead').style.opacity=unit((p.pin-.74)/.26);
+    q('#learnedRead').style.opacity=unit((p.gap-.75)/.2);
+    q('#gain').style.opacity=unit((p.gap-.90)*10);
+  }
+});
+TALK.add({
+  title:'Texture at a tight bit budget',base:{rates:0},canvas:true,
+  beats:[
+    {},
+    {rates:1,dur:800}
+  ],
+  sources:[knit],credits:[['Ballé et al., Fig. 14. Both kodim15 reconstructions and original insets.','CC BY 4.0',knit[1]]],
+  html:()=>h.at(80,27,fig('ntc_fig14_kodim15','Two reconstructions of kodim15 with magnified crops of an eye and a knitted sleeve',1440))+
+    h.at(80,760,'BPG at 0.0738 bits per pixel',{b:1,w:700,align:'center'})+
+    h.at(820,760,'Learned codec at 0.0713 bits per pixel',{b:1,w:700,align:'center',cls:'pink'}),
+  draw({g,p}){
+    for(const [i,rate] of [.0738,.0713].entries()){
+      g.globalAlpha=p.rates;g.fillStyle='#393a3a';
+      g.fillRect(113+i*740,815,634,9);
+      g.fillStyle=i?pigment.pink:pigment.teal;
+      g.fillRect(113+i*740,815,634*rate/.0738,9);
+    }
+  }
+});
+
+let comparison;
+function cropSamples(){
+  if(comparison)return comparison;
+  const cat=Photos.cat.src,packed=StorageDemo.encode(5);
+  function crop(source,title,bytes){
+    const im=document.createElement('canvas');im.width=256;im.height=174;
+    const g=im.getContext('2d');
+    g.drawImage(source,48,80,256,174,0,0,256,174);
+    const pixels=g.getImageData(0,0,256,174).data;
+    const rgb=Array.from(g.getImageData(175,105,1,1).data.slice(0,3));
+    return {im,title,bpp:bytes?(8*bytes/(512*512)).toFixed(3):null,pixels,rgb};
+  }
+  const jpeg=quality=>{
+    const encoded=IMG.jpeg(quality,cat);
+    return crop(encoded.img,'JPEG '+quality,encoded.bytes);
+  };
+  const original=crop(cat,'Original');
+  const rows=[jpeg(50),original,jpeg(95),crop(packed.image,'PCA 5',packed.bytes)];
+  for(const row of rows){
+    if(row===original)continue;
+    let sse=0;
+    for(let i=0;i<row.pixels.length;i+=4)
+      for(let channel=0;channel<3;channel++)
+        sse+=(row.pixels[i+channel]-original.pixels[i+channel])**2;
+    row.psnr=10*Math.log10(255**2*256*174*3/sse);
+  }
+  const best=Math.max(...rows.filter(row=>row.bpp).map(row=>row.psnr));
+  for(const row of rows)row.best=row.psnr===best;
+  comparison=rows;
+  return rows;
+}
+TALK.add({
+  title:'Which crop is the original?',canvas:true,
+  base:{zoom:0,check:0},
+  beats:[
+    {},
+    {},
+    {dur:850},
+    {zoom:1,dur:1800},
+    {check:1,dur:890}
+  ],
+  sources:[Photos.source('cat'),['PCA encoder and decoder','storage.js'],mentzer,['Blau & Michaeli, ICML 2019, §3\nThe rate–distortion–perception tradeoff','https://arxiv.org/pdf/1901.07821#page=3']],
+  html:()=>cropSamples().map((s,i)=>{
+    const x=580+(i%2)*746,y=57+(i>>1)*395;
+    return h.at(x,y+132,'ABCD'[i],{cls:'huge',e:1})+
+      h.at(x,y+24,'ABCD'[i]+' &nbsp;'+s.title,{id:'who'+i,cls:'trace '+(i===0?'pink':'ink'),b:1,e:3})+
+      (s.bpp?h.at(x,y+93,'<div class="axis">Whole image</div>'+s.bpp+' bits/pixel',{id:'size'+i,b:1,e:3})+
+        h.at(x,y+198,'<div class="axis">Crop PSNR</div><div class="trace '+(s.best?'acc':'')+'">'+s.psnr.toFixed(1)+' dB</div>',{id:'score'+i,b:2,e:3}):'');
+  }).join(''),
+  draw({g,p,q}){
+    for(const [i,s] of cropSamples().entries()){
+      const im=s.im;
+      for(const k of ['who','size','score']){const el=q('#'+k+i);if(el)el.style.filter='opacity('+unit(1-p.zoom/.28)+')';}
+
+      const t=unit((p.zoom-.29)/.71),w=mix(480,704,t),height=w*174/256;
+      const x=(i%2)*746+mix(82,75,t),y=57+395*(i>>1)+t*93;
+      g.globalAlpha=i<2?1:1-unit(p.zoom*5);
+      if(!g.globalAlpha)continue;
+      const z=unit((t-.12)/.88),scale=4**z,sx=143.5*(1-1/scale)*4/3,sy=83.75*(1-1/scale)*4/3;
+      g.save();g.beginPath();g.rect(x,y,w,height);g.clip();g.imageSmoothingEnabled=false;
+      g.drawImage(im,x-sx*w*scale/256,y-sy*w*scale/256,w*scale,height*scale);
+      g.restore();
+      if(i>1)continue;
+
+      const step=w*scale/256;
+      g.globalAlpha=unit((p.zoom-.06)/.17)*unit((1-z)*4);
+      g.strokeStyle=pigment.focus;g.lineWidth=2.5;
+      g.strokeRect(x+(143.5-sx)*step,y+(83.75-sy)*step,64*step,43.5*step);
+      g.globalAlpha=unit((t-.58)/.42);
+      label(g,'AB'[i]+'   '+s.title,x,99,39,i===0?'pink':'ink');
+      g.globalAlpha=p.check;
+      g.strokeStyle=pigment.focus;g.lineWidth=3;
+      g.strokeRect(x+(175-sx)*step-3,y+(105-sy)*step-3,step+6,step+6);
+      g.globalAlpha=unit((p.check-.33)/.67);
+      g.fillStyle='rgb('+s.rgb.join(',')+')';g.fillRect(x,686,73,73);
+      label(g,'RGB ('+s.rgb.join(', ')+')',x+99,724,42);
+    }
+  }
+});
+
+let ambiguity;
+function singlePixel(){
+  if(ambiguity)return ambiguity;
+  const at=TALK.shared?.HID??28,src=IMG.runBlock(),Q=IMG.qtable(50);
+  const encode=a=>IMG.dct(a.map(v=>v-128)).map((w,i)=>Math.round(w/Q[i]));
+  const ref=encode(src);
+  function test(v){
+    const tile=src.slice();tile[at]=v;
+    const coeff=encode(tile);
+    const image=IMG.idct(coeff.map((w,i)=>w*Q[i])).map(v=>Math.max(0,Math.min(255,Math.round(v+128))));
+    const changed=coeff.reduce((n,w,i)=>n+(w!==ref[i]),0);
+    return {v,tile,coeff,image,changed};
+  }
+  const candidates=Array.from({length:256},(_,k)=>test(k));
+  const same=candidates.filter(c=>!c.changed);
+  return ambiguity={at,original:test(src[at]),candidates,same};
+}
+TALK.add({
+  title:'Can the decoder recover the missing pixel?',canvas:true,
+  base:{move:0,level:140,edit:0,search:0},
+  beats:[
+    {},
+    {move:1,dur:1000},
+    {edit:1,demo:{key:'level',seq:[140,129,176,166],round:true,dur:4200}},
+    {search:1,level:166,dur:2200}
+  ],
+  sources:[['NASA, Eileen Collins portrait via scikit-image','https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut'],['ITU-T T.81, Annex F, sequential DCT coding','https://www.w3.org/Graphics/JPEG/itu-t81.pdf']],
+  controls:[{key:'level',label:'Input luma',min:129,max:176,x:105,y:765,b:2,e:3}],
+  html:()=>'',
+  draw({g,p}){
+    const {at,original,candidates,same}=singlePixel();
+    const e=unit(p.search*3.7),leave=unit(1-p.search*5);
+
+    const first=same[0].v,end=same.at(-1).v+1;
+    const tested=Math.floor(first*unit((p.search-.26)/.14)+
+      (end-first)*unit((p.search-.4)/.43)+(256-end)*unit((p.search-.83)/.1));
+    const matching=same.filter(s=>s.v<tested);
+    const restore=unit((p.search-.09)/.15);
+    const n=Math.round(mix(p.level,original.v,restore));
+    const c=p.edit<.002||restore===1?original:candidates[n];
+    const width=mix(66,49,e),y=mix(159,109,e);
+    const pos=[mix(536,111,unit(p.move/.72))+22*e,978+97*e];
+    const values=[c.tile,c.image];
+    for(let i=0;i<2;i++){
+      const x=pos[i];
+      g.globalAlpha=i?unit((p.move-.85)/.15):1;
+      if(!g.globalAlpha)continue;
+      IMG.drawBlock(g,values[i],x,y,width);
+      const px=x+(at%8)*width,py=y+(at>>3)*width;
+      g.strokeStyle=pigment.focus;g.lineWidth=4;g.strokeRect(px,py,width,width);
+      const v=values[i][at];
+      label(g,(i?'Decoded luma  ':restore===1?'Original luma  ':'Input luma  ')+(i||Number.isInteger(v)?v:v.toFixed(1)),x,y-48,36);
+    }
+    g.globalAlpha=unit((p.move-.72)/.18)*leave;
+    if(g.globalAlpha){
+      const dx=656,dy=264,size=36;
+      label(g,'Quantized DCT',799,214,27,'quiet','center');
+      for(let j=0;j<64;j++){
+        const changed=c.coeff[j]!==original.coeff[j];
+        const u=dx+(j%8)*size,v=dy+(j>>3)*size;
+        g.fillStyle=changed?pigment.red:c.coeff[j]?pigment.teal:'#323839';
+        g.fillRect(u,v,size-2,size-2);
+        if(c.coeff[j]||changed)label(g,fmt.minus(c.coeff[j]),u+17,v+17,19,'#111','center',600);
+      }
+      if(p.edit){
+        g.globalAlpha*=p.edit;
+        label(g,c.changed+' changed',799,599,30,c.changed?'red':'teal','center');
+      }
+    }
+    g.globalAlpha=unit((p.search-.25)/.08);
+    if(!g.globalAlpha)return;
+    const base=121,step=5.3;
+    label(g,'Whole input levels',base,565,27,'quiet');
+    label(g,'63 other lumas fixed at full precision',1480,565,27,'quiet','right');
+    for(let i=0;i<256;i++){
+      const hit=i<tested&&!candidates[i].changed;
+      g.fillStyle=i>=tested?'#333536':hit?pigment.focus:'#707771';
+      g.fillRect(base+i*step,hit?594:609,3.9,hit?52:22);
+    }
+    label(g,'0',base,676,24,'quiet','center');
+    label(g,'255',base+255*step,676,24,'quiet','center');
+    if(matching.length){
+      label(g,matching.length===1?matching[0].v:matching[0].v+'–'+matching.at(-1).v,base+(matching[0].v+matching.at(-1).v)*step/2,678,27,'focus','center');
+    }
+    label(g,matching.length+(tested===256?' possible levels':matching.length===1?' match so far':' matches so far'),800,243,44,'focus','center',600);
+    label(g,'Same 64 quantized values',800,306,30,'ink','center');
+
+    const dx=420/same.length;
+    for(const [i,s] of matching.entries()){
+      g.fillStyle='rgb('+[s.v,s.v,s.v].join(',')+')';
+      g.fillRect(590+dx*i,358,dx-1,50);
+    }
+    g.globalAlpha=unit((p.search-.93)/.07);
+    label(g,'The code cannot identify the original pixel.',800,776,49,'ink','center',600);
   }
 });
 })();

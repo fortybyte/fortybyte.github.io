@@ -1,5 +1,3 @@
-@font-face { font-family:"Fira Sans"; src:url(fonts/FiraSans-Regular.ttf) format("truetype"); font-weight:400 }
-@font-face { font-family:"Fira Sans"; src:url(fonts/FiraSans-SemiBold.ttf) format("truetype"); font-weight:600 }
 * { box-sizing:border-box }
 :root {
   color-scheme:dark;
@@ -118,4 +116,25 @@ img.paper { display:block; border-radius:4px; object-fit:contain }
 .box.learned {border-color:var(--pink)}
 .eq .katex-display {text-align:left}
 .ctl output {min-width:65px}
-#coverTitle { line-height:1.08; font-size:92px; letter-spacing:-.045em }
+
+#coverTitle { color:#f2f0e9; line-height:1.19; font-size:92px; letter-spacing:-.046em; white-space:nowrap }
+#coverTitle .subject {display:block; font-size:204px; letter-spacing:-.065em; margin-left:-8px; line-height:1.19}
+.axis.teal {color:var(--teal)} .axis.pink {color:var(--pink)} .axis.acc {color:var(--accent)} .axis.red {color:var(--red)}
+.byte { font-size:40px; font-weight:600; letter-spacing:-.02em }
+.byte small {font-weight:400;font-size:29px; color:var(--quiet); padding-right:16px}
+#stage .ctl input {margin:0}
+#stage {touch-action:pan-y}
+#stage .ctl {touch-action:auto}
+#bibliography { font-size:26px; line-height:1.28; column-gap:75px }
+#bibliography li { margin-bottom:.77em; padding-left:.34em }
+#bibliography li::marker {font-variant-numeric:tabular-nums;color:var(--teal);font-weight:600}
+#bibliography .work {font-weight:600;line-height:1.2;text-decoration-color:#454744}
+#bibliography .locator {margin-top:.19em;line-height:1.2;overflow-wrap:anywhere}
+#bibliography a:focus-visible .work,#bibliography a:hover .work{color:var(--accent)}
+#bibliography .work,#bibliography .locator{word-break:normal}
+#layer a:is(:hover,:focus-visible){color:var(--accent)}
+#bibliography a:focus-visible,.credit a:focus-visible {outline-offset:4px}
+.credit {margin-bottom:22px; font-size:26px; line-height:1.23}
+.credit a {color:var(--teal)}
+.credit span {display:block; margin-top:6px; color:var(--quiet); font-size:24px}
+.credit a:hover {color:var(--accent)}

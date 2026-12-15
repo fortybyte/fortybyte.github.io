@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Applications of PCA in Compression</title>
+<title>Linear Algebra Behind JPEGs</title>
 <link rel="stylesheet" href="katex/projection.css">
 <link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="citations.css">
 <link rel="stylesheet" href="talk.css">
+<script src="citations.js"></script>
 <script src="projection.js"></script>
 <script src="katex/katex.min.js"></script>
 </head>
@@ -18,19 +20,23 @@
     <div id="controls" aria-label="Figure controls"></div>
   </main>
 </div>
-<div id="preload" hidden aria-hidden="true"><img src="img/bleed_orig.png" alt=""><img src="img/bleed_q30.png" alt=""><img src="img/bleed_q30_444.png" alt=""><img src="img/block_orig.png" alt=""><img src="img/block_q10.png" alt=""><img src="img/ch_Cb.png" alt=""><img src="img/ch_Cr.png" alt=""><img src="img/ch_Y.png" alt=""><img src="img/ch_rgb.png" alt=""><img src="img/dct_basis.png" alt=""><img src="img/dct_full.png" alt=""><img src="img/fig_cells.png" alt=""><img src="img/fig_gibbs_a.png" alt=""><img src="img/fig_gibbs_b.png" alt=""><img src="img/fig_symbols.png" alt=""><img src="img/fig_symbols_freq.png" alt=""><img src="img/gen1.png" alt=""><img src="img/gen200.png" alt=""><img src="img/gen50.png" alt=""><img src="img/papers/bm2018_fig1.png" alt=""><img src="img/papers/hific_fig1_bpg1x.png" alt=""><img src="img/papers/hific_fig1_bpg2x.png" alt=""><img src="img/papers/hific_fig1_hific.png" alt=""><img src="img/papers/hific_fig1_hific_zoom.png" alt=""><img src="img/papers/hific_fig1_orig.png" alt=""><img src="img/papers/hific_fig1_orig_zoom.png" alt=""><img src="img/papers/ntc_fig11_kodak_psnr.png" alt=""><img src="img/papers/ntc_fig14_kodim15.png" alt=""><img src="img/papers/ntc_fig1_linear.png" alt=""><img src="img/papers/ntc_fig1_nonlinear.png" alt=""><img src="img/pca_basis.png" alt=""><img src="img/q15.png" alt=""><img src="img/q2.png" alt=""><img src="img/q5.png" alt=""><img src="img/q50.png" alt=""><img src="img/q95.png" alt=""><img src="img/q_orig.png" alt=""><img src="img/ring_orig.png" alt=""><img src="img/ring_q12.png" alt=""><img src="img/sub_64.png" alt=""><img src="img/sub_cr64.png" alt=""><img src="img/sub_orig.png" alt=""></div>
+<div id="preload" hidden aria-hidden="true">
+  <img src="img/papers/ntc_fig11_kodak_psnr.png" alt="">
+  <img src="img/papers/ntc_fig14_kodim15.png" alt="">
+  <img src="img/papers/ntc_fig1_linear.png" alt="">
+  <img src="img/papers/ntc_fig1_nonlinear.png" alt="">
+</div>
 <p id="srdesc" class="sr" aria-live="polite"></p>
-
 
 <dialog id="tocDlg" aria-labelledby="tocTitle">
   <header><h2 id="tocTitle">Contents</h2><button id="closeToc">Close</button></header>
   <div id="tocBody"></div>
 </dialog>
 
-<script src="data/analysis.js"></script>
 <script src="data/astronaut.js"></script>
-<script src="data/figures.js"></script>
 <script src="engine.js"></script>
+<script src="data/photos.js"></script>
+<script src="samples.js"></script>
 <script src="lib.js"></script>
 <script src="experiments.js"></script>
 <script src="storage.js"></script>
@@ -42,12 +48,25 @@
 <script src="slides-5.js"></script>
 <script src="slides-refs.js"></script>
 <script>
-  IMG.load(() => {
-    // Prepare opening and callback qualities during the title.
-    for(const q of [95,50,5,100,1]) IMG.jpeg(q);
+  async function startLecture() {
+    await Promise.all([new Promise(resolve=>IMG.load(resolve)), Photos.load(), document.fonts.ready]);
+    await Promise.all([
+      window.JpegGallery?.prepare(),
+      ...[5,50,95].map(q => IMG.jpeg(q, Photos.cat.src).img.decode()),
+      ...[...document.querySelectorAll('#preload img')].map(im=>im.decode())
+    ]);
     TALK.start();
     StorageDemo.prepare();
-    if (document.fonts) document.fonts.ready.then(() => TALK.redraw());
+    let quality=0;
+    const warm=()=>{
+      for(let j=0;j<3&&quality<100;j++)IMG.jpeg(++quality, Photos.cat.src);
+      if(quality<100)requestAnimationFrame(warm);
+    };
+    requestAnimationFrame(warm);
+  }
+  startLecture().catch(error=>{
+    document.getElementById('stage').textContent='Could not load a lecture asset. Open index.html with the accompanying files in place. '+error.message;
+    console.error(error);
   });
 </script>
 </body>

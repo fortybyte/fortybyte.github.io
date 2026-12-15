@@ -1,36 +1,67 @@
 'use strict';
-// References and figure credits, collected from every slide's sources and credits.
-(() => {
-const { h } = TALK;
-TALK.module('References');
+(()=>{
+  const {h}=TALK;
+  TALK.module('References and credits');
+  const refs=TalkSources.collect(TALK.slides),pages=Math.ceil(refs.length/12);
 
-const src = new Map();
-for (const s of TALK.slides) for (const [l, u] of s.sources || []) if (!src.has(u)) src.set(u, l);
-const refs = [...src].map(([u, l]) => `<li><a href="${h.esc(u)}" target="_blank" rel="noopener">${h.esc(l)}</a></li>`);
-const half = Math.ceil(refs.length / 2);
-TALK.add({
-  title: 'References', minutes: 0,
-  sources: [],
-  html: () =>
-    h.at(80, 60, `<ol class="refs">${refs.slice(0, half).join('')}</ol>`, { w: 700 }) +
-    h.at(820, 60, `<ol class="refs" start="${half + 1}">${refs.slice(half).join('')}</ol>`, { w: 700 }),
-});
-
-const made = [
-  ['Photo: Eileen Collins, NASA portrait (public domain), via scikit-image’s astronaut test image', 'public domain', 'https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut'],
-  ['Live panels (computer-to-computer transfer, fictional server rental, packed RGB PCA, held-out PCA, AC Huffman tree, quality slider, 8 × 8 numbers, rotating ruler, keep-k rebuild and error map, which-error-can-you-see, divide and round, neighbour-difference scatter, return to the photo): this browser’s JPEG encoder and the DCT in lib.js, computed from the photo at run time', 'made for this talk', ''],
-  ['Pair sample and lattice · seed 12345. Triple sample · seed 98765. Energy and rate curves use analysis.js and figures.js. Symbol and step charts use saved results from make_figures.py.', 'made for this talk', ''],
-  ['Image panels (PCA and DCT patterns, colour channels, quality ladder, blocking gradient, JPEG text, red-on-blue text, generation loss): build/make_data.py with Pillow (libjpeg); gradient and text are synthetic', 'made for this talk', ''],
-];
-const pub = [];
-for (const s of TALK.slides) for (const c of s.credits || []) if (!pub.some(p => p[0] === c[0])) pub.push(c);
-const item = ([what, terms, url]) => `<li>${url ? `<a href="${h.esc(url)}" target="_blank" rel="noopener">${h.esc(what)}</a>` : h.esc(what)} <span class="dimc">· ${h.esc(terms)}</span></li>`;
-TALK.add({
-  title: 'References and figure credits', minutes: 0,
-  sources: [],
-  html: () =>
-    h.at(80, 60, `<div class="small q" style="margin-bottom:10px">published figures</div><ul class="refs">${pub.map(item).join('')}</ul>`, { w: 1440 }) +
-    h.at(80, 470, `<div class="small q" style="margin-bottom:10px">made for this talk</div><ul class="refs">${made.map(item).join('')}</ul>`, { w: 1440 }) +
-    h.at(80, 789, '<span class="tiny dimc">Fira Sans (SIL OFL) · KaTeX (MIT)</span>', { w: 1440 }),
-});
+  function reading([label,url]){
+    if(label.includes('\n'))return [label,url];
+    if(!url.startsWith('http')){
+      if(url==='experiments.js')return ['PCA fit and held-out reconstruction\n'+url,url];
+      const [title,...items]=label.split(', ');
+      return [(url==='storage.js'?title:label)+'\n'+url+(url==='storage.js'?'  '+items.join(', '):''),url];
+    }
+    if(url.includes('scikit-image.org')){
+      const [by,name]=label.split(', ');
+      return [name.replace(' (scikit-image)','')+'\n'+by+', scikit-image',url];
+    }
+    const phrases=label.replace(/^ITU T\.81/,'ITU-T T.81').split(', ');
+    if(phrases.length<2)return [label,url];
+    const split=/^(Ng|Shalizi|MDN|Stanford|Yang|Jiang)/.test(label)&&phrases.length>2?2:1;
+    return [phrases.slice(0,split).join(', ')+'\n'+phrases.slice(split).join(', '),url];
+  }
+  const pageSize=Math.ceil(refs.length/pages);
+  for(let offset=0;offset<refs.length;offset+=pageSize){
+    const entries=refs.slice(offset,offset+pageSize);
+    TALK.add({
+      title:'References '+(offset+1)+'–'+(offset+entries.length),sources:[],
+      beats:[{}],
+      html:()=>h.at(68,65,'<div id="bibliography" role="region" aria-label="References"></div>',{w:1450}),
+      enter({q}){
+        const region=q('#bibliography');
+        TalkSources.render(region,entries.map(reading),{columns:2,start:offset+1});
+        for(let px=31;px>=23;px--){
+          region.style.fontSize=px+'px';
+          if(region.offsetHeight<=757)break;
+        }
+      }
+    });
+  }
+  const photos=[
+    ['cat','Chelsea','Stefan van der Walt, CC0'],
+    ['astro','Eileen Collins','NASA, public domain'],
+    ['rocket','DSCOVR launch','SpaceX, public domain'],
+    ['coffee','Coffee','Rachel Michetti, CC0'],
+    ['sky','Hubble eXtreme Deep Field','NASA and ESA, public domain']
+  ];
+  const panels=TALK.slides.flatMap(s=>s.credits||[]);
+  function plate([label,terms,url]){
+    const author=label.match(/^.+?Fig\. \d+\./)?.[0]||label;
+    return '<div class="credit"><a href="'+h.esc(url)+'" target="_blank" rel="noopener noreferrer">'+
+      h.esc(author)+'</a>'+h.esc(label.slice(author.length))+'<span>'+h.esc(terms)+'</span></div>';
+  }
+  TALK.add({
+    title:'Image credits and methods',sources:[],canvas:true,
+    beats:[{}],
+    html:()=>h.at(80,55,'Photographs from scikit-image',{cls:'trace semi'})+
+      photos.map(([key,name,by],i)=>h.at(196,142+i*112,'<a target="_blank" rel="noopener noreferrer" href="'+h.esc(key==='astro'?refs.find(([,u])=>u.includes('#skimage.data.astronaut'))[1]:Photos.source(key)[1])+'">'+name+'</a><div class="axis">'+by+'</div>',{w:570})).join('')+
+      h.at(80,723,'Square crops at 512 × 512 pixels. The portrait uses the full frame.',{w:635,cls:'axis'})+
+      h.at(800,55,'Research figures',{cls:'trace semi'})+
+      h.at(800,133,panels.map(plate).join(''),{w:715,id:'plates'})+
+      h.at(800,612,'<div>Chelsea comparison, 256 × 174 pixel crops</div><div>Browser JPEG and five PCA directions</div><div>RGB PSNR on the crop. Rate for the full image.</div><div>Fira Sans (SIL OFL) and KaTeX (MIT)</div>',{w:715,cls:'axis',style:'line-height:1.5'}),
+    draw({g}){
+      g.imageSmoothingQuality='high';
+      photos.forEach(([key],i)=>g.drawImage(key==='astro'?IMG.src:Photos[key].src,80,128+i*112,92,92));
+    }
+  });
 })();

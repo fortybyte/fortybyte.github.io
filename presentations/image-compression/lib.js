@@ -1,9 +1,8 @@
 'use strict';
-// Shared evidence for every slide: the astronaut photo, its luminance, a real
-// browser JPEG encoder, and the 8x8 DCT that JPEG uses.
+
 const IMG = (() => {
   const N = 512;
-  const A = window.ANALYSIS;
+  const A = {rawBytes:3*N*N,block:{x:176,y:112}};
   let src = null, rgba = null, Y = null;
   const img = new Image();
 
@@ -19,28 +18,38 @@ const IMG = (() => {
     img.src = window.ASTRO_SRC;
   }
 
-  // ---- real JPEG at quality q, encoded by this browser (libjpeg-style, 4:2:0)
-  const jc = new Map(); let lastOk = null;
-  function jpeg(q) {
+  const caches=new WeakMap();
+  function jpegSize(url) {
+    const len=url.length-url.indexOf(',')-1;
+    return len*3/4-(url.endsWith('==')?2:url.endsWith('=')?1:0);
+  }
+  function jpeg(q,source=src) {
+    if(!caches.has(source))caches.set(source,new Map());
+    const jc=caches.get(source);
     q = Math.max(1, Math.min(100, Math.round(q)));
     let e = jc.get(q);
     if (!e) {
-      const url = src.toDataURL('image/jpeg', q / 100);
-      const b64 = url.slice(url.indexOf(',') + 1);
-      const pad = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0;
-      e = { q, bytes: b64.length * 3 / 4 - pad, img: new Image(), ok: false };
-      e.img.onload = () => { e.ok = true; lastOk = e; TALK.redraw(); };
+      const url = source.toDataURL('image/jpeg', q / 100);
+      e = { q, bytes: jpegSize(url), img: new Image(), ok: false };
+      e.img.onload = () => {
+        e.ok = true;
+        if(e.requested){jc.lastOk=e;TALK.redraw();}
+      };
       e.img.src = url; jc.set(q, e);
     }
     return e;
   }
-  // The image for q if decoded, else the most recent decoded one (never blank).
-  function jpegImg(q) { const e = jpeg(q); return e.ok ? e : (lastOk || { img: src, bytes: 0, q: 100 }); }
 
-  // ---- 8x8 DCT-II, orthonormal, as JPEG defines it
+  function jpegImg(q,source=src) {
+    const e=jpeg(q,source),jc=caches.get(source);
+    if(e.ok)return jc.lastOk=e;
+    e.requested=true;
+    return jc.lastOk || {img:source,bytes:0,q:100};
+  }
+
   const C = [];
   for (let u = 0; u < 8; u++) { C.push([]); for (let x = 0; x < 8; x++) C[u].push((u ? Math.sqrt(2 / 8) : Math.sqrt(1 / 8)) * Math.cos((2 * x + 1) * u * Math.PI / 16)); }
-  function dct(b) { // b: 64 values, row-major
+  function dct(b) {
     const out = new Float64Array(64);
     for (let u = 0; u < 8; u++) for (let v = 0; v < 8; v++) {
       let s = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) s += C[u][y] * C[v][x] * b[y * 8 + x];
@@ -63,25 +72,24 @@ const IMG = (() => {
     if (s % 2 === 0) d.reverse();
     for (const [i, j] of d) ZZ.push(i * 8 + j);
   }
-  // Standard luminance table (JPEG spec Annex K) and the IJG quality scaling.
+
   const Q50 = [16, 11, 10, 16, 24, 40, 51, 61, 12, 12, 14, 19, 26, 58, 60, 55, 14, 13, 16, 24, 40, 57, 69, 56, 14, 17, 22, 29, 51, 87, 80, 62, 18, 22, 37, 56, 68, 109, 103, 77, 24, 35, 55, 64, 81, 104, 113, 92, 49, 64, 78, 87, 103, 121, 120, 101, 72, 92, 95, 98, 112, 100, 103, 99];
   function qtable(q) {
     q = Math.max(1, Math.min(100, Math.round(q)));
-    const s = q < 50 ? 5000 / q : 200 - 2 * q;
+    const s = q < 50 ? Math.floor(5000 / q) : 200 - 2 * q;
     return Q50.map(v => Math.max(1, Math.min(255, Math.floor((v * s + 50) / 100))));
   }
 
   function block(y0, x0) { const b = new Float64Array(64); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) b[y * 8 + x] = Y[(y0 + y) * N + x0 + x]; return b; }
   const runBlock = () => block(A.block.y, A.block.x);
 
-  // Draw 64 values as an 8x8 picture (grey) at x,y with cell size s.
   function drawBlock(g, vals, x, y, s, o = {}) {
     for (let i = 0; i < 64; i++) {
       const v = Math.max(0, Math.min(255, Math.round(vals[i] + (o.offset || 0))));
       g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x + (i % 8) * s, y + Math.floor(i / 8) * s, s + .5, s + .5);
     }
   }
-  // Draw 64 numbers on an 8x8 grid. o.fill(i,v) -> background or null; o.color(i,v) -> text colour.
+
   function drawNums(g, vals, x, y, s, o = {}) {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = `${o.size || 22}px "Fira Sans", Arial, sans-serif`;
@@ -96,10 +104,10 @@ const IMG = (() => {
     g.strokeStyle = o.grid || '#3a3f43'; g.lineWidth = 1;
     for (let k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(x + k * s, y); g.lineTo(x + k * s, y + 8 * s); g.stroke(); g.beginPath(); g.moveTo(x, y + k * s); g.lineTo(x + 8 * s, y + k * s); g.stroke(); }
   }
-  const kb = n => (n / 1000).toFixed(n < 10000 ? 1 : 0) + ' KB';
+  const kb = n => (n / 1000).toFixed(n < 10000 ? 1 : 0) + ' kB';
 
   return {
-    N, A, load, jpeg, jpegImg, dct, idct, ZZ, Q50, qtable, block, runBlock, drawBlock, drawNums, kb,
+    N, A, load, jpeg, jpegSize, jpegImg, dct, idct, ZZ, Q50, qtable, block, runBlock, drawBlock, drawNums, kb,
     get src() { return src; }, get Y() { return Y; }, get rgba() { return rgba; },
   };
 })();

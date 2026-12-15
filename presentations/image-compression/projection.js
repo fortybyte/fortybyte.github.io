@@ -1,4 +1,4 @@
-/* Shared local projection controls. The deck owns its state and navigation logic. */
+
 window.ProjectionControls = (() => {
   const chevronLeft = 'M15 5l-7 7 7 7';
   const chevronRight = 'M9 5l7 7-7 7';
@@ -43,7 +43,7 @@ window.ProjectionControls = (() => {
     next.addEventListener('click', () => goTo(current === count - 1 ? 0 : current + 1));
     range.addEventListener('input', () => goTo(range.valueAsNumber));
     range.addEventListener('keydown', event => {
-      // Let the range handle its native seek keys, without also stepping the deck.
+
       if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End',
            'PageUp', 'PageDown'].includes(event.key)) event.stopPropagation();
     });

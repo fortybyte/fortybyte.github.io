@@ -1,14 +1,13 @@
 'use strict';
-// The face is a contiguous test crop. Every training block lies outside it.
+
 const Experiments = (() => {
   const {h}=TALK;
   const photo=['NASA astronaut portrait via scikit-image','https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut'];
-  const pca=['Shlens, A Tutorial on Principal Component Analysis','https://arxiv.org/abs/1404.1100'];
+  const pca=['Ng, CS229 XI, PCA and image pixels, pp. 3–5','https://cs229.stanford.edu/notes2020spring/cs229-notes10.pdf#page=3'];
   const dot=(x,y)=>{let z=0;for(let i=0;i<x.length;i++)z+=x[i]*y[i];return z;};
   const vec=()=>new Float64Array(64);
   const matrix=()=>Array.from({length:64},vec);
 
-  // Cyclic Jacobi eigensolver. Each rotation eliminates a covariance entry.
   function eigenvectors(C){
     const V=matrix();
     V.forEach((row,i)=>row[i]=1);
@@ -38,12 +37,12 @@ const Experiments = (() => {
   let cache;
   function fit(){
     if(cache)return cache;
-    const train=[],test=[],mu=vec(),C=matrix();
+    const training=[],train=[],test=[],mu=vec(),C=matrix();
     for(let y=0;y<512;y+=8)for(let x=0;x<512;x+=8){
       const pixels=IMG.block(y,x),avg=pixels.reduce((a,b)=>a+b)/64;
       const z=pixels.map(v=>v-avg);
       if(x>=128&&x<320&&y>=32&&y<224)test.push({x:x-128,y:y-32,avg,z});
-      else{train.push(z);for(let i=0;i<64;i++)mu[i]+=z[i];}
+      else{training.push({x,y,avg,z});train.push(z);for(let i=0;i<64;i++)mu[i]+=z[i];}
     }
     for(let i=0;i<64;i++)mu[i]/=train.length;
     for(const z of train)for(let i=0;i<64;i++){
@@ -53,6 +52,15 @@ const Experiments = (() => {
     for(let i=0;i<64;i++)for(let j=i;j<64;j++)C[i][j]=C[j][i]=C[i][j]/train.length;
     const basis=eigenvectors(C);
     const cos=IMG.ZZ.slice(1).map(i=>{const e=vec();e[i]=1;return IMG.idct(e);});
+
+    for(const {v} of basis.slice(0,63)){
+      let overlap=0;
+      for(const b of cos){
+        const a=dot(v,b);
+        if(Math.abs(a)>Math.abs(overlap))overlap=a;
+      }
+      if(overlap<0)for(let i=0;i<64;i++)v[i]*=-1;
+    }
     for(const r of test){
       const z=r.z.map((v,i)=>v-mu[i]);
       r.weights=[basis.map(o=>dot(z,o.v)),cos.map(v=>dot(r.z,v))];
@@ -79,202 +87,248 @@ const Experiments = (() => {
       g.putImageData(im,0,0);
       const out={cv,rms:Math.sqrt(error/(192*192))};images.set(key,out);return out;
     }
-    return cache={build,basis,mu,train:train.length,test:test.length};
+    let stats,trainingImage;
+    return cache={build,basis,cos,mu,train:train.length,test:test.length,
+      get variance(){return stats ||= spectrum(train,mu,basis,cos);},
+      get portrait(){return trainingImage ||= progressive(training,basis,mu);}
+    };
   }
+
+  function spectrum(train,mu,basis,cos){
+    const detail=train.map(z=>z.map((x,i)=>x-mu[i]));
+    const pc=basis.slice(0,63).map(o=>o.value);
+    const dc=cos.map(v=>detail.reduce((s,x)=>s+dot(x,v)**2,0)/train.length);
+    const total=pc.reduce((s,x)=>s+x,0);
+    function cumulative(a){
+      const values=[0];
+      for(const x of a)values.push(values.at(-1)+100*x/total);
+      return values;
+    }
+    const swap=dc.slice();
+    [swap[2],swap[4]]=[swap[4],swap[2]];
+    const matches=basis.slice(0,15).map(o=>{
+      const a=cos.map(v=>dot(o.v,v));
+      const i=a.map(Math.abs).indexOf(Math.max(...a.map(Math.abs)));
+      return {i,sign:Math.sign(a[i]),similarity:Math.abs(a[i])};
+    });
+    return {pc:cumulative(pc),dc:cumulative(dc),swap:cumulative(swap),matches};
+  }
+
+  function progressive(train,basis,mu){
+    const states=train.map(r=>({x:r.x,y:r.y,w:basis.slice(0,63).map(b=>dot(r.z,b.v)-dot(mu,b.v)),
+      values:mu.map(v=>r.avg+v)}));
+    const cv=document.createElement('canvas');
+    cv.width=cv.height=512;
+    const g=cv.getContext('2d'),im=g.createImageData(512,512);
+    let last=0,ready=false;
+    return k=>{
+      if(last===k&&ready)return cv;
+      for(const r of states){
+        for(let j=Math.min(k,last);j<Math.max(k,last);j++){
+          const w=r.w[j]*Math.sign(k-last),v=basis[j].v;
+          for(let i=0;i<64;i++)r.values[i]+=w*v[i];
+        }
+        for(let i=0;i<64;i++){
+          const offset=4*((r.y+(i>>3))*512+r.x+(i&7));
+          im.data[offset]=im.data[offset+1]=im.data[offset+2]=r.values[i];
+          im.data[offset+3]=255;
+        }
+      }
+      last=k;ready=true;
+      g.putImageData(im,0,0);
+      return cv;
+    };
+  }
+  const standard=['ITU T.81, Annex A.3, DCT and zigzag order','https://www.w3.org/Graphics/JPEG/itu-t81.pdf#page=31'];
   function holdout(){
     TALK.add({
-      title:'Can the learned patterns reconstruct unseen tiles?',minutes:4,canvas:true,
-      base:{k:1,compare:0},
+      title:'A blind test on unseen tiles',canvas:true,
+      base:{k:5,lift:0,read:0},
       beats:[
         {},
-        {demo:{key:'k',seq:[1,0,16,5],round:true,dur:3300}},
-        {compare:1,inspect:'k'}
+        {lift:1,dur:1650},
+        {read:1,dur:990},
+        {dur:840,demo:{key:'k',seq:[5,0,1,16,5],round:true,dur:5100}}
       ],
-      controls:[{key:'k',label:'Detail terms',min:0,max:16,b:1,x:560,y:776}],
-      sources:[photo,pca],
-      html:()=>h.at(65,96,'<div class="axis">Training tiles outside the square</div><div class="trace">3,520 tiles</div>')+
-        h.at(65,675,'<div class="axis acc">576 tiles held out</div>')+
-        [0,1].map((m)=>h.at(565+500*m,96,'<div class="axis '+(m?'teal':'acc')+'">'+(m?'DCT · zigzag':'PCA · learned outside the square')+'</div><div class="trace" id="terms'+m+'"></div>',{b:m*2})+
-        h.at(565+500*m,675,'<div class="axis" id="rms'+m+'"></div>',{b:m*2})).join(''),
-      draw({g,p,q}){
-        const k=Math.round(p.k),lab=fit();
-        g.drawImage(IMG.src,65,211,448,448);
-        g.strokeStyle='#ffd54a';g.lineWidth=4;g.strokeRect(177,239,168,168);
-        g.imageSmoothingEnabled=false;
-        for(const m of [0,1]){
-          if(m&&!p.compare)continue;
-          const {cv,rms}=lab.build(k,m);
-          g.globalAlpha=m?p.compare:1;g.drawImage(cv,565+500*m,211,448,448);
-          q('#terms'+m).textContent=k+' detail '+(k===1?'term':'terms')+' + mean';
-          q('#rms'+m).textContent='RMS error   '+rms.toFixed(2)+' levels';
-        }
-      }
-    });
-  }
+      controls:[{key:'k',label:'Detail coefficients',min:0,max:16,b:3,x:544,y:793}],
+      sources:[photo,pca,standard],
+      html:()=>h.at(150,29,h.tex(String.raw`\text{RMS error in luma levels}=\sqrt{\textstyle\sum_i(x_i-\hat x_i)^2\,/\,36\,864}`,{cls:'sm'}),{w:1300,b:2})+
+        h.at(450,782,'5 detail coefficients per tile',{b:1,e:3,w:700,align:'center',id:'detailCount'}),
+      draw({g,p}){
+        const {clamp,paint,stroke,write,frame}=TALK.shared.art;
+        const lab=fit(),k=Math.round(p.k),t=clamp(p.lift*1.9),s=clamp((p.lift-.53)/.47);
+        const size=720,ox=440,oy=90;
 
-  function loss(pairData){
-    TALK.add({
-      title:'Why maximum variance gives minimum squared error',minutes:3,canvas:true,
-      base:{angle:0,drop:0},
-      beats:[
-        {},
-        {drop:1},
-        {angle:45,dur:1450}
-      ],
-      sources:[photo,pca],
-      html:()=>h.at(805,110,h.tex(String.raw`\hat z=(v^\top z)\,v\qquad \|v\|=1`))+
-        h.at(805,241,h.tex(String.raw`\|z\|^2=\textcolor{#ffd54a}{\|\hat z\|^2}+\textcolor{#ff8f87}{\|z-\hat z\|^2}`),{b:1})+
-        h.at(805,368,h.tex(String.raw`\mathrm{MSE}=\mathrm{tr}(\Sigma)-v^\top\Sigma v`),{b:2})+
-        h.at(805,522,'<div class="axis">Mean squared distance per pair</div><div id="loss" class="metric red"></div><div id="gain" class="axis"></div>')+
-        h.at(805,751,'<div class="trace acc">Maximum variance → minimum error</div>',{b:2}),
-      draw({g,p,q}){
-        const D=pairData(),t=p.angle*Math.PI/180,u=Math.cos(t),v=Math.sin(t);
-        g.translate(397,445);g.save();g.beginPath();g.rect(-321,-321,642,642);g.clip();
-        g.strokeStyle='#494946';g.lineWidth=2;g.strokeRect(-320,-320,640,640);
-        let err=0,base=0;g.fillStyle='rgba(134,216,202,.45)';
-        for(const [a,b] of D.pts){
-          const x=a-D.mx,y=b-D.my;err+=(y*u-x*v)**2;base+=y*y;
-          g.fillRect(2*x,-2*y,2,2);
+        const label=document.querySelector('#detailCount');
+        label.textContent=k+(k===1?' detail coefficient per tile':' detail coefficients per tile');
+        if(s<1)label.style.opacity=clamp(3*s-2);
+
+        paint(g,1-t,()=>{
+          g.drawImage(IMG.src,ox,oy,size,size);
+          g.fillStyle='rgba(10,10,10,.65)';g.fillRect(ox,oy,size,size);
+        });
+
+        const w=270+t*282,x=ox+180+(524-(ox+180))*t,y=oy+45+(131-(oy+45))*t;
+        for(const m of [1,0]){
+          const side=m?-1:1,X=x+side*s*363;
+          const {cv,rms}=lab.build(k,m);
+
+          g.save();g.beginPath();g.rect(m?0:800,0,800,900);g.clip();
+          g.drawImage(IMG.src,128,32,192,192,X,y,w,w);
+          paint(g,1-s,()=>frame(g,X,y,w,'#ffd54a',4));
+          paint(g,clamp(s*2),()=>{g.imageSmoothingEnabled=false;g.drawImage(cv,X,y,w,w);});
+          g.restore();
+          const col=m?'#86d8ca':'#ef9fca';
+          paint(g,clamp(p.read*6),()=>{
+            const bar=w*rms/28;
+            stroke(g,X,703,X+w,703,'#373937',12);
+            stroke(g,X,703,X+bar*clamp(p.read*1.4),703,col,12);
+          });
+          paint(g,clamp((p.read-.7)/.3),()=>{
+            write(g,m?'DCT':'PCA',X,748,36,col,'left',600);
+            write(g,rms.toFixed(2),X+w,748,42,'#f2f0e9','right',600);
+          });
         }
-        g.strokeStyle='#ffd54a';g.lineWidth=3;g.beginPath();g.moveTo(-510*u,510*v);g.lineTo(510*u,-510*v);g.stroke();
-        for(const [a,b] of D.ticks.slice(0,28)){
-          const x=2*(a-D.mx),y=2*(b-D.my),w=x*u+y*v;
-          g.strokeStyle='#ff8f87';g.lineWidth=2;g.beginPath();g.moveTo(x,-y);g.lineTo(x+p.drop*(w*u-x),-y-p.drop*(w*v-y));g.stroke();
-        }
-        g.restore();g.fillStyle='#bdbbb5';g.font='24px "Fira Sans"';g.fillText('Centred pairs · seed 12345',-320,368);
-        g.fillStyle='#ffd54a';g.fillText(Math.round(p.angle)+'°',249,368);
-        q('#loss').textContent=(err/D.pts.length).toFixed(1);
-        q('#gain').textContent=(100*(1-err/base)).toFixed(1)+'% reduction from the horizontal axis';
       }
     });
   }
-  return {holdout,fit,loss};
+  return {holdout,fit,photo,pca,standard};
 })();
 
-// Price the AC stream from the actual portrait. A deterministic Huffman tree
-// illustrates the symbol cost without claiming a byte-compatible JPEG file.
 const CodingLab=(()=>{
-  const {h}=TALK;
   let result;
   function measure(){
     if(result)return result;
-    const Q=IMG.qtable(50),freq=new Map();
-    let bits=0,first;
-    const counts=[];
+    const Q=IMG.qtable(50),freq=new Map(),counts=[],tile=[];
+    let bits=0;
     for(let y=0;y<512;y+=8)for(let x=0;x<512;x+=8){
       const co=IMG.dct(IMG.block(y,x).map(v=>v-128));
-      const emit=(sym)=>freq.set(sym,(freq.get(sym)||0)+1);
+      const emit=(name,index,n=0,size=0)=>{
+        freq.set(name,(freq.get(name)||0)+1);
+        bits+=size;
+        if(x===IMG.A.block.x && y===IMG.A.block.y){
+
+          const suffix=size?((n<0?2**size-1+n:n).toString(2).padStart(size,'0')):'';
+          tile.push({name,index,n,size,suffix});
+        }
+      };
       let run=0,nonzero=0;
-      for(const i of IMG.ZZ.slice(1)){
-        const n=Math.round(co[i]/Q[i]);
+      for(let j=1;j<64;j++){
+        const i=IMG.ZZ[j],n=Math.round(co[i]/Q[i]);
         if(!n){run++;continue;}
         nonzero++;
-        while(run>=16){emit('15/0');run-=16;}
-        const size=Math.floor(Math.log2(Math.abs(n)))+1,key=run+'/'+size;
-        if(x===IMG.A.block.x&&y===IMG.A.block.y&&!first)first={n,size,key,i,co:co[i],q:Q[i]};
-        emit(key);run=0;bits+=size;
+        while(run>=16){emit('15/0',j-run);run-=16;}
+        const size=Math.floor(Math.log2(Math.abs(n)))+1;
+        emit(run+'/'+size,j,n,size);run=0;
       }
       counts.push(nonzero);
-      if(run)emit('EOB');
+      if(run)emit('EOB',64-run);
     }
-    const list=Array.from(freq,([name,count])=>({name,count})),codes=new Map();
+    const alphabet=Array.from(freq,([name,count])=>({name,count}));
+    const list=alphabet.slice();
     while(list.length>1){
       list.sort((a,b)=>a.count-b.count);
       const [l,r]=list.splice(0,2);list.push({l,r,count:l.count+r.count});
     }
+    const total=list[0].count,codes=new Map();
     function walk(node,code){
-      if(node.name)codes.set(node.name,code);
-      else{walk(node.l,code+'0');walk(node.r,code+'1');}
+      if(node.name){
+        node.prob=node.count/total;
+        node.code=code;
+        codes.set(node.name,code);
+      }else{walk(node.l,code+'0');walk(node.r,code+'1');}
     }
     walk(list[0],'');
-    const cost=Array.from(freq,([sym,count])=>codes.get(sym).length*count).reduce((a,b)=>a+b,0);
-    const payload=(first.n<0?2**first.size-1+first.n:first.n).toString(2).padStart(first.size,'0');
-    return result={counts,...first,payload,code:codes.get(first.key),cost,bits,total:list[0].count,kinds:freq.size};
+    alphabet.sort((a,b)=>b.count-a.count);
+    for(const t of tile)t.code=codes.get(t.name);
+    const cost=alphabet.reduce((s,o)=>s+o.count*o.code.length,0);
+    const entropy=alphabet.reduce((s,o)=>s-o.prob*Math.log2(o.prob),0);
+    return result={counts,cost,bits,total,kinds:freq.size,alphabet,tile,entropy};
   }
-  function stream(){
-    TALK.add({
-      title:'From one cosine to a bit string',minutes:3,
-      beats:[{},
-        {},
-        {}],
-      sources:[['JPEG T.81, Annex F, sequential AC coding','https://www.w3.org/Graphics/JPEG/itu-t81.pdf'],['Huffman, Minimum-Redundancy Codes','https://doi.org/10.1109/JRPROC.1952.273898']],
-      html:()=>{
-        const {co,q,n,size,key,payload,code}=measure();
-        return h.at(110,100,'<div class="axis">First AC coefficient · quality 50</div>')+
-          h.at(110,180,h.tex(String.raw`\operatorname{round}\!\left(\frac{${co.toFixed(2)}}{${q}}\right)=\textcolor{#ffd54a}{${n}}`,{cls:'lg'}))+
-          h.at(830,130,'<div class="axis">After multiplying back</div><div class="metric">'+(n*q).toString().replace('-','−')+'</div>')+
-          h.at(110,372,'<div class="axis">Zeros skipped / magnitude bits</div><div class="metric teal">'+key+'</div>',{b:1})+
-          h.at(830,372,'<div class="axis">Negative value · '+size+' bits</div><div class="big">'+(2**size-1)+' − '+Math.abs(n)+' = '+parseInt(payload,2)+'</div>',{b:1})+
-          h.at(110,583,'<div class="axis">Fitted Huffman table · '+key+' → prefix</div><div class="metric mono teal" style="font-size:64px">'+code+'</div>',{b:2})+
-          h.at(830,583,'<div class="axis">Value bits</div><div class="metric mono acc" style="font-size:64px">'+payload+'</div>',{b:2})+
-          h.at(1260,607,'<div class="big">'+(code.length+size)+' bits</div>',{b:2});
-      }
-    });
-  }
-  function bill(){
-    TALK.add({
-      title:'Where the bits go',minutes:2,canvas:true,base:{save:0},
-      beats:[{},
-        {save:1,dur:890}],
-      sources:[['JPEG T.81, Annex F','https://www.w3.org/Graphics/JPEG/itu-t81.pdf']],
-      html:()=>{
-        const {total,kinds}=measure();
-        return h.at(120,85,'<div class="trace">Luma AC · 4,096 tiles · quality 50</div><div class="axis">'+total.toLocaleString('en')+' symbols · '+kinds+' kinds</div>')+
-          h.at(120,250,'<span class="axis">Fixed length</span>')+
-          h.at(120,440,'<span class="axis">Fitted Huffman code</span>')+
-          h.at(120,684,'<div class="axis"><span class="teal">Symbol bits</span>　 +　 <span class="acc">Value bits</span></div>')+
-          h.at(900,670,'<div class="big acc"><span id="saved"></span> bits saved</div><div class="axis">Before DC, colour and file overhead</div>',{b:1});
-      },
-      draw({g,p,q}){
-        const {bits,cost,total,kinds}=measure(),fixed=total*Math.ceil(Math.log2(kinds)),scale=1100/(fixed+bits);
-        q('#saved').textContent=Math.round((fixed-cost)*p.save).toLocaleString('en');
-        for(let i=0;i<2;i++){
-          const a=i?Math.round(fixed+(cost-fixed)*p.save):fixed,y=300+190*i;
-          g.fillStyle='#86d8ca';g.fillRect(120,y,a*scale,90);
-          g.fillStyle='#ffd54a';g.fillRect(120+a*scale,y,bits*scale,90);
-          g.fillStyle='#111';g.font='600 30px "Fira Sans"';g.textAlign='center';
-          g.fillText(a.toLocaleString('en'),120+a*scale/2,y+56);
-          g.fillText(bits.toLocaleString('en'),120+(a+bits/2)*scale,y+56);
-          g.fillStyle='#f2f0e9';g.textAlign='left';g.fillText((a+bits).toLocaleString('en')+' bits',152+(a+bits)*scale,y+56);
-        }
-      }
-    });
-  }
-  return {stream,bill,measure};
+  return {measure};
 })();
 
-// A small probability model the decoder can reproduce using the previous tile.
 function contextExperiment(){
-  const {h}=TALK;
+  const {h,fmt}=TALK;
+  let memo;
+  function activity(){
+    if(memo)return memo;
+    const flags=CodingLab.measure().counts.map(n=>+(n>=8));
+    const table=[[0,0],[0,0]],cells=[];
+    for(let i=0;i<flags.length;i++){
+      if(!(i%64))continue;
+      const left=flags[i-1],busy=flags[i];
+      cells.push({i,left,busy,slot:table[left][busy]++});
+    }
+    const all=[table[0][0]+table[1][0],table[0][1]+table[1][1]];
+    const cost=(row,k)=>-Math.log2(row[k]/(row[0]+row[1]));
+    const prefix=[[0],[0]];
+    for(const c of cells){
+      const n=table[c.left];
+      c.z=(c.slot+(c.busy?0:n[1]))/(n[0]+n[1]);
+      for(let j=0;j<2;j++)prefix[j].push(prefix[j].at(-1)+cost(j?n:all,c.busy));
+    }
+    return memo={cells,table,prefix};
+  }
   TALK.add({
-    title:'How much is a neighbour worth?',minutes:2,canvas:true,base:{mask:0},
+    title:'How much is a neighbour worth?',canvas:true,
+    base:{scan:0,sort:0,price:0},
     beats:[
       {},
-      {mask:1,dur:920},
-      {},
-      {}
+      {scan:1,dur:2400},
+      {sort:1,dur:1750},
+      {price:1,dur:1700}
     ],
-    sources:[['Ballé et al., Nonlinear Transform Coding','https://arxiv.org/abs/2007.03034'],['Shannon, A Mathematical Theory of Communication','https://doi.org/10.1002/j.1538-7305.1948.tb01338.x']],
-    html:()=>h.at(88,58,'<div class="axis">Quality 50 · 64 × 64 tiles</div>')+
-      h.at(88,817,'<div class="axis teal">Teal · 8 or more nonzero AC coefficients</div>',{b:1})+
-      h.at(895,124,'<div class="axis">Chance of a teal tile</div><div class="metric" id="prior"></div>',{b:1})+
-      h.at(895,317,'<div class="axis">Given the tile to its left</div><div id="conditional" class="big"></div>',{b:2})+
-      h.at(895,568,'<div class="axis">Ideal cost · 4,032 flags</div><div id="rates" class="trace"></div><div class="axis">Excludes the model and first column</div>',{b:3}),
-    draw({g,q,p}){
-      const {counts}=CodingLab.measure(),table=[[0,0],[0,0]];
-      g.drawImage(IMG.jpegImg(50).img,88,110,688,688);g.globalAlpha=p.mask;
-      for(let i=0;i<4096;i++){
-        const active=+(counts[i]>=8),x=i%64,y=i>>6;
-        if(x)table[+(counts[i-1]>=8)][active]++;
-        g.fillStyle=active?'#86d8ca':'#242827';
-        g.fillRect(88+10.75*x,110+10.75*y,10.85,10.85);
+    sources:[
+      ['NASA, Eileen Collins portrait via scikit-image','https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut'],
+      ['Ballé et al., Nonlinear Transform Coding, Fig. 10\nConditional probability models','https://arxiv.org/pdf/2007.03034#page=9'],
+      ['Shannon, A Mathematical Theory of Communication, §6','https://doi.org/10.1002/j.1538-7305.1948.tb01338.x']
+    ],
+    html:()=>h.at(877,308,'<div class="trace">Busy tiles with a left neighbour</div><div class="metric teal" id="busyCount"></div><div class="axis">At least 8 nonzero detail coefficients</div>',{id:'busyBox',w:650})+
+      ['Quiet','Busy'].map((s,i)=>h.at(877,90+186*i,'<div class="trace">'+s+' tile on the left<span id="fraction'+i+'" class="teal semi" style="float:right"></span></div><div id="after'+i+'" class="axis"></div>',{w:620,id:'group'+i})).join('')+
+      h.at(877,495,'Ideal cost of the activity map',{cls:'trace',b:3})+
+      ['One probability','Using the left tile'].map((s,i)=>h.at(877,565+i*116,s+'<span id="rate'+i+'" style="float:right" class="'+(i?'acc':'pink')+'"></span>',{w:620,b:3})).join(''),
+    draw({g,p,q}){
+      const {cells,table,prefix}=activity(),limit=Math.floor(cells.length*p.scan),scan=Math.floor(p.price*cells.length);
+      const unit=v=>Math.min(1,Math.max(0,v)),x=448-364*unit(p.scan*4),y=90,w=11;
+      q('#busyBox').style.opacity=unit((p.scan-.21)/.09)*unit(1-6*p.sort);
+      g.drawImage(IMG.src,x,y,64*w,64*w);
+      let busy=0;
+      for(let n=0;n<limit;n++){
+        const c=cells[n],px=x+w*(c.i%64),py=y+w*(c.i>>6);
+        busy+=c.busy;
+
+        g.fillStyle=c.busy?'#86d8ca':'#263133';
+        g.globalAlpha=.96-.6*Math.sin(Math.PI*p.sort)-.32*unit(p.price*12)*(n>=scan);
+        g.fillRect(px,py,w-.4,w-.4);
+        if(!p.sort)continue;
+
+        const z=Math.max(0,Math.min(1,(p.sort-.25*n/cells.length)/.75)),s=z*z*(3-2*z);
+        const vx=877+620*c.z,vy=187+186*c.left+(c.slot%10)*6;
+        g.globalAlpha=Math.min(1,p.sort*6)*(1-Math.max(0,(p.sort-.90)*10));
+        g.fillStyle=c.busy?'#86d8ca':'#394043';
+        g.fillRect(px+(vx-px)*s,py+(vy-py)*s,10-5*s,10-5*s);
       }
-      const [a,b]=table,all=[a[0]+b[0],a[1]+b[1]];
-      const prob=([n,k])=>(100*k/(n+k)).toFixed(1)+'%';
-      const price=row=>row.reduce((v,n)=>n?v-n*Math.log2(n/(row[0]+row[1])):v,0);
-      q('#prior').textContent=prob(all);
-      q('#conditional').innerHTML='<span class="q">Dark　'+prob(a)+'</span><br><span class="teal">Teal　 '+prob(b)+'</span>';
-      q('#rates').innerHTML='One probability　'+Math.round(price(all))+' bits<br><span class="teal">With context　'+Math.round(price(a)+price(b))+' bits</span>';
+      g.globalAlpha=1;
+      q('#busyCount').textContent=fmt.n(busy)+' of '+fmt.n(limit);
+      if((limit>0&&limit<cells.length)||(scan>0&&scan<cells.length)){
+        const tile=cells[Math.max(0,(scan||limit)-1)].i;
+        g.fillStyle='#ffd54a';g.fillRect(x+w,y+w*((tile>>6)+1)-2,w*(tile%64),3);
+        g.strokeStyle='#ffd54a';g.lineWidth=3;g.strokeRect(x+w*(tile%64),y+w*(tile>>6),w,w);
+      }
+      for(let j=0;j<2;j++){
+        const [quiet,active]=table[j],fraction=active/(quiet+active),cost=prefix[j][scan];
+        const t=Math.max(0,Math.min(1,(p.sort-.87)/.13));
+        g.globalAlpha=t;
+        g.fillStyle='#394043';g.fillRect(877,187+186*j,620,60);
+        g.fillStyle='#86d8ca';g.fillRect(877,187+186*j,620*fraction,60);
+        const a=q('#after'+j);q('#group'+j).style.opacity=t;
+        a.textContent=fmt.n(active)+' of '+fmt.n(quiet+active)+' tiles are busy';
+        q('#fraction'+j).textContent=(100*fraction).toFixed(1)+'% busy';
+        g.globalAlpha=1;g.fillStyle=j?'#ffd54a':'#ef9fca';
+        g.fillRect(877,615+116*j,620*cost/prefix[0].at(-1),35);
+        q('#rate'+j).textContent=fmt.n(cost)+' bits';
+      }
     }
   });
 }
