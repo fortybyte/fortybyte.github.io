@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photographs in image space</title>
+<link rel="stylesheet" href="projection.css">
+<style>
+body{background:#111;color:#f2f0e9;margin:0 auto;width:min(1280px,90vw);padding:4vw 0;font:20px/1.45 'Fira Sans',sans-serif}h1{letter-spacing:-.04em;line-height:1.1}p{max-width:72ch}a{color:#86d8ca;text-underline-offset:4px}a:hover,a:focus-visible{color:#ffd54a}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(206px,100%),1fr));gap:33px 20px;margin:2em 0}main img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:.5em}main a{font-size:18px}
+</style><body>
+<a href="index.html#5.1">Return to the image space</a>
+<h1>Photographs in image space</h1>
+<p>Select a photograph for the original. These 49 photographs come from <a href="https://unsplash.com/license">Unsplash</a> via <a href="https://picsum.photos/">Lorem Picsum</a>. Each contributes 64 grayscale measurements. The thumbnails identify the sources.</p>
+<p>The <a href="https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut">NASA portrait of Eileen Collins</a> and the <a href="https://vip.readthedocs.io/en/latest/tutorials/01A_quickstart.html">ESO VLT/NACO exposures of β Pictoris</a> are credited separately in the lecture.</p>
+<main></main><script src="data/gallery.js"></script>
+<script>
+for(const {src,by,url} of GALLERY){
+ const a=document.createElement('a'),im=new Image();im.src=src;im.alt='';a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.append(im,by);document.querySelector('main').append(a);
+}
+</script></body></html>
