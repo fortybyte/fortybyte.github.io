@@ -131,8 +131,8 @@ function grid(x,y,n,count,maxRows=10,c=C.gold,dt=1){
 function letter(v){
  const p=v<21.0, k=p?'p':'q', [a,b]=pair(3,20), rows=[entry(a,k),entry(b,k)];
  const strength=p?tween(v,19,20):v<21?0:tween(v,21,22);
- let s=title(p?'P: 561 eligible in each dictionary':'Q: 47 eligible in each dictionary');
- s+=T(96,149,'Denominator: residual-probe true positives',28,C.soft);
+ let s=title((p?'P':'Q')+': '+rows[0][2]+' eligible probe hits per width');
+ s+=T(96,149,'Eligible cases are residual-probe true positives.',28,C.soft);
  for(let i=0;i<2;i++){
   const [_,count,n]=rows[i], y=243+170*i, col=i?C.teal:C.pink;
   s+=T(92,y+9,fmt([4096,16384][i])+' slots',33,col,'start',600)+grid(402,y,n,count,10,C.gold,strength);
@@ -235,7 +235,8 @@ function addCases(i){
     if(j)s+=arrow(...o,178,-136,C.pink,6);
     else s+=arrow(...o,178,0,C.teal,6)+arrow(x+178,454,0,-136,C.teal,6);
     s+=T(x+91,244,j?'One blended direction':'Two separate directions',30,c,'middle',600);
-    s+=T(x+88,527,j?'Named parent entry: off':'Named parent entry: on',29,c,'middle');
+    s+=T(x+89,487,'Parent component = 1',25,C.soft,'middle');
+    s+=T(x+88,537,j?'Named parent entry: off':'Named parent entry: on',29,c,'middle');
    }
    return {s:s+call('The destination matches. Which entry fired does not.',C.gold)};
  }

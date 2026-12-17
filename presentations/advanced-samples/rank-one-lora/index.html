@@ -49,7 +49,11 @@ svg .gridline{stroke:var(--line);stroke-width:1.15;fill:none}
 svg .dash{stroke-dasharray:5 4}
 svg .outline{fill:none}
 @media(forced-colors:active){svg text,svg .hint{fill:CanvasText}svg .a,svg .b,svg .strong{fill:LinkText;stroke:CanvasText}svg .outline,svg .gridline{fill:none;stroke:CanvasText} .footerRail{background:Highlight}}
-table{width:100%;border-collapse:collapse;margin:1em 0}th,td{text-align:left;padding:.5em;border-bottom:1px solid var(--line)}</style></head><body>
+table{width:100%;border-collapse:collapse;margin:1em 0}th,td{text-align:left;padding:.5em;border-bottom:1px solid var(--line)}
+[data-reading-rail]{position:fixed;inset:auto 0 0;height:4px;z-index:20;background:#52451f;pointer-events:none}
+[data-reading-rail]::after{content:"";position:absolute;inset:0;background:#ffd54a;transform:scaleX(var(--reading-progress,0));transform-origin:left center}
+@media(forced-colors:active){[data-reading-rail]{background:Canvas;outline:1px solid CanvasText;forced-color-adjust:none}[data-reading-rail]::after{background:Highlight}}
+</style></head><body>
 <main><nav aria-label="Site navigation"><a href="../../#advanced-samples">All advanced talks</a></nav><header><p class="eyebrow">Advanced science · Interactive companion</p><h1>Geometry of rank-one LoRA</h1><p class="lead">A rank-one adapter listens to one combination of channels. Which combination you choose can change what the model learns first, even when both models initially give identical answers.</p>
 <p class="scope">An original synthetic lab, not the full offline lecture. It uses no underlying experimental samples or recordings.</p></header>
 <section class="research" aria-labelledby="one-signal"><h2 id="one-signal">Follow one signal through both factors</h2>
@@ -62,7 +66,7 @@ table{width:100%;border-collapse:collapse;margin:1em 0}th,td{text-align:left;pad
 <details><summary>Which direction wins under each target?</summary><table><thead><tr><th scope="col">Update</th><th scope="col">Training loss</th><th scope="col">Changed test loss</th></tr></thead><tbody><tr><th scope="row">First entry</th><td>1.48</td><td>1.64</td></tr><tr><th scope="row">Second entry</th><td>2.08</td><td>0.80</td></tr></tbody></table><p>The winner flips even after matching the step length. Both test answer and directions here are synthetic. It is a separate test from increasing the learning rate until the first step overshoots.</p></details></section>
 <section class="research"><h2>What the papers change</h2>
 <p><a href="https://openreview.net/forum?id=nZeVKeeFYf9" rel="noreferrer">Hu et al., ICLR 2022, Eq. 3</a> parameterize the change as a product of two small factors. The zero-output initialization makes the starting map identical to the frozen one.</p>
-<p><a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/62c4718cc334f6a0a62fb81c4a2095a1-Abstract-Conference.html" rel="noreferrer">Wang et al., NeurIPS 2024, §3</a> target first-step agreement with full fine-tuning. <a href="https://proceedings.mlr.press/v235/hayou24a.html" rel="noreferrer">Hayou et al., ICML 2024, §3–4</a> use different learning rates for the two factors in large-width models. The two ideas change different parts of training; neither guarantees that a local gain transfers to a changed target.</p><p><a href="https://proceedings.mlr.press/v306/zhao26o.html" rel="noreferrer">Zhao, Han &amp; Hovy, ICML 2026</a> study geometry-guided initialization for extremely low-rank updates. This 2×2 example isolates orientation; it does not reproduce their model-scale results.</p></section></main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
+<p><a href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/62c4718cc334f6a0a62fb81c4a2095a1-Abstract-Conference.html" rel="noreferrer">Wang et al., NeurIPS 2024, §3</a> target first-step agreement with full fine-tuning. <a href="https://proceedings.mlr.press/v235/hayou24a.html" rel="noreferrer">Hayou et al., ICML 2024, §3–4</a> use different learning rates for the two factors in large-width models. The two ideas change different parts of training; neither guarantees that a local gain transfers to a changed target.</p><p><a href="https://proceedings.mlr.press/v306/zhao26o.html" rel="noreferrer">Zhao, Han &amp; Hovy, ICML 2026</a> study geometry-guided initialization for extremely low-rank updates. This 2×2 example isolates orientation; it does not reproduce their model-scale results.</p></section></main><div class="footerRail" data-reading-rail role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><script>"use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const f=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,"−"), div=(x,d)=>x/d, sum=a=>a.reduce((z,x)=>z+x,0);
 const label=(x,y,s,c="")=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}">${esc(s)}</text>`;
@@ -99,4 +103,31 @@ show(({angle,eta})=>{
  return {graph:label(119,37,"First rank-one update")+label(396,37,"Desired dense change")+cells(D,53)+cells([2,0,0,1],331)+dash(253,54,253,197)+label(255,225,"Starting ΔW is zero at every angle; first updates are not.","hint"),
  metric:[["Initial loss","2.50"],["Loss after one step",f(loss,3)],["‖Av‖²",f(sense,3)]],caption:"Synthetic 2×2 squared-loss problem. The two matrices use the same cell color scale.",desc:"Rank-one update entries "+D.map(x=>f(x,2)).join(", ")+". Target entries 2, 0, 0, 1."};
 });
-</script></body></html>
+</script><script>
+(()=>{
+ const rail=document.querySelector('[data-reading-rail]');
+ let frame=0;
+ const measure=()=>{
+  frame=0;
+  const scroll=document.scrollingElement||document.documentElement;
+  const span=scroll.scrollHeight-scroll.clientHeight;
+  const value=span>0?Math.max(0,Math.min(1,scroll.scrollTop/span)):1;
+  rail.style.setProperty('--reading-progress',String(value));
+  rail.setAttribute('aria-valuenow',String(Math.round(value*100)));
+ };
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure);};
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule);
+ window.addEventListener('pageshow',schedule);
+ window.visualViewport?.addEventListener('resize',schedule);
+ if(typeof ResizeObserver==='function'){
+  const observe=new ResizeObserver(schedule);
+  observe.observe(document.body);
+  const main=document.querySelector('main');
+  if(main)observe.observe(main);
+ }
+ document.fonts?.ready.then(schedule);
+ measure();
+})();
+</script>
+</body></html>

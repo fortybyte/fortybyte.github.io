@@ -49,6 +49,10 @@ svg .gridline{stroke:var(--line);stroke-width:1.15;fill:none}
 svg .dash{stroke-dasharray:5 4}
 svg .outline{fill:none}
 @media(forced-colors:active){svg text,svg .hint{fill:CanvasText}svg .a,svg .b,svg .strong{fill:LinkText;stroke:CanvasText}svg .outline,svg .gridline{fill:none;stroke:CanvasText} .footerRail{background:Highlight}}
+
+[data-reading-rail]{position:fixed;inset:auto 0 0;height:4px;z-index:20;background:#52451f;pointer-events:none}
+[data-reading-rail]::after{content:"";position:absolute;inset:0;background:#ffd54a;transform:scaleX(var(--reading-progress,0));transform-origin:left center}
+@media(forced-colors:active){[data-reading-rail]{background:Canvas;outline:1px solid CanvasText;forced-color-adjust:none}[data-reading-rail]::after{background:Highlight}}
 </style></head><body>
 <main><nav aria-label="Site navigation"><a href="../../#advanced-samples">All advanced talks</a></nav><header><p class="eyebrow">Advanced science · Interactive companion</p><h1>Speculative decoding</h1><p class="lead">The verifier can keep draft tokens to save work, but it should not change how often the target would emit each token. This lab makes the probability accounting visible.</p>
 <p class="scope">An original synthetic lab, not the full offline lecture. It uses no underlying experimental samples or recordings.</p></header>
@@ -56,7 +60,7 @@ svg .outline{fill:none}
 <section id="lab" aria-labelledby="lab-title"><div class="labHead"><h2 id="lab-title">Where rejected probability goes</h2><button id="reset" type="button">Reset controls</button></div><div class="grid"><figure><svg id="chart" viewBox="0 0 520 246" role="img" aria-labelledby="figtitle figdesc"></svg><figcaption id="caption"></figcaption></figure><div id="controls"><div class="control"><label for="m">Draft mix <output for="m" id="out-m"></output></label><input type="range" id="m" min="0" max="100" step="1" value="65" data-fixed="0" data-unit="%"></div><div class="control"><label class="choice" for="naive"><input type="checkbox" id="naive">On rejection, sample directly from the target</label></div></div></div><dl id="metrics" aria-live="polite"></dl></section>
 <section class="proof" aria-labelledby="reason"><div class="proof-main"><h2 id="reason">Why it happens</h2><p class="math">q(x) min(1, p(x)/q(x)) = min(p(x), q(x)). Residual mass: [p(x) − q(x)]<sup>+</sup>.</p><p>For a token proposed by q, the clipped acceptance ratio keeps exactly the overlap. Normalize only the missing target mass on rejection. Total rejection probability equals the sum of missing masses, so this fallback restores p for every token. If rejection never occurs, no residual is needed.</p><h3>Make a prediction</h3><p>Can you use this proof if the verifier reuses target scores from a different accepted prefix?</p><details><summary>Reveal the reasoning</summary><p>Not in general. The proof holds for one common context and its own p. If the accepted prefix changes, the conditional target may change. Compare with the actual complete-context law; the overall acceptance rate is not a correctness test.</p></details></div></section>
 <section class="research"><h2>What the research tests</h2><p><a href="https://proceedings.mlr.press/v202/leviathan23a.html" rel="noreferrer">Leviathan et al., ICML 2023</a> gives the stochastic correction rule. <a href="https://arxiv.org/abs/2610.29210" rel="noreferrer">Lee et al., October 2026 preprint</a> examine when scores computed in earlier tree verification can be reused; the three-token example neither simulates that system nor measures speed.</p></section><section class="research read" aria-labelledby="new-check"><h2 id="new-check">Try a second case</h2><p>Predict the probability of A under the naive fallback</p><details><summary>Work through the result</summary><p>After accepting 80 of the 100 proposals, a direct target draw gives A on half of the remaining 20. With A already getting 50 accepted tickets, it would end at 60%, not the target’s 50%. The correct fallback uses the entire 20-point residual on B and C: 15 and 5.</p></details><p><a href="https://arxiv.org/abs/2302.01318">Chen et al., §2</a> and <a href="https://proceedings.mlr.press/v202/leviathan23a.html">Leviathan et al., Algorithm 1</a> give the exact-sampling adjustment for a fixed context. <a href="https://avinkumarut.github.io/TTS/">Kumar et al., NeurIPS 2026</a> measure separate serving quantities such as request latency and verification counts. Lower call count is a possibility for speed, not its definition.</p><p>For a separate transfer, change an earlier accepted token. A target score from after the rejected token may now be for the wrong context, regardless of whether fallback accounting sums to one.</p></section>
-</main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
+</main><div class="footerRail" data-reading-rail role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><script>"use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const f=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,"−"), div=(x,d)=>x/d, sum=a=>a.reduce((z,x)=>z+x,0);
 const label=(x,y,s,c="")=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}">${esc(s)}</text>`;
@@ -93,4 +97,31 @@ show(({m,naive})=>{
  const graph=dash(23,187,495,187)+g+label(260,231,"Accepted and restored mass","hint");
  return {graph,metric:[["Accepted mass",f(100*accept,1)+"%"],["Reject and correct",f(100*rej,1)+"%"],["TV from target",f(100*tv,2)+"%"]],caption:naive?"Naive fallback can overweight tokens already represented in kept proposals.":"For each token, green is accepted mass and pink is fallback. The dashed gold line marks its target mass; the outlined bar marks draft mass.",desc:"Target A B C percentages 50, 30, 20. Produced probabilities "+actual.map(x=>f(100*x,1)+" percent").join(", ")+"."};
 });
-</script></body></html>
+</script><script>
+(()=>{
+ const rail=document.querySelector('[data-reading-rail]');
+ let frame=0;
+ const measure=()=>{
+  frame=0;
+  const scroll=document.scrollingElement||document.documentElement;
+  const span=scroll.scrollHeight-scroll.clientHeight;
+  const value=span>0?Math.max(0,Math.min(1,scroll.scrollTop/span)):1;
+  rail.style.setProperty('--reading-progress',String(value));
+  rail.setAttribute('aria-valuenow',String(Math.round(value*100)));
+ };
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure);};
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule);
+ window.addEventListener('pageshow',schedule);
+ window.visualViewport?.addEventListener('resize',schedule);
+ if(typeof ResizeObserver==='function'){
+  const observe=new ResizeObserver(schedule);
+  observe.observe(document.body);
+  const main=document.querySelector('main');
+  if(main)observe.observe(main);
+ }
+ document.fonts?.ready.then(schedule);
+ measure();
+})();
+</script>
+</body></html>

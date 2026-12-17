@@ -49,6 +49,10 @@ svg .gridline{stroke:var(--line);stroke-width:1.15;fill:none}
 svg .dash{stroke-dasharray:5 4}
 svg .outline{fill:none}
 @media(forced-colors:active){svg text,svg .hint{fill:CanvasText}svg .a,svg .b,svg .strong{fill:LinkText;stroke:CanvasText}svg .outline,svg .gridline{fill:none;stroke:CanvasText} .footerRail{background:Highlight}}
+
+[data-reading-rail]{position:fixed;inset:auto 0 0;height:4px;z-index:20;background:#52451f;pointer-events:none}
+[data-reading-rail]::after{content:"";position:absolute;inset:0;background:#ffd54a;transform:scaleX(var(--reading-progress,0));transform-origin:left center}
+@media(forced-colors:active){[data-reading-rail]{background:Canvas;outline:1px solid CanvasText;forced-color-adjust:none}[data-reading-rail]::after{background:Highlight}}
 </style></head><body>
 <main><nav aria-label="Site navigation"><a href="../../#advanced-samples">All advanced talks</a></nav><header><p class="eyebrow">Advanced science · Interactive companion</p><h1>Metric scale in visual reconstruction</h1><p class="lead">A calibrated image can pin down rays without telling you how far along them an object lies. An independent distance changes what you can recover.</p>
 <p class="scope">An original synthetic lab, not the full offline lecture. It uses no underlying experimental samples or recordings.</p></header>
@@ -56,7 +60,7 @@ svg .outline{fill:none}
 <section id="lab" aria-labelledby="lab-title"><div class="labHead"><h2 id="lab-title">Scale a two-camera scene</h2><button id="reset" type="button">Reset controls</button></div><div class="grid"><figure><svg id="chart" viewBox="0 0 520 246" role="img" aria-labelledby="figtitle figdesc"></svg><figcaption id="caption"></figcaption></figure><div id="controls"><div class="control"><label for="s">World scale <output for="s" id="out-s"></output></label><input type="range" id="s" min="0.5" max="3" step="0.05" value="1.75" data-fixed="2" data-unit="×"></div><div class="control"><label for="b">Reference baseline <output for="b" id="out-b"></output></label><input type="range" id="b" min="0.3" max="1.3" step="0.05" value="0.8" data-fixed="2" data-unit=" m"></div><div class="control"><label class="choice" for="fixed"><input type="checkbox" id="fixed">Hold the baseline at its measured value</label></div></div></div><dl id="metrics" aria-live="polite"></dl></section>
 <section class="proof" aria-labelledby="reason"><div class="proof-main"><h2 id="reason">Why it happens</h2><p class="math">x<sub>1</sub> = fX/Z; x<sub>2</sub> = f(X − B)/Z; x<sub>1</sub> − x<sub>2</sub> = fB/Z.</p><p>The two pinhole cameras are aligned, have known focal parameter f = 1 in normalized coordinates, and have baseline B. Scaling X, Z, and B together leaves both ratios unchanged. An independently known B makes depth recoverable from disparity in this model.</p><h3>Make a prediction</h3><p>If you double world scale and camera separation, can a perfect reprojection score tell you which world has the true size?</p><details><summary>Reveal the reasoning</summary><p>No. Correspondences, the projection ratios, and the score stay identical. Lock an independently measured baseline and repeat: disparity now changes. A model may still infer scale from known objects or priors, but those priors are additional information.</p></details></div></section>
 <section class="research"><h2>What the research tests</h2><p><a href="https://arxiv.org/abs/2612.22925" rel="noreferrer">Wu et al., GenMap (December 2026 preprint)</a> estimate geometry and metric scale with learned video priors in sparse-view reconstruction. This controlled two-camera example tests observability, not model performance.</p></section><section class="research read" aria-labelledby="new-check"><h2 id="new-check">Try a second case</h2><p>Now hold the baseline at 0.80 m and add 0.01 to disparity</p><details><summary>Work through the result</summary><p>At scene scale 1, disparity 0.20 becomes 0.21 and inferred depth goes from 4.00 to 3.81 m. At scale 2, the same shift error changes 0.10 to 0.11, and depth goes from 8.00 to 7.27 m. The ruler makes scale recoverable, not exact.</p></details><p><a href="https://www.eth3d.net/documentation#format-two-view">ETH3D’s official stereo calibration docs</a> specify what comes from measured intrinsics and extrinsics. <a href="https://arxiv.org/html/2612.22925v1#S3.T1">GenMap’s December 2026 preprint, Table 1</a> compares pointmap and metric-scale scores separately. A learned scale is a separate estimate, not a way to deduce meters from an unchanged projection.</p></section>
-</main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
+</main><div class="footerRail" data-reading-rail role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><script>"use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const f=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,"−"), div=(x,d)=>x/d, sum=a=>a.reduce((z,x)=>z+x,0);
 const label=(x,y,s,c="")=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}">${esc(s)}</text>`;
@@ -93,4 +97,31 @@ show(({s,b,fixed})=>{
  const delta=B/z, inferred=fixed?b/delta:NaN;
  return {graph:panels.join(""),metric:[["Physical baseline",f(B,2)+" m"],["Image disparity",f(delta,3)],["Anchored depth",fixed?f(inferred,2)+" m":"Unfixed"]],caption:fixed?"With a fixed baseline, scaling the scene changes disparity.":"Scaling the baseline and scene together leaves both images unchanged.",desc:"Two synthetic calibrated views. Relative shift "+f(delta,3)+". Constructed scene depth "+f(z,2)+" metres."};
 });
-</script></body></html>
+</script><script>
+(()=>{
+ const rail=document.querySelector('[data-reading-rail]');
+ let frame=0;
+ const measure=()=>{
+  frame=0;
+  const scroll=document.scrollingElement||document.documentElement;
+  const span=scroll.scrollHeight-scroll.clientHeight;
+  const value=span>0?Math.max(0,Math.min(1,scroll.scrollTop/span)):1;
+  rail.style.setProperty('--reading-progress',String(value));
+  rail.setAttribute('aria-valuenow',String(Math.round(value*100)));
+ };
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure);};
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule);
+ window.addEventListener('pageshow',schedule);
+ window.visualViewport?.addEventListener('resize',schedule);
+ if(typeof ResizeObserver==='function'){
+  const observe=new ResizeObserver(schedule);
+  observe.observe(document.body);
+  const main=document.querySelector('main');
+  if(main)observe.observe(main);
+ }
+ document.fonts?.ready.then(schedule);
+ measure();
+})();
+</script>
+</body></html>

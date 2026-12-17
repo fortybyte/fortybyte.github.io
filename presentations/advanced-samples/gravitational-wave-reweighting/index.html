@@ -49,6 +49,10 @@ svg .gridline{stroke:var(--line);stroke-width:1.15;fill:none}
 svg .dash{stroke-dasharray:5 4}
 svg .outline{fill:none}
 @media(forced-colors:active){svg text,svg .hint{fill:CanvasText}svg .a,svg .b,svg .strong{fill:LinkText;stroke:CanvasText}svg .outline,svg .gridline{fill:none;stroke:CanvasText} .footerRail{background:Highlight}}
+
+[data-reading-rail]{position:fixed;inset:auto 0 0;height:4px;z-index:20;background:#52451f;pointer-events:none}
+[data-reading-rail]::after{content:"";position:absolute;inset:0;background:#ffd54a;transform:scaleX(var(--reading-progress,0));transform-origin:left center}
+@media(forced-colors:active){[data-reading-rail]{background:Canvas;outline:1px solid CanvasText;forced-color-adjust:none}[data-reading-rail]::after{background:Highlight}}
 </style></head><body>
 <main><nav aria-label="Site navigation"><a href="../../#advanced-samples">All advanced talks</a></nav><header><p class="eyebrow">Advanced science · Interactive companion</p><h1>Gravitational-wave posterior reweighting</h1><p class="lead">Keep four candidate sources fixed. Change the prior, then trace exactly which candidates gain votes and which claim changes.</p>
 <p class="scope">An original synthetic lab, not the full offline lecture. It uses no underlying experimental samples or recordings.</p></header>
@@ -59,7 +63,7 @@ svg .outline{fill:none}
 <section class="proof" aria-labelledby="reason"><div class="proof-main"><h2 id="reason">Why it happens</h2><p class="math">p′(θ | d) ∝ p(θ | d) · π′(θ) / π(θ);  ESS = (Σw)<sup>2</sup> / Σw<sup>2</sup>.</p><p>The likelihood stays fixed. An empirical event probability is the weight on the event divided by all weight. Squaring in ESS makes a few dominant draws count more. At ratio 1, each synthetic draw has the same weight, so ESS = 4. This index does not correct for correlation between draws or certify that they cover relevant regions.</p><h3>Transfer to a threshold you did not use above</h3><p>Reset, set the ratio to 2 and choose event rank at least 3. Before checking the reverse switch: will the event probability or its weight-based effective sample size change?</p>
 <details><summary>Check the arithmetic</summary><p>The last draw goes from weight 8 to weight 1 out of 15. Its probability goes from 53.3% to 6.7%. The effective count stays 225/85, approximately 2.65. That index can flag weight concentration, not whether the ratios were attached to the right lines.</p></details><h3>When does reweighting stop working?</h3><p>What if the revised prior puts most of its mass in a region absent from all four draws?</p><details><summary>Reveal the reasoning</summary><p>Reweighting cannot place mass on a draw that never occurred. Compare with independent sampling under the revised prior and check support. Even an increased ESS after clipping does not validate the original target, because clipping changes the weights and usually changes the estimand.</p></details></div></section>
 <section class="research"><h2>How this enters a real analysis</h2><p><a href="https://doi.org/10.3847/2041-8213/ad5beb" rel="noreferrer">The LVK discovery report for GW230529</a> estimates possible source properties from one observed signal. Its parameter estimates also depend on model and prior choices; the rank bars above are not that event.</p>
-<p><a href="https://jmlr.org/papers/v25/19-556.html" rel="noreferrer">Vehtari et al., JMLR 2024, §2.2</a> inspect the largest importance ratios to detect troublesome tails. That is separate from checking the ratio for each row and verifying where the original distribution can draw.</p><p><a href="https://arxiv.org/abs/2612.23189" rel="noreferrer">LVK, GWTC-6.0 population properties (December 2026)</a> reports population inference from real merging compact binaries. The four draws here are not LVK observations, and event-level weight ESS alone is not a catalog-level inference check.</p></section></main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
+<p><a href="https://jmlr.org/papers/v25/19-556.html" rel="noreferrer">Vehtari et al., JMLR 2024, §2.2</a> inspect the largest importance ratios to detect troublesome tails. That is separate from checking the ratio for each row and verifying where the original distribution can draw.</p><p><a href="https://arxiv.org/abs/2612.23189" rel="noreferrer">LVK, GWTC-6.0 population properties (December 2026)</a> reports population inference from real merging compact binaries. The four draws here are not LVK observations, and event-level weight ESS alone is not a catalog-level inference check.</p></section></main><div class="footerRail" data-reading-rail role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><script>"use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const f=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,"−"), div=(x,d)=>x/d, sum=a=>a.reduce((z,x)=>z+x,0);
 const label=(x,y,s,c="")=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}">${esc(s)}</text>`;
@@ -92,4 +96,31 @@ show(({r,cut,clip,shuffle})=>{
  const graph=[33,79,125,171].map((y,i)=>label(48,y+10,'Rank '+i,'hint')+dash(78,y+6,433,y+6)+bar(78,y-3,345*norm[i],18,i>=cut?'a':'b')+label(468,y+10,f(norm[i]*100,1)+'%')).join('')+label(262,228,"Green weights count toward the event","hint");
  return {graph,metric:[["Event probability",f(100*p,1)+"%"],["Nominal draws","4"],["Weight-based ESS",f(ess,2)]],caption:shuffle?"The same weights were moved to different rows. This is a deliberately invalid posterior calculation.":clip?"Clipping can change the target distribution; it is not a more precise computation of the original prior.":"Exactly four synthetic draws. Only normalized weights change.",desc:"Ranks 0 through 3, normalized weights "+norm.map(x=>f(100*x,1)+" percent").join(", ")+"."};
 });
-</script></body></html>
+</script><script>
+(()=>{
+ const rail=document.querySelector('[data-reading-rail]');
+ let frame=0;
+ const measure=()=>{
+  frame=0;
+  const scroll=document.scrollingElement||document.documentElement;
+  const span=scroll.scrollHeight-scroll.clientHeight;
+  const value=span>0?Math.max(0,Math.min(1,scroll.scrollTop/span)):1;
+  rail.style.setProperty('--reading-progress',String(value));
+  rail.setAttribute('aria-valuenow',String(Math.round(value*100)));
+ };
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure);};
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule);
+ window.addEventListener('pageshow',schedule);
+ window.visualViewport?.addEventListener('resize',schedule);
+ if(typeof ResizeObserver==='function'){
+  const observe=new ResizeObserver(schedule);
+  observe.observe(document.body);
+  const main=document.querySelector('main');
+  if(main)observe.observe(main);
+ }
+ document.fonts?.ready.then(schedule);
+ measure();
+})();
+</script>
+</body></html>

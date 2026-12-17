@@ -49,7 +49,11 @@ svg .gridline{stroke:var(--line);stroke-width:1.15;fill:none}
 svg .dash{stroke-dasharray:5 4}
 svg .outline{fill:none}
 @media(forced-colors:active){svg text,svg .hint{fill:CanvasText}svg .a,svg .b,svg .strong{fill:LinkText;stroke:CanvasText}svg .outline,svg .gridline{fill:none;stroke:CanvasText} .footerRail{background:Highlight}}
-#score-controls{padding:.75rem 0 0} #transfer-zne p{max-width:70ch}</style></head><body>
+#score-controls{padding:.75rem 0 0} #transfer-zne p{max-width:70ch}
+[data-reading-rail]{position:fixed;inset:auto 0 0;height:4px;z-index:20;background:#52451f;pointer-events:none}
+[data-reading-rail]::after{content:"";position:absolute;inset:0;background:#ffd54a;transform:scaleX(var(--reading-progress,0));transform-origin:left center}
+@media(forced-colors:active){[data-reading-rail]{background:Canvas;outline:1px solid CanvasText;forced-color-adjust:none}[data-reading-rail]::after{background:Highlight}}
+</style></head><body>
 <main><nav aria-label="Site navigation"><a href="../../#advanced-samples">All advanced talks</a></nav><header><p class="eyebrow">Advanced science · Interactive companion</p><h1>Zero-noise extrapolation</h1><p class="lead">A weighted difference can cancel a modeled drift, but the same weights amplify sampling error. Learn when the extrapolated value is actually closer.</p>
 <p class="scope">An original synthetic lab, not the full offline lecture. It uses no underlying experimental samples or recordings.</p></header>
 <section class="research read" aria-labelledby="concrete-entry"><h2 id="concrete-entry">Trace one weighted subtraction</h2><p>For an illustrative pair of independent expectation measurements, suppose noise multipliers 1 and 2 give 0.80 and 0.65, each with standard error 0.02. The target is the intercept of the line, not the average of the two observations.</p></section>
@@ -63,7 +67,7 @@ svg .outline{fill:none}
 <section id="lab" aria-labelledby="lab-title"><div class="labHead"><h2 id="lab-title">Trade bias against shot noise</h2><button id="reset" type="button">Reset controls</button></div><div class="grid"><figure><svg id="chart" viewBox="0 0 520 246" role="img" aria-labelledby="figtitle figdesc"></svg><figcaption id="caption"></figcaption></figure><div id="controls"><div class="control"><label for="lam">Second noise multiplier λ <output for="lam" id="out-lam"></output></label><input type="range" id="lam" min="1.25" max="4" step="0.05" value="2" data-fixed="2" data-unit="×"></div><div class="control"><label for="b">Quadratic curvature <output for="b" id="out-b"></output></label><input type="range" id="b" min="-0.028" max="0.028" step="0.001" value="0.01" data-fixed="3" data-unit=""></div><div class="control"><label class="choice" for="optimal"><input type="checkbox" id="optimal">Allocate shots to minimize extrapolation variance</label></div></div></div><div id="score-controls"><button type="button" id="reveal-score" aria-controls="metrics">Show model scores</button></div><dl id="metrics" aria-live="polite"></dl></section>
 <section class="proof" aria-labelledby="reason"><div class="proof-main"><h2 id="reason">Why it happens</h2><p class="math">R = (λ m̂<sub>1</sub> − m̂<sub>λ</sub>)/(λ − 1). MSE = squared bias + variance.</p><p>The weights sum to one and cancel the linear noise term; quadratic curvature b contributes intercept bias −λb. Independent sampling variances add after multiplication by squared weights. Here the raw estimator uses all 800 shots at multiplier 1. Giving it fewer would confound allocation with mitigation.</p></div></section>
 <section class="research"><h2>What the research tests</h2><p><a href="https://doi.org/10.1103/PhysRevLett.119.180509">Temme, Bravyi and Gambetta, PRL 2017</a> cancel successive bias terms by taking multiple noise levels. <a href="https://doi.org/10.1038/s41534-022-00618-z">Takagi et al., 2022</a> bound sampling costs for mitigation. The earlier hardware-study link is a distinct empirical setting. In particular, the ruler describing a fold is not itself a validated physical error rate.</p><p><a href="https://arxiv.org/abs/2611.16971" rel="noreferrer">Harris, Lively &amp; Schuhmacher, November 2026 bnZNE preprint</a> study benchmarked-noise mitigation on quantum circuits. This smooth synthetic mean curve and shot model are not measurements or a replication.</p></section>
-</main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
+</main><div class="footerRail" data-reading-rail role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div><script>"use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const f=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,"−"), div=(x,d)=>x/d, sum=a=>a.reduce((z,x)=>z+x,0);
 const label=(x,y,s,c="")=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}">${esc(s)}</text>`;
@@ -103,4 +107,31 @@ show(({lam,b,optimal})=>{
  const graph=dash(X(0),196,X(4.1),196)+dash(X(0),34,X(0),196)+poly(points,"a outline")+poly(p,"strong outline dash")+circle(X(0),Y(m0),5,"a")+circle(X(0),Y(zl),5,"strong")+[1,lam].map(l=>circle(X(l),Y(mu(l)),5,"b")).join("")+[0,1,2,3,4].map(l=>label(X(l),214,l,"hint")).join("")+label(264,233,"Noise multiplier","hint");
  return {graph,metric:[["Raw RMSE",f(Math.sqrt(eRaw),4)],["Extrapolated RMSE",f(Math.sqrt(eZ),4)],["Shot split (1 : λ)",n1+" : "+n2]],caption:"Green: assumed mean. Gold: extrapolated line. Both comparators get 800 independent ±1 shots; this is not a measured circuit.",desc:"True zero-noise mean 0.62, extrapolated mean "+f(zl,3)+", raw mean "+f(m1,3)+"."};
 });
-</script></body></html>
+</script><script>
+(()=>{
+ const rail=document.querySelector('[data-reading-rail]');
+ let frame=0;
+ const measure=()=>{
+  frame=0;
+  const scroll=document.scrollingElement||document.documentElement;
+  const span=scroll.scrollHeight-scroll.clientHeight;
+  const value=span>0?Math.max(0,Math.min(1,scroll.scrollTop/span)):1;
+  rail.style.setProperty('--reading-progress',String(value));
+  rail.setAttribute('aria-valuenow',String(Math.round(value*100)));
+ };
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure);};
+ window.addEventListener('scroll',schedule,{passive:true});
+ window.addEventListener('resize',schedule);
+ window.addEventListener('pageshow',schedule);
+ window.visualViewport?.addEventListener('resize',schedule);
+ if(typeof ResizeObserver==='function'){
+  const observe=new ResizeObserver(schedule);
+  observe.observe(document.body);
+  const main=document.querySelector('main');
+  if(main)observe.observe(main);
+ }
+ document.fonts?.ready.then(schedule);
+ measure();
+})();
+</script>
+</body></html>
