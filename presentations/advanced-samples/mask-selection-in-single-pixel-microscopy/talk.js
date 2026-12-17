@@ -49,7 +49,7 @@ function ramp(x,y,width,height,storeName,j,head,showNumeric,amp,repeat=''){
 const bar=(x,y,w,h,fill,cap,draw=true,cl='')=>box(x,y,w,h,C.panel,C.rule,1,2)+(draw?box(x,y,w*clip(fill),h,cl||C.teal,'none',0,2):'')+cap;
 const conditionLabels=['Bright row 0','Faint row 70'];
 function metric(j,list,show,grow=1){
- const left=370,right=282;let a=t(82,189,'Share of scoring-trace energy',29,C.muted);
+ const left=370,right=282;let a=t(82,189,'Squared contrast kept in the scoring trace',29,C.muted);
  a+=line(left,238,left,558,C.rule,2)+line(left+right*2.4,238,left+right*2.4,558,C.rule,1);
  for(const [tick,c] of [[0,'0%'],[.5,'50%'],[1,'100%']])a+=t(left+right*2.4*tick,221,c,22,C.muted,'middle');
  const base=S.baseline[3]/100;
@@ -79,7 +79,8 @@ function dotStrip(data,level,yy){
  data.forEach((v,i)=>{a+=circ(x+w*v/100,yy+([0,0,0,0,0][i])+(i-2)*8,8,C.teal,C.back,1.3)});
  return a;
 }
-function page(i,p=i){
+const SPI_FLOW=[0,1,2,3,4,'offset','offsetAnswer',5,'coordinate','coordinateAnswer',6,'synthesis','synthesisAnswer',8,9,7,10,11,12,13,14,15,'signs','signsAnswer',16,17,18,19,20,21,22,23,24,25,26,27,28,'physicalCost','physicalCostAnswer',29,30,31];
+function page(i,p=i,motion=1){
  let s='',m=null;
  switch(i){
  case 0:
@@ -89,15 +90,15 @@ function page(i,p=i){
   // Intentionally unmarked; the same observed feature has moved into the center.
   break;
  case 2:
-  s=title('One detector reading per pattern')+ar(418,337,574,337)+stripe(615,225,212,1)+ar(863,337,996,337)+circ(1048,337,44,C.back,C.teal,4)+circ(1048,337,8,C.teal)+t(1048,428,'Detector',27,C.muted,'middle');
+  s=title('A whole pattern, one reading')+ar(418,337,574,337)+stripe(615,225,212,1)+ar(863,337,996,337)+circ(1048,337,44,C.back,C.teal,4)+circ(1048,337,8,C.teal)+t(1048,428,'Detector',27,C.muted,'middle');
   break;
  case 3:
  case 4: {
-  s=title(i===3?'Which signed response?':'Subtract the complementary readings');
+  s=i===3?title('What did reversing the mask change?'):'';
   const b1=Math.round(S.pair[0]*1000)/1000,b2=Math.round(S.pair[1]*1000)/1000;
-  s+=specimen(222,194,233,1)+specimen(817,194,233,-1)+t(338.5,466,'Positive exposure',24,C.teal,'middle')+t(933.5,466,'Complement',24,C.teal,'middle');
+  s+=specimen(222,194,233,1)+specimen(817,194,233,-1)+t(338.5,466,'Pattern',24,C.teal,'middle')+t(933.5,466,'Inverted pattern',24,C.teal,'middle');
   s+=t(338.5,514,b1.toFixed(3),42,C.teal,'middle',true)+t(933.5,514,b2.toFixed(3),42,C.teal,'middle',true);
-  if(i===3)s+=t(636,590,'What sign will the difference have?',35,C.ink,'middle',true);
+  if(i===3)s+=t(636,590,'Which reading is larger?',35,C.ink,'middle',true);
   if(i===4)m=eq(String.raw`2.191-3.027\;\approx\;\color{#ffd54a}{-0.836}`,559,52);
   break;
  }
@@ -106,11 +107,11 @@ function page(i,p=i){
   m=eq(String.raw`y_i=\sum_p h_{i,p}x_p\quad\left(h_{i,p}\in\{-1,+1\}\right)`,537,47);
   break;
  case 6:
-  s=title('Orthogonal questions undo each other')+stripe(280,173,168,1,0)+stripe(833,173,168,1,1)+line(464,258,816,258,C.rule);
+  s=title('Separate patterns, separate coordinates')+stripe(280,173,168,1,0)+stripe(833,173,168,1,1)+line(464,258,816,258,C.rule);
   m=eq(String.raw`\begin{gathered}H^{\mathsf T}H=NI\\[.5em]y=Hx\quad\Longrightarrow\quad x=H^{\mathsf T}y/N\end{gathered}`,403,52);
   break;
  case 7:
-  s=title('A dropped mask is a squared error');
+  s=title('Which contrast disappears?');
   s+=t(642,516,'Compare with the full held trace, not with pixel truth.',31,C.muted,'middle');
   m=eq(String.raw`\|x-\widehat{x}_Q\|_2^2=\frac1N\sum_{i\notin Q}y_i^2`,262,64);
   break;
@@ -125,7 +126,7 @@ function page(i,p=i){
   break;
  }
  case 10:
-  s=title('Where should we spend 512 mask pairs?')+fig('row0-full',113,158,365)+ramp(548,185,650,320,'spectra',0,'ranked',false,.85,'teal')+t(548,545,'Ranked calibration responses',29,C.muted)+t(548,582,'The sign and size both came from the detector.',24,C.muted);
+  s=title('Only 512 of 4,095 contrasts fit')+fig('row0-full',113,158,365)+ramp(548,185,650,320,'spectra',0,'ranked',false,.85,'teal')+t(548,545,'Ranked calibration responses',29,C.muted)+'';
   break;
  case 11: {
   s=title('Choose them before you score them');
@@ -134,7 +135,7 @@ function page(i,p=i){
    const c=k<5?C.teal:C.pink;s+=box(x+d*k,y,w,84,C.panel,c,2)+t(x+d*k+w/2,y+57,String(k),36,c,'middle',true);
   }
   s+=t(377,212,'Rank by absolute mean',38,C.teal,'middle',true)+t(896,212,'Score a different mean',38,C.pink,'middle',true);
-  s+=t(635,449,'Never reselect based on the score trace.',33,C.ink,'middle',true)+t(635,513,'The fixed order uses coarse patterns first.',29,C.muted,'middle');
+  s+=line(634,183,634,367,C.rule,2,'6 8')+ar(490,442,812,442,C.yellow)+t(634,495,'Carry only the selected mask IDs',29,C.yellow,'middle');
   break;
  }
  case 12:
@@ -171,7 +172,7 @@ function page(i,p=i){
   s=title('Pick first, or pick on the score?')+metric(70,['fixed','calibrated','own'],false);
   break;
  case 19:
-  s=title('The same trace makes itself look good')+metric(70,['fixed','calibrated','own'],true,smooth(clip((p-18.5)*2)));
+  s=title('Same-trace score is not a prediction')+metric(70,['fixed','calibrated','own'],true,smooth(clip((p-18.5)*2)));
   break;
  case 20:
  case 21: {
@@ -241,15 +242,96 @@ function page(i,p=i){
   s+=t(638,615,'Bright held energy at the same budget',28,C.muted,'middle');break;
  }
  case 29:
-  s=title('Would you trust the bright order here?')+fig('row72-full',450,146,378)+t(639,577,'Full held view. Predict at 512 pairs.',29,C.muted,'middle')+t(640,624,'What would count as evidence, not just resemblance?',31,C.ink,'middle',true);
+  s=title('Would you trust the bright order here?')+fig('row72-full',450,146,378)+t(639,577,'Full-measurement reference. Predict at 512 pairs.',29,C.muted,'middle')+t(640,624,'What would count as evidence, not just resemblance?',31,C.ink,'middle',true);
   break;
  case 30: {
-  s=title('No reliable gain in the last archive row');
+  s=title('The held scores stay near chance');
   const j=72, data=[S.rows[j].fixed[3],S.rows[j].calibrated[3],S.rows[j].bright[3],S.rows[j].own[3]],nm=['Fixed order','Faint calibration','Bright order','Same mean (not held)'];
   for(let k=0;k<4;k++){
    const x=76+k*296,m=methods[k];s+=fig('row72-'+m+'-512',x+30,178,220)+t(x+140,448,nm[k],26,colors[m],'middle',true)+t(x+140,509,xasc(data[k]),47,colors[m],'middle',true);
   }
-  s+=t(641,594,'A high same-trace score does not establish repeatable contrast.',27,C.muted,'middle');
+  s+=t(641,594,'Uniform selection would retain 12.5% in expectation.',27,C.muted,'middle');
+  break;
+ }
+
+ case 'offset':
+ case 'offsetAnswer': {
+  const a=i==='offsetAnswer', u=a?clip(motion):0, ambient=[.5,.5+.2*u], reads=S.pair.slice(0,2);
+  s=title('What cancels when we subtract?');
+  [310,842].forEach((cx,k)=>{
+   const y=453,b=reads[k]*76,d=ambient[k]*76;
+   s+=t(cx,152,k?'Inverted pattern':'Pattern',32,C.muted,'middle');
+   s+=box(cx-88,y-b,176,b,C.teal)+box(cx-88,y-b-d,176,d,k&&a?C.pink:C.yellow);
+   s+=t(cx,y+51,reads[k].toFixed(3)+' + '+ambient[k].toFixed(1),38,C.ink,'middle',true);
+  });
+  s+=t(636,584,a?'Only equal background cancels.':'Illustration: equal added background',31,a?C.ink:C.muted,'middle',a);
+  if(a)m=eq(String.raw`(2.191+0.5)-(3.027+\textcolor{#f1afd0}{0.7})\approx -1.036`,597,42);
+  break;
+ }
+ case 'coordinate':
+ case 'coordinateAnswer': {
+  const a=i==='coordinateAnswer';
+  const grid=(x,y,d,vals,signs=null)=>vals.map((v,j)=>{
+   const z=x+d*(j%2),u=y+d*(j>1?1:0), on=signs===null||signs[j];
+   return box(z,u,d,d,on?C.teal:C.back,C.rule,2,0)+t(z+d/2,u+d*.67,String(v),Math.min(46,d*.52),on?C.back:C.muted,'middle',true);
+  }).join('');
+  s=title('One number can encode a contrast');
+  s+=t(229,173,'Sample brightness',26,C.muted,'middle')+grid(125,204,104,[4,1,3,0]);
+  s+=t(633,173,'Pattern',26,C.muted,'middle')+grid(533,204,100,[4,1,3,0],[1,0,1,0]);
+  s+=t(1043,173,'Inverted pattern',26,C.muted,'middle')+grid(943,204,100,[4,1,3,0],[0,1,0,1]);
+  s+=ar(365,310,481,310)+t(633,468,'4 + 3 = 7',35,C.teal,'middle')+t(1043,468,'1 + 0 = 1',35,C.teal,'middle');
+  if(a)m=eq(String.raw`7-1=\color{#ffd54a}{6}`,530,61);
+  break;
+ }
+ case 'synthesis':
+ case 'synthesisAnswer': {
+  const a=i==='synthesisAnswer', pat=[[1,1,1,1],[1,-1,1,-1],[1,1,-1,-1],[1,-1,-1,1]], val=[8,6,2,0];
+  s=title('Build the image back one contrast at a time');
+  pat.forEach((u,k)=>{
+   const x=222*k+113,y=231,d=61;
+   u.forEach((v,j)=>{
+    const x0=x+d*(j%2),y0=y+d*(j>1?1:0),a0=j===2,cc=v===1?C.teal:C.pink;
+    s+=box(x0,y0,d,d,C.panel,a0?C.yellow:C.rule,a0?3:1.5,0)+t(x0+d/2,y0+42,v===1?'+':'−',35,cc,'middle',true);
+   });
+   s+=t(x+d,184,String(val[k]),36,C.ink,'middle',true);
+  });
+  s+=ar(933,293,1001,293,C.yellow);
+  [4,1,3,0].forEach((v,j)=>{
+   const d=64,x=1031+d*(j%2),y=229+d*(j>1?1:0);
+   const a0=j===2;
+   s+=box(x,y,d,d,a0?C.panel:C.panel,a0?C.yellow:C.rule,a0?3:1.5,0)+t(x+32,y+46,a0?(a?'3':'?'):(a?String(v):''),40,a0?C.yellow:C.ink,'middle',true);
+  });
+  if(a)m=eq(String.raw`\frac{8+6-2-0}{4}=\color{#ffd54a}{3}`,490,58);
+  else s+=t(640,541,'What value returns to the marked pixel?',32,C.ink,'middle',true)+t(640,602,'A mask contains four unit weights.',26,C.muted,'middle');
+  break;
+ }
+ case 'signs':
+ case 'signsAnswer': {
+  const a=i==='signsAnswer', j=a?70:0, X=173,Y=215,W=873,H=320;
+  const d=S.signStudy[j], x=k=>X+k*W/(d.a.length-1), map=n=>Y+H/2-n*(H*.46)/d.extent;
+  s=title('Does the same pattern produce the same sign?');
+  s+=line(X,Y+H/2,X+W,Y+H/2,C.rule,2);
+  d.a.forEach((v,k)=>{
+   const yy=map(v), yb=map(d.b[k]);
+   s+=line(x(k),yy,x(k),yb,C.rule,1)+circ(x(k),yy,3.7,C.teal)+circ(x(k),yb,3.7,C.pink);
+  });
+  s+=t(1064,Y+H/2+8,'0',24,C.muted);
+  s+=circ(243,580,7,C.teal)+t(261,588,'Choose: runs 0–2',26,C.teal)+circ(497,580,7,C.pink)+t(515,588,'Check: runs 3–4',26,C.pink)+t(1030,588,j===0?'Bright row 0':'Faint row 70',26,C.muted,'end');
+  s+=t(125,170,d.same+' of 96 signs agree',31,C.ink,'start',true);
+  break;
+ }
+ case 'physicalCost':
+ case 'physicalCostAnswer': {
+  const a=i==='physicalCostAnswer';
+  s=title('A mask count is not an exposure count');
+  [1,2,3,4].forEach((v,k)=>{
+   const x=155+235*k;
+   s+=stripe(x,219,72,1,k)+stripe(x+91,219,72,-1,k)+line(x,317,x+163,317,C.rule,2)+t(x+81,355,'Pair '+v,24,C.muted,'middle');
+  });
+  if(a){
+   m=eq(String.raw`512\times2=\color{#ffd54a}{1024}\ \text{detector reads}`,411,53);
+   s+=t(640,570,'Stored replay does not measure elapsed acquisition time.',30,C.muted,'middle');
+  }else s+=t(640,476,'What must the hardware count twice?',39,C.ink,'middle',true);
   break;
  }
  case 31:
@@ -259,12 +341,12 @@ function page(i,p=i){
 }
 let current=0,target=0,position=0,K=3,raf=0,anim=null,paused=false,lastMath='',shownPage=-1;
 let rangeSeek=false;
-const navigation=ProjectionControls.mount({count:32,goTo:i=>go(i,!rangeSeek),replayAtEnd:true});
+const navigation=ProjectionControls.mount({count:SPI_FLOW.length,goTo:i=>go(i,!rangeSeek),replayAtEnd:true});
 const seekInput=document.querySelector('.projection-seek input');
 seekInput.setAttribute('data-guilloche','off');
 seekInput.addEventListener('input',()=>{rangeSeek=true;queueMicrotask(()=>{rangeSeek=false;});},{capture:true});
 const refs=$('#refs'),refList=$('#refs-list');
-TalkSources.render(refList,TalkSources.collect([{sources:Object.values(SPISources)}]),{columns:2});
+TalkSources.render(refList,TalkSources.collect(SPI_FLOW.map(beat=>({sources:SPIRefsFor(beat)}))),{columns:2});
 function artGeometry(p){
  const a=[724,100,534],b=[378,98,524],c=[82,190,314],q=p<=1?smooth(p):smooth(clip(p-1));
  const pair=p<=1?[a,b]:[b,c], v=pair[0].map((x,k)=>lerp(x,pair[1][k],q));
@@ -272,14 +354,14 @@ function artGeometry(p){
  openTrace.style.opacity=1-clip((p-2)/.39);
 }
 function render(p,force=false){
- const z=Math.round(p),i=z<0?0:z;
+ const z=clip(Math.round(p),0,SPI_FLOW.length-1),i=SPI_FLOW[z];
  artGeometry(p);
- let fraction=Math.abs(p-i);
+ let fraction=Math.abs(p-z);
  let a=clip(1-fraction/.36);
  // Slide 0 title clears before the scientific image is recontextualized.
  if(i===0)a=clip(1-p/.44);
- if(force||shownPage!==i||i===14||i===27||i===19){
-  const q=page(i,p);svg.innerHTML=q.s;shownPage=i;
+ if(force||shownPage!==i||i===14||i===27||i===19||i==='offsetAnswer'){
+  const q=page(i,typeof i==='number'?i+p-z:i,1-fraction/.36);svg.innerHTML=q.s;shownPage=i;
   if(q.m){
    if(q.m.tex!==lastMath)katex.render(q.m.tex,math,{throwOnError:true,displayMode:true,output:'html'});
    Object.assign(math.style,{left:q.m.x+'px',top:q.m.y+'px',width:q.m.w+'px',fontSize:q.m.z+'px'});
@@ -305,7 +387,7 @@ function run(now){
  if(u===1)done(anim.to);else raf=requestAnimationFrame(run);
 }
 function go(i,move=true){
- i=clip(Math.round(i),0,31);
+ i=clip(Math.round(i),0,SPI_FLOW.length-1);
  if(i===target&&anim===null&&i===current)return;
  if(raf)cancelAnimationFrame(raf);raf=0;paused=false;target=i;navigation.update(i);
  if(!move||reduce.matches||Math.abs(i-position)>1.30||Math.abs(i-position)<.002){done(i);return;}
@@ -323,14 +405,14 @@ budget.addEventListener('input',()=>{K=budget.valueAsNumber;render(position,true
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches?.('input,button,a,textarea,select'))return;
  if(e.key==='p'||e.key==='P'){pause();return;}
- if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(target===31?0:target+1);}
+ if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(target===SPI_FLOW.length-1?0:target+1);}
  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(target-1);}
  if(e.key==='Home'){e.preventDefault();go(0,false);}
- if(e.key==='End'){e.preventDefault();go(31,false);}
+ if(e.key==='End'){e.preventDefault();go(SPI_FLOW.length-1,false);}
 });
 function fit(){presentation.style.setProperty('--fit',Math.min(innerWidth/1280,innerHeight/720));}
 addEventListener('resize',fit);fit();navigation.update(0);render(0,true);
 const assetList=[...new Set(['row0-full.png',...Object.values(S.atlas).map(e=>e[0])])];
 const ready=Promise.all(assetList.map(f=>{const im=new Image(); im.src='measured/'+f;return im.decode();}));
-window.SPIStage={ready,get index(){return current},get target(){return target},get pos(){return position},get paused(){return paused},go,pause};
+window.SPIStage={ready,count:SPI_FLOW.length,sequence:[...SPI_FLOW],get index(){return current},get target(){return target},get pos(){return position},get paused(){return paused},go,pause};
 })();

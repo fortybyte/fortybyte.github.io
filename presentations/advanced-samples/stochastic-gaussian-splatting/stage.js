@@ -7,16 +7,18 @@ const ORIGINAL=['Kerbl et al., 3D Gaussian Splatting\n2023, §6 and Eq. 3','http
 const STEADY=['Windisch et al., SteadySplats\nOctober 2026, §§3.2, 4.1–4.3, Table 1','https://arxiv.org/html/2610.05576v1#S5'];
 const STEADYFIG=['SteadySplats, original kitchen ablation\nFigure 10a, CC BY 4.0','https://arxiv.org/html/2610.05576v1/Figures/Visual_Comparison/kitchen_visual_comparison_2x2_split.png'];
 const BOX=['Ding et al., AbacusGS\nNovember 2026, §§3.3–3.4, Table 5','https://arxiv.org/html/2611.01534v1#S4.SS3'];
+const ICCV=['Kheradmand et al., ICCV 2025\nSections 3.1–3.2, Listing 1 and Figures 1–2: sorted blend versus random depth tests','https://openaccess.thecvf.com/content/ICCV2025/papers/Kheradmand_StochasticSplats_Stochastic_Rasterization_for_Sorting-Free_3D_Gaussian_Splatting_ICCV_2025_paper.pdf#page=4'];
+const SORT=['Radl and Steiner et al., SIGGRAPH 2024\nSections 3.2–3.4, Figure 7 and Table 1: ray depth and hierarchical resorting','https://r4dl.github.io/StopThePop/static/paper/StopThePop.pdf#page=5'];
 const METHOD=['Teaching raster and study design','method.html'];
-const slides=[
+const originalSlides=[
 ['Stochastic Visibility in Gaussian Splatting',[SOURCE]],
 ['A rim in the reconstruction',[SOURCE,SPZ]],
 ['Ordering residual',[ORIGINAL,METHOD]],
 ['One ray intersects real splats',[SOURCE]],
-['Independent accepts',[STEADY]],
-['Which accepted splat wins?',[STEADY]],
+['Independent accepts',[ICCV,STEADY]],
+['Which accepted splat wins?',[ICCV]],
 ['Who has to miss?',[]],
-['The probability of a visible splat',[]],
+['The probability of a visible splat',[ICCV]],
 ['Expected color and sorted alpha-over',[]],
 ['An actual sequence of color draws',[]],
 ['Average the color draws',[]],
@@ -45,6 +47,17 @@ const slides=[
 ['A renderer is a decision under budget',[]],
 ['References and credits',[]]
 ].map(([title,sources])=>({title,sources}));
+const extra={
+ 35:{title:'Keep two splats on the ray',sources:[SOURCE,SORT,METHOD]},
+ 36:{title:'The center can reverse depth order',sources:[SORT,METHOD]},
+ 37:{title:'Blend the same two splats twice',sources:[ICCV,ORIGINAL,METHOD]},
+ 38:{title:'Ask who leaves a clear path',sources:[ICCV]},
+ 39:{title:'Fixed power, diminishing returns',sources:[ICCV,METHOD]},
+ 40:{title:'Improve the deterministic comparison',sources:[SORT]},
+ 41:{title:'Which sorting mistake remains?',sources:[SORT,ICCV]}
+};
+const order=[0,1,2,3,35,36,37,4,5,6,38,7,8,9,10,11,12,39,13,14,15,16,17,18,19,20,21,22,23,24,25,26,40,41,27,28,29,30,31,32,33,34];
+const slides=order.map(i=>originalSlides[i]??extra[i]);
 const stage=document.querySelector('#stage'), C=document.querySelector('#content'), H=document.querySelector('#hero');
 const color={teal:'var(--teal)',pink:'var(--pink)',red:'var(--red)',yellow:'var(--projection-yellow)',text:'var(--fg)',muted:'var(--muted)',grid:'var(--line)'};
 let index=0, heroAnimations=[], paused=false, abortInputs=null;
@@ -180,16 +193,114 @@ function imgLab(j,idx){
  return '<div class="frame-test" id="movie"><img src="'+render(j,'n'+N[idx])+'" alt="'+E(K[j].name)+' from '+N[idx]+' draws per pixel"></div>';
 }
 
+const swatch=(c,x,y,w,h,lab)=>pos(x,y,w,h,'<div class="pair-swatch" style="background:'+rgb(c)+';height:'+(h-43)+'px;border:1px solid #ede9d84a"></div><div class="sub" style="line-height:1.43">'+E(lab)+'</div>');
+const two=[0,2];
+const mixOver=front=>{
+ const [j,k]=front;
+ return [0,1,2].map(c=>W.a[j]*W.c[j][c]+(1-W.a[j])*(W.a[k]*W.c[k][c]+(1-W.a[k])*W.bg));
+};
+function isolate(i){
+ const actual=i>=36, blend=i===37;
+ const xx=z=>38+(z-.192)/.105*733;
+ let s=hitMap()+head(i===35?'Can the depth order flip?':i===36?'Center order swaps the pair.':'Same opacity. Different resulting color.',85,60,1140);
+ const axis=(ds,y,lab)=>{
+   let b=tx(38,y-44,lab)+line(38,y,775,y,color.muted,2);
+   for (const j of two) {
+     const x=xx(ds[j]),c=j===0?color.teal:color.pink;
+     b+=line(x,y-16,x,y+21,c,4)+circ(x,y,8,c)+tx(x,y+52,j?'C':'A','text-anchor="middle" style="fill:'+c+';font-weight:600"');
+   }
+   return b;
+ };
+ if(blend){
+   const a=mixOver(two), b=mixOver([2,0]), diff=a.map((q,j)=>q-b[j]);
+   let marks=tx(0,38,'Ray minus center, normalized RGB','style="font-size:24px"')+line(355,58,355,166,color.muted,2);
+   for(const [j,z] of diff.entries()){
+    const y=78+j*35,X=355+z*14000;
+    marks+=tx(287,y+8,['R','G','B'][j],'style="font-size:22px"')+
+      line(355,y,X,y,color.teal,5)+circ(X,y,5,color.teal)+
+      tx(640,y+7,(z>=0?'+':'−')+Math.abs(z).toFixed(4),'text-anchor="end" style="font-size:21px"');
+   }
+   return s+swatch(a,368,224,333,193,'Ray order: A in front')+
+     swatch(b,787,224,333,193,'Center order: C in front')+
+     pos(371,423,755,182,svg(marks,755,182,'Difference of the two swatches in linear RGB.'))+
+     sub('The other splats are disabled.',370,610,770);
+ }
+ let diag=axis(W.z0,147,'Depth of the splat centers');
+ if(actual)diag+=axis(W.z,316,'Depth along the ray');
+ else {
+   const a=xx(W.z0[0]), c=xx(W.z0[2]), y=212;
+   diag+=line(c,y,a,y,color.muted,2)+line(c,y-8,c,y+8,color.muted,2)+line(a,y-8,a,y+8,color.muted,2)+
+         tx((a+c)/2,y+26,(W.z0[0]-W.z0[2]).toFixed(3)+' units apart','text-anchor="middle" style="font-size:21px"');
+   diag+=tx(47,264,'Ray depth = center depth + measured correction','style="font-size:26px"')+
+        tx(62,316,'A moves '+(W.z0[0]-W.z[0]).toFixed(3)+' units toward us.','style="fill:'+color.teal+';font-size:24px"')+
+        tx(62,358,'C moves '+(W.z[2]-W.z0[2]).toFixed(3)+' units farther away.','style="fill:'+color.pink+';font-size:24px"');
+ }
+ s+=pos(359,170,815,390,svg(diag,815,390,actual?'A is nearer than C along the ray after correcting both depths.':'Two center depths and their measured changes.'));
+ return s+(actual?sub('Next, composite the same two colors both ways.',367,608,773):sub('Nearer is left. Will the order switch?',368,604,778));
+}
+function pathBudget(){
+ const b=W.p.slice(0,3), rem=1-b.reduce((a,v)=>a+v,0);
+ let s='',x=0;
+ for(const [i,f] of b.concat(rem).entries()){
+   const w=1030*f,c=[color.teal,color.muted,color.pink,color.grid][i];
+   s+=rect(x,30,w,84,c,'stroke="#090909" stroke-width="2"');
+   if(i!==1)s+=tx(x+w/2,79,['A','B','C','Others or background'][i],'text-anchor="middle" style="fill:'+(i===3?'#f0e9dd':'#090c10')+';font-weight:600"');
+   x+=w;
+ }
+ return head('What is the chance that C wins?')+
+   pos(118,272,1030,154,svg(s,1030,154,'The weighted outcomes partition this real ray’s draws. If A or B accepts, C cannot be visible.'))+
+   sub('C is visible only if the nearer draws reject.',328,495,700);
+}
+function varianceBars(){
+ const case0=K[0].subset;
+ const vals=[1,4,16,64], rgbRms=n=>Math.sqrt(case0.expected[0]/n), y=474, heights=vals.map(n=>rgbRms(n)/rgbRms(1)*260);
+ let b=line(61,y,991,y,color.muted,2);
+ for(const [i,n] of vals.entries()){
+   let x=110+240*i,h=heights[i];
+   b+=rect(x,y-h,113,h,color.teal,'rx="3"')+
+      tx(x+57,y-h-20,rgbRms(n).toFixed(3),'text-anchor="middle"')+
+      tx(x+57,y+36,String(n),'text-anchor="middle"');
+ }
+ return head('Quadruple draws. Halve RMS noise.')+
+   pos(108,135,1050,535,svg(b+tx(60,59,'RMS RGB error over draws')+
+   tx(531,534,'Independent draws per pixel','text-anchor="middle"'),1050,550,'RMS error on 81 sampled rays at zero degree camera yaw.'));
+}
+function windowSort(i){
+ const ids=[0,1,2,3], center=ids.slice().sort((a,b)=>W.z0[a]-W.z0[b]), ray=ids.slice().sort((a,b)=>W.z[a]-W.z[b]);
+ const str=j=>String.fromCharCode(65+j);
+ const drawRow=(y,order,label,max,count)=>{
+   let s=tx(35,y+37,label,'style="font-size:25px"');
+   order.forEach((a,j)=>{
+     const x=476+119*j;
+     const highlight=count.includes(j);
+     s+=rect(x,y,97,62,rgb(W.c[a]),'stroke="'+(highlight?color.yellow:color.grid)+'" stroke-width="'+(highlight?4:2)+'" rx="3"');
+     s+=tx(x+48,y+43,str(a),'text-anchor="middle" style="fill:white;filter:drop-shadow(1px 1px 3px black)"');
+   });
+   return s;
+ };
+ let s=drawRow(10,center,'Center order',4,[0,1]);
+ if(i===41){
+   const twoSlot=center.slice(0,2).sort((a,b)=>W.z[a]-W.z[b]).concat(center.slice(2).sort((a,b)=>W.z[a]-W.z[b]));
+   s+=drawRow(125,twoSlot,'Sort each adjacent pair',4,[0,1])+drawRow(240,ray,'Full ray order',4,[0,1]);
+ }
+ return head(i===40?'Can a small sort fix this order?':'A small sort misses this jump.')+
+   pos(108,169,1050,386,svg(s,1050,386,'Four splats from the same archived ray. Pairwise reorder is an instructional contrast, not a reproduction of the published renderer.'))+
+   sub(i===40?'Check only two neighboring splats at a time.':'Illustrative pairwise sorting. StopThePop shares a sort hierarchy across rays.',116,605,1050);
+}
 function scene(i){
  switch(i){
  case 0:return '<h1>Stochastic<br>Visibility in<br>Gaussian Splatting</h1>';
  case 1:return '';
  case 2:return ''; // mark only after one unmarked hold
+ case 35:case 36:case 37:return isolate(i);
+ case 38:return pathBudget();
+ case 39:return varianceBars();
+ case 40:case 41:return windowSort(i);
  case 3:return main('One viewing ray',98,106,1080)+hitMap()+pos(382,222,765,310,svg(line(42,148,714,148,color.teal,4)+'<polygon points="713,137 733,148 713,160" fill="'+color.teal+'"/>'+Array.from({length:W.hits},(_,j)=>{const z=(W.z[j]-W.z[0])/(W.z.at(-1)-W.z[0]);return line(47+z*665,128,47+z*665,166,j<5?color.yellow:color.muted,j<5?4:1.2)}).join('')+tx(46,222,'Viewer')+tx(727,222,W.hits+' intersections','text-anchor="end"'),765,310,'Real per-ray depth marks from the highlighted pixel.'));
  case 4:return hits(0)+main('Each splat gets one draw',156,50,1050)+sub('α is the chance of acceptance.',180,595,950);
  case 5:return hits(1)+main('Which color reaches the pixel?',156,50,1050)+
- sub('Independent draws: accept when u < α.',180,570,950)+sub('The nearest accepted splat supplies the color.',180,615,970);
- case 6:return hits(2)+main('The closest accepted splat wins.',156,50,1050)+sub('Reverse the scan, not the depths.',180,555,680)+
+ sub('Accept if u is below opacity α. The nearest accept hides the others.',146,588,1030);
+ case 6:return hits(2)+main('The closest accepted splat wins.',156,50,1050)+sub('Reverse the scan. Does the winner change?',180,555,680)+
  pos(158,627,685,42,'<p class="tiny" id="scan"></p>')+pos(885,580,337,90,'<button class="science" id="reverse" aria-pressed="false">Reverse scan order</button>');
  case 7:return head('What must happen for C to win?')+formula(raw`\underbrace{(1-\alpha_A)}_{A\text{ rejects}}\,\underbrace{(1-\alpha_B)}_{B\text{ rejects}}\,\underbrace{\alpha_C}_{C\text{ accepts}}`,80,254,1120,48)+main('='+pnum(W.p[2]),475,442,340,80,'teal');
  case 8:return formula(raw`p_i=\alpha_i\!\prod_{j:\,t_j<t_i}\!(1-\alpha_j)`,54,130,1160,52)+formula(raw`\mu=\sum_i p_i c_i+p_{\mathrm{bg}}c_{\mathrm{bg}}`,54,294,1160,52)+weights()+sub('The expected color is ray-sorted alpha-over.',270,600,850);
@@ -239,7 +350,7 @@ function scene(i){
  case 31:return shell(true);
  case 32:return main('One seed, not the expectation',108,61,1090)+split('n4','n8',4,139)+sub('4 draws',213,137,250)+sub('8 draws',869,137,250)+
  sub('Observed '+num(K[4].frame_errors[1])+'  vs  '+num(K[4].frame_errors[2])+' mean squared RGB error',290,642,950);
- case 33:return pos(102,141,1080,420,'<p class="big" style="font-size:79px;max-width:1090px">Unbiased at the limit. <span class="yellow">Better under budget?</span></p>'+ '<p class="mid" style="margin-top:68px">Measure variance and the comparator on the view you will render.</p>');
+ case 33:return pos(102,141,1080,420,'<p class="big" style="font-size:79px;max-width:1090px">Unbiased at the limit. <span class="yellow">Better under budget?</span></p>'+ '<p class="mid" style="margin-top:68px">Pick a view, hold the reference fixed, then compare variance to fixed ordering error.</p>');
  case 34:return main('References and credits',82,56,1100)+pos(86,145,1110,490,'<div class="refs" id="source-list"></div>')+
  sub('Original render code and CC0 asset credit: see Teaching raster and study design.',89,612,1100);
  default:return '';
@@ -249,9 +360,9 @@ function verdict(j,n,ttl,reveal){
  const S=K[j].subset, p=S.expected[0], cut=p/S.b, k=S.spp.indexOf(n);
  return main(ttl,94,70,1100)+img(j,'ray',49,178,613,459)+
  sub(titleLabel(j),96,614,350)+
- (reveal?metric(num(S.empirical[k]),'Observed sample MSE',692,217,515,'teal')+metric(num(S.b),'B: fixed center-order MSE',692,389,515,'pink')+sub('Analytic crossover: '+cut.toFixed(2)+' draws',699,610,508):
+ (reveal?metric(num(S.empirical[k]),'Observed sample MSE',692,217,515,'teal')+metric(num(S.b),'B: center-order RGB MSE',692,389,515,'pink')+sub('Analytic crossover: '+cut.toFixed(2)+' draws',699,610,508):
  metric(num(p),'V: one-draw variance',692,209,515,'teal')+
- metric(num(S.b),'B: fixed center-order MSE',692,381,515,'pink')+sub('Which is lower: V / N or B?',697,611,515));
+ metric(num(S.b),'B: center-order RGB MSE',692,381,515,'pink')+sub('Which is lower: V / N or B?',697,611,515));
 }
 function shell(reveal){
  const D=K[4];
@@ -376,13 +487,14 @@ function show(to,{instant=false,hash=true}={}){
  index=j;
  abortInputs?.abort();abortInputs=new AbortController();
  C.className='';
- animateHero(old,j,instant);
- C.innerHTML=scene(j)+(j===2?marker():'');
- if(!instant&&!rm.matches&&!paused&&(old!==j)&&!(old<=2&&j<=2)){
+ const sceneId=order[j], oldId=order[old];
+ animateHero(oldId,sceneId,instant);
+ C.innerHTML=scene(sceneId)+(sceneId===2?marker():'');
+ if(!instant&&!rm.matches&&!paused&&(old!==j)&&!(oldId<=2&&sceneId<=2)){
   void C.offsetWidth;C.className=j>old?'is-next':'is-prev';
  }
  for(const e of C.querySelectorAll('[data-tex]'))katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:true});
- handlers(j);
+ handlers(sceneId);
  controls.update(j);
  if(hash){try{history.replaceState(null,'','#'+(j+1));}catch{}}
  document.querySelector('#announce').textContent=slides[j].title;
@@ -395,7 +507,8 @@ function key(e){
  const n=e.key, re=n==='r'||n==='R';
  if(n==='ArrowRight'||n==='PageDown'||n===' '||n==='ArrowDown'){e.preventDefault();show(index+1);}
  else if(n==='ArrowLeft'||n==='PageUp'||n==='ArrowUp'){e.preventDefault();show(index-1);}
- else if(n==='End'||n==='Home'||re){e.preventDefault();show(n==='End'?slides.length-1:0,{instant:re});}
+ else if(re){e.preventDefault();const j=index||1;show(j-1,{instant:true});show(j);}
+ else if(n==='End'||n==='Home'){e.preventDefault();show(n==='End'?slides.length-1:0,{instant:true});}
  else if(n==='p'||n==='P'){paused=!paused;dispatchEvent(new Event('splat:pause'));heroAnimations.forEach(a=>paused?a.pause():a.play());C.getAnimations().forEach(a=>paused?a.pause():a.play());}
 }
 document.addEventListener('keydown',key);

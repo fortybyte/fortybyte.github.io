@@ -8,10 +8,14 @@ const SRC={
  lines:['Shajib et al., fitted line lists\nAppendix A, Tables 2–4','https://arxiv.org/html/2507.03746v1#A1'],
  zhou:['Zhou et al., empirical NIRSpec PRISM calibration\n§3 and Fig. 1','https://arxiv.org/html/2610.13492v1#S3'],
  sampling:['Zhou et al., wavelength resampling\nAppendix B','https://arxiv.org/html/2610.13492v1#A2'],
+ slit:['STScI NIRSpec Fixed Slits, Table 1: nominal resolution and grating coverage','https://jwst-docs.stsci.edu/jwst-near-infrared-spectrograph/nirspec-observing-modes/nirspec-fixed-slits-spectroscopy'],
  technique:['STScI: NIRSpec dispersers and filters','https://jwst-docs.stsci.edu/jwst-near-infrared-spectrograph/nirspec-instrumentation/nirspec-dispersers-and-filters']
 };
-const labels=['Title','Track a spectrum','The neighboring feature','Same source, medium grating','The prism samples','Two-line model','A single curve with the same width','Centroid','Variance decomposition','Vary separation','Calibration anchor','Smoothing and sampling','Choose the blur','Freeze the transformation','Two measured templates','What the core excludes','Keep some bins hidden','Prediction comparison','Where the fit misses','Held normalized error','Plain flux error','Transfer the procedure','Second calibration','Test a different blend','Second result','A coarse control','Near-tie on PRISM','Independent source width','Published galaxy PRISM','A new prediction','A bound','Evidence across settings','The opening trace','References and credits'];
-const citations=labels.map((label,i)=>({label,sources:i<=4?[SRC.data,SRC.archive,SRC.technique]:i<10?[]:i<21?[SRC.data,SRC.shajib,SRC.lines]:i<27?[SRC.data,SRC.technique]:i===27?[SRC.shajib]:i===28?[SRC.zhou,SRC.sampling]:i===32?[SRC.data]:[]}));
+const originalLabels=['Title','Track a spectrum','The neighboring feature','Same source, medium grating','The prism samples','Two-line model','A single curve with the same width','Centroid','Variance decomposition','Vary separation','Calibration anchor','Smoothing and sampling','Choose the blur','Freeze the transformation','Two measured templates','What the core excludes','Keep some bins hidden','Prediction comparison','Where the fit misses','Held normalized error','Plain flux error','Transfer the procedure','Second calibration','Test a different blend','Second result','A coarse control','Near-tie on PRISM','Independent source width','Published galaxy PRISM','A new prediction','A bound','Evidence across settings','The opening trace','References and credits'];
+const newLabel={34:'Two nominal resolution scales',35:'One bin is not a point',36:'Follow one held residual',37:'Predict at coarser sampling'};
+const order=[0,1,2,34,3,4,5,6,7,8,9,10,11,35,12,13,14,15,16,17,36,18,19,20,21,22,23,24,25,37,26,27,28,29,30,31,32,33];
+const labels=order.map(i=>originalLabels[i]??newLabel[i]);
+const citations=order.map((i,j)=>({label:labels[j],sources:i===34?[SRC.slit,SRC.technique]:i>=35?[SRC.data,SRC.shajib]:i<=4?[SRC.data,SRC.archive,SRC.technique]:i<10?[]:i<21?[SRC.data,SRC.shajib,SRC.lines]:i<27?[SRC.data,SRC.technique]:i===27?[SRC.shajib]:i===28?[SRC.zhou,SRC.sampling]:i===32?[SRC.data]:[]}));
 const ann=document.getElementById('status'), stage=document.getElementById('stage');
 const esc=s=>String(s).replace(/[&<>"']/g,a=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[a]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), L=(a,b,u)=>a+(b-a)*u, sm=u=>{u=clamp(u,0,1);return u*u*(3-2*u)}, r1=x=>(+x).toFixed(1);
@@ -230,6 +234,55 @@ function takeaway(){
  +line(125,286,1140,286,C.grid)+tx(125,380,'At coarse sampling, it barely changed one.',38,C.ink)
  +line(125,428,1140,428,C.grid)+tx(125,515,'None is a direct measurement of intrinsic width.',33,C.yellow);
 }
+function widthScale(){
+ const l=1283.387,b=[154,198,980,306],dom=[1278,1288],[X,Y]=scale(b,dom,1.08);
+ const h=D.primary.h;
+ let s=heading('How wide is one resolution element here?')+
+   axes(b,dom,1.08,['λ (nm)','relative flux'],[1278,1280,1282,1284,1286])+
+   clip('widthScale',b,trace(nm(h[0]),norm(h[1]),X,Y,C.teal,4));
+ for(const [j,[name,r,c]] of [['G140H',2700,C.teal],['G140M',1000,C.pink]].entries()){
+   const x=795,y=178+j*52,w=b[2]*(l/r)/(dom[1]-dom[0]);
+   s+=line(x,y,x+w,y,c,7)+line(x,y-10,x,y+10,c,2)+line(x+w,y-10,x+w,y+10,c,2)+
+      tx(x+w+24,y+9,name+' ≈ '+fmt(l/r,2)+' nm',23,c);
+ }
+ return s+tx(148,610,'Nominal λ/R scale, not a measured line width or a pixel width.',27,C.ice);
+}
+function oneBin(){
+ const a=D.primary.cal, d=D.primary, xx=nm(a.h[0]), lower=nm(a.m[0]);
+ const j=a.m[1].indexOf(max(a.m[1])), mid=lower[j], left=(lower[j-1]+mid)/2,right=(mid+lower[j+1])/2;
+ const b=[149,178,995,317],dom=[left-1.38,right+1.38],[X,Y]=scale(b,dom,1.08);
+ const raw=norm(a.h[1]), samples=Array.from({length:160},(_,k)=>L(dom[0],dom[1],k/159));
+ const w=samples.map(z=>raw.reduce((v,y,k)=>v+y*Math.exp(-.5*((z-xx[k]-d.offsetNm)/d.blurSigmaNm)**2),0));
+ const y0=norm(w);
+ let s=heading('What goes into one detector bin?')+
+   axes(b,dom,1.08,['λ (nm)','relative flux'],[left,mid,right].map(x=>+x.toFixed(2)))+
+   rect(X(left),b[1],X(right)-X(left),b[3],C.yellow,.12,C.yellow)+
+   clip('one-bin',b,trace(samples,y0,X,Y,C.teal,4))+
+   line(X(mid),b[1],X(mid),b[1]+b[3],C.grey,2,'6 7');
+ return s+tx(149,598,'Average across the shaded width, not at the tick in its middle.',30,C.ink)+
+   tx(149,643,'One modeled Paδ anchor bin on the measured wavelength grid.',23,C.ice);
+}
+function oneResidual(){
+ const d=D.primary, z=d.m[1], x=nm(d.m[0]), good=x.map((t,k)=>[Math.abs(d.core.exact[k]-z[k])-Math.abs(d.full.exact[k]-z[k]),k]).sort((a,b)=>b[0]-a[0])[0][1];
+ const lo=Math.min(z[good],d.core.exact[good],d.full.exact[good]), hi=Math.max(z[good],d.core.exact[good],d.full.exact[good]);
+ const g=t=>199+866*(t-lo+20)/(hi-lo+40);
+ let s=heading('How far did each prediction miss this bin?')+
+   tx(151,152,'A selected '+fmt(x[good],2)+' nm bin with a large difference between the two fits.',24,C.ice)+
+   line(198,342,1065,342,C.grey,3);
+ for(const [j,[v,name,c]] of [[z[good],'Measure',C.teal],[d.core.exact[good],'Core only',C.pink],[d.full.exact[good],'Wider template',C.yellow]].entries()){
+   const xp=g(v), xLab=j===0?640:j===1?195:1060, yy=j===0?246:470;
+   s+=dot(xp,342,7,c)+line(xp,342,xLab,yy+(j===0?26:-32),c,2)+tx(xLab,yy,name+': '+fmt(v,1)+' µJy',29,c,j===0?'middle':j===1?'start':'end');
+ }
+ return s+tx(640,602,'The next plot checks whether one miss is part of a pattern.',27,C.ink,'middle');
+}
+function coarseHold(){
+ const d=D.control,b=[145,183,1003,324],dom=nm(d.conf.displayWindow),h=d.h,[X,Y]=scale(b,dom,1.05);
+ return heading('Does this detector resolve the structure?')+
+   axes(b,dom,1.05,['λ (nm)','relative flux'],[4260,4280,4300,4320,4340])+
+   clip('coarse-hold',b,trace(nm(h[0]),norm(h[1]),X,Y,C.teal,4)+nm(d.m[0]).map(v=>line(X(v),b[1]+b[3],X(v),b[1]+b[3]-24,C.yellow,3)).join(''))+
+   legend(151,591,'Measured G395H',C.teal)+legend(454,591,'PRISM wavelength samples only',C.yellow)+
+   tx(152,652,'Commit before revealing the held PRISM scores.',24,C.ice);
+}
 const exact=[
  ()=>opening(0),()=>opening(1),()=>opening(1,1),()=>measuredCompare(0),()=>measuredCompare(1),
  ()=>toy(0,val.delta),()=>toy(1,val.delta),()=>deriv(0),()=>deriv(1),()=>variance(val.delta2),()=>calScene(D.primary,0),
@@ -237,7 +290,7 @@ const exact=[
  ()=>lowchart(D.primary,0),()=>lowchart(D.primary,1),()=>residual(),()=>result(D.primary,'scaledRms'),()=>result(D.primary,'rmsMicroJy'),
  ()=>carryPlan(),()=>calScene(D.transfer,0),()=>templates(D.transfer,1),()=>result(D.transfer,'scaledRms'),
  ()=>templates(D.control,1),()=>result(D.control,'scaledRms'),()=>scope(),()=>heading('A different PRISM experiment')+tx(640,659,'Galaxy Hβ and [O III] through a microshutter',29,C.ink,'middle'),
- ()=>challenge(false),()=>challenge(true),()=>takeaway(),()=>opening(1),()=>''
+ ()=>challenge(false),()=>challenge(true),()=>takeaway(),()=>opening(1),()=>'',()=>widthScale(),()=>oneBin(),()=>oneResidual(),()=>coarseHold()
 ];
 const FORM={
  7:String.raw`\mu = (1-p)\,0 + p\,\Delta = p\,\Delta`,
@@ -254,23 +307,23 @@ const paintSources=()=>{const div=document.createElement('div');TalkSources.rend
 function layout(){stage.style.setProperty('--scale',Math.min(innerWidth/1280,(innerHeight-16)/720))}
 addEventListener('resize',layout);layout();
 function render(){
- const nearest=Math.round(pos), left=Math.floor(pos), f=pos-left;
+ const i=Math.round(pos), a=Math.floor(pos), f=pos-a,nearest=order[i],left=order[a],right=order[Math.min(a+1,order.length-1)];
  let svg='', display=nearest, opacity=1;
  P.hidden=nearest!==28;Q.hidden=nearest!==33;
  if(f>1e-6 && f<1-1e-6){
-  if(left===0){svg=opening(f);display=0;}
-  else if(left===1){svg=opening(1,f);display=1;}
-  else if(left===10){svg=calScene(D.primary,1,.345,sm(f));display=f>.64?11:10;}
-  else if(left===14){svg=templates(D.primary,sm(f)*val.cut);display=f>.70?15:14;}
-  else if(left===16){svg=lowchart(D.primary,1,sm(f));display=f>.56?17:16;}
-  else if(left===18||left===23||left===25){
+  if(left===0&&right===1){svg=opening(f);display=0;}
+  else if(left===1&&right===2){svg=opening(1,f);display=1;}
+  else if(left===10&&right===11){svg=calScene(D.primary,1,.345,sm(f));display=f>.64?11:10;}
+  else if(left===14&&right===15){svg=templates(D.primary,sm(f)*val.cut);display=f>.70?15:14;}
+  else if(left===16&&right===17){svg=lowchart(D.primary,1,sm(f));display=f>.56?17:16;}
+  else if((left===18||left===23||left===25)&&right===left+1){
    const d=left===18?D.primary:left===23?D.transfer:D.control;
    if(f<.40){svg=group(exact[left](),1-sm(f/.40));display=left;}
    else{svg=result(d,'scaledRms',sm((f-.40)/.60));display=left+1;}
   }
   else {
    if(f<=.46){svg=group(exact[left](),1-sm(f/.46));display=left;opacity=1-sm(f/.46);}
-   else if(f>=.54){svg=group(exact[left+1](),sm((f-.54)/.46));display=left+1;opacity=sm((f-.54)/.46);}
+   else if(f>=.54){svg=group(exact[right](),sm((f-.54)/.46));display=right;opacity=sm((f-.54)/.46);}
    else {svg='';display=-1;opacity=0;}
   }
  } else svg=exact[nearest]();

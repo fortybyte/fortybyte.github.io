@@ -48,6 +48,7 @@ const story=[
 ['refs','References and credits',['data','pre','fig','tab','coarse','cos','vst','pn']]
 ];
 const slides=story.map(([id,title,ks])=>({id,title,sources:ks.map(k=>ref[k])}));
+slides.splice(11,0,...["One code covers a whole interval", "Subtract cumulative mass, not signal height"].map((title,i)=>({id:'rb'+i,title,sources:[ref.pre,['Krull et al.: Noise2Void, CVPR 2019, §3','https://openaccess.thecvf.com/content_CVPR_2019/html/Krull_Noise2Void_-_Learning_Denoising_From_Single_Noisy_Images_CVPR_2019_paper.html']]})));
 const get=k=>D.q[k], active=()=>get('4s'), f=(v,n=2)=>Number(v).toFixed(n), pct=(v,n=1)=>f(v*100,n)+'%', sep=v=>Number(v).toLocaleString('en-US');
 const series=(d,family='logistic')=>d.results[family], nll=(d,k)=>series(d)[k].nll;
 const methods=[['center','Center fit','p'],['mass','Bin-mass fit','t'],['omit-tail','Cut-tail fit','r']];
@@ -146,6 +147,7 @@ const stagePlot=(content)=>'<div class="main-chart" style="max-height:483px;widt
 function renderBody(i){
  const {id,title}=slides[i], q=active(), ss=series(q), nw=get('native'), H=(x)=>head(title,x), F=(x)=>'<div class="block">'+x+'</div>';
  switch(id){
+ case "rb0":case "rb1":return RevisionBridge.full("quant",Number(id.at(-1)));
  case 'cover': case 'look':case 'return': return '';
  case 'dark':return '<div style="position:absolute;left:84px;top:243px;width:420px"><h2>'+title+'</h2></div>';
  case 'loc':return H(`<div style="position:absolute;left:1px;top:135px;width:500px;height:500px;"><img src="media/nuclei-full.png" alt="Actual fluorescence field" width="500" height="500"><div style="position:absolute;inset:0">${posSVG()}</div></div><div class="addr">${D.witness.slice(0,2).map((m,j)=>`<div><h3><span class="tag ${j?'alt':''}">${j?'B':'A'}</span>Row ${m.rawLoc[0]}, column ${m.rawLoc[1]}</h3></div>`).join('')}</div>`);

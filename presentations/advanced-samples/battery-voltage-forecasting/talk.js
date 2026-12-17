@@ -2,7 +2,8 @@
 'use strict';
 const D=window.CELL, $=id=>document.getElementById(id), C={
  bg:'#10151a',grid:'#344047',paper:'#f5f1e7',muted:'#aebbc2',teal:'#8ce4d4',yellow:'#ffd65a',pink:'#dfa7e0',red:'#ff9168',pale:'#b7c3c9',deep:'#162b2e',violet:'#7a6d9b'};
-const N=34, T=$('plate'), Q=$('formula'), ctl=$('control'), rail=$('range'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const CELL_FLOW=[0,1,2,3,'voltageDrops','voltageDropsAnswer',4,5,6,7,8,9,10,'timeConstant','timeConstantAnswer',11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,'spacing','spacingForecast','spacingAnswer',26,27,'twoModes','twoModesAnswer','tauOnly','tauOnlyAnswer',28,29,30,31,32,33];
+const N=CELL_FLOW.length, T=$('plate'), Q=$('formula'), ctl=$('control'), rail=$('range'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const mix=(a,b,q)=>a+(b-a)*q,clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), sm=x=>{x=clamp(x);return x*x*(3-2*x);};
 const show=(q,n)=>sm((q-(n-.90))/.80), hide=(q,n)=>1-sm((q-(n-.95))/.39);
 const span=(p,a,b)=>show(p,a)*hide(p,b);
@@ -80,11 +81,11 @@ function opening(p) {
  let pre=1000*(work.vpre-work.v[0]); 
  const fpts=[[v1,m.y(0)],[m.x(work.t[1]),m.y(vv(work,1))],[v3,m.y(vv(work,2))]];
  s+=axes(m,{xv:[0,1,2,3],ys:m.H*10/(m.y1-m.y0)>29?[0,-10,-20,-30,50,100,200,300,400]:[0,100,200,300,400],alpha:a});
- if(c<.99) s+=line(v0,m.y(pre),...fpts[0],C.teal,mix(5,6,a),1-c);
+ if(c<.99) s+=line(v0,m.y(pre),...fpts[0],C.teal,mix(5,6,a),1-c,'8 8');
  s+=path(fpts,C.teal,mix(5,6,a),1);
  if(a>.95) for(let i=0;i<fpts.length;i++)s+=dot(...fpts[i],4.5,C.teal,c);
  if(c<.99&&b>.002)s+=dot(v0,m.y(pre),6,C.teal,b*(1-c));
- s+=gg(line(v1,m.Y,v1,m.Y+m.H,C.yellow,1.8,.7,'5 9')+ring(v1,m.y(0),13,C.yellow)+tx(v1+18,m.y(0)-18,'First recorded load sample',28,C.yellow)+currentRow(m,work),b*(1-c));
+ s+=gg(line(v1,m.Y,v1,m.Y+m.H,C.yellow,1.8,.7,'5 9')+ring(v1,m.y(0),13,C.yellow)+tx(v1+18,m.y(0)-18,'First sample under load',28,C.yellow)+currentRow(m,work),b*(1-c));
  s+=gg(num(v1,m.y(0)-15,'3.3461 V',26,C.teal,1,'middle')+num(m.x(work.t[1]),m.y(vv(work,1))-26,'3.3293 V',26,C.teal,1,'middle')+num(v3,m.y(vv(work,2))-31,'3.3171 V',26,C.teal,1,'end'),c*(1-sm((p-3)/.12)));
  return s;
 }
@@ -193,13 +194,14 @@ function transfer(p,who,start,flags={}){
  s+=tx(1257,114,flags.rise?'−20°C':flags.fresh?'0°C': '0°C',27,C.muted,1,'end');
  if(b>.001) s+=gg(num(1232,228,flags.rise?fmt(z.err[2],1)+' mV':f(vv(who,who.v.length-1),1)+' mV',44,flags.rise?C.red:C.teal,1,'end')+tx(1232,263,flags.rise?'One decay error':'Measured endpoint',25,C.muted,1,'end'),b);
  if(who===held&&a>.08)s+=gg(tx(1257,293,'0 of 9 held endpoints inside',27,C.yellow,1,'end'),sm((a-.10)/.85));
- if(flags.fresh&&a>.30)s+=tx(144,69,'One archive; no independent-cell test',27,C.muted,sm((a-.3)/.65));
- if(flags.fresh&&b>.08)s+=gg(tx(1257,311,'Point fit ≠ identified dynamics',31,C.yellow,1,'end'),sm((b-.10)/.85));
+ if(flags.fresh)s+=tx(142,75,'Which 10 s reading would rule this fit out?',36,C.paper,1,'start',600)+tx(1257,83,'Fit sensitivity, not coverage',23,C.muted,1,'end');
+ if(flags.fresh&&a>.30)s+=tx(144,111,'One archive; no independent-cell test',24,C.muted,sm((a-.3)/.65));
+ if(flags.fresh&&b>.08)s+=gg(tx(1257,311,'A fit does not identify the dynamics',31,C.yellow,1,'end'),sm((b-.10)/.85));
  return s;
 }
 function research(p){
  const a=show(p,29), x=v=>153+1080*(Math.log(v)-Math.log(100))/(Math.log(5000)-Math.log(100));
- let s=tx(145,144,'Which timescale did the window see?',50,C.paper,1,'start',600);
+ let s=tx(145,144,'Can the window see the slow mode?',50,C.paper,1,'start',600);
  s+=line(153,341,x(5000),341,C.grid,2)+line(153,341,x(360),341,C.pink,10)+line(153,399,x(3600),399,C.teal,10)
  +tx(x(360),315,'6 min window',29,C.pink,1,'end')+tx(x(3600),446,'1 h window',29,C.teal,1,'end')
  +tx(x(672)+10,291,'672 s slow mode',29,C.yellow)+line(x(672),304,x(672),426,C.yellow,2);
@@ -208,7 +210,7 @@ function research(p){
  s+=gg(tx(152,554,'Continuous-discharge RMSE',28,C.paper)+num(150,618,'100.8 mV',45,C.pink)+num(460,618,'29.9 mV',45,C.teal),a);
  return s;
 }
-const citationPresets=window.CellCitations;
+const citationPresets=CELL_FLOW.map(beat=>({sources:CellSourcesFor(beat)}));
 const bib=$('bibliography');TalkSources.render(bib,TalkSources.collect(citationPresets),{columns:1});
 window.CellCitations=citationPresets;
 let p=0,target=0,index=0,paused=false,raf=0,last=null,tauIndex=work.fits[3].best[0],budget=3,mode='',mtext='';
@@ -231,14 +233,101 @@ function controls(idx){
  const v=mode==='tau'?f(D.grid[tauIndex],2)+' s':String(budget);
  $('range-read').textContent=v;rail.setAttribute('aria-valuetext',v);
 }
-function render() {
- const idx=Math.round(p);
+
+const spacingPlan=[[0,1,2],[0,3,6]];
+// Retrospective refit over equal-size timestamp sets; endpoint not used.
+function fitAt(d,ids) {
+ const y=ids.map(i=>vv(d,i)), my=y.reduce((sum,v)=>sum+v,0)/y.length;
+ const rows=D.grid.map(tau=>{
+  const z=ids.map(i=>-Math.expm1(-(d.t[i]-d.t[0])/tau)),zbar=z.reduce((sum,v)=>sum+v,0)/z.length;
+  const cov=z.reduce((sum,v,i)=>sum+(v-zbar)*(y[i]-my),0),ss=z.reduce((sum,v)=>sum+(v-zbar)**2,0);
+  const A=Math.min(0,cov/ss),b=my-A*zbar;
+  const rmse=Math.sqrt(y.reduce((sum,v,i)=>sum+(v-b-A*z[i])**2,0)/y.length);
+  return [rmse,tau,b,A];
+ });
+ const winner=rows.reduce((a,b)=>a[0]<b[0]?a:b);
+ return {winner,close:rows.filter(a=>a[0]<=winner[0]+.5)};
+}
+const sampledFits=spacingPlan.map(ids=>fitAt(held,ids));
+function revisedScene(beat,q) {
+ const a=q*q*(3-2*q), isAnswer=beat.endsWith('Answer');
+ if(beat==='voltageDrops'||beat==='voltageDropsAnswer'){
+  const m=coords(165,207,1075,396,1,3.17,-34,4), base=work.t.slice(0,3);
+  let s=tx(165,100,'How does the drop change?',53,C.paper,1,'start',600)+axes(m,{xv:[1,2,3],ys:[0,-10,-20,-30],yl:'Change from first measurement (mV)'});
+  s+=visualObs(m,work,3);
+  [0,1].forEach(k=>{const y=676,x0=m.x(base[k]),x1=m.x(base[k+1]);s+=line(x0,y,x1,y,C.muted,2)+line(x0,y-7,x0,y+7,C.muted,2)+line(x1,y-7,x1,y+7,C.muted,2);});
+  if(isAnswer){
+   const mid=x=>mix(m.x(base[x]),m.x(base[x+1]),.50), dy=x=>vv(work,x+1)-vv(work,x);
+   s+=num(mid(0),m.y(-8)+71,fmt(dy(0),1)+' mV',39,C.yellow,a,'middle',600)+num(mid(1),m.y(-22)+79,fmt(dy(1),1)+' mV',39,C.yellow,a,'middle',600);
+  }
+  return s;
+ }
+ if(beat==='timeConstant'||beat==='timeConstantAnswer'){
+  const k=3,z=work.fits[k].best.slice(1),start=work.t[0],tauT=start+z[1], end=z[2]+z[3],y63=value(work,z,tauT);
+  const m=coords(158,205,1116,394,1,10.003,-70,5);
+  let s=tx(158,102,'What does the time constant measure?',51,C.paper,1,'start',600)+axes(m,{ys:[0,-20,-40,-60],yl:'Change from first recorded sample (mV)'})+chartClip(m,visualObs(m,work,3)+curve(m,work,k,z,C.yellow));
+  s+=line(m.X,m.y(end),m.X+m.W,m.y(end),C.muted,2,.8,'6 7')+tx(1262,m.y(end)+30,'Model limit',25,C.muted,1,'end');
+  if(isAnswer)s+=gg(box(m.X+15,m.y(0),21,m.y(y63)-m.y(0),C.yellow,.27)+line(m.X+25,m.y(0),m.X+25,m.y(end),C.muted,1.8)+line(m.X+15,m.y(0),m.X+35,m.y(0),C.muted,1.8)+line(m.X+15,m.y(end),m.X+35,m.y(end),C.muted,1.8)+line(m.x(tauT),m.y(y63),m.x(tauT),m.Y+m.H,C.yellow,2,1,'6 7')+ring(m.x(tauT),m.y(y63),10,C.yellow)+num(m.x(tauT)+19,m.y(y63)-21,'63% of model drop',33,C.yellow)+num(m.x(tauT),m.Y+m.H+72, f(z[1],2)+' s after first sample',27,C.yellow,1,'middle'),a);
+  return s;
+ }
+ if(beat.startsWith('spacing')){
+  const d=held, m=coords(162,226,1094,405,1,10.003,-160,8), colors=[C.pink,C.yellow], kth=beat!=='spacing', err=[];
+  let s=tx(162,104,'Three samples, two observation windows',49,C.paper,1,'start',600)+axes(m,{ys:[0,-20,-40,-60,-80,-100,-120,-140,-160]});
+  s+=tx(162,164,'Early: 1, 2, 3 s',28,colors[0])+tx(488,164,'Spread: 1, 4, 7 s',28,colors[1]);
+  spacingPlan.forEach((ids,i)=>{
+   const z=sampledFits[i],tEnd=d.t.at(-1), trail=seq(d.t[0],tEnd,60);
+   const [rmse,tau,b,A]=z.winner, vi=value(d,z.winner,tEnd),pred=vi-vv(d,d.v.length-1);
+   ids.forEach(j=>{s+=i?ring(m.x(d.t[j]),m.y(vv(d,j)),12,colors[i]):dot(m.x(d.t[j]),m.y(vv(d,j)),7,colors[i]);});
+   s+=line(m.x(d.t[ids.at(-1)]),m.Y,m.x(d.t[ids.at(-1)]),m.Y+m.H,colors[i],2,.85,'7 8');
+   if(kth){
+    s+=chartClip(m,path(trail.map(t=>[m.x(t),m.y(value(d,z.winner,t))]),colors[i],3.5,beat==='spacingForecast'?a:1));
+    const vv1=z.close.map(row=>value(d,row,tEnd));
+    s+=line(m.x(tEnd)-6,m.y(Math.min(...vv1)),m.x(tEnd)-6,m.y(Math.max(...vv1)),colors[i],5);
+   }
+   err.push(pred);
+  });
+  if(isAnswer){
+   s+=visualObs(m,d,d.t.length,a);
+   s+=gg(tx(920,164,'Endpoint error',24,C.muted)+num(1122,164,fmt(err[0],1)+' mV',29,colors[0],1,'end')+num(1257,164,fmt(err[1],1)+' mV',29,colors[1],1,'end'),a);
+  }else if(kth){
+   s+=gg(tx(1070,181,'Later fit, less lead time',25,C.muted,1,'end')+tx(1249,284,'Prefix-fit tolerance, not coverage',23,C.muted,1,'end'),a);
+  }else{
+   s+=tx(1019,164,'0°C recording',24,C.muted,1,'end');
+  }
+  return s;
+ }
+ if(beat.startsWith('twoModes')||beat.startsWith('tauOnly')){
+  const mismatch=beat.startsWith('tauOnly');
+  const m=coords(446,244,806,364,0,12,-1.15,.06),ts=seq(0,12,70);
+  const mode=(t,a,tau)=>-a*-Math.expm1(-t/tau), half=ts.map(t=>[m.x(t),m.y(mode(t,.65,1.6))]), other=ts.map(t=>[m.x(t),m.y(mode(t,.40,6))]);
+  const both=ts.map(t=>[m.x(t),m.y(mode(t,.65,1.6)+mode(t,.40,6))]);
+  let s=tx(155,106,mismatch?'Swap just the time constants?':'What if the complete branches trade names?',48,C.paper,1,'start',600)+axes(m,{xv:[0,3,6,9,12],ys:[0,-.25,-.5,-.75,-1],yl:'Relative voltage response',xl:'Elapsed time (s)'});
+  const slots=isAnswer&&!mismatch?[[398,455,C.teal],[455,398,C.pink]]:[[398,398,C.teal],[455,455,C.pink]];
+  slots.forEach(([prev,next,c],k)=>{const y=mix(prev,next,a);s+=box(180,y-24,14,31,c)+tx(212,y,k?'−0.40 at 6.0 s':'−0.65 at 1.6 s',25,c);});
+  s+=path(half,C.teal,3,.9,'8 7')+path(other,C.pink,3,.9,'8 7')+path(both,C.yellow,5);
+  s+=tx(1232,593,'Sum',29,C.yellow,1,'end')+tx(161,267,'Illustrative branches',24,C.muted);
+  if(isAnswer&&!mismatch)s+=gg(tx(165,674,'Swapping the pair labels leaves the sum unchanged.',32,C.paper,1,'start',600),a);
+  if(mismatch){
+   const broken=ts.map(t=>[m.x(t),m.y(mode(t,.65,6)+mode(t,.40,1.6))]);
+   s+=gg(path(broken,C.red,4,1,'9 6')+tx(1254,383,'Time constants swapped',25,C.red,1,'end'),isAnswer?a:0);
+   s+=tx(165,674,isAnswer?'Moving only the times changes the response.':'Keep amplitudes fixed at −0.65 and −0.40.',30,C.paper,1,'start',600);
+  }
+  return s;
+ }
+ return '';
+}
+function render(position=p) {
+ const idx=clamp(Math.round(position),0,N-1), beat=CELL_FLOW[idx];
+ const adjacent=CELL_FLOW[idx+(position<idx?-1:1)], ordinary=typeof beat==='number', continuous=ordinary&&typeof adjacent==='number'&&Math.abs(beat-adjacent)===1;
+ const p=ordinary?beat+(continuous?position-idx:0):0;
+ const localView=clamp(1-Math.abs(position-idx)/.47), opacity=continuous?1:sm(localView);
  const sources=$('refs');
- sources.hidden=p<32.75;
- $('title').style.opacity=String(1-sm(p*2.15));
- $('title').style.visibility=p>.82?'hidden':'visible';
+ sources.hidden=!ordinary||p<32.75;
+ $('title').style.opacity=String(ordinary?1-sm(p*2.15):0);
+ $('title').style.visibility=!ordinary||p>.82?'hidden':'visible';
  let s='';
- if(p<=3.1){s=opening(p);}
+ if(!ordinary){s=revisedScene(beat,localView);}
+ else if(p<=3.1){s=opening(p);}
  else if(p<9.51){s=gg(firstForecast(p),hide(p,10));}
  else if(p<14.55){s=gg(family(p),sm((p-9.51)/.39)*hide(p,15));}
  else if(p<16.51){s=gg(linearity(p),sm((p-14.55)/.34)*hide(p,17));}
@@ -249,20 +338,20 @@ function render() {
  else if(p<27.55){s=gg(transfer(p,rising,26,{rise:true}),sm((p-25.55)/.35)*hide(p,28));}
  else if(p<29.55){s=gg(research(p),sm((p-27.55)/.35)*hide(p,30));}
  else if(p<32.78){s=gg(transfer(p,fresh,30,{fresh:true}),sm((p-29.55)/.35));}
- T.innerHTML=s;
- sayMath(p===target?idx:-1);
- controls(p===target?target:-1);
+ T.innerHTML=gg(s,opacity);
+ sayMath(position===target&&ordinary?beat:-1);
+ controls(position===target&&ordinary?beat:-1);
 }
 function resize(){
  const w=innerWidth,h=innerHeight-51, k=Math.min(w/1440,h/810);
  $('screen').style.transform=`translate(${(w-1440*k)/2}px,${(h-810*k)/2}px) scale(${k})`;
 }
-const read=()=>{const h=Number(location.hash.slice(1));return location.hash&&Number.isFinite(h)?clamp(Math.floor(h)-1,0,N-1):0;};
+const read=()=>{const h=location.hash.slice(1), old=/^\d+$/.test(h)?Number(h)-1:h; return Math.max(0,CELL_FLOW.indexOf(old));};
 const nav=ProjectionControls.mount({count:N,goTo:i=>go(i,Math.abs(i-target)>1),replayAtEnd:true});
 document.querySelector('.projection-seek input').setAttribute('data-guilloche','off');
 function settled(){
  index=target;p=target;
- history.replaceState(null,'','#'+(index+1));
+ const beat=CELL_FLOW[index];history.replaceState(null,'','#'+(typeof beat==='number'?beat+1:beat));
  nav.update(target); render();
  dispatchEvent(new CustomEvent('cell-position',{detail:index}));
 }
@@ -296,6 +385,6 @@ addEventListener('keydown',e=>{
  if(act){e.preventDefault();act();}
 });
 addEventListener('hashchange',()=>go(read(),true));addEventListener('resize',resize);resize();
-window.CellStage={go,pause,get position(){return p;},get target(){return target;},get index(){return index;},get paused(){return paused;},get count(){return N;}};
+window.CellStage={go,pause,flow:[...CELL_FLOW],get position(){return p;},get target(){return target;},get index(){return index;},get paused(){return paused;},get count(){return N;}};
 go(read(),true);
 })();

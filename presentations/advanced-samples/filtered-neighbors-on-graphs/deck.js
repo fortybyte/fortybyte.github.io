@@ -5,9 +5,14 @@ const qDocs=['BigANN YFCC filtered vector task\nDescriptor version, tag predicat
 const qStudy=['Simhadri et al., NeurIPS 2025 Datasets and Benchmarks\nYFCC definition and benchmark license, §2.1 and Table 1','https://papers.nips.cc/paper_files/paper/2025/file/63092d79154adebd7305dfd498cbff70-Paper-Datasets_and_Benchmarks_Track.pdf#page=3'];
 const cTech=['Luo, Zuo and Deng, PVLDB 2026\nCGIF local exploration, §4 and Figs. 2–3','https://www.vldb.org/pvldb/vol19/p3663-luo.pdf#page=5'];
 const cReport=['Luo, Zuo and Deng, PVLDB 2026\nYFCC single-tag comparison, §5.3.4 and Fig. 6','https://www.vldb.org/pvldb/vol19/p3663-luo.pdf#page=8'];
+const DISK=['Gollapudi et al., WWW 2023, Filtered-DiskANN §§3–4\nBuild filter-aware edges rather than forcing a query to recover arbitrary bridges','https://harsha-simhadri.org/pubs/Filtered-DiskANN23.pdf#page=3'];
+const ACORN=['Patel et al., SIGMOD 2024, ACORN-1\nCompile predicate membership into a query-time extended neighborhood','https://arxiv.org/abs/2403.04871'];
 const license=['Creative Commons Attribution 4.0\nLicense for benchmark descriptors and metadata','https://creativecommons.org/licenses/by/4.0/'];
-const labels=['Title','See the seed','Isolate the question','Filter','Strict component','Exact neighbors','Tie order','Find the path','Strict bound','Full transit','Contract a bridge','Read and score','Trace rail','Recovered results','Source and cohort','Connected does not mean found','Held recall','Distance as cost','Adjacency as cost','A fair comparison','Distance budget rail','The second cap','128 reads: predict','128 reads: result','512 reads: predict','512 reads: result','Two-budget rail','Counterexample setup','Counterexample outcome','Policy rail','CGIF design','Published comparator','Transfer decision','References'];
-const slides=labels.map((label,i)=>({label,sources:i===0?[qDocs,qStudy]:i<30?[qDocs]:i===30?[cTech]:i===31?[cReport]:i===33?[license]:[]}));
+const originalLabels=['Title','See the seed','Isolate the question','Filter','Strict component','Exact neighbors','Tie order','Find the path','Strict bound','Full transit','Contract a bridge','Read and score','Trace rail','Recovered results','Source and cohort','Connected does not mean found','Held recall','Distance as cost','Adjacency as cost','A fair comparison','Distance budget rail','The second cap','128 reads: predict','128 reads: result','512 reads: predict','512 reads: result','Two-budget rail','Counterexample setup','Counterexample outcome','Policy rail','CGIF design','Published comparator','Transfer decision','References'];
+const added={34:'Two candidates',35:'Admit, then rank',36:'Magnify the bridge',37:'The two caps change the decision',38:'Build a path before the question arrives'};
+const order=[0,1,2,3,4,34,35,5,6,7,8,9,10,11,36,12,13,14,15,16,17,18,19,20,21,22,23,24,25,37,26,27,28,29,38,30,31,32,33];
+const labels=order.map(i=>originalLabels[i]??added[i]);
+const slides=order.map((i,j)=>({label:labels[j],sources:i===0?[qDocs,qStudy]:i===36?[qDocs,ACORN]:i===38?[DISK,ACORN]:i===30?[cTech]:i===31?[cReport]:i===33?[license]:[qDocs]}));
 const name=['Strict','Full transit','Two-hop'], modes=['strict','all-transit','two-hop'];
 const ram=[colors.muted,colors.pink,colors.teal], col=colors, allowed=new Set(W.allowed), witnessIDs=W.route;
 const percent=x=>(100*x).toFixed(2)+'%', num=x=>Math.round(x).toLocaleString('en-US');
@@ -261,9 +266,68 @@ function caseCGIF(orig){
    +val(640,343,'≈3× query throughput',col.yellow,55,'middle')+text(640,409,'TFANNS vs. CGIF at 0.90 recall',34,col.ink,'middle')
    +text(640,515,'Luo, Zuo and Deng, PVLDB 2026, §5.3.4',23,col.muted,'middle');
 }
+function compareEligible(done){
+ const rows=[{id:W.route[3],d:W.d[3],ok:allowed.has(W.route[3])},{id:W.route[4],d:W.d[4],ok:allowed.has(W.route[4])}];
+ const x=d=>178+910*(d-92000)/10000, y=395;
+ let s=label(done?'A nearer row can be disqualified.':'Which row can be returned?')+
+     sub('Both distances are to the same query Q1038.')+rule(178,y,1088,y,col.muted,3);
+ for(const v of [92000,96000,100000])s+=rule(x(v),y-6,x(v),y+7,col.muted,2)+text(x(v),y+45,num(v),23,col.muted,'middle');
+ rows.forEach((v,j)=>{
+   const a=x(v.d),hy=j===0?242:309,c=done?(v.ok?col.teal:col.red):col.muted;
+   s+=node(a,hy,v.id,done?(v.ok?'good':'bad'):'neutral',33)+rule(a,hy+37,a,y,c,2,'stroke-dasharray="4 5"')+circ(a,y,7,c);
+   s+=text(a+(j===0?-70:67),hy+8,v.ok?'Tag 35':'No tag 35',23,c,j===0?'end':'start',600);
+ });
+ return s+text(1091,482,'Squared query distance',27,col.muted,'end')+
+   (done?val(640,593,'Only score eligible rows for the answer list.',col.teal,31,'middle'):'');
+}
+function bridgeCost(){
+ const positions=W.second, selects=new Set(W.shortCandidates), cols=43,w=22,gap=4,y0=220;
+ let s=label('Skip the score. Still read 251 entries.')+sub('Rejected vertex 7895 remains a bridge.');
+ let hit=0;
+ for(const [j,id] of positions.entries()){
+  const eligible=selects.has(id);
+  if(eligible)hit++;
+  const x=82+(j%cols)*(w+gap),y=y0+Math.trunc(j/cols)*43;
+  s+=rect(x,y,w,30,eligible?col.teal:'#2c414b','none',4);
+  if(eligible)s+=diamond(x+11,y+15,6,col.dark,col.dark);
+ }
+ return s+val(1133,535,hit+' eligible bridge candidates',col.teal,33,'end')+
+    text(82,534,'One square per adjacency entry.',27,col.muted)+
+    text(82,593,'Shown by row ID, not the order the algorithm visits them.',24,col.muted);
+}
+function frontier(){
+ const caps=Ecaps.slice(0,5),x=j=>218+205*j, Y=v=>508-730*v;
+ let s=label('The winner changes with the read budget.')+
+   sub('552 held queries; at most 64 distance scores per query');
+ for(const v of [0,.10,.20,.30,.40])s+=rule(166,Y(v),1116,Y(v),col.line,1)+text(154,Y(v)+8,Math.round(v*100)+'%',22,col.muted,'end');
+ for(const [j,e] of caps.entries())s+=text(x(j),553,num(e),24,col.muted,'middle');
+ for(const [j,m] of modes.entries()){
+  const vals=caps.map(e=>D.dual[m][e].recall);
+  vals.forEach((v,k)=>{
+   s+=circ(x(k),Y(v),7,ram[j],col.dark,2);
+   if(k>0)s+=rule(x(k-1),Y(vals[k-1]),x(k),Y(v),ram[j],2.5,'stroke-dasharray="6 4"');
+  });
+  s+=rule(197+319*j,176,233+319*j,176,ram[j],4)+text(245+319*j,183,name[j],25,ram[j]);
+ }
+ return s+text(640,606,'Adjacency-read limit per query',25,col.muted,'middle')+
+     text(124,193,'Recall@5',24,col.muted);
+}
+function prewire(){
+ const x=[184,500,816,1094],y=345;
+ let s=label('Can we add a useful route while building the index?')+sub('Filter-aware indexing changes the graph before queries arrive.');
+ const ids=[W.route[0],W.route[1],W.route[2],W.route[3]];
+ for(const [j,id] of ids.entries()){
+   if(j)s+=rule(x[j-1]+32,y,x[j]-32,y,col.line,3);
+   s+=node(x[j],y,id,allowed.has(id)?'good':'bad',34);
+ }
+ return s+'<path d="M218 319 Q504 123 782 319" stroke="'+col.yellow+'" stroke-width="4" fill="none" stroke-dasharray="8 6"/>'+
+   text(502,278,'One possible tag-aware bridge',25,col.yellow,'middle')+
+   text(640,521,'Consider memory and update cost before comparing lookup time.',26,col.muted,'middle');
+}
 function render(p){
- const a=Math.trunc(p),dest=Math.round(p);
+ const a=Math.trunc(p),dest=order[Math.round(p)];
  const tick=a<=3?p:dest;
+ if(a>3){const k=order[a],n=order[Math.min(a+1,order.length-1)];p=k+(n-k)*(p-a);}
  let o='';
  if(tick<=3.96){
   noEq();noControl();R.hidden=true;G.innerHTML=titleView(Math.min(4,tick));
@@ -274,6 +338,11 @@ function render(p){
  const defs='<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="'+col.yellow+'"/></marker></defs>';
  switch(dest){
  case 4:o=spokes(false);break;
+ case 34:o=compareEligible(false);break;
+ case 35:o=compareEligible(true);break;
+ case 36:o=bridgeCost();break;
+ case 37:o=frontier();break;
+ case 38:o=prewire();break;
  case 5:o=label('First qualify, then rank.')+text(640,255,'Return five rows that match tag 35.',36,col.teal,'middle')+text(640,395,'Measure closeness in all 192 coordinates.',33,col.ink,'middle');eq('d^2(q,x)=\\sum_{j=1}^{192}(q_j-x_j)^2','big');break;
  case 6:o=exactList(true);break;
  case 7:o=topology('hold',6);break;
@@ -286,7 +355,7 @@ function render(p){
    {v:['Open rejected 7895’s adjacency',W.r1+' entries','No'],colors:[col.teal,col.yellow,col.pink]}
   ],{widths:[485,228,273],body:28})+text(640,515,'Counts shown for these two lists, not the full search.',26,col.muted,'middle');break;
  case 12:o=topology('rail',2*sizes.sweep);
-   updateControls('sweep',0,3,sizes.sweep,'Completed bridges',v=>''+v,()=>render(12));break;
+   updateControls('sweep',0,3,sizes.sweep,'Completed bridges',v=>''+v,()=>render(order.indexOf(12)));break;
  case 13:o=witnessLedger(0);break;
  case 14:o=countPanel();break;
  case 15:o=boundsPanel();break;
@@ -297,17 +366,17 @@ function render(p){
        +rowTable([105,208,1076,90],['Policy','Recall@5','Distance scores','Adjacency reads'],
         modes.map((m,j)=>{const v=D.held[64][m];return {v:[name[j],percent(v.recall),num(v.checked),num(v.edges)],colors:[ram[j],j===2?col.yellow:col.ink,col.ink,j===2?col.red:col.ink]};}),{widths:[278,208,260,330],body:33})
        +sub('Means over the same 552 held queries',554);break;
- case 20:o=scorePanel(Dcaps[sizes.distance]);updateControls('distance',0,3,sizes.distance,'Distance score cap',v=>''+Dcaps[v],()=>render(20));break;
+ case 20:o=scorePanel(Dcaps[sizes.distance]);updateControls('distance',0,3,sizes.distance,'Distance score cap',v=>''+Dcaps[v],()=>render(order.indexOf(20)));break;
  case 21:o=label('Add a ceiling on adjacency reads.')+val(236,289,'Distance scores ≤ 64',col.teal,42)
       +val(236,400,'Adjacency reads ≤ E',col.pink,42)+text(236,489,'Unfinished lists stop at the cap.',27,col.muted);break;
  case 22:o=ePanel(0,false);break;
  case 23:o=ePanel(0,true,{subtitle:true});break;
  case 24:o=ePanel(2,false);break;
  case 25:o=ePanel(2,true,{subtitle:true});break;
- case 26:o=ePanel(sizes.edges,true,{slider:true});updateControls('edges',0,5,sizes.edges,'Adjacency read cap',v=>v===5?'None':num(+Ecaps[v]),()=>render(26));break;
+ case 26:o=ePanel(sizes.edges,true,{slider:true});updateControls('edges',0,5,sizes.edges,'Adjacency read cap',v=>v===5?'None':num(+Ecaps[v]),()=>render(order.indexOf(26)));break;
  case 27:o=transfer(0);break;
  case 28:o=transfer(1);break;
- case 29:o=transfer(2,sizes.policy);updateControls('policy',0,2,sizes.policy,'Traversal policy',v=>name[v],()=>render(29));break;
+ case 29:o=transfer(2,sizes.policy);updateControls('policy',0,2,sizes.policy,'Traversal policy',v=>name[v],()=>render(order.indexOf(29)));break;
  case 30:o=caseCGIF(false);break;
  case 31:o=caseCGIF(true);break;
  case 32:o=label('Eligibility limits answers, not routes.')
@@ -341,7 +410,8 @@ function go(index,immediate=false){
  stop();target=index;i=index;nav.update(i);fire();pause=false;
  // Preserve one physical canvas and starting coordinates when interrupted. The teaching cut comes after the tracked move.
  const cover=(prev<=3&&index<=3&&index!==prev);
- const branch=prev>=9&&prev<=10&&index>=9&&index<=10&&prev!==index;
+ const a0=order.indexOf(9),a1=order.indexOf(10);
+ const branch=prev>=a0&&prev<=a1&&index>=a0&&index<=a1&&prev!==index;
  if(!immediate&&!reduce.matches&&(cover||branch)){
    motion={from:prev,to:index,t:performance.now(),d:cover?(index===1&&prev===0?1600:950):700};
    frame=requestAnimationFrame(pump);
@@ -357,14 +427,14 @@ function toggle(){
 }
 function replay(){
  if(i<=3){const end=i===0?1:i;state=Math.max(0,end-1);render(state);go(end);}
- else{go(i,true);}
+ else{const end=i;go(Math.max(0,end-1),true);go(end);}
 }
 addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey)return;
  const active=document.activeElement;
  if(active&&/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(active.tagName)&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End',' '].includes(e.key))return;
- const fn=({'ArrowRight':()=>go(i===33?0:i+1),'ArrowLeft':()=>go(i-1),'PageDown':()=>go(i+1),'PageUp':()=>go(i-1),
-  'Home':()=>go(0,true),'End':()=>go(33,true),' ':toggle,'r':replay,'R':replay})[e.key];
+ const fn=({'ArrowRight':()=>go(i===order.length-1?0:i+1),'ArrowLeft':()=>go(i-1),'PageDown':()=>go(i+1),'PageUp':()=>go(i-1),
+  'Home':()=>go(0,true),'End':()=>go(order.length-1,true),' ':toggle,'r':replay,'R':replay})[e.key];
  if(fn){e.preventDefault();fn();}
 });
 document.addEventListener('touchstart',e=>{if(e.target.closest('#widgets')||e.target.closest('nav'))return;const t=e.changedTouches[0];flag=[t.clientX,t.clientY];},{passive:true});

@@ -1,7 +1,8 @@
 (()=>{'use strict';
 const D=window.NOAAReplay, SF=D.stations['9414290'], LJ=D.stations['9410230'], H=SF.start-SF.span[0];
 const $=x=>document.querySelector(x),svg=$('#g'),carry=$('#carry'),mathbox=$('#math'),control=$('#control'), slider=$('#slider'),bib=$('#bibliography');
-const N=33, END=N-1, C={teal:'#93e7d8',past:'#607d87',pink:'#eea8c6',gold:'#ffd54a',mut:'#bbcbcb',red:'#f18b8d',ink:'#f4eee1',grid:'#34505b',soft:'#253b49',ghost:'#162e3b'};
+const order=[0,1,2,3,4,5,6,7,8,33,9,10,11,12,13,14,15,16,17,18,34,35,19,20,21,22,23,24,25,26,27,28,36,29,30,37,31,32];
+const N=order.length, END=N-1, C={teal:'#93e7d8',past:'#607d87',pink:'#eea8c6',gold:'#ffd54a',mut:'#bbcbcb',red:'#f18b8d',ink:'#f4eee1',grid:'#34505b',soft:'#253b49',ghost:'#162e3b'};
 const clip=(x,l=0,r=1)=>Math.min(r,Math.max(l,x)), mix=(a,b,t)=>a+(b-a)*t, ease=t=>{t=clip(t);return t*t*(3-2*t)};
 const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const R=(x,y,w,h,fill=C.ghost,stroke='none',sw=1,rx=0)=>'<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+Math.max(0,h)+'" rx="'+rx+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
@@ -19,7 +20,14 @@ const X=h=>H+h;
 const path=(pts)=>pts.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(' ');
 const refs=window.NOAARefs.map(([url,label])=>[label,url]);
 const citationsByScene=[[0,1],[0,1],[0,1],[0,1],[0,1,2],[0,1,2],[2],[2],[2],[2],[0,1,2],[0,1,2],[2],[0,1,2],[0,1,2],[0,1,2],[0,1,2],[0,1,2],[0,1,2],[0,1,2],[0,1,2],[2],[2],[0,1,2],[2],[0,1,2],[0,1,2],[0,1,2],[2,3],[0,2,3],[2,4,5,6],[0,1,2,3],[0,1,2,3,4,5,6]];
-window.ForecastCitations=citationsByScene.map(ix=>({sources:ix.map(i=>refs[i])}));
+const extraSources={
+ 33:[0,1,7],
+ 34:[0,1,2],
+ 35:[0,1,2],
+ 36:[0,3,7],
+ 37:[7,8]
+};
+window.ForecastCitations=order.map(j=>({sources:(citationsByScene[j]??extraSources[j]).map(i=>refs[i])}));
 const bibliography=TalkSources.collect(window.ForecastCitations);
 const h1=document.createElement('h1');h1.textContent='References and credits';bib.append(h1);const list=document.createElement('div');TalkSources.render(list,bibliography,{columns:1});bib.append(list);
 const credit=document.createElement('p');credit.textContent='Original plots of NOAA CO-OPS observations and tide predictions. Feedback delays are replayed.';bib.append(credit);
@@ -217,7 +225,55 @@ function research(){
  }
  return s;
 }
+function elapsed(){
+ let s=titleBody('The tide prediction does not move.');
+ const x=446,y=269, w=657;
+ s+=T(115,175,'Same issued times. Only feedback arrives later.',31,C.mut);
+ for(const [j,[name,c,off]] of [['1 h delay',C.teal,30],['24 h delay',C.pink,584]].entries()){
+   const q=y+142*j;
+   s+=T(112,q+11,name,37,c)+L(x,q,x+w,q,C.grid,5)+B(x,q,10,C.gold)+B(x+off,q,12,c);
+   s+=T(x,q-41,'Prediction',25,C.gold,j===0?'end':'middle');
+   s+=T(x+off+(off>80?-22:22),q+47,'Outcome enters interval calibration',27,c,off>80?'end':'start');
+ }
+ return s+T(113,620,'In this replay, these are reporting delays, not prediction horizons.',29,C.ink);
+}
+const finiteFrac=row=>row[1]/(row[0]-row[2]-row[4]);
+function finiteLedger(i){
+ const reveal=i===35, rows=[SF.year[1],SF.year[24]];
+ let s=titleBody(reveal?'Same misses. Different finite-band rates.':'Which misses matter if you need bounds?')+
+  T(116,163,'San Francisco, 2025',28,C.mut)+R(752,137,30,19,C.teal)+
+  T(797,157,'Finite',23,C.mut)+R(941,137,30,19,'url(#hatch)',C.pink)+T(986,157,'Whole line',23,C.mut);
+ for(const [j,row] of rows.entries()){
+  const y=280+164*j,x=324,w=780, col=j?C.pink:C.teal, b=w*row[2]/row[0], f=row[0]-row[2]-row[4];
+  s+=T(115,y+19,j?'24 h lag':'1 h lag',33,col)+R(x,y-12,w,49,C.soft)+
+    R(x,y-12,w-b,49,col)+R(x+w-b,y-12,b,49,'url(#hatch)',col,1);
+  if(reveal)s+=T(x,y+82,row[1]+' misses in '+f.toLocaleString()+' finite bands',28,C.mut)+
+     T(x+w,y+82,(100*finiteFrac(row)).toFixed(2)+'%',41,col,'end',600);
+  else s+=T(x,y+82,row[2]+' whole-line outputs; '+row[1]+' total misses',27,C.mut);
+ }
+ return s+T(641,660,reveal?'Replay diagnostic, not a conditional coverage guarantee.':'A whole-line output never misses, but provides no finite bounds.',29,C.ink,'middle');
+}
+function heldSite(){
+ const r1=LJ.year[1],r2=LJ.year[24];
+ let s=titleBody('A fresh gauge: is the gap specific to one site?')+
+   T(107,164,'La Jolla, same hours and same delayed controller.',29,C.mut);
+ const a=354,b=893;
+ s+=T(a,265,'1 h feedback',40,C.teal,'middle',600)+T(b,265,'24 h feedback',40,C.pink,'middle',600);
+ s+=T(a,398,r1[0].toLocaleString()+' issued',45,C.ink,'middle',600)+T(b,398,r2[0].toLocaleString()+' issued',45,C.ink,'middle',600);
+ s+=T(a,495,r1[1]+' overall misses',34,C.teal,'middle')+T(b,495,r2[1]+' overall misses',34,C.pink,'middle');
+ return s+T(640,638,'Do equal overall miss counts tell us which policy gives more finite bands?',29,C.ink,'middle');
+}
+function delayMemory(){
+ return titleBody('Useful memory has to outlast the delay')+
+  T(116,259,'One delayed outcome can still help if its error pattern persists.',32,C.teal)+
+  T(116,394,'At a shift, many arriving labels can describe the old conditions.',32,C.pink)+
+  T(116,548,'Check dependence and report finite availability separately.',32,C.ink);
+}
 function body(i){
+ if(i===33)return elapsed();
+ if(i===34||i===35)return finiteLedger(i);
+ if(i===36)return heldSite();
+ if(i===37)return delayMemory();
  if(i>=5&&i<=6)return rankScene(i);
  if(i>=7&&i<=8)return tickScene(i);
  if(i>=9&&i<=11)return queueScene(i);
@@ -245,10 +301,10 @@ const drawEnd=(i)=>{
   if(waterGeom[i]){
    const w=observed(i,waterGeom[i]);carry.innerHTML=w[0];svg.innerHTML=w[1];
   }else{carry.replaceChildren();svg.innerHTML=body(i);}
-  showMath(i); updateSlider(i);bib.hidden=i!==END;
+  showMath(i); updateSlider(i);bib.hidden=i!==32;
 };
 function draw(v){
- let a=Math.floor(v),b=Math.ceil(v),p=v-a;if(a===b){drawEnd(a);return;}
+ const ix=Math.floor(v),iy=Math.ceil(v),p=v-ix,a=order[ix],b=order[iy];if(a===b){drawEnd(a);return;}
  bib.hidden=true;
  let i=p<.5?a:b,c=p<.5?1-ease(p/.47):ease((p-.53)/.47);
  updateSlider(-1);showMath(i,c);
@@ -307,6 +363,7 @@ window.addEventListener('keydown',e=>{
  if(e.key===' '){e.preventDefault();if(state.active||state.paused)pause();else go(state.target===END?0:state.target+1);}
  if(e.key==='Home'){e.preventDefault();go(0,true);}
  if(e.key==='End'){e.preventDefault();go(END,true);}
+ if(e.key.toLowerCase()==='r'){e.preventDefault();const j=state.target||1;go(j-1,true,true);go(j,false,true);}
 });
 slider.addEventListener('input',()=>{
  if(!settings[mode])return; const val=view();heldValue[mode]=val;
