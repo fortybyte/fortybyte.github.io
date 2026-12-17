@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reverberation Across a Doorway</title>
+<link rel="stylesheet" href="projection.css"><link rel="stylesheet" href="katex/projection.css"><link rel="stylesheet" href="citations.css"><link rel="stylesheet" href="stage.css">
+<script defer src="projection.js"></script><script defer src="citations.js"></script><script defer src="katex/katex.min.js"></script><script defer src="guilloche.js"></script><script defer src="data.js"></script><script defer src="sources.js"></script><script defer src="talk.js"></script>
+</head><body><main aria-label="Reverberation Across a Doorway"><div id="stage">
+<svg id="screen" viewBox="0 0 1280 720" role="img" aria-label="Measured sound energy before, at and beyond an open doorway"><defs>
+ <image id="floorplanAsset" href="assets/aalto-doorway.png" x="0" y="0" width="967" height="515" preserveAspectRatio="xMidYMid meet"/>
+ <radialGradient id="ground" cx="72%" cy="38%" r="87%"><stop stop-color="#16303a"/><stop offset=".68" stop-color="#0b1722"/><stop offset="1" stop-color="#080e18"/></radialGradient>
+ <linearGradient id="plate" gradientTransform="rotate(78)"><stop stop-color="#739b94"/><stop offset="1" stop-color="#1a4653"/></linearGradient>
+ <linearGradient id="curtain" gradientTransform="rotate(80)"><stop stop-color="#aaddd1" stop-opacity=".55"/><stop offset="1" stop-color="#2e6d7e" stop-opacity=".02"/></linearGradient>
+ <pattern id="quiet" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V10" stroke="#ffc2aa" stroke-opacity=".27" stroke-width="2"/></pattern>
+ <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#91dcd5"/></marker>
+</defs><rect width="1280" height="720" fill="url(#ground)"/><g id="scene"></g></svg>
+<section id="math" hidden aria-label="Derivation"></section>
+<section id="experiment" hidden aria-label="Inspect a physical measurement"><div><label id="sliderLabel" for="slider"></label><output id="reading" for="slider" aria-live="polite"></output></div><input type="range" id="slider" min="0" max="10" step="1" value="1"></section>
+<section id="bibliography" hidden aria-label="References and credits"></section>
+</div></main></body></html>

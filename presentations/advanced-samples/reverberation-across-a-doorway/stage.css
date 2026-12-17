@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#080e18}
+body{color:#f3f2eb}
+main{position:absolute;inset:0}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--scale,1));isolation:isolate}
+#screen{width:100%;height:100%;display:block}
+svg text{font-family:"Fira Sans",sans-serif;fill:#f3f2eb;font-variant-numeric:tabular-nums;}
+#math{position:absolute;left:110px;right:110px;pointer-events:none;color:#f3f2eb;text-align:center;font-size:36px;line-height:1.38}
+#math .math-line{margin:0 0 20px}
+#experiment{position:absolute;left:280px;right:280px;top:550px;height:106px;color:#f3f2eb;background:#11202b;padding:9px 18px 2px;border-top:1px solid #54747a}
+#experiment div{display:flex;justify-content:space-between;align-items:baseline;font-size:25px}
+#reading{font-variant-numeric:tabular-nums;color:#ffd54a}
+#slider{display:block;margin:0;color:#ffd54a;width:100%;height:63px;--g-paper:#11202b;--g-ink:#fcf3df;--g-thread:#ffd54a;--g-pin:#e47875;--g-idle:#75a2aa}
+#experiment #slider[data-guilloche-ready]{height:63px}
+#bibliography{position:absolute;left:114px;right:114px;top:91px;font-size:24px}
+#bibliography h2{font-size:47px;margin:0 0 35px;font-weight:600}
+#bibliography .credit{color:#bcc5c7;line-height:1.42;font-size:22px;max-width:890px;margin:28px 0}
+#bibliography p{margin:14px 0}
+#bibliography a, #experiment{font-variant-numeric:tabular-nums}
+.projection-navigation{--projection-ground:#080e18}
+@media(forced-colors:active){
+ #screen{forced-color-adjust:none}
+ #math,#bibliography{forced-color-adjust:auto}
+ #experiment{border:1px solid CanvasText;forced-color-adjust:auto}
+ .projection-seek,.projection-navigation .projection-arrow{forced-color-adjust:none}
+ .projection-navigation .projection-arrow{color:#ffd54a}
+ .projection-seek:focus-within{outline:1px solid #ffd54a}
+}
+@media print{
+ html,body{width:100%;height:100%;overflow:visible}
+ #stage{left:0;top:0;transform:none;transform-origin:top left;width:1280px;height:720px}
+ *{print-color-adjust:exact}
+}
+
+#math .katex-display{margin:0}
