@@ -1,72 +1,183 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Better probabilities, more bits? · Octree geometry coding</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Octree Geometry Coding</title><style>
 :root{color-scheme:dark;--bg:#101b1b;--sheet:#182725;--frame:#3b514a;--ink:#f1f3e9;--muted:#bdcbc1;--mint:#90e1cb;--gold:#ffe178;--dim:#899d95}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 67% 0,#253430 0,var(--bg) 40rem);color:var(--ink);font:1.08rem/1.57 system-ui,sans-serif}main{max-width:74rem;margin:auto;padding:1.5rem clamp(1rem,4vw,3.1rem) 4rem}.top{display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:.9rem}a{color:var(--mint);text-underline-offset:.22em}h1,h2,h3{line-height:1.14;letter-spacing:-.025em;margin:0}.eyebrow{color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-weight:700;font-size:.82rem}.tag{color:var(--muted);font-size:.94rem;margin:1.5rem 0 .45rem}.hero{max-width:48rem;margin:2rem 0 2rem}h1{font-size:clamp(2.5rem,7vw,5.5rem);max-width:16ch}.deck{font-size:clamp(1.1rem,2.4vw,1.36rem);max-width:54ch;color:var(--muted);margin:.75rem 0 0}.lab{background:var(--sheet);border:1px solid var(--frame);border-radius:1rem;padding:clamp(.8rem,2.4vw,1.7rem);display:grid;grid-template-columns:minmax(12.5rem,.72fr) minmax(0,1.8fr);gap:clamp(1rem,3vw,2rem);align-items:start}.lab h2{font-size:1.45rem;margin:0 0 .6rem}.lab p{font-size:1rem;margin:.6rem 0}.lab svg{width:100%;height:auto;border:1px solid var(--frame);background:#121e1e;border-radius:.6rem;display:block;overflow:hidden}input[type=range]{width:100%;height:44px;accent-color:var(--gold);padding:0;margin:0;cursor:ew-resize}label{display:flex;align-items:baseline;justify-content:space-between;gap:.65rem;font-weight:600}.field{margin-top:.8rem}.field:last-of-type{margin-bottom:1.1rem}.check{min-height:44px;align-items:center;justify-content:flex-start}.check input{height:26px;width:26px;accent-color:var(--gold)}.val{font-variant-numeric:tabular-nums;color:var(--gold)}button{padding:.6rem .9rem;min-height:44px;background:transparent;color:var(--ink);border:1px solid var(--dim);border-radius:.4rem;font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.legend{font-size:.89rem!important;color:var(--muted)}.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.75rem;margin-bottom:.35rem}.nums div{border-top:1px solid var(--frame);padding-top:.5rem;min-width:0}.nums dt{font-size:.82rem;color:var(--muted)}.nums dd{margin:.1rem 0 0;color:var(--mint);font:700 1rem/1.32 ui-monospace,monospace;overflow-wrap:anywhere}.aux{margin:.5rem 0 0;color:var(--muted);font-family:ui-monospace,monospace;font-size:.86rem;overflow-wrap:anywhere}.aux:empty{display:none}.read{max-width:75ch;margin:2.2rem 0 0}.read h2{font-size:1.55rem;margin-bottom:.45rem}.read p{margin:.45rem 0 .75rem}.equation{max-width:100%;border-left:.2rem solid var(--gold);background:#1d2a26;border-radius:0 .4rem .4rem 0;padding:.7rem .9rem;font:650 clamp(.93rem,2.4vw,1.12rem)/1.5 ui-monospace,monospace;overflow-wrap:anywhere}.challenge{margin:2rem 0}.challenge h2{margin-bottom:.55rem}.challenge details{border:1px solid var(--frame);border-radius:.6rem;padding:.25rem .95rem;background:#192823}.challenge summary{color:var(--gold);cursor:pointer;min-height:44px;padding:.55rem 0;outline-offset:.18rem}.challenge details p{margin:.2rem 0 .7rem}.credit{color:var(--muted);font-size:.97rem}.strike{position:fixed;inset:auto 0 0;height:4px;background:#ffd54a;pointer-events:none}.guide,.grid{stroke:#758b82;stroke-width:1.6}.grid{stroke:#657a73}.curve,.connector{opacity:.78}.dotted{stroke-dasharray:7 7}.strokeA,.strokeB{stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.strokeA{stroke:var(--gold)}.strokeB{stroke:var(--mint)}.main{fill:var(--gold)}.fresh{fill:var(--mint)}.neutral{fill:#637770}.axis,.plot-label,.gold,.mint,.node{font:600 21px/1 system-ui,sans-serif;fill:#c7d5cd}.plot-label{font-weight:750;fill:#eff4ed;font-size:23px}.gold{fill:var(--gold)}.mint{fill:var(--mint)}.node{fill:#172725;font-size:18px}noscript{display:block;margin:.65rem 0;color:var(--gold)}@media(max-width:670px){.lab{grid-template-columns:1fr}.deck{max-width:none}.hero{margin:1.65rem 0}.top{margin-bottom:.6rem}}@media(forced-colors:active){:root{--frame:CanvasText;--ink:CanvasText;--muted:CanvasText;--gold:Highlight;--mint:CanvasText}.guide,.grid,.strokeB,.strokeA{stroke:CanvasText}.strokeA{stroke-dasharray:6 4}.axis,.plot-label,.gold,.mint{fill:CanvasText}.node{fill:Canvas}.main,.fresh,.neutral{fill:CanvasText}.fresh{stroke:Canvas;stroke-width:2}.neutral{stroke:Canvas;stroke-width:3;stroke-dasharray:3 3}.strike{background:Highlight}}
-</style></head>
-<body data-case="octree-geometry-coding"><main>
-<header class="top"><a href="../../#advanced-samples" id="catalog">All advanced talks</a><span class="eyebrow">Interactive companion · Synthetic inputs</span></header>
-<section class="hero"><p class="tag">Octree geometry coding</p><h1>Better probabilities, more bits?</h1><p class="deck">Two models describe exactly the same occupancy. Round their probabilities to the integer counts a decoder can actually use, then measure both bit strings.</p></section>
-<section class="lab" aria-labelledby="lab-label">
-<div><h2 id="lab-label">Integer CDF &amp; arithmetic coding</h2><p>An invented known schedule uses context I for 16 occupancy bits (12 ones) and II for 8 (2 ones). Model A assigns 0.67 and 0.25 to a one; model B assigns 0.80 and 0.36. Both codes have the same sequence length and context schedule.</p><div class="field"><label for="bits">CDF precision (bits → 2ᵇ total counts) <output id="bits-value" class="val" for="bits">3</output></label><input id="bits" type="range" min="2" max="7" step="1" value="3"></div><button type="button" id="reset">Reset controls</button><noscript>This simulation needs JavaScript; the worked example below can still be read.</noscript></div>
-<div><svg viewBox="0 0 635 300" role="img" aria-labelledby="figure-title"><title id="figure-title">Integer CDF &amp; arithmetic coding visualization</title></svg><p id="reading" class="legend"></p><dl class="nums" id="metrics" aria-live="polite"></dl><p id="extra" class="aux"></p></div>
+
+[hidden]{display:none!important}
+.hero{max-width:none;margin:clamp(1rem,4vw,2.5rem) 0 1.4rem;display:grid;gap:1rem}
+.hero h1{max-width:none;line-height:1.02}
+#observed{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(.45rem,2vw,1.6rem)}
+.mask{background:#132723;border:1px solid var(--frame);border-radius:.62rem;padding:.6rem;min-width:0;text-align:center}
+.mask svg{width:100%;height:auto;max-width:16rem;margin:auto;display:block}
+.mask .outline{fill:none;stroke:#8ca99b;stroke-width:1.1;stroke-dasharray:2 3}
+.mask .occupied{fill:#71c5aa;stroke:#11231d;stroke-width:1.2}
+.mask .tracked{stroke:#ffe178;stroke-width:3;stroke-dasharray:none}
+.mask samp{font-size:clamp(.74rem,2vw,1.03rem);letter-spacing:.05em}
+.stepnav{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.4rem}
+.primary{background:#ffe178;color:#1c1b11;border-color:#ffe178;font-weight:700}
+.controls{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+.controls button{padding:.45rem .74rem}
+[aria-pressed="true"]{color:#1b1a10;background:var(--gold);border-color:var(--gold);font-weight:750}
+#worked-anchor{float:right;width:min(9rem,32%);margin:0 0 .65rem 1rem}.mask svg{border:0;background:transparent}.panel{margin:1.8rem 0;scroll-margin:1.2rem;opacity:1;transition:opacity .2s linear}
+.panel h2{font-size:clamp(1.6rem,3.6vw,2.4rem);max-width:28ch}
+.panel p{max-width:74ch}
+.lab{display:block;margin-top:.75rem}
+.lab svg{max-height:26rem}
+#worked tspan{font-size:22px}
+.result{margin-top:.9rem;border-top:1px solid var(--frame);padding-top:.8rem}
+.proof{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem;margin:.8rem 0}
+.proof div{padding:.8rem;background:#142322;border:1px solid var(--frame);border-radius:.45rem;min-width:0}
+.proof samp{display:block;overflow-wrap:anywhere;margin-top:.45rem}
+table{border-collapse:collapse;width:100%;margin:1.05rem 0;text-align:left}
+th,td{padding:.52rem .7rem;border-bottom:1px solid var(--frame)}
+td:not(:first-child){font-variant-numeric:tabular-nums}
+.strike{background:#435149}.strike::before{content:"";display:block; height:100%;width:var(--fill,20%);background:#ffd54a;transition:width .25s ease-out}
+:focus-visible,section[tabindex]:focus{outline:2px solid var(--gold);outline-offset:4px}
+@media(max-width:550px){th,td{padding:.36rem .29rem}.proof{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before{scroll-behavior:auto!important;transition:none!important}}
+@media(forced-colors:active){.mask .occupied{fill:CanvasText;stroke:Canvas}.mask .tracked{stroke:Highlight}.strike::before{background:Highlight}}
+</style></head><body data-case="octree-geometry-coding"><main>
+<header class="top"><a href="../../#advanced-samples">All advanced talks</a><span class="eyebrow">Synthetic interactive companion</span></header>
+<section class="hero panel" data-step="0" tabindex="-1">
+<h1>Octree Geometry Coding</h1>
+<div id="observed" aria-label="Three nodes split into eight children each"></div>
+<div class="stepnav"><button type="button" class="primary" data-go="1">Follow one occupied child</button></div>
+<noscript>JavaScript is needed for the worked coding steps and prediction reveals.</noscript>
 </section>
-<section class="read" aria-labelledby="why"><h2 id="why">Why it works</h2><p class="equation">q(1) = clamp(round(Mp(1)), 1, M − 1) / M</p><p>First sum −log₂(p) for the observed symbols. Then replace probabilities by q. The exact rational coder finds the shortest dyadic interval contained in the final interval. The decoder uses its midpoint; the page checks all 24 bits.</p></section>
-<section class="read challenge" aria-labelledby="predict"><h2 id="predict">Make a prediction</h2><p>At 8 total counts, which model has the lower ideal score, and which sends the shorter exact toy message? Does that persist at 64 counts?</p><details><summary>Check your answer</summary><p>A wins the ideal score (19.82 vs 19.96 bits). At 8 counts B sends 21 bits to A’s 22. At 64 counts A sends 20 to B’s 21. Decoded occupancy is unchanged.</p></details></section>
-<section class="read credit" aria-labelledby="limits"><h2 id="limits">What this example leaves out</h2><p>These exact toy message lengths exclude framing, tables and metadata. This is not a LiDAR dataset, a production codec, or byte accounting for a file.</p><p><a href="https://arxiv.org/abs/2611.16212">SPEM: Scan-Prior Entropy Modeling for LiDAR Point Cloud Compression (Nov. 2026 preprint)</a>. The paper studies scan-conditioned entropy modeling for point geometry. The public toy here isolates probability rounding and uses only 24 synthetic binary decisions.</p></section>
-</main><div class="strike" aria-hidden="true"></div><script>
+<section class="panel" data-step="1" tabindex="-1" hidden>
+<h2>One child narrows the range</h2>
+<p>Split a cube into eight smaller cubes. Write 1 for an occupied child, 0 for an empty one. A node’s eight answers form an occupancy mask. Follow the first two children of the outlined mask: both are occupied.</p>
+<div class="lab">
+<div id="worked-anchor" aria-label="The same highlighted mask"></div>
+<p>Model A gives an occupied child 5 of 8 counts in this context. Divide the current range into 3 parts for 0 and 5 for 1. When you see a 1, keep the right part and divide <em>that</em> range for the next child.</p>
+<div class="controls" id="child-controls" role="group" aria-label="Children encoded"><button type="button" data-child="0" aria-pressed="true">Start</button><button type="button" data-child="1" aria-pressed="false">First child</button><button type="button" data-child="2" aria-pressed="false">Second child</button></div>
+<svg id="worked" viewBox="0 0 650 299" role="img" aria-labelledby="worked-title"><title id="worked-title">The remaining interval after each occupied child</title></svg>
+<p id="worked-caption" role="status"></p></div>
+<p>The decoder gets the same model and child order. It can repeatedly ask whether a number falls left or right of the split. A transmitted binary prefix works if its entire range fits inside the final interval.</p>
+<div class="stepnav"><button type="button" data-go="0">Back</button><button type="button" class="primary" data-go="2">Compare the two models</button></div>
+</section>
+<section class="panel" data-step="2" tabindex="-1" hidden>
+<h2>Does the better probability send fewer bits?</h2>
+<p>Both models code the same three masks. The first two nodes share context I; the last uses context II. The first 16 decisions contain 12 ones; the last 8 contain 2. A less likely observed bit costs more. Add those bit costs to score the model. Before the coder runs, each probability rounds to the nearest available count.</p>
+<table aria-label="Probabilities and rounded counts"><thead><tr><th>Model</th><th>Context I</th><th>Context II</th></tr></thead><tbody id="counts"></tbody></table>
+<div class="controls" id="precision" role="group" aria-label="Integer count total"></div>
+<p id="question">At <strong id="current-total">8 counts</strong>, will the model with the better unrounded score also transmit the shorter toy message?</p>
+<button id="result-button" class="primary" type="button" aria-controls="result">Reveal both bit lengths</button>
+<div id="result" class="result" hidden aria-live="polite"></div>
+<div class="stepnav"><button type="button" data-go="1">Back</button><button type="button" data-go="3" id="transfer-next" disabled>Try a different child order</button></div>
+</section>
+<section class="panel" data-step="3" tabindex="-1" hidden>
+<h2>Same counts, different cubes</h2>
+<p>At 8 counts, shuffle where the occupied children are within each context. Each context still has exactly as many ones as before. Does that preserve just the probability score, or does it preserve the transmitted bit length too?</p>
+<table aria-label="Original and rearranged occupancy masks"><thead><tr><th></th><th>Context I</th><th>Context II</th></tr></thead><tbody id="transfer-masks"></tbody></table>
+<button type="button" id="transfer-button" class="primary" aria-controls="transfer-answer">Reveal the reordered messages</button>
+<div id="transfer-answer" class="result" hidden aria-live="polite"></div>
+<div class="stepnav"><button type="button" data-go="2">Back</button><button type="button" data-go="4" id="sources-next" disabled class="primary">Connect to real LiDAR</button></div>
+</section>
+<section class="panel" data-step="4" tabindex="-1" hidden>
+<h2>What a real codec changes</h2>
+<p>In <a href="https://openaccess.thecvf.com/content_CVPR_2020/papers/Huang_OctSqueeze_Octree-Structured_Entropy_Model_for_LiDAR_Compression_CVPR_2020_paper.pdf#page=5">OctSqueeze, §3.4 and Table 1</a>, the predictor assigns a distribution to an entire 8-bit occupancy symbol, not to independent toy bits. The decoder knows earlier ancestors, so it can use the same context. At depth 12, adding the parent’s occupancy to the level-only model changed the reported rate from 3.86 to 3.62 bits per point. That comparison holds depth fixed; a deeper tree also changes geometric resolution.</p>
+<p><a href="https://arxiv.org/html/2611.16212v1">SPEM, 2026 preprint, §§3–4</a> builds on the same idea by using how a LiDAR scans to predict occupancy. Our toy fixed its contexts, so reorganizing the children moved the final interval without changing its width. In SPEM, changing one mask can also change what the decoder knows for later masks. The paper reports speed and rate–distortion on real scans; the toy measures neither.</p>
+<p>The <a href="https://github.com/MPEGGroup/mpeg-pcc-tmc13/blob/master/doc/README.options.md">MPEG G-PCC reference implementation</a> documents byte-wise and bit-wise occupancy tools. For a real comparison, run corresponding encoders on the same geometry at the same tolerance, count the entire file and compare what each decoder reconstructed.</p>
+<details><summary>Methods, credits and limits</summary><p>The masks and diagrams in this companion are generated in code from two invented 24-bit sequences. They are not scans. Each model transmits the shortest contained dyadic interval using exact integer arithmetic, then decodes its midpoint using the same context schedule. These lengths exclude framing, models and metadata. An exact bin must fit despite its alignment, not just its width. This is an explanatory coder; <a href="https://www.cs.ucf.edu/courses/cap5015/p520-witten.pdf">Witten, Neal and Cleary (1987), pp. 521–525</a> describe the arithmetic-coding principle and practical finite registers.</p></details>
+<div class="stepnav"><button type="button" data-go="3">Back</button><button type="button" data-go="0">Return to the masks</button></div>
+</section>
+</main><div class="strike" id="progress" role="progressbar" aria-label="Companion progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"></div>
+<script>
 'use strict';
-const svg=document.querySelector('svg');
-const vals=Object.fromEntries([...document.querySelectorAll('input')].map(e=>[e.id,e]));
-const $=id=>document.getElementById(id), fmt=(v,k=2)=>Math.abs(v)<10**(-k)/2?(0).toFixed(k):Number(v).toFixed(k);
-const NS='http://www.w3.org/2000/svg';
-const add=(tag,a={},t)=>{const e=document.createElementNS(NS,tag);for (const [k,v] of Object.entries(a))e.setAttribute(k,v);if(t!==undefined)e.textContent=t;svg.appendChild(e);return e;};
-function tx(x,y,t,cls='axis',anchor='start'){return add('text',{x,y,class:cls,'text-anchor':anchor},t);}
-function line(x1,y1,x2,y2,cls='guide'){return add('line',{x1,x2,y1,y2,class:cls});}
-function dot(cx,cy,cls='fresh',r=9){return add('circle',{cx,cy,r,class:cls});}
-function rect(x,y,width,height,cls='fresh'){return add('rect',{x,y,width:Math.max(0,width),height,rx:3,class:cls});}
-function shape(ps,cls){return add('polyline',{points:ps.map(p=>p.join(',')).join(' '),class:cls,fill:'none'});}
-function metrics(entries,caption){const box=$('metrics');box.replaceChildren(...entries.map(([label,value])=>{const d=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;d.append(dt,dd);return d;}));$('reading').textContent=caption;}
-function octree(v){
- const str='111011011111011001001000', total=2**v.bits;
- const ps=[[.67,.25],[.80,.36]], counts=[[12,4],[2,6]];
- const clampCount=p=>Math.max(1,Math.min(total-1,Math.round(p*total)));
- const loss=q=>counts.reduce((s,[yes,no],i)=>s-yes*Math.log2(q[i])-no*Math.log2(1-q[i]),0);
- const M=BigInt(total);
- function encode(freq){
-  let L=0n,U=1n,D=1n;
-  const update=(l,u,f)=>l*M+(u-l)*(M-BigInt(f));
-  [...str].forEach((b,i)=>{const p=update(L,U,freq[i<16?0:1]);L=b==='1'?p:L*M;U=b==='0'?p:U*M;D*=M;});
-  let n=0,z=1n,k=0n;
-  for(;;){k=(L*z+D-1n)/D;if((k+1n)*D<=U*z)break;z*=2n;n++;}
-  // Decode the center of the transmitted dyadic interval against known CDFs and context sequence.
-  let dl=0n,du=1n,dd=1n,out='';
-  for(let i=0;i<str.length;i++){
-   const p=update(dl,du,freq[i<16?0:1]);const bit=(2n*k+1n)*(dd*M)>=p*(2n*z);
-   out+=bit?'1':'0';dl=bit?p:dl*M;du=bit?du*M:p;dd*=M;
-  }
-  return {n,ok:out===str,code:k.toString(2).padStart(n,'0')};
+const $=id=>document.getElementById(id), N='http://www.w3.org/2000/svg';
+const sequences=['111011011111011001001000','101111111110001100010100'];
+const probs=[[.67,.25],[.80,.36]];
+const tag=(name,t)=>{const e=document.createElement(name);if(t!==undefined)e.textContent=t;return e};
+const sv=(dst,name,a={},t)=>{const e=document.createElementNS(N,name);for(const [k,v] of Object.entries(a))e.setAttribute(k,v);if(t!==undefined)e.textContent=t;dst.append(e);return e};
+const split=s=>s.match(/.{8}/g);
+for(const [i,mask] of split(sequences[0]).entries()){
+ const wrap=tag('div');wrap.className='mask';
+ const view=sv(wrap,'svg',{viewBox:'0 0 120 102',role:'img','aria-label':'Node '+(i+1)+': '+[...mask].filter(b=>b==='1').length+' occupied children'});
+ const order=[0,1,2,3,4,5,6,7];
+ // Render rear plane first so its top-right halves do not mask front outlines.
+ for(const j of [...order].reverse()){
+  const x=16+(j%2)*28+((j>>2)&1)*32,y=46+((j>>1)&1)*23-((j>>2)&1)*31;
+  sv(view,'rect',{x,y,width:22,height:19,rx:2,class:(mask[j]==='1'?'occupied':'outline')+(i===0&&j===0?' tracked':'')});
  }
- const results=ps.map(p=>{const f=p.map(clampCount);return {ideal:loss(p),rounded:loss(f.map(k=>k/total)),f,...encode(f)};});
- const scale=14.1;
- for(let i=0;i<2;i++){
-  const y=83+i*124,o=results[i];
-  tx(49,y,'Model '+(i?'B':'A'),'plot-label');
-  for(const [j,value,cls] of [[0,o.ideal,'neutral'],[1,o.rounded,'main'],[2,o.n,'fresh']]){
-   rect(184,y-37+27*j,value*scale,17,cls);tx(Math.min(580,197+value*scale),y-22+27*j,fmt(value,j===2?0:2),'axis');
-  }
-  tx(49,y+32,o.f.join(' / ')+' ones','axis');
+ const seq=tag('samp',mask);wrap.append(seq);$('observed').append(wrap);
+}
+$('worked-anchor').append($('observed').firstElementChild.cloneNode(true));
+const clamp=(p,m)=>Math.max(1,Math.min(m-1,Math.round(p*m)));
+function encode(s,f,m){
+ const M=BigInt(m);let lo=0n,hi=1n,d=1n;
+ const cut=(l,u,F)=>l*M+(u-l)*(M-BigInt(F));
+ for(const [i,b] of [...s].entries()){
+  const c=cut(lo,hi,f[i<16?0:1]);lo=b==='1'?c:lo*M;hi=b==='0'?c:hi*M;d*=M;
  }
- metrics([['Toy message A',results[0].n+' bits · '+(results[0].ok?'decoded':'failed')],['Toy message B',results[1].n+' bits · '+(results[1].ok?'decoded':'failed')],['CDF count total',total]],
- 'Gray: ideal score. Gold: score after CDF rounding. Mint: exact transmitted dyadic bit count. Both messages reconstruct the same 24 bits.');
- $('extra').textContent='Message A: '+results[0].code+'   ·   Message B: '+results[1].code;
+ let k=0n,scale=1n,n=0;
+ for(;;n++,scale*=2n){
+  k=(lo*scale+d-1n)/d;if((k+1n)*d<=hi*scale)break;
+ }
+ let dl=0n,du=1n,dd=1n,out='';
+ for(let i=0;i<s.length;i++){
+  const c=cut(dl,du,f[i<16?0:1]),b=(2n*k+1n)*(dd*M)>=c*(2n*scale);
+  out+=b?'1':'0';dl=b?c:dl*M;du=b?du*M:c;dd*=M;
+ }
+ return {n,code:k.toString(2).padStart(n,'0'),ok:out===s,decoded:out};
 }
-const selected=octree;
-function render(){
- const v=Object.fromEntries(Object.entries(vals).map(([k,e])=>[k,e.type==='checkbox'?e.checked:Number(e.value)]));
- for(const node of [...svg.children])if(node.nodeName!=='title') node.remove();
- selected(v);
- for(const [k,e] of Object.entries(vals)){const out=$(k+'-value');if(out)out.textContent=e.type==='checkbox'?(e.checked?'On':'Off'):e.value;}
+function measure(s,m){
+ const cost=q=>[...s].reduce((sum,b,i)=>{const p=q[i>=16?1:0];return sum-Math.log2(b==='1'?p:1-p)},0);
+ return probs.map(p=>{const f=p.map(x=>clamp(x,m));return {f,ideal:cost(p),rounded:cost(f.map(x=>x/m)),...encode(s,f,m)}});
 }
-for(const e of Object.values(vals))e.addEventListener('input',render);
-$('reset').addEventListener('click',()=>{for(const e of Object.values(vals)){if(e.type==='checkbox')e.checked=e.defaultChecked;else {if(e.id==='step')e.max='5';e.value=e.defaultValue;}}render();});
-render();
+function drawWorked(n){
+ const svg=$('worked');for(const v of [...svg.children].slice(1))v.remove();
+ const X=p=>52+p*542;
+ for(const [i,[l,r]] of [[0,1],[3/8,1],[39/64,1]].slice(0,n+1).entries()){
+  const y=62+i*82;
+  sv(svg,'rect',{x:X(0),y,width:542,height:23,rx:2,fill:'#2d4641'});
+  sv(svg,'rect',{x:X(l),y,width:X(r)-X(l),height:23,rx:2,fill:i===0?'#90e1cb':'#ffd54a'});
+  sv(svg,'text',{x:52,y:y-10,class:'axis'},['Whole range','After first 1','After second 1'][i]);
+  sv(svg,'text',{x:X(l),y:y+49,class:'axis'},['0','3/8','39/64'][i]);
+  sv(svg,'text',{x:580,y:y+49,class:'axis'},'1');
+ }
+ $('worked-caption').textContent=['Before a child is read, any number in [0, 1) is possible.','A 1 keeps [3/8, 1). That is five eighths of the prior range.','The next 1 keeps [39/64, 1), not the original right-hand five eighths. The prefix 11 represents [3/4, 1), which fits.'][n];
+ document.querySelectorAll('[data-child]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.child)===n)));
+}
+let m=8,step=0;
+function go(n){
+ for(const panel of document.querySelectorAll('[data-step]'))panel.hidden=Number(panel.dataset.step)!==n;
+ step=n;const p=$('progress');p.style.setProperty('--fill',(n+1)*20+'%');p.setAttribute('aria-valuenow',n+1);
+ const panel=document.querySelector('[data-step="'+n+'"]');panel.focus({preventScroll:true});window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(Number(b.dataset.go))));
+document.querySelectorAll('[data-child]').forEach(b=>b.addEventListener('click',()=>drawWorked(Number(b.dataset.child))));
+function row(es){const r=tag('tr');es.forEach((e,i)=>r.append(tag(i===0?'th':'td',e)));return r}
+function change(value){
+ m=value;$('current-total').textContent=m+' counts';$('result').hidden=true;$('result').replaceChildren();$('transfer-next').disabled=true;
+ $('counts').replaceChildren(...probs.map((p,i)=>row([i?'B':'A',...p.map(x=>x.toFixed(2)+' → '+clamp(x,m)+'/'+m)])));
+ for(const b of $('precision').children)b.setAttribute('aria-pressed',String(Number(b.dataset.total)===m));
+}
+for(const t of [4,8,16,32,64,128]){const b=tag('button',t+' counts');b.type='button';b.dataset.total=t;b.addEventListener('click',()=>change(t));$('precision').append(b)}
+const cap=()=>['Unrounded score','Score after rounding','Bits sent','Round trip'];
+function comparison(rows){
+ const tm=tag('table');tm.setAttribute('aria-label','Model scores and exact coded lengths');const head=tag('thead');
+ const tr=tag('tr');for(const k of ['Model',...cap()])tr.append(tag('th',k));head.append(tr);tm.append(head);
+ const tb=tag('tbody');rows.forEach((r,i)=>tb.append(row([i?'B':'A',r.ideal.toFixed(2),r.rounded.toFixed(2),String(r.n),r.ok?'Exact':'Failed'])));tm.append(tb);
+ return tm;
+}
+function explain(rows){
+ const who=(a,b)=>Math.abs(a-b)<1e-9?'Tie':a<b?'A':'B';
+ const [a,b]=rows,raw=who(a.ideal,b.ideal),rnd=who(a.rounded,b.rounded),sent=who(a.n,b.n);
+ const label=x=>x==='Tie'?'tie':'model '+x;
+ return 'The unrounded score favors '+label(raw)+'. After rounding, '+(rnd==='Tie'?'the scores tie':'model '+rnd+' has the lower score')+'. '+(sent==='Tie'?'The exact messages tie.':'Model '+sent+' sends the shorter exact message.')+' Both decoders recover the same masks.';
+}
+$('result-button').addEventListener('click',()=>{
+ const r=measure(sequences[0],m);$('result').replaceChildren(comparison(r),tag('p',explain(r)));$('result').hidden=false;$('transfer-next').disabled=false;
+});
+for(const [i,s] of sequences.entries()){
+ const t=split(s);$('transfer-masks').append(row([i?'Reordered':'Original',t.slice(0,2).join(' '),t[2]]));
+}
+$('transfer-button').addEventListener('click',()=>{
+ const old=measure(sequences[0],8),fresh=measure(sequences[1],8),p=tag('p','The rounded scores are unchanged: the same factors multiply in a different order. But the final interval moves. A bin at the right scale could fit in one position and straddle an edge in another.');
+ const examples=tag('div');examples.className='proof';
+ [old,fresh].forEach((rs,i)=>{const box=tag('div');box.append(tag('strong',i?'Reordered':'Original'));rs.forEach((r,j)=>{box.append(tag('samp',(j?'B':'A')+': '+r.n+' bits, '+r.code))});examples.append(box)});
+ $('transfer-answer').replaceChildren(p,examples,tag('p','Both reordered messages decode exactly. Count the transmitted bits separately from the probability score.'));$('transfer-answer').hidden=false;$('sources-next').disabled=false;
+});
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||['INPUT','TEXTAREA','SELECT','BUTTON','A','SUMMARY'].includes(e.target.tagName))return;if(e.key==='ArrowLeft'&&step>0){e.preventDefault();go(step-1);}if(e.key==='ArrowRight'){const nav=document.querySelector('[data-step="'+step+'"] .stepnav button[data-go="'+(step+1)+'"]');if(nav&&!nav.disabled){e.preventDefault();nav.click()}}});
+drawWorked(0);change(8);
 </script></body></html>
