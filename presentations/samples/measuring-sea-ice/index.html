@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=contain">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#111111">
+<title>Measuring Sea Ice on Maps</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="katex/projection.css">
+<link rel="stylesheet" href="atlas.css">
+<script src="projection.js"></script>
+<script src="citations.js"></script>
+<script src="katex/katex.min.js" defer></script>
+<script src="field.js" defer></script>
+<script src="geometry.js" defer></script>
+<script src="catalog.js" defer></script>
+<script src="atlas.js" defer></script>
+<script src="guilloche.js" defer></script>
+</head>
+<body>
+<main id="stage" aria-label="Measuring Sea Ice on Maps">
+  <canvas id="loom" role="img" aria-label="Southern polar map of reported concentrations"></canvas>
+  <div id="formula" hidden></div>
+  <div id="dock" hidden>
+    <h1 id="ask"></h1>
+    <div id="ballot" role="group" aria-labelledby="ask"></div>
+    <div id="lab" hidden>
+      <label for="sweep" id="labName"></label>
+      <input id="sweep" type="range" min="0" max="90" step="1" value="60">
+      <div id="ticks" aria-hidden="true"></div>
+    </div>
+  </div>
+  <section id="references" aria-label="References and credits" hidden>
+    <h1>References and credits</h1>
+    <div id="bibliography" role="region" aria-label="References"></div>
+    <p id="credit"></p>
+  </section>
+  <div id="description" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+</main>
+</body>
+</html>

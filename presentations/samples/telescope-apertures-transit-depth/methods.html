@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>From TESS pixels to aperture measurements</title>
+<link rel="stylesheet" href="projection.css">
+<style>
+body{padding:clamp(19px,6vw,75px);margin:0;font-size:clamp(17px,2.1vw,21px);line-height:1.55;font-variant-numeric:tabular-nums}
+main{max-width:37em;margin:auto}
+h1,h2,h3,strong,dt{font-weight:600}
+h1{font-size:clamp(33px,5.6vw,66px);letter-spacing:-.02em;line-height:1.08;margin:0 0 .52em;text-wrap:balance}
+h2{font-size:1.5em;margin:1.8em 0 .2em;line-height:1.2;text-wrap:balance}
+p{margin:.7em 0}
+a{color:var(--projection-cool);text-underline-offset:.2em}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--projection-yellow);outline-offset:3px}
+dl{margin:1em 0}
+dt{color:var(--projection-yellow)}
+dd{margin:0 0 .5em}
+code{font-size:.9em;overflow-wrap:anywhere}
+pre{padding:1em;background:#1b1e20;overflow-x:auto;font-size:.86em}
+details{margin:1.1em 0}
+summary{cursor:pointer;color:var(--projection-cool);padding:5px 0}
+.small{font-size:.84em;color:#c4c4be}
+@media print{body{color:#111;background:white}a,dt,summary,.small{color:#111}pre{white-space:pre-wrap;background:transparent}h2{break-after:avoid}}
+</style>
+</head>
+<body><main>
+<h1>From TESS pixels to aperture measurements</h1>
+<p>One detector pixel can collect light from several stars. One star can illuminate several pixels. An aperture adds the light falling on a chosen set of pixels. Its measured decrease depends on that choice.</p>
+<h2>The observation</h2>
+<p>These maps use <a href="https://stpubdata.s3.amazonaws.com/tess/public/tid/s0009/0000/0000/2991/4747/tess2019058134432-s0009-0000000029914747-0139-s_tp.fits">NASA’s two-minute target pixel file</a> for TIC 29914747, Sector 9, camera 2, CCD 3, data release 46. The observations span March 1–25, 2019. The aperture sums here start from calibrated, background-subtracted <code>FLUX</code> in electrons per second. They do not use a flattened light curve.</p>
+<details><summary>Archive identifier and file check</summary>
+<p><code>mast:TESS/product/tess2019058134432-s0009-0000000029914747-0139-s_tp.fits</code></p>
+<p>44,559,360 bytes. SHA-256: <code>334e6a599b35aa9d41bc960b38137ea56757504b43ea6725fa73d005cbf06493</code>.</p>
+<p>See the <a href="https://archive.stsci.edu/files/live/sites/mast/files/home/missions-and-data/active-missions/tess/_documents/EXP-TESS-ARC-ICD-TM-0014-Rev-F.pdf#page=28">TESS product description</a> for the columns, aperture bitmap and flags; see the <a href="https://archive.stsci.edu/files/live/sites/mast/files/home/missions-and-data/active-missions/tess/_documents/TESS_Instrument_Handbook_v0.1.pdf#page=61">instrument handbook</a> for calibration.</p></details>
+<h2>Which pixels?</h2>
+<p>The 11 × 11 array uses zero-based coordinates. The lower-left pixel is (0, 0). Columns increase to the right, rows upward. In array notation, read a cell as <code>image[y, x]</code>.</p>
+<dl>
+<dt>P</dt><dd>The mission’s 24 selected pixels, where <code>APERTURE &amp; 2</code> is nonzero. The outline is fixed across exposures.</dd>
+<dt>A and B</dt><dd>A uses columns 3–5 and rows 6–7. B uses columns 5–7 and rows 3–4. These six-pixel masks have no pixels in common. Their locations were chosen after inspecting the first event.</dd>
+<dt>U</dt><dd>All pixels in A or B. To combine U with P, subtract the P–U intersection once from each sum, both the baseline and the signed decrease. Do this before dividing.</dd>
+</dl>
+<p>For the adjustable aperture, start with B and add A’s cells one at a time, starting at (3, 6) and moving right along each row. This comparison reuses the first event. It never changes A or B for the later tests.</p>
+<h2>Which times?</h2>
+<p>The clock comes from <a href="https://www.mdpi.com/2624-8174/8/4/81">Joffe and Tran (2026), Table 8</a>. For integer orbit number <i>k</i>, the primary event time is 1555.65962 + 0.77136036<i>k</i> in BTJD, a barycentric Julian date with 2,457,000 days subtracted. The published fit includes Sector 9. The clock is not an independent prediction from these masks.</p>
+<p>Retain rows with <code>QUALITY = 0</code>, finite <code>TIME</code>, finite values in both <code>POS_CORR</code> columns and all 121 fluxes finite. Every mask uses the same rows. Within each event, average the rates separately in three closed windows:</p>
+<dl>
+<dt>Before</dt><dd>165 to 125 minutes before the predicted event, at least 16 exposures.</dd>
+<dt>Middle</dt><dd>18 minutes on either side of the predicted time, at least 15 exposures.</dd>
+<dt>After</dt><dd>125 to 165 minutes after, at least 16 exposures.</dd>
+</dl>
+<p>If one window falls short, skip the event. Crosses on the time axis mark those gaps. The first eligible event, <i>k</i> = −14, sets the masks. Test the remaining eligible events through <i>k</i> = +16. The first eligible event at or beyond +10 stays outside the initial comparison. The other observations can lie before or after it. This is a held-out case for mask design, not a forecast of a future observation.</p>
+<h2>Which quantity?</h2>
+<p>The baseline <i>F</i> is half the sum of the before and after means. Giving each shoulder equal weight differs from pooling their exposures if their counts differ. The signed decrease <i>L</i> is the baseline minus the middle mean. A negative decrease means the middle was brighter.</p>
+<p>Sum the signed decreases within the chosen aperture. Divide by its summed baseline and multiply by 1,000 to obtain parts per thousand (ppt). All three window averages and both sums are linear. Division is not. That is why an unweighted average of two aperture depths generally fails. Round only after computing the comparison.</p>
+<details><summary>Reproduce the aperture series in Python</summary>
+<p>Provide the original FITS file as the first argument. This example uses NumPy and Astropy. It prints one row per eligible event, in A, B, P, U order.</p>
+<pre><code>import sys
+import numpy as np
+from astropy.io import fits
+
+with fits.open(sys.argv[1], memmap=False) as f:
+    h = f[1].data
+    flux = h["FLUX"].astype(float)
+    t = h["TIME"].copy()
+    mask = f[2].data.copy()
+    ok = ((h["QUALITY"] == 0) &amp; np.isfinite(t)
+          &amp; np.isfinite(h["POS_CORR1"])
+          &amp; np.isfinite(h["POS_CORR2"])
+          &amp; np.isfinite(flux).all(axis=(1, 2)))
+
+y, x = np.indices(mask.shape)
+A = (x &gt;= 3) &amp; (x &lt;= 5) &amp; (y &gt;= 6) &amp; (y &lt;= 7)
+B = (x &gt;= 5) &amp; (x &lt;= 7) &amp; (y &gt;= 3) &amp; (y &lt;= 4)
+P = (mask &amp; 2) != 0
+for k in range(-14, 17):
+    m = 1440 * (t - (1555.65962 + .77136036 * k))
+    groups = [ok &amp; (m &gt;= -165) &amp; (m &lt;= -125),
+              ok &amp; (abs(m) &lt;= 18),
+              ok &amp; (m &gt;= 125) &amp; (m &lt;= 165)]
+    if any(g.sum() &lt; n for g, n in
+           zip(groups, (16, 15, 16))):
+        continue
+    a, b, c = (flux[g].mean(axis=0) for g in groups)
+    F = (a + c) / 2
+    L = F - b
+    print(k, *(1000 * L[s].sum() / F[s].sum()
+               for s in (A, B, P, A | B)))</code></pre>
+</details>
+<h2>The model and its limits</h2>
+<p>The adjustable source model holds the captured source rate <i>S</i> and its fractional decrease <i>f</i> fixed. Adding constant light <i>C</i> leaves the lost rate <i>fS</i> unchanged, while the measured fraction becomes <i>fS</i> divided by <i>S + C</i>. Changing a real detector mask can change both contributions. The illustrative rates are not TESS measurements.</p>
+<p>The binary varies outside eclipse too. The local baseline is a comparison, not a true uneclipsed brightness. Within each repeated event subtract the measured contrast in A from that in B. Order those differences, taking the middle observation as the median. Interpolate quartiles at one quarter and three quarters of the interval from the first rank to the last. These are empirical spreads, not confidence intervals. Samples from one instrument can share pointing and calibration errors.</p>
+<p>Moving all three windows six minutes earlier or later tests sensitivity to the chosen clock. These shifts are not published uncertainties. The motion check subtracts the middle mean pointing-correction vector from the average of the two shoulder vectors and takes its length. The low-motion subset retains lengths at or below the median. The shoulder check uses the absolute difference of the two means divided by the local baseline, in ppt. It can miss symmetric curvature.</p>
+<h2>From detector to sky</h2>
+<p>To make faint structure visible, baseline colors follow the inverse hyperbolic sine of <i>(F + 2) / 75</i>, scaled to a maximum of 4,400 e⁻/s. Decrease maps use a separate linear scale from −22 to +22 e⁻/s. The palette represents rates, not intrinsic stellar colors. Animation between maps guides the eye; intermediate blends are not exposures.</p>
+<p>Take the median at each pixel across the eligible repeats, excluding the pilot. For a center of light, weight each coordinate by the positive part of the median map value and divide by the summed weights. Use square crops centered at (5, 5). Clipping negatives can bias a center, especially as the crop widens. No clipping enters the aperture measurements.</p>
+<p>For the two sky positions in Joffe and Tran §2.2, use the <code>FLUX</code> column’s tangent-plane WCS with zero-based pixel centers. This static registration omits time-dependent pointing and proper-motion corrections. Proximity alone is not a source identification. <a href="https://academic.oup.com/mnras/article/527/2/4018/7330796">Hadjigeorghiou and Armstrong §§2.4–2.6</a> instead model pixel response and compare predicted centroid shifts with measured shifts and their uncertainties.</p>
+<p>Joffe and Tran use resolved Gaia observations and TESS data from multiple sectors (§§2.6.2, 3.2). The plotted Sector 9 light share uses their joint fit (Figure 12 and Table 9), conditional on their model. It is not a depth inferred from a detector pixel.</p>
+<p class="small">NASA’s Explorer Program funded TESS. The Science Processing Operations Center at NASA Ames processed these observations. The Mikulski Archive for Space Telescopes at STScI distributes the data. The maps and aperture calculations here are independent reductions. No journal figures are reproduced.</p>
+<p><a href="index.html#56">References and credits</a></p>
+</main></body></html>

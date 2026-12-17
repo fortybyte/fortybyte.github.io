@@ -1,0 +1,30 @@
+*{box-sizing:border-box}
+body,html{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:#f2f0e9}
+body{font-variant-numeric:tabular-nums;touch-action:manipulation}
+[hidden]{display:none!important}
+#aperture{position:fixed;inset:0;overflow:hidden;contain:strict;touch-action:pan-y pinch-zoom}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;width:1600px;height:900px;overflow:hidden}
+#evidence{display:block;overflow:visible}
+#evidence text{font-family:"Fira Sans",sans-serif;font-variant-numeric:tabular-nums}
+#math{position:absolute;inset:0;pointer-events:none}
+.formula{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.formula .katex{font-size:1em}
+.formula .katex-display{margin:0}
+#credits{position:absolute;inset:70px 115px 196px;display:flex;flex-direction:column;justify-content:center;gap:44px}
+#refs{font-size:34px}
+#refs li{margin-bottom:24px}
+#credit{font-size:28px;color:#bdbbb5;padding-left:38px;max-width:1270px;line-height:1.36}
+#dock{position:absolute;transform:translate(-50%,-50%);display:flex;justify-content:center;align-items:center;gap:max(4px,min(1.25vw,2.2vh));z-index:3;--g-paper:#111111;--g-ink:#f2f0e9;--g-thread:#86d8ca;--g-pin:#ffd54a;--g-idle:#91918f;color:#f2f0e9}
+#dock button{background:none;border:1.5px solid #85857f;border-radius:5px;padding:.25em .65em;min-height:44px;min-width:44px;color:inherit;font:inherit;line-height:1.12;flex:0 1 auto}
+#dock button:focus-visible,#dock input:focus-visible{outline:2px solid #ffd54a;outline-offset:2px}
+#dock button:hover{border-color:#f2f0e9;background:#222}
+#dock button[aria-pressed="true"]{background:#f2f0e9;color:#111}
+#dock label{display:block;white-space:nowrap}
+#dock input{width:0;flex:1 1 62%;min-width:52px;cursor:ew-resize;margin:0;height:44px;accent-color:#86d8ca;touch-action:pan-y}
+#dock output{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:3.1em;text-align:right}
+#dock[data-kind="vote"]{flex-wrap:nowrap}
+button{cursor:pointer}
+.off{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);white-space:nowrap}
+@media(forced-colors:active){#evidence,#math,.projection-navigation{forced-color-adjust:none}#dock button[aria-pressed=true]{background:Highlight;color:HighlightText}}
+@media(max-width:450px){#dock button{padding:.15em .42em}#dock{gap:5px}}
+

@@ -1,0 +1,47 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;overflow:hidden;width:100%;height:100%;overscroll-behavior:none}
+body{display:grid;place-items:center;touch-action:manipulation;-webkit-font-smoothing:antialiased}
+#stage{width:min(100vw,177.777777vh);height:min(56.25vw,100vh);position:relative;--strip:105px;--edge:12px}
+#plot{position:absolute;left:0;top:0;width:100%;height:calc(100% - var(--strip));display:block;forced-color-adjust:none}
+#stage:not(.inputs) #plot{height:calc(100% - 78px)}
+
+#tools{position:absolute;left:4%;width:calc(92% - 92px);bottom:49px;display:flex;justify-content:center;align-items:center;height:48px;z-index:5}
+#lab,#ballot{display:flex;align-items:center;gap:clamp(7px,1.6vw,26px);justify-content:center;width:100%}
+#labkey,button{font:600 clamp(16px,1.9vw,30px) / 1.12 var(--projection-font);font-variant-numeric:tabular-nums}
+#labkey{color:var(--projection-ink);white-space:nowrap}
+#sweep{width:clamp(155px,41vw,800px);height:44px;margin:0;--g-paper:#111111;--g-thread:#ffd54a;--g-ink:#f2f0e9;--g-idle:#90a4a3;--g-pin:#ff806b;color:var(--projection-yellow);flex-shrink:1}
+#ballot button{border:1.5px solid #898883;border-radius:9px;background:#171717;color:var(--projection-ink);height:46px;min-width:55px;padding:0 clamp(14px,2.7vw,46px);cursor:pointer;flex-shrink:1;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#ballot button:hover{border-color:#fff}
+#ballot button[aria-pressed=true]{border-color:#f2f0e9;color:#fff;background:#374247;box-shadow:inset 0 -4px #f2f0e9}
+:focus-visible{outline:3px dashed var(--projection-yellow);outline-offset:3px}
+#extra,#math{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:clamp(16px,3vw,55px);color:var(--projection-ink);white-space:nowrap;pointer-events:none}
+#extra .katex-display,#math .katex-display{margin:0}
+#bibliography{position:absolute;left:7%;width:86%;top:7%;height:calc(93% - 96px);display:grid;align-content:center;font-size:clamp(16px,min(2.5vw,4.3vh),44px);overflow:auto}
+#bibliography li{margin-block-end:1.2em}
+#bibliography li:last-child{margin-bottom:0}
+#bibliography li a{padding-block:3px}
+.projection-navigation{height:89px}
+.projection-seek{height:44px;touch-action:none}
+.projection-seek input{height:44px;touch-action:none}
+.projection-seek:focus-within{outline:none}
+.projection-seek:has(input:focus-visible){outline:2px dashed var(--projection-ink);outline-offset:-6px}
+@media (max-width:820px) and (orientation:landscape){#tools{left:2.5%;width:calc(95% - 112px)}#ballot button{font-size:16px;padding:0 17px}#labkey{font-size:15px}#sweep{width:40vw}}
+@media (orientation:portrait),(max-aspect-ratio:5/4){
+ #stage{width:100vw;height:min(100vh,164vw);--strip:152px}
+ #stage:not(.inputs) #plot{height:calc(100% - 96px)}
+ #tools{left:3%;width:94%;bottom:96px}
+ #ballot{gap:6px}
+ #ballot button{font-size:clamp(14px,4.4vw,23px);padding:0 clamp(8px,3vw,18px)}
+ #lab{gap:8px}#labkey{font-size:clamp(14px,4vw,24px)}
+ #sweep{min-width:125px;width:51vw}
+ #bibliography{left:5%;width:90%;top:5%;height:calc(95% - 100px);font-size:clamp(15px,4.1vw,28px)}
+}
+@media (forced-colors:active){
+ .projection-seek:before,.projection-seek:after{forced-color-adjust:none}
+ .projection-seek:has(input:focus-visible){outline-color:Highlight}
+ #ballot button{forced-color-adjust:none;background:Canvas;color:CanvasText;border:2px solid CanvasText}
+ #ballot button[aria-pressed=true]{color:HighlightText;background:Highlight;border:2px solid Highlight;box-shadow:inset 0 -3px HighlightText}
+ #ballot button:focus-visible{outline:2px dashed CanvasText}
+ #sweep:focus-visible{outline:2px dashed Highlight}
+}

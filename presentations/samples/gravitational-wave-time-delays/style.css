@@ -1,0 +1,43 @@
+html,body{height:100%;width:100%;margin:0;overflow:hidden}
+body{background:var(--projection-ground);font-variant-numeric:tabular-nums}
+:root{--y:#ffd54a;--c:#86d8ca;--p:#ffabc5;--w:#f2f0e9;--g:#bdbbb5;--line:#767771;--r:#ff8675}
+*{box-sizing:border-box}
+#stage{position:absolute;inset:0;margin:auto;width:min(100vw,177.777778vh);height:min(100vh,56.25vw);overflow:hidden;isolation:isolate;color:var(--w);font-kerning:normal}
+@media (orientation:portrait){#stage{width:100vw;height:100vh}}
+#evidence{position:absolute;inset:0;forced-color-adjust:none}
+.atom{position:absolute;user-select:none;display:flex;align-items:center;justify-content:center;line-height:1.13;letter-spacing:-.011em}
+.atom>*{flex-shrink:0}
+.atom .katex-display{margin:0;white-space:nowrap}
+.atom .katex{font-size:1em}
+.atom .words{text-align:center;width:100%;text-wrap:balance}
+.atom .words b{font-weight:600}
+.atom .words em{font-style:normal;color:var(--y);font-weight:600}
+.atom svg{display:block;width:100%;height:100%;overflow:visible}
+.atom text{letter-spacing:0;dominant-baseline:central;font-family:var(--projection-font);font-variant-numeric:tabular-nums}
+.atom button,.atom input,.atom a{touch-action:manipulation;forced-color-adjust:auto}
+.atom button{font:inherit;min-width:44px;min-height:44px;line-height:1;border:1.5px solid #938f83;background:transparent;color:inherit;border-radius:6px;padding:.15em .8em;cursor:pointer}
+.atom button[aria-pressed=true]{border-color:var(--y);color:var(--y);outline:1.5px solid var(--y);outline-offset:-2px;background-color:#302b19}
+.atom :focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.atom button[aria-pressed=true]:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.vote{display:flex;height:100%;align-items:stretch;gap:.75em;justify-content:center}
+.vote button{min-width:3.5em;-webkit-tap-highlight-color:transparent}
+.atom input[type=range]{--g-paper:#111111;--g-ink:#f2f0e9;--g-pin:#ff765e;--g-thread:#ffd54a;--g-idle:#86d8ca;width:100%;height:44px;display:block;margin:0;color:var(--y);padding:0;direction:ltr}
+#links{width:100%;overflow-y:auto;height:100%;align-content:safe center;user-select:text;overscroll-behavior:contain}
+#links.talk-sources li{margin-block-end:.72em}
+#links a{display:block;min-height:44px}
+#links .locator{margin-top:.14em}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);border:0;white-space:nowrap}
+@media (forced-colors:active){
+ .atom .vote button{forced-color-adjust:none;color:ButtonText;background:ButtonFace;border-color:ButtonText}
+ .atom .vote button[aria-pressed=true]{color:HighlightText;background:Highlight;border-color:Highlight;outline:0}
+ .atom .vote button:focus-visible,.atom .vote button[aria-pressed=true]:focus-visible{outline:3px dashed #ffd54a;outline-offset:3px}
+ .atom input:focus-visible{outline:3px solid Highlight}
+ html,body{background:var(--projection-ground)}
+ #stage{background:var(--projection-ground);forced-color-adjust:none}
+ .projection-seek::before,.projection-seek::after,.projection-arrow svg{forced-color-adjust:none}
+ .projection-seek:focus-within,.projection-navigation button:focus-visible{outline-color:Highlight}
+ .atom input[data-lab]{forced-color-adjust:auto}
+ #links a{forced-color-adjust:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily Electricity Demand</title>
+<link rel="stylesheet" href="projection.css"><link rel="stylesheet" href="citations.css"><link rel="stylesheet" href="katex/projection.css"><link rel="stylesheet" href="meter.css">
+<script src="projection.js"></script><script src="citations.js"></script>
+<script src="katex/katex.min.js"></script><script src="observations.js"></script><script src="sources.js"></script>
+</head><body>
+<main id="stage" aria-label="Daily Electricity Demand">
+<canvas id="plot" role="img" aria-label="One day of hourly electricity demand"></canvas>
+<div id="extra" hidden></div>
+<div id="math" hidden></div>
+<div id="bibliography" role="region" aria-label="References and credits" hidden></div>
+<div id="tools" hidden><div id="ballot" role="group" hidden></div>
+<div id="lab" hidden><label for="sweep" id="labkey"></label><input id="sweep" type="range" min="0" max="24" step="1" value="6"></div></div>
+</main>
+<script src="meter.js"></script>
+<script src="guilloche.js" defer></script>
+
+</body></html>
