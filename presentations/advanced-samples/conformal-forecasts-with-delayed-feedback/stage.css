@@ -1,0 +1,28 @@
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{--projection-ground:#0d1620;--projection-rule:#4a5159;--projection-yellow:#ffd54a}
+#deck{position:fixed;inset:0 0 52px;display:grid;place-items:center}
+#stage{position:relative;width:1280px;height:720px;transform:scale(var(--deck-scale,1));transform-origin:center;background:#132331;overflow:hidden}
+#screen{width:100%;height:100%;display:block}
+#screen text{font-family:var(--projection-font);font-variant-numeric:tabular-nums}
+#math{position:absolute;pointer-events:none;text-align:center;color:#eeeae2;white-space:nowrap;width:100%;left:0;font-size:40px}
+#math>div{height:78px;display:grid;place-items:center}
+#control{position:absolute;width:770px;left:255px;top:570px;display:block;color:#f0eae0}
+#control[hidden],#math[hidden],#bibliography[hidden]{display:none}
+#controlhead{display:flex;justify-content:space-between;align-items:center;font-size:26px;line-height:38px}
+#reading{font-variant-numeric:tabular-nums;color:#ffd54a}
+#slider{width:100%;height:66px;margin:1px 0 0;display:block;accent-color:#ffd54a}
+#slider:focus-visible{outline:3px solid #ffd54a;outline-offset:3px;border-radius:4px}
+#bibliography{position:absolute;inset:62px 78px 52px;background:#132331;color:#ece8dc;font-size:25px}
+#bibliography h1{font-size:56px;font-weight:400;margin:0 0 32px}
+#bibliography ol{padding-left:34px;line-height:1.66}
+#bibliography a{color:#91e3db}
+#bibliography p{font-size:22px;color:#c1cfcf}
+.projection-seek::before,.projection-seek::after{height:5px}
+@media(forced-colors:active){.projection-seek::after{background:Highlight;forced-color-adjust:none}.projection-seek:focus-within{outline-color:Highlight}#slider:focus-visible{outline-color:Highlight}}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--deck-scale,1))}
+#math[data-scene="21"]>div{height:107px}
+#math .katex-display{margin:0}
+#math[data-scene="21"]>div{height:112px}
+#math[data-scene="21"]{font-size:35px}
+#math[data-scene="21"]>div{height:144px}
