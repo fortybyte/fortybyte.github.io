@@ -10,6 +10,8 @@ const entry=(r,c)=>r.letters.find(z=>z[0]===c), rate=(r,c)=>{const z=entry(r,c);
 function common(l,k){const [a,b]=pair(l,k);const keys=a.letters.map(o=>o[0]).filter(x=>entry(b,x));return {n:keys.length,a:keys.reduce((s,x)=>s+rate(a,x),0)/keys.length,b:keys.reduce((s,x)=>s+rate(b,x),0)/keys.length,keys}}
 const repo='https://huggingface.co/datasets/adamkarvonen/sae_bench_results/tree/df79f6a0b6f43b1c3dc9c913b9964aa6c4d141f7';
 const src={
+ pythia:['Biderman et al., ICML 2023, §2 and Table 1: Pythia model suite and training checkpoints','https://proceedings.mlr.press/v202/biderman23a.html'],
+ topk:['Gao et al., ICLR 2025: TopK sparse coding and reconstruction scaling','https://arxiv.org/abs/2406.04093'],
  artifact:['Karvonen et al., author-released SAEBench result archive\nPythia-70M, pinned result revision',repo],
  core:['SAEBench, core metric runner\nExact commit for archived reconstruction','https://github.com/adamkarvonen/SAEBench/tree/ff0beda5911d563f6a62da07fda7aa52c1705148/evals'],
  get:['SAEBench, archived eligibility and aggregation\nfeature_absorption.py and main.py, exact result commit','https://github.com/adamkarvonen/SAEBench/tree/5039e5e809a8aef3c74ede3cbc2d9ab01672edee/evals/absorption'],
@@ -20,7 +22,7 @@ const src={
  abs:['Zhu, Khalili and Zhu, AbsTopK\nICLR 2026, signed TopK codes','https://proceedings.iclr.cc/paper_files/paper/2026/hash/527360cae239e340eb056e32b01f1caf-Abstract-Conference.html'],
  hi:['Zhang et al., HiPACE (2026 preprint)\nFamily geometry and Appendix M failed instance proxy','https://arxiv.org/html/2609.29551v1#A13']
 };
-const plan=[
+const originalPlan=[
 ['tape','Title',[src.artifact]],['tape','Carry the P trace',[]],['tape','Find the comparison',[]],['tape','Dictionary size and budget',[]],
 ['recon','Measure reconstruction',[src.core]],['recon','Two reconstructions',[]],['recon','Better global fit',[]],
 ['geo','One vector, two coordinates',[]],['geo','Two nonzero coefficients',[]],['geo','A fused decoder ray',[]],['geo','The parent signal survives',[]],['geo','Missed named latent',[src.ch]],['geo','When a ray misses',[]],['geo','The price of an active latent',[]],['geo','Held geometric decision',[]],
@@ -28,6 +30,15 @@ const plan=[
 ['letter','One matched letter',[src.artifact]],['letter','P result',[]],['letter','Does Q behave the same way?',[]],['letter','Q counterexample',[]],
 ['scan','Equal-letter aggregation',[]],['scan','Matched width pair',[]],['scan','Change only the active budget',[]],['scan','Same 24 letters',[]],['scan','Layer 4 prediction',[]],['scan','Layer reversal',[]],['transfer','Which letters moved?',[]],
 ['modern','Whose absorption test?', [src.bench,src.new]],['modern','What recent work changes',[src.abs,src.hi]],['end','The same P mark',[]],['refs','References and credits',[]]];
+const more={
+ 34:['added','The same budget',[src.pythia,src.topk,src.artifact]],
+ 35:['added','Same output, different route',[src.ch,src.topk]],
+ 36:['added','Compare flags with denominators',[src.artifact,src.get]],
+ 37:['added','A different average answers a different question',[src.artifact,src.get]],
+ 38:['added','Which claim did the benchmark test?',[src.ch,src.bench]]
+};
+const order=[0,1,2,3,34,4,5,6,7,8,9,10,35,11,12,13,14,15,16,17,18,19,20,21,22,36,23,24,25,26,27,28,29,37,30,31,38,32,33];
+const plan=order.map(i=>originalPlan[i]??more[i]);
 const nav=ProjectionControls.mount({count:plan.length,goTo:i=>go(i,true),replayAtEnd:true});
 q('.projection-seek input').dataset.guilloche='off';
 const outside=q('#viewport');
@@ -120,8 +131,8 @@ function grid(x,y,n,count,maxRows=10,c=C.gold,dt=1){
 function letter(v){
  const p=v<21.0, k=p?'p':'q', [a,b]=pair(3,20), rows=[entry(a,k),entry(b,k)];
  const strength=p?tween(v,19,20):v<21?0:tween(v,21,22);
- let s=title(p?'P: same eligible total':'Q: same eligible total');
- s+=T(96,149,rows[0][2]+' residual-probe true positives',28,C.soft);
+ let s=title(p?'P: 561 eligible in each dictionary':'Q: 47 eligible in each dictionary');
+ s+=T(96,149,'Denominator: residual-probe true positives',28,C.soft);
  for(let i=0;i<2;i++){
   const [_,count,n]=rows[i], y=243+170*i, col=i?C.teal:C.pink;
   s+=T(92,y+9,fmt([4096,16384][i])+' slots',33,col,'start',600)+grid(402,y,n,count,10,C.gold,strength);
@@ -204,7 +215,60 @@ function renderWidget(kind){
   q('#'+z.id+'-value').textContent=v;z.setAttribute('aria-valuetext',v);
  }
 }
+function addCases(i){
+ if(i===34){
+   let s=title('More available. Still only 20 active.');
+   for(const [j,width] of big.entries()){
+    const y=236+j*170, c=j?C.teal:C.pink;
+    s+=T(101,y+32,fmt(width)+' available',38,c);
+    for(let k=0;k<(j?72:18);k++)s+=B(438+k%36*17,y+Math.floor(k/36)*21,12,14,c,2,'',.38);
+    for(let k=0;k<20;k++)s+=B(445+k*28,y+69,20,14,C.gold,3);
+    s+=T(1160,y+80,'20 active',27,C.gold,'end');
+   }
+   return {s:s+small(102,616,'Available slots drawn schematically; active marks count actual budget.')};
+ }
+ if(i===35){
+   let s=title('Two exact reconstructions, two different traces');
+   for(const [j,x] of [250,787].entries()){
+    const o=[x,454],e=[x+178,318],c=j?C.pink:C.teal;
+    s+=L(x,454,x+263,454,C.rule,2)+L(x,454,x,288,C.rule,2)+O(...e,8,C.gold);
+    if(j)s+=arrow(...o,178,-136,C.pink,6);
+    else s+=arrow(...o,178,0,C.teal,6)+arrow(x+178,454,0,-136,C.teal,6);
+    s+=T(x+91,244,j?'One blended direction':'Two separate directions',30,c,'middle',600);
+    s+=T(x+88,527,j?'Named parent entry: off':'Named parent entry: on',29,c,'middle');
+   }
+   return {s:s+call('The destination matches. Which entry fired does not.',C.gold)};
+ }
+ if(i===36){
+   const [a,b]=pair(3,20), A=entry(a,'p'),B0=entry(b,'p'),Q=entry(a,'q'),Q1=entry(b,'q');
+   let s=title('Read the denominator before the percentage')+
+     T(300,236,'4,096 slots',33,C.pink,'middle',600)+T(942,236,'16,384 slots',33,C.teal,'middle',600);
+   for(const [j,[u,v]] of [[A,B0],[Q,Q1]].entries()){
+    const y=355+130*j;
+    s+=T(109,y,u[0].toUpperCase(),44,C.ink)+T(297,y,u[1]+' / '+u[2],48,C.pink,'middle')+
+       T(943,y,v[1]+' / '+v[2],48,C.teal,'middle')+L(105,y+46,1158,y+46,C.rule,1);
+   }
+   return {s:s+call('A Q change rests on fewer eligible cases.',C.gold)};
+ }
+ if(i===37){
+   const [a,b]=pair(4,160),g=common(4,160),pooled=r=>{const m=g.keys.map(c=>entry(r,c));return m.reduce((x,o)=>x+o[1],0)/m.reduce((x,o)=>x+o[2],0);};
+   let s=title('What changes when common letters count more?')+small(92,156,'Layer 4, 160 active; same eligible letters');
+   for(const [j,[t,u,v]] of [['Equal weight per letter',g.a,g.b],['Equal weight per eligible case',pooled(a),pooled(b)]].entries()){
+    const y=295+147*j;
+    s+=T(91,y,t,31,C.ink)+T(743,y,pc(u),42,C.pink,'end')+T(1072,y,pc(v),42,C.teal,'end')+L(90,y+52,1115,y+52,C.rule,1);
+   }
+   return {s:s+T(743,222,'4,096 slots',26,C.pink,'end')+T(1072,222,'16,384 slots',26,C.teal,'end')+
+     call('Frequent letters weigh more in the lower average.',C.gold)};
+ }
+ let s=title('A direction test is not a causal experiment')+
+   T(103,230,'This benchmark asks:',34,C.teal,'start',600)+
+   T(103,297,'Does another direction carry the missing letter signal?',36,C.ink)+
+   T(103,450,'A separate intervention would ask:',34,C.pink,'start',600)+
+   T(103,517,'If we remove that direction, does the prediction change?',35,C.ink);
+ return {s};
+}
 function scene(kind,v){
+ if(kind==='added')return addCases(Math.round(v));
  if(kind==='tape')return {s:tape(v)};
  if(kind==='recon')return recon(v);
  if(kind==='geo')return geo(v);
@@ -222,17 +286,17 @@ const cred=document.createElement('p');cred.textContent='Rendered from reported 
 refs.replaceChildren(h,bibliography,cred);
 TalkSources.render(bibliography,TalkSources.collect(plan.map(x=>({sources:x[2]}))),{columns:2});
 function paint(from,to,t){
- const k0=plan[from][0], k1=plan[to][0], same=k0===k1 && !(k0==='geo'&&((from<12)!=(to<12))) && !(k0==='letter'&&((from<21)!=(to<21))) && !(k0==='scan'&&((from<26)!=(to<26)||(from<27)!=(to<27)));
+ const f0=order[from],f1=order[to],k0=plan[from][0],k1=plan[to][0],same=k0===k1 && (Math.abs(f0-f1)<=1) && !(k0==='geo'&&((f0<12)!=(f1<12))) && !(k0==='letter'&&((f0<21)!=(f1<21))) && !(k0==='scan'&&((f0<26)!=(f1<26)||(f0<27)!=(f1<27)));
  const fx=clamp(t), fr=fx<.49, opacity=same?1:fr?1-ease(fx/.42):ease((fx-.58)/.42);
- const v=same?mix(from,to,fx):fr?from:to, kind=same?k0:fr?k0:k1;
+ const v=same?mix(f0,f1,fx):fr?f0:f1, kind=same?k0:fr?k0:k1;
  const out=scene(kind,v);
  if(kind==='refs'){refs.hidden=false;refs.style.opacity=opacity;}else refs.hidden=true;
  art.innerHTML=F(out.s+(out.call?call(out.call):''),opacity);
- art.setAttribute('aria-label',plan[Math.round(v)][1]);
+ art.setAttribute('aria-label',(originalPlan[Math.round(v)]??more[Math.round(v)])[1]);
  const tex=out.m??'';
  if(texKey!==tex){texKey=tex;if(tex)katex.render(tex,math,{displayMode:true,throwOnError:true,trust:false});else math.replaceChildren();}
  math.style.top=kind==='recon'?'574px':'500px';math.style.opacity=opacity;
- renderWidget(fx>=.999&&to===14?'toy':fx>=.999&&to===25?'budget':'');
+ renderWidget(fx>=.999&&f1===14?'toy':fx>=.999&&f1===25?'budget':'');
  cur=mix(from,to,fx);
 }
 function settle(i){at=goal=i;nav.update(i);paint(i,i,1);q('#position').textContent=`Slide ${i+1} of ${plan.length}: ${plan[i][1]}`;window.dispatchEvent(new CustomEvent('talk-position',{detail:i}));}
@@ -246,8 +310,8 @@ function go(i,jump=false){
  cancelAnimationFrame(anim);anim=0;
  const currentSnapshot=cur;
  paused=false;
- if(i===25&&at!==25)kidx=0;
- if(i===14&&at!==14){angle=30;cost=.35;}
+ if(order[i]===25&&order[at]!==25)kidx=0;
+ if(order[i]===14&&order[at]!==14){angle=30;cost=.35;}
  if(jump||rm.matches||Math.abs(i-currentSnapshot)>1.05){settle(i);return;}
  const before=Math.round(currentSnapshot);
  if(before===i&&Math.abs(currentSnapshot-i)<.0001){settle(i);return;}
@@ -270,9 +334,10 @@ function direction(n){const h=paused?n<0?Math.floor(cur):Math.ceil(cur):anim?n<0
 addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
  if(/INPUT|BUTTON|A|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')&&['ArrowRight','ArrowLeft','Home','End',' '].includes(e.key))return;
- const fn={ArrowRight:()=>at===plan.length-1&&!anim?go(0,true):direction(1),ArrowLeft:()=>direction(-1),Home:()=>go(0,true),End:()=>go(plan.length-1,true),' ':toggle,r:()=>go(0,true),R:()=>go(0,true)}[e.key];
+ const fn={ArrowRight:()=>at===plan.length-1&&!anim?go(0,true):direction(1),ArrowLeft:()=>direction(-1),Home:()=>go(0,true),End:()=>go(plan.length-1,true),' ':toggle,r:replayCurrent,R:replayCurrent}[e.key];
  if(fn){e.preventDefault();fn();}
 });
+function replayCurrent(){const j=at||1;go(j-1,true);go(j);}
 let touch=null;
 addEventListener('touchstart',e=>{if(!e.target.closest('input,nav,button'))touch=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});
 addEventListener('touchend',e=>{if(touch){const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))direction(dx<0?1:-1);}},{passive:true});

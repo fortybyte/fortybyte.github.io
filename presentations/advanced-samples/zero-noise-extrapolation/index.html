@@ -49,12 +49,21 @@ svg .gridline{stroke:var(--line);stroke-width:1.15;fill:none}
 svg .dash{stroke-dasharray:5 4}
 svg .outline{fill:none}
 @media(forced-colors:active){svg text,svg .hint{fill:CanvasText}svg .a,svg .b,svg .strong{fill:LinkText;stroke:CanvasText}svg .outline,svg .gridline{fill:none;stroke:CanvasText} .footerRail{background:Highlight}}
-</style></head><body>
+#score-controls{padding:.75rem 0 0} #transfer-zne p{max-width:70ch}</style></head><body>
 <main><nav aria-label="Site navigation"><a href="../../#advanced-samples">All advanced talks</a></nav><header><p class="eyebrow">Advanced science · Interactive companion</p><h1>Zero-noise extrapolation</h1><p class="lead">A weighted difference can cancel a modeled drift, but the same weights amplify sampling error. Learn when the extrapolated value is actually closer.</p>
 <p class="scope">An original synthetic lab, not the full offline lecture. It uses no underlying experimental samples or recordings.</p></header>
-<section id="lab" aria-labelledby="lab-title"><div class="labHead"><h2 id="lab-title">Trade bias against shot noise</h2><button id="reset" type="button">Reset controls</button></div><div class="grid"><figure><svg id="chart" viewBox="0 0 520 246" role="img" aria-labelledby="figtitle figdesc"></svg><figcaption id="caption"></figcaption></figure><div id="controls"><div class="control"><label for="lam">Second noise multiplier λ <output for="lam" id="out-lam"></output></label><input type="range" id="lam" min="1.25" max="4" step="0.05" value="2" data-fixed="2" data-unit="×"></div><div class="control"><label for="b">Quadratic curvature <output for="b" id="out-b"></output></label><input type="range" id="b" min="-0.028" max="0.028" step="0.001" value="0.01" data-fixed="3" data-unit=""></div><div class="control"><label class="choice" for="optimal"><input type="checkbox" id="optimal">Allocate shots to minimize extrapolation variance</label></div></div></div><dl id="metrics" aria-live="polite"></dl></section>
-<section class="proof" aria-labelledby="reason"><div class="proof-main"><h2 id="reason">Why it happens</h2><p class="math">R = (λ m̂<sub>1</sub> − m̂<sub>λ</sub>)/(λ − 1). MSE = squared bias + variance.</p><p>The weights sum to one and cancel the linear noise term; quadratic curvature b contributes intercept bias −λb. Independent sampling variances add after multiplication by squared weights. Here the raw estimator uses all 800 shots at multiplier 1. Giving it fewer would confound allocation with mitigation.</p><h3>Make a prediction</h3><p>Can linear bias be canceled exactly while the mitigation still increases RMSE?</p><details><summary>Reveal the reasoning</summary><p>Yes. Set curvature to zero and move the second multiplier close to one. The extrapolated estimator is unbiased, but both weights grow large, and their squared contributions can outweigh the raw bias. Variance-aware shot allocation helps without removing the cost of closely spaced measurements.</p></details></div></section>
-<section class="research"><h2>What the research tests</h2><p><a href="https://arxiv.org/abs/2611.16971" rel="noreferrer">Harris, Lively &amp; Schuhmacher, November 2026 bnZNE preprint</a> study benchmarked-noise mitigation on quantum circuits. This smooth synthetic mean curve and shot model are not measurements or a replication.</p></section></main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
+<section class="research read" aria-labelledby="concrete-entry"><h2 id="concrete-entry">Trace one weighted subtraction</h2><p>For an illustrative pair of independent expectation measurements, suppose noise multipliers 1 and 2 give 0.80 and 0.65, each with standard error 0.02. The target is the intercept of the line, not the average of the two observations.</p></section>
+<section class="research" id="transfer-zne" aria-labelledby="transfer-zne-title">
+<h2 id="transfer-zne-title">Can a zero-bias estimate be worse?</h2>
+<p>Use this new synthetic case. The true mean is 0.62 at zero noise, 0.54 at multiplier 1, and 0.50 at multiplier 1.5. The ideal curve is linear. The raw estimate gets all 800 independent ±1 shots at multiplier 1. Extrapolation splits the same total into 400 at each nonzero multiplier.</p>
+<p>Before revealing the score, decide which method has the smaller root-mean-square error. The two extrapolation weights are 3 and −2. A mean of n independent ±1 shots has variance (1 − mean²)/n.</p>
+<details id="transfer-zne-answer"><summary>Reveal the scores and a check at a wider spacing</summary>
+<p id="transfer-zne-scores"></p>
+<p>The raw estimate is biased low by 0.08. The extrapolated estimate hits 0.62 on average, but squaring 3 and −2 amplifies the uncertainty. Keeping the same budget and moving the second multiplier to 3 instead yields RMSE 0.0672 for this ideal straight line. The wider gap helps here; real curvature could change the comparison.</p></details></section>
+<section id="lab" aria-labelledby="lab-title"><div class="labHead"><h2 id="lab-title">Trade bias against shot noise</h2><button id="reset" type="button">Reset controls</button></div><div class="grid"><figure><svg id="chart" viewBox="0 0 520 246" role="img" aria-labelledby="figtitle figdesc"></svg><figcaption id="caption"></figcaption></figure><div id="controls"><div class="control"><label for="lam">Second noise multiplier λ <output for="lam" id="out-lam"></output></label><input type="range" id="lam" min="1.25" max="4" step="0.05" value="2" data-fixed="2" data-unit="×"></div><div class="control"><label for="b">Quadratic curvature <output for="b" id="out-b"></output></label><input type="range" id="b" min="-0.028" max="0.028" step="0.001" value="0.01" data-fixed="3" data-unit=""></div><div class="control"><label class="choice" for="optimal"><input type="checkbox" id="optimal">Allocate shots to minimize extrapolation variance</label></div></div></div><div id="score-controls"><button type="button" id="reveal-score" aria-controls="metrics">Show model scores</button></div><dl id="metrics" aria-live="polite"></dl></section>
+<section class="proof" aria-labelledby="reason"><div class="proof-main"><h2 id="reason">Why it happens</h2><p class="math">R = (λ m̂<sub>1</sub> − m̂<sub>λ</sub>)/(λ − 1). MSE = squared bias + variance.</p><p>The weights sum to one and cancel the linear noise term; quadratic curvature b contributes intercept bias −λb. Independent sampling variances add after multiplication by squared weights. Here the raw estimator uses all 800 shots at multiplier 1. Giving it fewer would confound allocation with mitigation.</p></div></section>
+<section class="research"><h2>What the research tests</h2><p><a href="https://doi.org/10.1103/PhysRevLett.119.180509">Temme, Bravyi and Gambetta, PRL 2017</a> cancel successive bias terms by taking multiple noise levels. <a href="https://doi.org/10.1038/s41534-022-00618-z">Takagi et al., 2022</a> bound sampling costs for mitigation. The earlier hardware-study link is a distinct empirical setting. In particular, the ruler describing a fold is not itself a validated physical error rate.</p><p><a href="https://arxiv.org/abs/2611.16971" rel="noreferrer">Harris, Lively &amp; Schuhmacher, November 2026 bnZNE preprint</a> study benchmarked-noise mitigation on quantum circuits. This smooth synthetic mean curve and shot model are not measurements or a replication.</p></section>
+</main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
 const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const f=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,"−"), div=(x,d)=>x/d, sum=a=>a.reduce((z,x)=>z+x,0);
 const label=(x,y,s,c="")=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}">${esc(s)}</text>`;
@@ -63,6 +72,8 @@ const dash=(x,y,X,Y,c="gridline")=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}
 const bar=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,h)}" rx="2" class="${c}"/>`;
 const poly=(xs,c)=>`<polyline points="${xs.map(([x,y])=>`${x},${y}`).join(" ")}" class="${c}" stroke-width="2.6" fill="none"/>`;
 function show(draw){
+ let revealed=false;
+ const showScore=$("#reveal-score");
  const inputs=[...document.querySelectorAll("#controls input")], svg=$("#chart"), refs=$("#metrics");
  const run=()=>{
    const p=Object.fromEntries(inputs.map(el=>[el.id,el.type==="checkbox"?el.checked:Number(el.value)]));
@@ -72,9 +83,10 @@ function show(draw){
    }
    const {graph,metric,caption,desc}=draw(p);
    svg.innerHTML=`<title id="figtitle">Synthetic evaluation</title><desc id="figdesc">${esc(desc)}</desc>${graph}`;
-   refs.innerHTML=metric.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+   refs.innerHTML=revealed?metric.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join(""):"<div><dt>Scores are hidden until you choose Show model scores.</dt></div>";
    $("#caption").textContent=caption;
  };
+ showScore.addEventListener("click",()=>{revealed=!revealed;showScore.textContent=revealed?"Hide model scores":"Show model scores";run();});
  $("#controls").addEventListener("input",run);
  $("#reset").addEventListener("click",()=>{
    inputs.forEach(e=>e.type==="checkbox"?e.checked=e.defaultChecked:e.value=e.defaultValue);run();
@@ -82,11 +94,13 @@ function show(draw){
  run();
 }
 
+const RMSEraw=Math.sqrt(.08**2+(1-.54**2)/800), RMSEzne=Math.sqrt((9*(1-.54**2)+4*(1-.50**2))/400);
+$("#transfer-zne-scores").textContent="Raw RMSE: "+RMSEraw.toFixed(4)+". Extrapolated RMSE: "+RMSEzne.toFixed(4)+". Same 800 shots, different use of them.";
 show(({lam,b,optimal})=>{
  const N=800, m0=.62, mu=l=>m0-.08*l+b*l*l, m1=mu(1), m2=mu(lam), w1=lam/(lam-1), w2=-1/(lam-1), a=w1*Math.sqrt(1-m1*m1), z=-w2*Math.sqrt(1-m2*m2), n1=optimal?Math.round(N*a/(a+z)):N/2, n2=N-n1;
  const zl=w1*m1+w2*m2, eRaw=(m1-m0)**2+(1-m1*m1)/N, vary=a*a/n1+z*z/n2, eZ=(zl-m0)**2+vary;
  const X=x=>48+102*x,Y=y=>145-137*y, p=[[0,zl],[lam,m2]].map(([x,y])=>[X(x),Y(y)]), points=Array.from({length:41},(_,i)=>[X(i/10),Y(mu(i/10))]);
- const graph=dash(X(0),196,X(4.1),196)+dash(X(0),34,X(0),196)+poly(points,"a outline")+poly(p,"strong outline dash")+circle(X(0),Y(m0),5,"a")+circle(X(0),Y(zl),5,"strong")+[1,lam].map(l=>circle(X(l),Y(mu(l)),5,"b")).join("")+[0,1,2,3,4].map(l=>label(X(l),214,l,"hint")).join("")+label(264,233,"Noise multiplier  ·  green: true curve  ·  gold: extrapolate","hint");
- return {graph,metric:[["Raw RMSE",f(Math.sqrt(eRaw),4)],["Extrapolated RMSE",f(Math.sqrt(eZ),4)],["Shot split (1 : λ)",n1+" : "+n2]],caption:"Predicted means, not observed traces. Both comparators use the same total budget of 800 independent ±1 shots.",desc:"True zero-noise mean 0.62, extrapolated mean "+f(zl,3)+", raw mean "+f(m1,3)+"."};
+ const graph=dash(X(0),196,X(4.1),196)+dash(X(0),34,X(0),196)+poly(points,"a outline")+poly(p,"strong outline dash")+circle(X(0),Y(m0),5,"a")+circle(X(0),Y(zl),5,"strong")+[1,lam].map(l=>circle(X(l),Y(mu(l)),5,"b")).join("")+[0,1,2,3,4].map(l=>label(X(l),214,l,"hint")).join("")+label(264,233,"Noise multiplier","hint");
+ return {graph,metric:[["Raw RMSE",f(Math.sqrt(eRaw),4)],["Extrapolated RMSE",f(Math.sqrt(eZ),4)],["Shot split (1 : λ)",n1+" : "+n2]],caption:"Green: assumed mean. Gold: extrapolated line. Both comparators get 800 independent ±1 shots; this is not a measured circuit.",desc:"True zero-noise mean 0.62, extrapolated mean "+f(zl,3)+", raw mean "+f(m1,3)+"."};
 });
 </script></body></html>

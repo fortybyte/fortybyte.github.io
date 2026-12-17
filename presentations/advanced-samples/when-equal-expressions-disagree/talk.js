@@ -239,7 +239,7 @@ function tinyReveal(){
    T(640,569,'The low word cannot repair an earlier underflow.',33,'ink','middle');
 }
 function research(){
- return h('Trace an error before propagating it')+
+ return h('Where did the midpoint’s two units go?')+
    T(186,226,'Rounded midpoint',32,'muted')+T(186,295,'s = x',63,'ink','start',600)+
    T(480,226,'Dropped value',32,'muted')+T(480,295,'r = +2',63,'pink','start',600)+
    T(846,226,'Change in cos',32,'muted')+T(846,295,'≈ 1.585',58,'teal','start',600)+
@@ -250,7 +250,8 @@ function research(){
 function finalRing(){
  return orbit(.13,0,true)+T(112,237,'Same exact result.',51,'ink','start',600)+T(112,315,'Different when you',51,'ink','start',600)+T(112,393,'round along the way.',51,'yellow','start',600);
 }
-const count=34, family=[0,1,2,3,4,5,5,7,7,9,10,11,12,13,13,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33];
+const floatFlow=[0,1,2,3,4,5,6,7,8,'tie','tieAnswer',9,10,11,12,13,14,15,16,17,18,19,'limit','limitAnswer',20,21,22,23,24,25,26,27,28,29,30,31,32,33];
+const count=floatFlow.length, family=[0,1,2,3,4,5,5,7,7,9,10,11,12,13,13,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33];
 function settle(i,opacity=1){
   let a='';
   switch(i){
@@ -281,7 +282,7 @@ function settle(i,opacity=1){
   }
   G.innerHTML=opacity===1?a:`<g opacity="${opacity}">${a}</g>`;
 }
-function partial(pos){
+function partialOriginal(pos){
  const i=Math.floor(pos),j=Math.ceil(pos),t=pos-i;
  if(i===j){settle(i);return;}
  if(i===0&&j===1){G.innerHTML=orbit(ease(t))+title(Math.pow(1-t,2.7));return;}
@@ -292,12 +293,47 @@ function partial(pos){
  }
  if(t<.49)settle(i,1-t/.49); else if(t>.51)settle(j,(t-.51)/.49); else G.innerHTML='';
 }
+
+function floatExtension(i){
+ const reveal=i.endsWith('Answer');
+ if(i.startsWith('tie')){
+  const x=2**55, step=8;
+  const center=[294,640,986], a=L(195,448,1105,448,grid,3);
+  let s=h('How does a halfway case round?')+T(640,174,'Binary64 near x = 2⁵⁵: local spacing is 8.',27,'muted','middle')+a;
+  center.forEach((cx,k)=>{s+=C(cx,448,8,k===1?pink:teal)+T(cx,506,['x','x + 8','x + 16'][k],33,k===1?'pink':'teal','middle',600)+T(cx,548,'Last significand bit: '+(k%2),22,'muted','middle');});
+  [[467,'x + 4',x,4],[813,'x + 12',x+8,4]].forEach(([cx,l,base,d])=>{
+   s+=C(cx,448,6,yellow)+T(cx,376,l,35,'yellow','middle',600);
+   if(reveal){const rounded=base+d; const out=center[Math.round((rounded-x)/step)];s+=L(cx,275,out,275,yellow,3,'marker-end="url(#arrow)"');}
+  });
+  s+=T(640,604,reveal?'Choose the stored value whose last retained bit is zero.':'The tie rule keeps the value with last bit zero.',33,'ink','middle');
+  return s;
+ }
+ const ds=[4,2], x=2**55;
+ let s=h('An accurate rewrite can still lose information');
+ const cols=[305,640,975];
+ ['Exact offset','Rounded sum shift','Half offset'].forEach((v,k)=>{s+=T(cols[k],202,v,29,'muted','middle');});
+ ds.forEach((d,k)=>{
+  const y=305+119*k;
+  s+=T(cols[0],y,'δ = '+d,43,'ink','middle',600)+T(cols[1],y,(x+d-x).toFixed(0),43,'pink','middle',600);
+  if(reveal)s+=T(cols[2],y,String(d/2),43,'teal','middle',600);
+ });
+ if(reveal)s+=T(640,582,'The angle increment survives if it is kept separate.',34,'yellow','middle',600);
+ else s+=T(640,582,'Which calculation never has to add to x?',34,'ink','middle',600);
+ return s;
+}
+function partial(k){
+ const i=bound(Math.round(k),0,count-1), a=floatFlow[i], f=k-i,b=floatFlow[i+Math.sign(f)];
+ if(typeof a==='number'&&typeof b==='number'&&Math.abs(a-b)===1){partialOriginal(a+f);return;}
+ if(typeof a==='number'){settle(a,bound(1-Math.abs(f)/.49,0,1));return;}
+ G.innerHTML='<g opacity="'+bound(1-Math.abs(f)/.49,0,1)+'">'+floatExtension(a)+'</g>';
+}
 const nav=ProjectionControls.mount({count,goTo:k=>go(k,true),replayAtEnd:true});
 document.querySelector('.projection-seek input').setAttribute('data-guilloche','off');
 let pos=0,dest=0,index=0,raf=0,t0=0,pause=false;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let shown=0;
-function showPanels(i){
+function showPanels(step){
+ const i=floatFlow[step];
  const exact=i===12||i===22, graph=$('#experiment'), bib=$('#bibliography');
  graph.hidden=!exact;M.hidden=!formulas[i];bib.hidden=i!==33;
  if(exact){
@@ -323,7 +359,7 @@ function showPanels(i){
 }
 function setReading(i){const value=i===12?pow(+R.value):((+R.value>0?'+':'')+R.value)+' ULPs';$('#reading').textContent=value;R.setAttribute('aria-valuetext',value);}
 R.addEventListener('input',()=>{const i=shown;if(i===12||i===22){setReading(i);settle(i);}});
-function finish(i){index=i;pos=i;dest=i;showPanels(i);settle(i);dispatchEvent(new Event('floating-position'));}
+function finish(i){index=i;pos=i;dest=i;showPanels(i);partial(i);dispatchEvent(new Event('floating-position'));}
 function tick(ts){raf=0;
  if(pause)return;
  if(!t0)t0=ts;
@@ -355,6 +391,6 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey||e.target.match
  if(e.key.toLowerCase()==='p'){e.preventDefault();toggle();}
  if(e.key.toLowerCase()==='r'){e.preventDefault();go(0,true);}
 });
-window.FloatingStage={get index(){return index},get target(){return dest},get position(){return pos},get paused(){return pause},get count(){return count},go,toggle};
+window.FloatingStage={get index(){return index},get target(){return dest},get position(){return pos},get paused(){return pause},get count(){return count},flow:floatFlow,go,toggle};
 finish(0);
 })();

@@ -1,5 +1,6 @@
 (()=>{'use strict';
-const D=window.RIRData, N=32, band=D.results['1000'], q=band.rows, T=D.t;
+const roomFlow=[0,1,2,'fourBins','fourBinsAnswer',3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,'noiseTail','noiseTailAnswer',29,30,31];
+const D=window.RIRData, N=roomFlow.length, band=D.results['1000'], q=band.rows, T=D.t;
 const el=id=>document.getElementById(id), scene=el('scene'), stage=el('stage'), math=el('math'), control=el('experiment'), slider=el('slider'), reading=el('reading');
 const C={ink:'#f1f1e9',mute:'#aebfc3',teal:'#91dcd5',yellow:'#ffd54a',red:'#f2a393',pink:'#e8afd7',blue:'#91b9e6',grid:'#47616b'};
 const color=c=>C[c]||c||C.ink;
@@ -315,7 +316,33 @@ function finalScene(p){
  b+=mid(615,'Move the listener. Keep the rates. Test the tail.',42,'ink',true);
  return b;
 }
+
+function remainingForRoom(beat){
+ const reveal=beat.endsWith('Answer');
+ if(beat.startsWith('fourBins')){
+  const vals=D.rawwave.H050.bandPower.slice(0,4), tops=vals.map(v=>v*210), xx=[257,509,761,1013], y=475;
+  let z=txt(112,122,'Which sound energy is left after this point?',48,'ink','start',true);
+  z+=txt(115,172,'Normalized energy per bin',26,'mute')+ln(139,y,1139,y,'grid',2);
+  vals.forEach((v,k)=>{const x=xx[k],on=k>=2;z+=r(x-58,y-tops[k],116,tops[k],on?'teal':'mute',on?.95:.38,4)+txt(x,y-tops[k]-19,v.toFixed(3),30,on?'teal':'mute','middle',true);});
+  z+=ln(630,207,630,509,'yellow',3,.96,'7 8')+txt(628,547,'Cut in this four-bin excerpt',27,'yellow','middle');
+  if(reveal)z+=txt(640,618,vals[2].toFixed(3)+' + '+vals[3].toFixed(3)+' = '+(vals[2]+vals[3]).toFixed(3),41,'ink','middle',true);
+  return z;
+ }
+ let z=txt(108,111,'Can a late tail just be noise?',52,'ink','start',true);
+ const A=AX(214,347,-55,0);
+ // Teaching contrast: constant background adds the remaining sample count times its power.
+ const end=.68, signal=t=>Math.max(1e-15,(Math.exp(-21*(t-.08))-Math.exp(-21*(end-.08)))/(1-Math.exp(-21*(end-.08)))), noise=t=>.028*(end-t)/(end-.08);
+ const pts=(f)=>seq(121,i=>{const t=.08+(end-.08)*i/121;return [A.X(t),A.Y(Math.max(-55,dbx(f(t))))];});
+ z+=axes(A,1,'Integrated energy relative to start (dB)',5);
+ z+=ppath(pd(pts(signal)),'teal',4,1)+txt(203,183,'Decaying signal',28,'teal');
+ if(reveal){
+  z+=ppath(pd(pts(t=>(signal(t)+noise(t))/1.028)),'yellow',4,1,'11 6')+txt(633,183,'Same decay + constant background power',27,'yellow');
+  z+=txt(1089,479,'Apparent late tail',28,'yellow','end');
+ }else z+=txt(1017,308,'Add the same power to every bin.',30,'ink','end');
+ return z;
+}
 function renderFrame(i,p=1){
+ if(typeof i==='string')return remainingForRoom(i);
  if(i<=1)return cover(i===0?0:1);
  switch(i){
   case 2:return pressure(2,0);
@@ -359,7 +386,7 @@ function sameChart(a,b,p){
 let datasetPos=1,datasetX=104;
 let position=0,target=0,index=0,paused=false,raf=0,prev=null, shownMath=-2, shownControl=-2;
 function screen(){
- const k=Math.floor(position), a=position-k,b=Math.min(k+1,N-1);
+ const ki=Math.floor(position), a=position-ki,k=roomFlow[ki], b=roomFlow[Math.min(ki+1,N-1)];
  let art;
  if(a<1e-7)art=renderFrame(k,1);
  else if(k===0)art=cover(a);
@@ -372,7 +399,7 @@ function screen(){
   }
  }
  scene.innerHTML=art;
- const landed=Math.abs(position-Math.round(position))<1e-7?Math.round(position):-1;
+ const landed=Math.abs(position-Math.round(position))<1e-7?roomFlow[Math.round(position)]:-1;
  if(landed!==shownMath){
   const row=mt[landed];
   math.hidden=!row;math.replaceChildren();
@@ -398,11 +425,11 @@ function screen(){
 }
 function updateControl(){
  let value='';
- if(Math.round(position)===10)value=datasetPos.toFixed(2)+' m';
+ if(roomFlow[Math.round(position)]===10)value=datasetPos.toFixed(2)+' m';
  else value=(80+datasetX*5)+' ms';
  reading.textContent=value;slider.setAttribute('aria-valuetext',value);
 }
-slider.addEventListener('input',()=>{if(index===10)datasetPos=slider.valueAsNumber;else if(index===27)datasetX=slider.valueAsNumber;updateControl();screen();});
+slider.addEventListener('input',()=>{if(roomFlow[index]===10)datasetPos=slider.valueAsNumber;else if(roomFlow[index]===27)datasetX=slider.valueAsNumber;updateControl();screen();});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const nav=ProjectionControls.mount({count:N,goTo:i=>go(i,Math.abs(i-target)>1),replayAtEnd:true});
 document.querySelector('.projection-seek input').dataset.guilloche='off';
@@ -441,11 +468,11 @@ addEventListener('keydown',e=>{
  if(run){e.preventDefault(); run();}
 });
 function resize(){stage.style.setProperty('--scale',Math.min(innerWidth/1280,(innerHeight-44)/720));}
-addEventListener('resize',resize);resize();window.RoomStage={go,pause,get index(){return index;},get position(){return position;},get target(){return target;},get paused(){return paused;}, get count(){return N;}};
+addEventListener('resize',resize);resize();window.RoomStage={go,pause,flow:roomFlow,get index(){return index;},get position(){return position;},get target(){return target;},get paused(){return paused;}, get count(){return N;}};
 const bib=el('bibliography');
 const heading=document.createElement('h2');heading.textContent='References and credits';bib.append(heading);
 const entries=document.createElement('div');bib.append(entries);
-TalkSources.render(entries,TalkSources.collect(RIRCites),{columns:2});
+TalkSources.render(entries,TalkSources.collect(roomFlow.map(k=>typeof k==='number'?RIRCites[k]:{sources:[RIRSources[2],RIRSources.at(-1)]})),{columns:2});
 const c=document.createElement('p');c.className='credit';c.textContent='Measured impulse responses and original geometry: McKenzie, Schlecht and Pulkki, Aalto Acoustics Lab (CC BY 4.0). Local processing, plots and model replay are original.';bib.append(c);
 screen();
 })();

@@ -10,8 +10,12 @@ const D=['Saito, Aihara, Matsutani and Narita\nOpen Bandit Dataset, §§2–3 an
 const A=['Dudík, Langford and Li\nDoubly Robust Policy Evaluation and Learning, §3','https://arxiv.org/abs/1103.4601'];
 const S=['Sachdeva, Su and Joachims\nOff-Policy Bandits with Deficient Support, §3','https://arxiv.org/abs/2006.09438'];
 const O=['Aouali and Sakhi, ICML 2026\n§§2–4, Figs. 2–4 and Appendix E.1','https://proceedings.mlr.press/v306/aouali26a.html'];
+const CLIP=['Su et al., ICML 2020, Sections 3–4\nShrinkage trades bias and variance; their doubly robust estimators are not this IPS demonstration','https://proceedings.mlr.press/v119/su20a.html'];
+const NIPS=['Saito et al., NeurIPS Datasets and Benchmarks 2021\nEvaluate policies on separately logged data, Sections 3 and 4','https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/hash/33e75ff09dd601bbe69f351039152189-Abstract-round2.html'];
 const CC=['Creative Commons Attribution 4.0\nDataset attribution and changes','https://creativecommons.org/licenses/by/4.0/'];
-const sources=titles.map((title,i)=>({title,sources:i===0?[Z,G,D]:i===21||i===22?[A,D]:i>=26&&i<30?[S]:i===30?[O]:i===34?[CC]:i>0&&i<26?[D]:[]}));
+titles.push('Look at the row before weighting','Take weight away without changing the log','One fixed clipping comparison','Sweep the cap, not the sample','What would direct validation look like?');
+const order=[0,1,2,3,4,35,5,6,7,8,9,10,11,12,13,14,15,16,17,18,36,37,38,19,20,21,22,23,24,25,26,27,28,29,39,30,31,32,33,34];
+const sources=titles.map((title,i)=>({title,sources:i===0?[Z,G,D]:i===21||i===22?[A,D]:i>=26&&i<30?[S]:i===30?[O]:i===34?[CC]:i===35?[G,D]:i>=36&&i<=38?[D,CLIP]:i===39?[NIPS]:i>0&&i<26?[D]:[]}));
 const GEOM=[[706,125,788,653],[304,166,982,576],[304,166,982,576]], held=d.splits.held, middle=d.splits.middle.summaries;
 const u=held.summaries.uniform, warm=held.summaries.warm, sharp=held.summaries.sharp, hero=d.hero, n=u.n;
 const qAt=k=>{if(k===0)return d.score.map(()=>1/80);const mx=Math.max(...d.score),e=d.score.map(x=>Math.exp(1000*(x-mx)*k/72)),z=e.reduce((sum,x)=>sum+x,0);return e.map(x=>x/z);};
@@ -242,38 +246,107 @@ function finale(i){
  T(800,341,'Change the target.',64,C.teal,'middle');T(800,465,'Check which rows now carry it.',63,C.white,'middle');
  M(800,647,'To decide between these policies, collect more relevant outcomes.',35,C.muted,'middle');
 }
+function actualRow(){
+ const a=hero[1],j=hero[2]-1,l=held.nByActionSlot[a][j],count=held.yByActionSlot[a][j];
+ heading('A click and the chances that produced it');
+ const x=242,y=268;
+ for(let n0=0;n0<l;n0++){
+   const cx=x+(n0%16)*50,cy=y+Math.floor(n0/16)*55;
+   Oi(cx,cy,16,n0<count?C.gold:C.dark,n0<count?C.gold:C.teal,2.4);
+ }
+ T(242,571,l+' logged displays of item '+a,44,C.white);
+ M(241,626,'Center slot, held dates',31,C.muted);
+ T(1150,307,count+' click',65,C.gold,'middle');
+ T(1150,419,'1 / 80',59,C.teal,'middle');
+ M(1150,480,'Logger’s chance per center slot',29,C.muted,'middle');
+}
+function clipAt(cap){
+ let total=0,sq=0,clicks=0;
+ for(let a=0;a<80;a++)for(let slot=0;slot<3;slot++){
+   const weight=Math.min(cap,80*q24[a]),n0=held.nByActionSlot[a][slot];
+   total+=weight*n0;sq+=weight*weight*n0;clicks+=weight*held.yByActionSlot[a][slot];
+ }
+ return {ips:clicks/n,ess:total*total/sq,hero:Math.min(cap,80*q24[hero[1]])};
+}
+function clipping(i,v){
+ const h=clipAt(5),r=i===38?clipAt(v):h,ideal=clipAt(Infinity), cap=5;
+ if(i===36){
+   heading('How far can one click move the estimate?');
+   const W=689,x=544,y=316,m=14;
+   R(x,y,W*ideal.hero/m,58,C.pink,'none',0,5);
+   L(x+W*cap/m,y-65,x+W*cap/m,y+99,C.gold,4,'8 6');
+   T(x-45,y+41,'Item 45',47,C.white,'end');
+   T(x+W*ideal.hero/m+30,y+41,sfx(ideal.hero,2),46,C.pink);
+   T(x+W*cap/m,y-86,'Cap at 5',37,C.gold,'middle');
+   M(401,514,'Uniform: '+sfx(u.totalClickWeight,3)+' weighted clicks',31,C.teal,'middle');
+   M(1130,514,'Warm: '+sfx(warm.totalClickWeight,3)+' weighted clicks',31,C.pink,'middle');
+   M(798,625,'Keep 2,854 displayed slots as the divisor.',34,C.white,'middle');
+   question('Would the apparent warmer-policy advantage survive?');
+   return;
+ }
+ if(i===37){
+   heading('Same nine clicks. Different apparent choice.');
+   for(const [j,[txt,a,c]] of [['Uniform',u.ips,C.teal],['Warm, full weights',ideal.ips,C.pink],['Warm, weight capped at 5',h.ips,C.gold]].entries()){
+     const y=236+150*j,x=566,w=744*(a/.0041);
+     M(x-29,y+40,txt,34,c,'end');R(x,y,w,52,c,'none',0,6);T(x+w+21,y+39,pct(a,4),35,c);
+   }
+   M(800,767,'All estimates divide weighted clicks by 2,854 logged displays.',32,C.muted,'middle');
+   return;
+ }
+ heading('More balanced weights don’t create clicks.');
+ const w=591;
+ for(const [j,[text,c,v0,max]] of [['Clipped click estimate',C.pink,r.ips,.0041],['Weight-based effective sample size',C.teal,r.ess,n]].entries()){
+   const x=291+715*j,y=450;
+   R(x,y,w*.92,40,C.deep);R(x,y,w*.92*v0/max,40,c);
+   T(x,y-114,j?int(v0):pct(v0,4),52,c);
+   M(x,y-47,text,j?27:30,C.white);
+ }
+ M(1284,593,'Uniform baseline: '+pct(u.ips,4),31,C.muted,'end');
+}
+function directValidation(){
+ heading('Before changing the site, check the target directly.');
+ const a=407,b=1195,y=357;
+ Oi(a,y,104,'none',C.teal,3);Oi(b,y,104,'none',C.pink,3);
+ T(a,y+12,'Log',49,C.teal,'middle');T(b,y+12,'Trial',49,C.pink,'middle');
+ arr(a+137,y,b-137,y,C.gold);
+ T(a,y+179,'Estimate the frozen target',36,C.teal,'middle');
+ T(b,y+179,'Collect clicks under that target',36,C.pink,'middle');
+ M(800,700,'A separate randomized trial can check calibration; these estimates cannot.',33,C.muted,'middle');
+}
 function render(i,v,k={}){
- g=[];exp.hidden=!([8,11,27,28].includes(i));refs.hidden=i!==34;if(i>2)atlas.setAttribute('hidden','');formula.hidden=true;svg.style.opacity=i===34?'0':'1';
+ g=[];exp.hidden=!([8,11,27,28,38].includes(i));refs.hidden=i!==34;if(i>2)atlas.setAttribute('hidden','');formula.hidden=true;svg.style.opacity=i===34?'0':'1';
  const f=i===16?1:([14,15,25].includes(i)?k.flip??(i===14?0:1):0);
  if(i<=2)coverage(i,k);else if(i<=4)chronology(i);else if(i===5)condition();
  else if(i<=9)rankChart(i,i===8||i===7?v:i===9?24:0);else if(i<=11)glyphs(i,v);else if(i<=16)compare(i,f);else if(i<=18)ess(i);
  else if(i<=20)dateCompare(i);else if(i<=25)augment(i,f);else if(i<=29)worlds(i,v);else if(i===30)paper();else if(i<=33)finale(i);
- if(i===34&&!$('#sources').firstChild)TalkSources.render($('#sources'),TalkSources.collect(sources),{columns:2});
+ else if(i===35)actualRow();else if(i>=36&&i<=38)clipping(i,v);else if(i===39)directValidation();
+ if(i===34&&!$('#sources').firstChild)TalkSources.render($('#sources'),TalkSources.collect(order.map(j=>sources[j])),{columns:2});
  layer.innerHTML=g.join('');$('#graphic-title').textContent=titles[i];$('#stage').dataset.slide=String(i);
 }
 const specs={
  8:{from:0,to:24,max:80,label:'Target concentration',ticks:['Uniform','Warmer','Sharper']},
  11:{from:0,to:24,max:80,label:'Target concentration',ticks:['Uniform','Warmer','Sharper']},
  27:{from:0,to:0,max:100,label:'Unknown click rate on B',ticks:['0%','50%','100%']},
- 28:{from:5,to:5,max:50,label:'B logging chance',ticks:['0%','2.5%','5%']}
+ 28:{from:5,to:5,max:50,label:'B logging chance',ticks:['0%','2.5%','5%']},
+ 38:{from:1,to:5,min:1,max:24,label:'Maximum importance weight',ticks:['1','12','24']}
 };
 function inputConfig(i,val){
  control=specs[i]||null;if(!control)return;
- range.max=control.max;range.step=1;range.value=Math.round(val);
+ range.min=control.min??0;range.max=control.max;range.step=1;range.value=Math.round(val);
  ticks.forEach((t,j)=>t.textContent=control.ticks[j]);
  ticks[1].style.position='absolute';ticks[1].style.left=(i===8||i===11?'30%':'50%');ticks[1].style.transform='translateX(-50%)';
 }
 function inputValue(i,v){
  if(!control)return;
  if(Number(range.value)!==Math.round(v))range.value=Math.round(v);
- const val=i===8||i===11?(v<.01?'uniform':'temperature '+sfx(0.072/v,4)):i===27?pct(v/100,0):pct(v/1000,1);
+ const val=i===8||i===11?(v<.01?'uniform':'temperature '+sfx(0.072/v,4)):i===27?pct(v/100,0):i===38?Number(v).toFixed(0):pct(v/1000,1);
  cue.textContent=control.label+': '+val;range.setAttribute('aria-valuetext',val);
 }
-const nav=ProjectionControls.mount({count:titles.length,goTo:(i)=>go(i,true,'click'),replayAtEnd:true});
+const nav=ProjectionControls.mount({count:order.length,goTo:(i)=>go(i,true,'click'),replayAtEnd:true});
 const progress=$('.projection-seek input');progress.setAttribute('data-guilloche','off');
 progress.addEventListener('input',()=>{cancelAnimationFrame(raf);settled(cur);});
 function fit(){const z=Math.min(innerWidth/1600,innerHeight/900);$('#stage').style.transform='translate(-50%,-50%) scale('+z+')';}
-function publish(){for(const f of observers)f(cur,sources[cur]);}
+function publish(){for(const f of observers)f(order.indexOf(cur),sources[cur]);}
 function settled(i){
  liveVal=specs[i]?.to??0;visibleFlip=([15,16,25].includes(i)?1:0);
  inputConfig(i,liveVal);inputValue(i,liveVal);render(i,liveVal,{flip:visibleFlip});paused=false;active=null;
@@ -289,10 +362,10 @@ function frame(time){
 }
 function start(a){active={...a,start:null,elapsed:0};paused=false;raf=requestAnimationFrame(frame);}
 function go(i,motion=true,how='key'){
- i=clamp(Math.round(i),0,titles.length-1);if(i===cur&&motion)return;
+ const ix=clamp(Math.round(i),0,order.length-1),px=order.indexOf(cur);i=order[ix];if(i===cur&&motion)return;
  const prev=cur,geo=curGeom?[...curGeom]:null,vf=visibleFlip,oldVal=liveVal;
- cancelAnimationFrame(raf);paused=false;active=null;cur=i;nav.update(i);
- const mover=motion&&!reduce.matches&&Math.abs(i-prev)===1&&how!=='seek';
+ cancelAnimationFrame(raf);paused=false;active=null;cur=i;nav.update(ix);
+ const mover=motion&&!reduce.matches&&Math.abs(ix-px)===1&&how!=='seek';
  if(mover&&i<=2&&prev<=2&&geo){
   inputConfig(i,0);render(i,0,{p:0,from:geo,origin:prev});start({type:'atlas',target:i,geometry:geo,origin:prev,ms:1030});
  }else if(mover&&[8,11].includes(i)&&i>prev){
@@ -302,30 +375,31 @@ function go(i,motion=true,how='key'){
  }else if(mover&&(i===15&&prev===14||i===14&&prev===15||i===25&&prev===24||i===24&&prev===25)){
   visibleFlip=vf;const display=i===24?25:i;render(display,0,{flip:vf});start({type:'flip',target:display,from:vf,to:i===14||i===24?0:1,ms:1090});
  }else settled(i);
- history.replaceState(null,'','#'+(i+1));publish();
+ history.replaceState(null,'','#'+(ix+1));publish();
 }
 function hold(){if(!active)return;if(paused){paused=false;active.start=null;raf=requestAnimationFrame(frame);}else{paused=true;cancelAnimationFrame(raf);}}
 window.TalkStage={
- snapshot:()=>({index:cur,count:titles.length,slides:sources.map(a=>({...a})),playing:!!active,paused,t:active?active.elapsed:null}),
- go:i=>go(i,false,'seek'),step:k=>go(cur+k,true),listen:f=>{observers.add(f);f(cur,sources[cur]);return()=>observers.delete(f);}
+ snapshot:()=>({index:order.indexOf(cur),count:order.length,slides:order.map(i=>({...sources[i]})),playing:!!active,paused,t:active?active.elapsed:null}),
+ go:i=>go(i,false,'seek'),step:k=>go(order.indexOf(cur)+k,true),listen:f=>{observers.add(f);f(order.indexOf(cur),sources[cur]);return()=>observers.delete(f);}
 };
 function key(e){
  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,button,a,select,textarea,dialog,[contenteditable]'))return;
  const k=e.key;
- if(k==='ArrowRight'||k===' '||k==='PageDown'){e.preventDefault();go(cur===titles.length-1?0:cur+1,true);}
- if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(cur-1,true);}
+ if(k==='ArrowRight'||k===' '||k==='PageDown'){e.preventDefault();go(cur===order.at(-1)?0:order.indexOf(cur)+1,true);}
+ if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(order.indexOf(cur)-1,true);}
  if(k==='Home'){e.preventDefault();go(0,false,'seek');}
- if(k==='End'){e.preventDefault();go(titles.length-1,false,'seek');}
+ if(k==='End'){e.preventDefault();go(order.length-1,false,'seek');}
  if(k.toLowerCase()==='p'){e.preventDefault();hold();}
+ if(k.toLowerCase()==='r'){e.preventDefault();const n=order.indexOf(cur)||1;go(n-1,false,'seek');go(n,true);}
 }
 range.addEventListener('input',()=>{cancelAnimationFrame(raf);paused=false;active=null;liveVal=+range.value;inputValue(cur,liveVal);render(cur,liveVal);});
 range.addEventListener('pointerdown',()=>{if(active&&active.type==='value'){cancelAnimationFrame(raf);active=null;paused=false;}});
 range.addEventListener('keydown',e=>{if(active&&active.type==='value'){cancelAnimationFrame(raf);active=null;paused=false;}e.stopPropagation();});
 let down=null;
 svg.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')down=[e.clientX,e.clientY];});
-svg.addEventListener('pointerup',e=>{if(!down)return;const x=e.clientX-down[0],y=e.clientY-down[1];down=null;if(Math.abs(x)>47&&Math.abs(x)>1.5*Math.abs(y))go(cur+(x<0?1:-1),true);});
+svg.addEventListener('pointerup',e=>{if(!down)return;const x=e.clientX-down[0],y=e.clientY-down[1];down=null;if(Math.abs(x)>47&&Math.abs(x)>1.5*Math.abs(y))go(order.indexOf(cur)+(x<0?1:-1),true);});
 window.addEventListener('keydown',key);window.addEventListener('resize',fit);
-window.addEventListener('hashchange',()=>{const i=Number(location.hash.slice(1))-1;if(Number.isFinite(i)&&i!==cur)go(i,false,'seek');});
+window.addEventListener('hashchange',()=>{const i=Number(location.hash.slice(1))-1;if(Number.isFinite(i)&&i!==order.indexOf(cur))go(i,false,'seek');});
 buildAtlas();fit();
 const init=Number(location.hash.slice(1))-1;go(Number.isFinite(init)?init:0,false,'seek');
 })();

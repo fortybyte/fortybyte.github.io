@@ -1,6 +1,13 @@
 "use strict";
 const $=id=>document.getElementById(id),d=$("mix");
-let preset="interior";
+let preset="interior",walk=0;
+const lessons=[
+ ['One synthetic spectrum','Which combinations of the three prototypes could produce the gold trace?','interior',0],
+ ['Move the prototypes, not the target','Predict what happens to the fit while the target stays inside both triangles.','interior',0],
+ ['Different weights can fit every band','At this setting both fits coincide in all 96 constructed bands; a different recipe still works.','interior',12],
+ ['A pixel close to an edge','At 2.5%, component A reaches zero. Does another half point force it negative?','edge',2.5],
+ ['Outside the smaller triangle','Now the closest permitted point leaves a residual. A new independent prototype measurement could rule out one dictionary even inside.','edge',3],
+];
 const t=Array.from({length:96},(_,i)=>i/95),b=(x,m,h)=>Math.exp(-(((x-m)/h)**2));
 const e=[
  t.map(x=>.42+.20*x-.23*b(x,.28,.10)-.14*b(x,.75,.11)),
@@ -31,8 +38,20 @@ function render(){
  const fmt=x=>x.map(z=>`${(z*100).toFixed(1)}%`).join("  /  ");
  $("val").textContent=`${d.value}%`;d.setAttribute("aria-valuetext",`${d.value}% inward per off-diagonal component`);
  $("old").textContent=fmt(a);$("next").textContent=fmt(f);$("error").textContent=r<1e-12?"0 (within numerical precision)":r.toFixed(5);
- $("why").textContent=r<1e-12?"Different weights. Same predicted bands.":"The shifted dictionary cannot reach this pixel.";
+ $("why").textContent=u===0?"Start with the original dictionary.":r<1e-12?"Different weights. Same predicted bands.":"The shifted dictionary cannot reach this pixel.";
+ const [cap,cue]=lessons[walk];$("walkTitle").textContent=cap;$("walkCue").textContent=cue;
+ $("walkRail").firstElementChild.style.width=(walk+1)*100/lessons.length+"%";
+ $("walkBack").disabled=walk===0;$("walkNext").textContent=walk===lessons.length-1?"Replay":"Next";
  $("result").textContent=u===0?"The two dictionaries coincide before any move. Try the near-edge pixel, then advance the slider one step at a time.":r<1e-12?"The target is still inside both triangles. A low residual cannot tell which dictionary generated it.":`One unconstrained shifted weight would be ${(Math.min(...wc)*100).toFixed(1)}%. Enforcing nonnegative weights puts the fit on the inner edge, so the spectra separate.`;
 }
 for(const k of Object.keys(initial))$(k).addEventListener("click",()=>{preset=k;for(const j of Object.keys(initial))$(j).setAttribute("aria-pressed",String(j===k));render();});
-d.addEventListener("input",render);render();
+function advance(i){
+ walk=Math.max(0,Math.min(lessons.length-1,i));
+ const row=lessons[walk];preset=row[2];d.value=String(row[3]);
+ for(const k of Object.keys(initial))$(k).setAttribute("aria-pressed",String(k===preset));
+ render();
+}
+$("walkBack").addEventListener("click",()=>advance(walk-1));
+$("walkNext").addEventListener("click",()=>advance((walk+1)%lessons.length));
+document.addEventListener("keydown",e=>{if(e.target.closest("input,button,summary,a"))return;if(e.key==="ArrowRight")advance((walk+1)%lessons.length);if(e.key==="ArrowLeft")advance(walk-1);if(e.key==="Home")advance(0);if(e.key==="End")advance(lessons.length-1);});
+d.addEventListener("input",render);advance(0);

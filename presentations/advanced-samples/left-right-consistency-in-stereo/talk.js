@@ -10,11 +10,18 @@ const source={
  scene:['Middlebury v3 training metadata\nExposure, lighting and rectification variants','https://vision.middlebury.edu/stereo/submit3/datasets/training.php'],
  cen:['Zabih and Woodfill, Census\nECCV 1994, §2','https://courses.cs.duke.edu/spring06/cps296.1/handouts/Zabih%20Woodfill%201994.pdf'],
  illum:['Hirschmüller and Scharstein, radiometric differences\nTPAMI 2009, controlled exposures and lighting','https://doi.org/10.1109/TPAMI.2008.221'],
+ confidence:['Hu and Mordohai (2012), TPAMI\n§3: cost-curve confidence and left–right agreement','https://mordohai.github.io/public/Hu_EvalutionOfConfidence_PAMI12fin.pdf#page=3'],
+ calibration:['Middlebury Motorcycle-imperfect calibration\nUse f and principal-point offset divided by four for the 741×497 view','https://vision.middlebury.edu/stereo/data/scenes2014/datasets/Motorcycle-imperfect/calib.txt'],
+ geometry:['Scharstein et al., Middlebury 2014 data\nCalibration file format and Z = baseline × f / (disparity + doffs)','https://vision.middlebury.edu/stereo/data/scenes2014/'],
+ follow:['Poggi, Tosi and Mattoccia (2017), ICCV\n§§3–5: confidence and generalization on different stereo pipelines','https://openaccess.thecvf.com/content_ICCV_2017/papers/Poggi_Quantitative_Evaluation_of_ICCV_2017_paper.pdf#page=3'],
  fs:['Wen et al., FoundationStereo\nCVPR 2025, §§3.2–3.5','https://openaccess.thecvf.com/content/CVPR2025/papers/Wen_FoundationStereo_Zero-Shot_Stereo_Matching_CVPR_2025_paper.pdf']
 };
-const meta=[
+const originalMeta=[
  ['Left–Right Consistency in Stereo',['data']],['Carry the photograph',['paper']],['Choose a left patch',['bench']],['Find a corresponding row',['scene']],['Move the disparity hypothesis',[]],['Freeze a forward winner',[]],['Search backward independently',[]],['Reveal the closed return',[]],['Reduce the cycle to algebra',[]],['A small cost table',[]],['Pairwise minima need not be physical',[]],['Ask an independent instrument',['paper']],['Reveal the observed error',['bench']],['What counts as eligible?',['bench']],['Coverage is retained over eligible',[]],['Risk is wrong over retained',[]],['What changes with a new score?',['cen','illum']],['Recompute the real witness',['cen']],['Vary the acceptance tolerance',[]],['Read the default rates',[]],['Restrict to the common set',[]],['Compare exposure with the geometry held',['scene','illum']],['New PianoL observation',['data','scene']],['Predict a second closed loop',[]],['Read the independent PianoL result',['bench']],['Transfer the population distinction',[]],['Why modern stereo aggregates costs',['fs']],['What context cannot certify',['fs']],['A fresh decision',[]],['Show both compatible worlds',[]],['Return to the same pixel',[]],['References and credits',[]]
 ].map(([title,keys])=>({title,sources:keys.map(k=>source[k])}));
+const stereoFlow=[0,1,2,3,4,5,'ambiguity','ambiguityAnswer',6,7,8,9,10,11,12,'depth','depthAnswer',13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31];
+const extraStereo={ambiguity:['Does the winner stand alone?','confidence'],ambiguityAnswer:['A cost margin is not a calibrated probability','confidence'],depth:['What distance would the pitch imply?','calibration'],depthAnswer:['The scale of the wrong depth','calibration']};
+const meta=stereoFlow.map(k=>typeof k==='number'?originalMeta[k]:({title:extraStereo[k][0],sources:[source[extraStereo[k][1]],source[k.startsWith('depth')?'geometry':'follow']]}));
 const esc=x=>String(x).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[k]));
 const num=x=>Number(x).toLocaleString('en-US'), pc=x=>(100*x).toFixed(1)+'%', fixed=x=>Number(x).toFixed(2), lerp=(a,b,t)=>a+(b-a)*t;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), ease=t=>t*t*(3-2*t);
@@ -310,13 +317,42 @@ function mountControl(i){
  const sl=document.createElement('input');sl.id='experiment';sl.type='range';sl.min=cfg.min;sl.max=cfg.max;sl.step=1;sl.value=scenario[cfg.key];sl.setAttribute('aria-label',cfg.label);
  function update(){const v=scenario[cfg.key];out.value=v+' '+cfg.unit;sl.setAttribute('aria-valuetext',out.value);}
  update();
- sl.addEventListener('input',()=>{if(anim)go(i,true);scenario[cfg.key]=Number(sl.value);update();render();});
+ sl.addEventListener('input',()=>{if(anim)go(stereoFlow.indexOf(i),true);scenario[cfg.key]=Number(sl.value);update();render();});
  form.append(label,out,sl);ctr.append(form);
 }
+function stereoExtension(i){
+ const a=P.methods.intensity, actual=P.truth;
+ let s='';
+ if(i.startsWith('ambiguity')){
+  const c=a.forward, best=a.d, compare=c.map((v,j)=>[j,v]).filter(([j,v])=>Number.isFinite(v)&&Math.abs(j-best)>1).sort((a,b)=>a[1]-b[1])[0];
+  s=heading('Does the winner stand alone?')+chart(c,mainCost,{value:best,label:'Mean absolute grayscale difference'});
+  s+=T(1090,550,'Candidate disparity (px)',22,C.muted,'end');
+  if(i==='ambiguityAnswer'){
+   const [j,v]=compare, m=c[best];
+   s+=T(140,582,'Winner '+best+' px: '+fixed(m),34,C.yellow,'start',600)+T(794,582,'Other disparity '+j+' px: '+fixed(v),33,C.pink,'start',600);
+   s+=T(140,642,'Margin excludes the winner’s immediate neighbors.',26,C.muted);
+  }else s+=T(140,610,'Look beyond the neighboring disparities.',33,C.muted);
+ }else{
+  const answer=i==='depthAnswer', ruler=(y,k,color)=>L(280,y,280+k,y,color,7)+O(280+k,y,8,color);
+  const max=100,L0=830/max,off=131.111/4,fb=193.001*3997.684/4/1000;
+  s=heading('What does a bad disparity do to depth?')+T(280,164,'Effective disparity: add the 32.78 px camera offset',27,C.muted);
+  s+=T(245,223,'Predicted',34,C.pink,'end')+ruler(211,(a.d+off)*L0,C.pink)+T(315+(a.d+off)*L0,223,fixed(a.d+off)+' px',36,C.pink,'start',600);
+  s+=T(245,313,'Reference',34,C.teal,'end')+ruler(301,(actual+off)*L0,C.teal)+T(300+(actual+off)*L0,313,fixed(actual+off)+' px',36,C.teal,'start',600);
+  if(answer){ s+=T(638,459,fixed(fb/(a.d+off))+' m vs '+fixed(fb/(actual+off))+' m',69,C.yellow,'middle',600)+T(638,534,'Depth is inversely proportional to effective disparity.',31,C.ink,'middle');}
+  else s+=T(638,473,'Which puts the point farther from the cameras?',35,C.ink,'middle',600);
+ }
+ return s;
+}
+function revisedStereo(v){
+ const at=clamp(Math.round(v),0,stereoFlow.length-1),i=stereoFlow[at],frac=v-at,o=stereoFlow[at+Math.sign(frac)];
+ if(typeof i==='number'&&typeof o==='number'&&Math.abs(i-o)===1)return directed(i+frac);
+ const shot=typeof i==='number'?directed(i):stereoExtension(i);
+ return G(shot,clamp(1-Math.abs(frac)/.49,0,1));
+}
 function render(){
- const f=directed(cur);
+ const f=revisedStereo(cur);
  if(f!==visual){visual=f;svg.innerHTML=f;}
- const ci=cur===Math.round(cur)?cur:-1;
+ const ci=cur===Math.round(cur)?stereoFlow[cur]:-1;
  formulas(ci); mountControl(ci);refs.hidden=ci!==31;
 }
 function stop(){if(frameReq)cancelAnimationFrame(frameReq);frameReq=0;anim=null;}
@@ -368,6 +404,6 @@ addEventListener('resize',size);
 const rs=document.createElement('section');const h=document.createElement('h2');h.textContent='References and credits';refs.append(h,rs);
 TalkSources.render(rs,TalkSources.collect(meta),{columns:2});
 const aside=document.createElement('aside');aside.textContent='The photographs are from the Middlebury Stereo Datasets. Real values come from a local audit of the released quarter-resolution training pairs; the software-only figures are drawn for this talk. FoundationStereo was not run.';refs.append(aside);
-window.StereoTalk={count:meta.length,go,index:()=>target,position:()=>cur,paused:()=>locked,scene:i=>meta[i],model:()=>({...scenario}),get version(){return version}};
+window.StereoTalk={count:meta.length,sequence:stereoFlow,go,index:()=>target,position:()=>cur,paused:()=>locked,scene:i=>meta[i],model:()=>({...scenario}),get version(){return version}};
 size();render();
 })();

@@ -3,7 +3,7 @@
 const s=document.querySelector.bind(document), svg=s('#scene'), carry=s('#carry'), stage=s('#stage');
 const scr=s('#screen'), math=s('#math'), controls=s('#controls'), range=s('#experiment'), reading=s('#reading');
 const st=TERRAIN.sthelens, cl=TERRAIN.craterlake, C='#76ead4', P='#ff9bb8', Y='#ffe26a', W='#eff9f5', M='#aec4cf', G='#3d5b65';
-const names=['Terrain Persistence Under Perturbation','Crater Lake','Which ridge stays separate longer?','Keep cells at or above the level','Two separate components','Just above the saddle','Join at the saddle','One branch ends here','Choosing the highest connection','A map changed by at most ε','Compare at shifted levels','The fixed-graph guarantee','What does a match guarantee?','Two branches, less than 1 m apart','Is the ordering certified?','A controlled height edit','The ranking crosses','When is first place safe?','The same filter, a different question','Can a branch grow after smoothing?','The peaks trade birth order','Persistence is not peak height','Vary the smoothing scale','The graph also matters','What if the escape path disappears?','Clip the route, not the elevations','One map, different samples','Counts are not correspondences','A final prediction','What changed?','Three different claims','References and credits'];
+const names=['Terrain Persistence Under Perturbation','Crater Lake','Which ridge stays separate longer?','Keep cells at or above the level','Two separate components','Just above the saddle','Join at the saddle','One branch ends here','Choosing the highest connection','A map changed by at most ε','Compare at shifted levels','The fixed-graph guarantee','What does a match guarantee?','Two branches, less than 1 m apart','Is the ordering certified?','A controlled height edit','The ranking crosses','When is first place safe?','The same filter, a different question','Can a branch grow after smoothing?','The peaks trade birth order','Persistence is not peak height','Vary the smoothing scale','The graph also matters','What if the escape path disappears?','Clip the route, not the elevations','One map, different samples','Counts are not correspondences','Can we certify this ranking?','What changed?','Three different claims','References and credits'];
 const src={
  usgs:['USGS 3D Elevation Program\nElevation data and metadata','https://www.usgs.gov/3d-elevation-program'],
  service:['USGS National Map 3DEP\nOfficial elevation ImageServer','https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer'],
@@ -13,9 +13,10 @@ const src={
  stable:['Cohen-Steiner, Edelsbrunner and Harer\nStability of Persistence Diagrams, §3','https://doi.org/10.1007/s00454-006-1276-5'],
  rank:['Pont and Garth\nIEEE VIS 2026, region-aware distance','https://d2.ieeevis.org/year/2026/program/content/bf13141f-bac2-45b9-ad25-ffc727f6139c/'],
  lsh:['Lyu, Sridharamurthy, Phillips and Wang\nIEEE VIS 2024, TVCG 2025; merge-tree signatures','https://ieeevis.org/year/2024/program/paper_v-full-1803.html'],
+ origin:['Edelsbrunner, Letscher and Zomorodian\nTopological Persistence and Simplification, §3: birth–death pairing','https://www.math.uchicago.edu/~shmuel/AAT-readings/Data%20Analysis%20/Edelsbrunner-Letscher-Zomordian.pdf#page=4'],
  method:['This lecture’s data and methods\nMeasurements, transformations and reproducibility','method.html']
 };
-const sourceIndices={0:['usgs','cl','terms'],3:['service'],8:['method'],9:['stable'],13:['st'],21:['rank'],23:['lsh']};
+const sourceIndices={0:['usgs','cl','terms'],3:['service'],7:['origin'],8:['method'],9:['stable'],13:['st'],17:['stable','st'],21:['rank'],23:['lsh'],28:['stable','st']};
 const slides=names.map((name,i)=>({name,sources:(sourceIndices[i]||[]).map(k=>src[k])}));
 const S='http://www.w3.org/2000/svg';
 function n(tag,attrs={},word,into=stage){const e=document.createElementNS(S,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(word!==undefined)e.textContent=word;into.append(e);return e;}
@@ -162,11 +163,20 @@ function render(i,v=values[i]||0){
  case 16:T('The rank swaps');mark(m,SA,'U',C);mark(m,SB,'V',P);
  cols(life(st.push[6].a),life(st.push[6].b),{scale:120,dec:2,u:'U',v:'V'});
  t(847,609,'Largest cell edit: 0.60 m','small gold');break;
- case 17:T('A margin can certify the order');{
-  const y=241;[[290,438,C],[228,376,P],[410,558,C],[126,274,P]].forEach(([a,b,c],j)=>{const yy=j<2?y+j*49:y+175+(j-2)*49;l(a,yy,b,yy,c,10);[a,b].forEach(p=>l(p,yy-11,p,yy+11,c,2));disk((a+b)/2,yy,6,'#0d1c25',c,2);t(b+16,yy+9,c===C?'U':'V','small '+cclass(c));});
-  t(126,199,'Overlapping bounds','small muted');t(126,372,'Separated bounds','small muted');
-  l(126,525,590,525,M,2,'',{'marker-end':'url(#arrow)'});t(126,567,'Increasing lifetime','small muted');
-  t(641,426,'Each matched lifetime: ±2ε','normal muted');}break;
+ case 17:T('Can the allowed lifetimes overlap?');{
+  const q=st.push[0],A0=life(q.a),B0=life(q.b),X=v=>225+(v-105)*165;
+  [105,106,107,108,109,110].forEach(k=>{l(X(k),179,X(k),555,G,1,'5 6');t(X(k),600,k+' m','small muted','middle');});
+  [[.60,226],[.10,413]].forEach(([eps,y])=>{
+   t(75,y+29,'ε = '+eps.toFixed(2)+' m','small muted');
+   [[A0,C,'U'],[B0,P,'V']].forEach(([v,c,id],j)=>{
+    const z=y+j*61,lo=X(v-2*eps),hi=X(v+2*eps);
+    l(lo,z,hi,z,c,7);l(lo,z-12,lo,z+12,c,2);l(hi,z-12,hi,z+12,c,2);disk(X(v),z,7,c);
+    t(hi+18,z+8,id,'small '+cclass(c));
+   });
+  });
+  t(225,635,'Lifetime = summit height minus joining saddle height.', 'small muted');
+  t(225,674,'If the features stay identifiable, separate ranges guarantee order.', 'small muted');
+ }break;
  case 18:T('Smoothing on the same grid');mark(m,CA,'A',C);mark(m,CB,'B',P);t(846,154,'Original heights','normal');saddleTree(0);break;
  case 19:T('Can averaging lengthen a branch?');mark(m,CA,'A',C);mark(m,CB,'B',P);
  t(846,201,'A: 327.6 m','digit aqua');t(846,257,'B: 232.0 m','digit rose');t(846,339,'Both peaks may lower.','normal muted');break;
@@ -189,10 +199,10 @@ function render(i,v=values[i]||0){
  }break;
  case 26:T('Four ways to sample one scene');['Original grid','Blur, same grid','Keep every fourth cell','Mean, then subsample'].forEach((x,j)=>t(j%2?994:384,j<2?216:448,x,'small'));break;
  case 27:T('Count branches lasting at least 5 m');st.summary.forEach((q,j)=>{const x=j%2?994:384,y=j<2?224:457;t(x,y,q.bars5+' branches','digit '+(j===0?'aqua':'rose'));t(x,y+45,q.size[0]+' × '+q.size[1]+' cells','small muted')});break;
- case 28:T('A final prediction');mark(m,SA,'U',C);mark(m,SB,'V',P);
+ case 28:T('Can we certify this ranking?');mark(m,SA,'U',C);mark(m,SB,'V',P);
  t(846,213,'Same graph, ±0.10 m','normal gold');t(846,279,'U: 108.33 m','digit aqua');t(846,339,'V: 107.41 m','digit rose');t(846,422,'Can these two','normal');t(846,467,'matched bars swap?','normal');break;
  case 29:T('U keeps its lead');mark(m,SA,'U',C);mark(m,SB,'V',P);
- t(846,223,'Starting gap','small muted');t(846,270,'0.91 m','digit aqua');t(846,373,'Maximum combined move','small muted');t(846,420,'0.40 m','digit rose');break;
+ t(846,223,'Original lifetime gap','small muted');t(846,270,'0.91 m','digit aqua');t(846,373,'Maximum combined move','small muted');t(846,420,'0.40 m','digit rose');break;
  case 30:t(64,205,'Stable diagram.', 'headline');t(64,286,'Unstable rank.', 'headline gold');t(64,373,'Different graph.','headline');break;
  case 31:break;
  }

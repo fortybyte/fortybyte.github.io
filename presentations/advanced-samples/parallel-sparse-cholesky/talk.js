@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const NS='http://www.w3.org/2000/svg', count=31;
+const NS='http://www.w3.org/2000/svg', cholFlow=[0,1,2,3,4,5,'fill','fillAnswer',6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30], count=cholFlow.length;
 const s=document.getElementById('field'), eq=document.getElementById('eq'), ctrl=document.getElementById('control'), workers=document.getElementById('workers'), refs=document.getElementById('refs');
 const [D,H]=[CholData['05'],CholData['01']];
 const C={teal:'#89e0cc',pink:'#f3a6ae',yellow:'#ffd54a',blue:'#719198',red:'#fb857f',ink:'#f4f4e9',dark:'#19313b'};
@@ -204,6 +204,23 @@ function appearEq(i,alpha){
  if(eqKey!==i){eqKey=i;katex.render(F[i],eq,{displayMode:true,output:"htmlAndMathml",strict:"error",throwOnError:true});}
 }
 function one(i,phase=1){
+ if(i==='fill'||i==='fillAnswer'){
+  const show=i==='fillAnswer';headline(show?'A missing link becomes a number':'Does this zero survive?');
+  const numeric=[[4,2,-3],[2,6,0],[-3,0,6]];
+  numeric.forEach((row,r)=>row.forEach((v,c)=>{
+   const x=323+118*c,y=174+99*r, target=(r===1&&c===2)||(r===2&&c===1);
+   box(x,y,100,82,'#223b44',target?C.yellow:(r===0||c===0?C.teal:C.blue),4);
+   txt(x+50,y+56,String(v),'num','middle');
+  }));
+  [0,1,2].forEach(k=>{txt(373+118*k,156,String(k),'sm','middle');txt(292,223+99*k,String(k),'sm','middle');});
+  txt(493,506,'Before eliminating 0','sm','middle');arrow(725,310,816,310,C.yellow);
+  box(880,255,192,96,'#223b44',C.yellow,5);
+  txt(976,319,show?'+1.5':'?','num','middle');
+  if(show)txt(976,409,'0 − (2 × −3) / 4','ask','middle');
+  else txt(976,409,'Updated link 1 to 2','sm','middle')+txt(976,453,'Old link − path through pivot','sm','middle');
+  txt(640,613,show?'Now the remaining pair needs storage and work.':'Follow the two links through pivot 0.','ask','middle');
+  return;
+ }
  if(i<=1){cover(i);return;}
  switch(i){
  case 2:square(D,D.rows,429,126,422,C.teal,{bands:8});txt(640,632,nf(D.entries)+' nonzeros in A','num','middle');break;
@@ -263,14 +280,14 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function stage(v){
  s.replaceChildren();layer=s;
  const i=Math.min(count-1,Math.floor(v+1e-5)),f=clamp(v-i,0,1);
- let showI=i,alpha=1;
+ let showI=cholFlow[i],alpha=1;
  if(i===0&&f>.00001){cover(f);}
  else if(f>.00001&&i<count-1){
-   showI=f<.50?i:i+1;alpha=f<.5?1-smooth(f/.5):smooth((f-.5)/.5);
+   showI=cholFlow[f<.50?i:i+1];alpha=f<.5?1-smooth(f/.5):smooth((f-.5)/.5);
    const old=layer;
    // Short crossfade with an empty beat at the midpoint keeps unlike captions from colliding.
    layer=group({opacity:alpha});one(showI,(showI===20||showI===22||showI===26)?(f<.5?1:alpha):1);layer=old;
- }else one(i);
+ }else one(showI);
  appearEq(showI,alpha);
  refs.hidden=!(showI===30&&alpha>.96);
  ctrl.hidden=!(showI===23&&alpha>.96);
@@ -284,7 +301,7 @@ function loop(now){
 function go(i,instant=false){
  i=clamp(Math.round(i),0,count-1);
  cancelAnimationFrame(raf);
- if(i===23&&dest!==23)workers.value=3;
+ if(cholFlow[i]===23&&cholFlow[dest]!==23)workers.value=3;
  dest=i;nav.update(i);document.dispatchEvent(new Event('chol-position'));window.dispatchEvent(new Event('chol-position'));
  const direct=instant||reduced.matches||Math.abs(pos-dest)>1.80;
  if(direct||Math.abs(pos-dest)<1e-6){pos=dest;active=false;paused=false;stage(pos);return;}
@@ -318,5 +335,5 @@ window.addEventListener('keydown',e=>{
 workers.addEventListener('input',()=>{if(active){pos=dest;active=false;paused=false;cancelAnimationFrame(raf);}stage(pos);});
 const fit=()=>document.documentElement.style.setProperty('--scale',String(Math.min(innerWidth/1280,innerHeight/720)));
 window.addEventListener('resize',fit);fit();go(0,true);
-window.CholStage={go,count,state:()=>({pos,dest,active,paused}),toggle};
+window.CholStage={go,count,flow:cholFlow,state:()=>({pos,dest,active,paused}),toggle};
 })();

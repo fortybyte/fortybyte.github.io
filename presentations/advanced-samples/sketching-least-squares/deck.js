@@ -3,8 +3,14 @@
 const M=window.MEASURED,A=M.cases[0],H=M.cases[1],V=M.cases[3],stage=document.querySelector("#stage"),plot=document.querySelector("#visual"),fx=document.querySelector("#fixed"),cts=document.querySelector("#controls"),refs=document.querySelector("#sources"),aria=document.querySelector("#position");
 const T="#65d8cd",Y="#ffe25b",P="#f6a9c2",W="#ebf1f3",D="#b9cbd4",L="#546c7c",B="#111a24";
 const DATA=["NIST Matrix Market, Harwell–Boeing LSQ\nOriginal matrices and right-hand sides","https://math.nist.gov/MatrixMarket/data/Harwell-Boeing/lsq/lsq.html"], LSQR=["Paige and Saunders, LSQR\nOriginal algorithm and test problems","https://doi.org/10.1145/355984.355989"], IP=["Ipsen, Randomized preconditioned normal equations\n§1, §2 and Figure 1, November 2026","https://doi.org/10.1093/imanum/drag120"], EP=["Epperly, Meier, Nakatsukasa, Fast randomized least-squares solvers\nAlgorithm 3 and Sections 6–8","https://arxiv.org/abs/2406.03468"], HERE=["Local measurements and artwork\nDerivations, reproducibility, and limitations","method.html"];
-const names=["Sketching Least Squares","Original matrix","Original objective","Mixing rows","Fewer scoring coordinates","Worked problem","Original loss","Sketch loss","Different optimum","One sketch, two uses","New coordinates","Same original residual","Orthonormal inside the sketch","Test the original operator","Fix a budget","Calibration matrix","Twenty steps","Forty steps","Original residual","A different metric","Freeze the held protocol","Held: twenty","Held: forty","Different sketch seeds","Ranking reversal","Keep the sketch solution","Correction solves","Warm versus cold","Fresh archive","Check stationarity","Recent perturbation result","Different refinement solver","Keep the equations","References and credits"];
-const slides=names.map((label,i)=>({label,sources:i===0?[DATA,LSQR]:i===13?[HERE]:i===30?[IP]:i===31?[EP]:[]}));
+const BL=["Avron, Maymounkov and Toledo, SIAM J. Sci. Comput. (2010), §2: mixing and preconditioning are not the same as replacing the loss","https://epubs.siam.org/doi/10.1137/090767911"];
+const ILLC=["NIST ILLC1850: archived operator and right-hand side","https://math.nist.gov/MatrixMarket/data/Harwell-Boeing/lsq/illc1850.html"];
+const SVD={"1850":{"normx":16200.643684029259,"relativeResidual":0.00018837881607292368,"kappa":1404.9046829260324,"changeStrong":0.050699795876668605,"changeWeak":3.608771220768824e-05},"1033":{"normx":10302.315199246937,"relativeResidual":0.00011400144944082037,"kappa":18888.133218526225,"changeStrong":0.03348364961721649,"changeWeak":1.7727347234279973e-06},"row":{"observation":64.06762598,"pred":64.04035029362058,"summands":[[1,228.39283786188818],[258,-164.1679744178765],[550,0.0022288484424923655],[698,-0.18674199883359416]]}};
+const originalNames=["Sketching Least Squares","Original matrix","Original objective","Mixing rows","Fewer scoring coordinates","Worked problem","Original loss","Sketch loss","Different optimum","One sketch, two uses","New coordinates","Same original residual","Orthonormal inside the sketch","Test the original operator","Fix a budget","Calibration matrix","Twenty steps","Forty steps","Original residual","A different metric","Freeze the held protocol","Held: twenty","Held: forty","Different sketch seeds","Ranking reversal","Keep the sketch solution","Correction solves","Warm versus cold","Fresh archive","Check stationarity","Recent perturbation result","Different refinement solver","Keep the equations","References and credits"];
+const extra={34:"Follow one archived equation",35:"Measured prediction and residual",36:"Same coefficient movement, two consequences",37:"Reveal the sensitive and weak directions",38:"Transfer to ILLC1033",39:"Predict which perturbation ILLC1033 could notice"};
+const order=[0,1,34,35,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,36,37,20,21,22,23,24,25,26,27,28,39,38,29,30,31,32,33];
+const names=order.map(i=>originalNames[i]??extra[i]);
+const slides=order.map((i,j)=>({label:names[j],sources:i===0?[DATA,LSQR]:i===9||i===12?[BL,LSQR]:i===13?[HERE,ILLC]:i===30?[IP]:i===31?[EP]:i>=34?[ILLC,HERE,DATA]:[]}));
 const n=names.length, clamp=(x,l,h)=>Math.max(l,Math.min(x,h)), lerp=(a,b,p)=>a+(b-a)*p, ease=p=>p*p*(3-2*p), esc=x=>String(x).replace(/[&<>"']/g,s=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[s])), num=x=>x>=.001?x.toPrecision(3):x.toExponential(2).replace("e-","e−");
 const tx=(x,y,s,z=29,c=W,a="start")=>'<text x="'+x+'" y="'+y+'" font-size="'+z+'" text-anchor="'+a+'" fill="'+c+'">'+esc(s)+'</text>';
 const line=(x,y,u,v,c=L,z=2,d="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+z+'" '+(d?'stroke-dasharray="'+d+'"':'')+'/>';
@@ -34,8 +40,8 @@ function mixing(i){
  }
  s+=tx(135,160,"Original residual",27,T)+tx(136,594,"1850 entries",40);
  if(i===2)fm("\\|Ax-b\\|_2^2",683,296,400);
- if(i===3||i===4)fm("S(Ax-b)=(SA)x-Sb",709,298,521);
- if(i>=3)s+=tx(749,593,i===3?"Pad to 2048, then sign and mix":"1050 sampled mixtures",38,P);
+ if(i===3||i===4)fm("S(Ax-b)=(SA)x-Sb",656,144,537);
+ if(i>=3)s+=tx(749,593,i===3?"Pad, sign, then mix":"1050 sampled mixtures",38,P);
  if(i===4)for(let r=0;r<7;r++)s+=line(740,212+43*r,1042,212+43*r,r%3===1?L:P,r%3===1?1:3,r%3===1?"5 8":"");
  return s;
 }
@@ -48,7 +54,8 @@ function toy(i){
  const f=v=>(v-1)**2+(v-3)**2,g=v=>(v-1)**2,arr=(fn)=>Array.from({length:61},(_,j)=>[x(j/15),y(fn(j/15))]);
  if(orig)s+=poly(arr(f),T)+sw(817,180,"Original rows",T);
  if(short)s+=poly(arr(g),P)+sw(817,231,"Kept rows",P);
- if(i===6||i===7){const q=values[i]/10;s+=point(x(q),y((orig?f:g)(q)),10,orig?T:P);}
+ if(i===6||i===7){const q=values[i]/10;s+=point(x(q),y((orig?f:g)(q)),10,orig?T:P);
+  s+=tx(208,614,orig?'Compare x₂ to both recorded values: 1 and 3.':'Now compare x₂ only to the retained value: 1.',27,D);}
  if(i===8)s+=point(x(2),y(2),10,T)+point(x(1),y(0),10,P)+tx(x(2)+19,y(2)-15,"x₂ = 2",28,T)+tx(x(1)+16,508,"x₂ = 1",28,P);
  return s;
 }
@@ -93,8 +100,52 @@ function chart(ds,seed,metric,last,opt={}){
  if(opt.key)s+=sw(681,151,"From zero",T)+(opt.k?sw(902,151,"Correct the sketch",Y):"");
  return s;
 }
+function observed(i){
+ const q=SVD.row, p=q.summands[0][1], m=q.summands[1][1], rem=q.summands.slice(2).reduce((a,b)=>a+b[1],0);
+ const first=i===34;
+ let s=ttl(first?"Follow one archived surveying equation":"What the measured row can test","ILLC1850, one original observation");
+ if(first){
+  const x=v=>165+v*3.7,y=370;
+  s+=line(165,y,1060,y,L,3)+line(165,y-17,165,y+23,D);
+  s+=poly([[x(0),266],[x(p),266],[x(p)-16,257],[x(p),266],[x(p)-16,275]],T,4)+
+    poly([[x(p),320],[x(p+m),320],[x(p+m)+16,311],[x(p+m),320],[x(p+m)+16,329]],P,4);
+  s+=line(x(p),260,x(p),383,L,2,"6 5")+line(x(p+m),317,x(p+m),392,Y,3,"6 5");
+  s+=tx((x(p)+x(0))/2,239,"Coefficient 1 contributes +"+p.toFixed(3),29,T,"middle")+
+    tx((x(p)+x(p+m))/2,309,"Coefficient 258 contributes "+m.toFixed(3),27,P,"middle")+
+    tx(500,485,"Two smaller terms together: "+rem.toFixed(3),29,D)+
+    tx(500,560,"The original row records "+q.observation.toFixed(3)+".",32,W);
+ }else{
+   s+=score(317,333,bfmt(q.observation),"Recorded right-hand side",P)+score(952,333,bfmt(q.pred),"Predicted by the full fit",T)+line(632,239,632,483,L,2);
+   s+=tx(640,531,"One row’s residual: "+(q.pred-q.observation).toFixed(3),39,Y,"middle")+
+    tx(640,584,"Residual uses the unrounded values.",25,D,"middle")+
+    tx(640,628,"The archive gives the reading, not the true coefficients.",27,D,"middle");
+ }
+ return s;
+}
+function bfmt(x){return x.toFixed(3);}
+function strength(i){
+ const q=SVD[i===38?"1033":"1850"], shown=i!==36, final=i===38;
+ let s=ttl(final?"Try the same move on the smaller archive":shown?"One movement barely changes the predictions.":"How much do the predicted rows move?",final?"ILLC1033: a separate archived operator":"ILLC1850: two equal-length coefficient perturbations");
+ const scale=5.2, X=v=>192+757*v/scale,y=[272,419];
+ for(const [j,[label,v,c]] of [["Strongest singular direction",q.changeStrong,T],["Weakest singular direction",q.changeWeak,P]].entries()){
+  const z=v*100;
+  s+=tx(192,y[j]-30,label,31,c)+line(192,y[j]+11,949,y[j]+11,L,15);
+  if(shown)s+=line(192,y[j]+11,X(z),y[j]+11,c,15)+point(X(z),y[j]+11,7,c)+tx(1125,y[j]+23,z<.01?z.toFixed(5)+"%":z.toFixed(2)+"%",29,c,"end");
+ }
+ if(shown)s+=tx(192,548,"Change in predicted rows ÷ norm of recorded readings",28,D);
+ if(final)s+=tx(193,611,"Same 1% coefficient perturbation. No refitting.",31,Y);
+ else if(!shown)s+=tx(192,550,"For each 1% coefficient move, subtract old predicted rows from new.",28,D)+tx(192,609,"The recorded values b stay fixed.",29,Y);
+ return s;
+}
 function frame(i,p=1,prev=-1,next=-1){
  formula.length=0;
+ if(i===34||i===35)return observed(i);
+ if(i===39){const q=SVD["1033"];
+  return ttl("Which movement would the data hardly notice?","Hold the perturbation size at 1% of the ILLC1033 coefficient norm")+
+    score(642,364,Math.round(q.kappa).toLocaleString(),"Largest singular value ÷ smallest",Y)+
+    tx(640,580,"Commit to a direction before seeing either change.",31,D,"middle");
+ }
+ if(i>=36&&i<=38)return strength(i);
  if(i<2)return cover(i);
  if(i<=4)return mixing(i);
  if(i===5){fm("A=\\begin{bmatrix}4&0\\\\0&1\\\\0&1\\end{bmatrix},\\qquad b=\\begin{bmatrix}8\\\\1\\\\3\\end{bmatrix}",115,229,1050);return ttl("A small worked problem")+tx(640,494,"Hold x₁ at 2.",39,T,"middle")+tx(640,557,"Where should x₂ go?",35,W,"middle");}
@@ -141,10 +192,12 @@ function controls(i){
 }
 function paint(){
  formula.length=0;
- let i=Math.round(pos),op=1,svg="",a=Math.floor(pos),u=pos-a;
+ const idx=Math.round(pos);
+ const a=Math.floor(pos),u=pos-a, first=order[a], second=order[Math.min(a+1,n-1)];
+ let i=order[idx],op=1,svg="";
  if(a===0&&u>0){svg=cover(pos);}
- else if(u>0&&[[16,17],[21,22],[26,27]].some(([x,y])=>a===x&&[Math.round(from),out].includes(x)&&[Math.round(from),out].includes(y))){
-  i=a+1;svg=frame(i,ease(u),a,a+1);
+ else if(u>0&&[[16,17],[21,22],[26,27]].some(([x,y])=>first===x&&second===y&&[order[Math.round(from)],order[out]].includes(x)&&[order[Math.round(from)],order[out]].includes(y))){
+  i=second;svg=frame(i,ease(u),first,second);
  }else{
   if(u>1e-5&&1-u>1e-5)op=clamp((Math.abs(u-.5)-.035)/.465,0,1);
   if(op>.0001)svg=frame(i);
@@ -152,8 +205,8 @@ function paint(){
  plot.innerHTML=svg;plot.style.opacity=op;
  const f=JSON.stringify(formula);if(f!==lastMath){lastMath=f;fx.replaceChildren();for(const [v,x,y,w] of formula){const e=document.createElement("div");e.className="formula";e.style.cssText="left:"+x+"px;top:"+y+"px;width:"+w+"px";katex.render(v,e,{throwOnError:true,displayMode:true});fx.append(e);}}
  fx.style.opacity=op;
- controls(!moving?i:((i===target&&[17,22,27].includes(i)&&Math.abs(target-pos)<.7)?i:-1));
- refs.hidden=i!==n-1||moving;stage.dataset.frame=i;stage.dataset.position=pos.toFixed(5);
+ controls(!moving?i:((i===order[target]&&[17,22,27].includes(i)&&Math.abs(target-pos)<.7)?i:-1));
+ refs.hidden=idx!==n-1||moving;stage.dataset.frame=idx;stage.dataset.position=pos.toFixed(5);
 }
 function settle(i){moving=false;paused=false;pos=target=i;seek.update(i);aria.textContent="Slide "+(i+1)+" of "+n;paint();dispatchEvent(new CustomEvent("talk-slide",{detail:i}));}
 function tick(now){if(!moving||paused)return;const p=clamp((now-start)/duration,0,1);pos=lerp(from,out,p);paint();if(p===1)settle(out);else animate=requestAnimationFrame(tick);}
@@ -161,7 +214,7 @@ function go(i,immediate=false){
  i=clamp(Math.round(i),0,n-1);cancelAnimationFrame(animate);paused=false;
  if(i===target&&pos===i&&!moving)return;
  if(immediate||reduced.matches||Math.abs(i-pos)>1.1){settle(i);return;}
- from=pos;out=target=i;moving=true;start=performance.now();duration=Math.max(80,(Math.min(from,i)<1.005?1450:[17,22,27].includes(i)?1200:580)*Math.abs(i-from));seek.update(i);animate=requestAnimationFrame(tick);
+ from=pos;out=target=i;moving=true;start=performance.now();duration=Math.max(80,(Math.min(from,i)<1.005?1450:[17,22,27].includes(order[i])?1200:580)*Math.abs(i-from));seek.update(i);animate=requestAnimationFrame(tick);
 }
 function toggle(){if(!moving)return;if(!paused){paused=true;hold=performance.now();cancelAnimationFrame(animate);}else{paused=false;start+=performance.now()-hold;animate=requestAnimationFrame(tick);}}
 addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest("input,button,a,textarea"))return;const k=e.key;
@@ -169,7 +222,8 @@ addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.close
  else if(["ArrowLeft","ArrowUp","PageUp"].includes(k)){e.preventDefault();go(target-1);}
  else if(k==="Home"){e.preventDefault();go(0,true);}
  else if(k==="End"){e.preventDefault();go(n-1,true);}
- else if(k===" "){e.preventDefault();toggle();}
+ else if(k===" "||k.toLowerCase()==="p"){e.preventDefault();toggle();}
+ else if(k.toLowerCase()==="r"){e.preventDefault();const done=target===0?1:target;go(done-1,true);go(done);}
 });
 const h=document.createElement("h1");h.textContent="References and credits";const ol=document.createElement("div"),note=document.createElement("p");note.textContent="Opening artwork plots actual nonzero entries from NIST ILLC1850. It is not a map of the survey.";refs.append(h,ol,note);TalkSources.render(ol,TalkSources.collect(slides),{columns:1});
 window.Talk={get frame(){return Number(stage.dataset.frame);},get position(){return pos;},get target(){return target;},get paused(){return paused;},get moving(){return moving;},go,slides};

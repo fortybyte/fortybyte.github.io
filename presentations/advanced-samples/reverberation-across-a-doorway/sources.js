@@ -9,3 +9,5 @@ window.RIRSources=[
  ["Data treatment and limits\nReplot, frequency filters, fixed partitions and scoring","method.html"]
 ];
 window.RIRCites=[ [0],[0],[0,1],[2],[2],[2],[0,1],[0,3],[3],[3],[3],[3,4],[3,4],[0,3],[0,3],[0,3],[3],[0],[0],[3],[3],[3,6],[3,6],[3,6],[0],[0,3],[0],[0,3],[0,3],[5,6],[0,3,7],[0,1,2,3,4,5,6,7] ].map(sl=>({sources:sl.map(x=>RIRSources[x])}));
+
+RIRSources.push(['Chu (1978), JASA 63, 1444–1450\nSignal-to-noise sensitivity of Schroeder integration','https://doi.org/10.1121/1.381889']);

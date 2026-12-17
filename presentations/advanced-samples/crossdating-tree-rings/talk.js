@@ -32,10 +32,11 @@ function added(c,y,w){
 const select=[8,12,16,24,32,40], lengths=[8,12,16,24,32,40];
 let value={shift:C.A.trace.baseline_years.indexOf(1940),weight:100,L:2};
 const SOURCE_GROUP=[0,0,0,0,0,0,0,0,0,0,0,0,0,3,4,0,0,0,1,1,1,1,0,1,1,1,5,2,2,4,0,6];
-const beats=Array.from({length:32},(_,i)=>({sources:[RingSources[SOURCE_GROUP[i]], ...(i===31?RingSources:[])]}));
+const originalBeats=Array.from({length:32},(_,i)=>({sources:[RingSources[SOURCE_GROUP[i]], ...([3,5,6,31].includes(i)?[RingSources.at(-1)]:[]), ...(i===31?RingSources:[])]}));
+const ringFlow=[0,1,2,'signHold',3,4,'scaleHold',5,...Array.from({length:26},(_,i)=>i+6)];
+const beats=ringFlow.map(k=>typeof k==='number'?originalBeats[k]:{sources:[RingSources[0],RingSources.at(-1)]});
 const cuesMath={
  3:String.raw`g_y=\ln\!\left(\frac{w_y}{w_{y-1}}\right)`,
- 5:String.raw`r(s)=\frac{\langle q-\bar q,\,h_s-\bar h_s\rangle}{\lVert q-\bar q\rVert_2\lVert h_s-\bar h_s\rVert_2}`,
  8:String.raw`h_y(\lambda)=\frac{m_y\,\overline g_{-G,y}+\lambda\,g_{G\setminus q,y}}{m_y+\lambda}\quad\text{when the sibling trace is available}`,
  14:String.raw`g_{G,r,y}=u_y+v_{G,y}+e_{G,r,y}`,
 };
@@ -230,10 +231,16 @@ function drawSettled(b){
    c=txt(87,309,'Crossdating',76,W,'start',600)+txt(91,402,'Tree Rings',76,W,'start',600); break;
  case 1: break;
  case 2: a=pinches(); break;
- case 3:
-   a=heading('Follow the change, not the thickness')+wave(155,223,975,184,[{v:query(main),c:T}])
-      +txt(117,189,'Signed log change',23,M);
+ case 3: {
+   const i=12,u=widths[i],v=widths[i+1], ratio=v/u, rr=ratio.toFixed(3), ln=Math.log(ratio).toFixed(3);
+   a=heading('Turn one pair of bands into one number')+txt(208,164,'FJP08A, two consecutive measurements',25,M)+
+    txt(206,208,'Measured band widths',30,M)+line(207,267,207+u*4,267,Y,11)+line(207,342,207+v*4,342,P,11)+
+    txt(230+u*4,279,u+' units',31,Y)+txt(230+v*4,354,v+' units',31,P)+
+    txt(775,245,'New ÷ old',27,M)+txt(775,304,v+' / '+u+' = '+rr,46,W,'start',600)+
+    txt(775,423,'log('+rr+') ≈ '+ln,44,Y,'start',600)+
+    txt(206,536,'Positive means the next ring is wider.',32,W);
    break;
+ }
  case 4: {
    const yy=tr0.baseline_years[value.shift];
    a=heading('Slide the unknown strip across the calendar')+key(151,180,T,'Undated query')+key(681,180,P,'Other families','10 7')
@@ -241,9 +248,16 @@ function drawSettled(b){
      +txt(1083,516,fmt(corr(query(main),trace(main,'external',yy))),28,Y,'end',600)
      +txt(119,518,'Correlation',23,M);
    break; }
- case 5:
-   a=heading('Compare shapes after centering')+line(217,356,1060,356,G)+wave(238,204,803,229,[{v:query(main),c:T},{v:trace(main,'external',1932),c:P,ds:'12 8'}],false);
+ case 5: {
+   const [u,v]=[widths[12],widths[13]], log=Math.log(v/u).toFixed(3);
+   a=heading('Twice the widths, same relative change')+txt(188,215,'Measured pair',32,T)+txt(726,215,'Both widths doubled',32,P);
+   [[u,v,T],[2*u,2*v,P]].forEach(([w1,w2,c],k)=>{
+    const x=191+540*k; a+=line(x,277,x+w1*2,277,c,8)+line(x,349,x+w2*2,349,c,8)+
+     txt(x+w1*2+20,286,w1+' units',25,c)+txt(x+w2*2+20,358,w2+' units',25,c);
+   });
+   a+=txt(640,473,'Both log changes equal '+log,45,Y,'middle',600)+txt(640,547,'A shape match does not establish equal growth.',31,W,'middle');
    break;
+ }
  case 6:
    a=heading('Which calendar start wins?')+key(152,169,P,'Entire family held out','11 7')
     +scores(main,[K(main,1,P,'9 4')],135,223,990,298,{labelR:true})
@@ -375,7 +389,7 @@ function installMath(b,active) {
  math.style.top=m===14?'546px':'466px';
  katex.render(cuesMath[m],math,{displayMode:true,throwOnError:true,strict:'error'});
 }
-function draw(k){
+function originalDraw(k){
  let ab=Math.floor(k), dp=k-ab, near=dp<.5?ab:ab+1;
  const d=drawSettled(near), t=Math.abs(k-near), exactly=t<.0001;
  const alpha=1-ease(t*2);
@@ -409,9 +423,34 @@ function draw(k){
  setControl(exactly?({4:'shift',10:'weight',15:'L'})[near]:null);
  installMath(near,exactly);
  refs.hidden=!(exactly&&near===31);
+}
+function holdFrame(id){
+ const u=widths[12],v=widths[13];
+ if(id==='signHold')return heading('Which way did the growth change?')+txt(205,181,'FJP08A: two consecutive measured widths',27,M)+
+  line(210,267,210+u*4,267,Y,10)+line(210,367,210+v*4,367,P,10)+
+  txt(231+u*4,279,u+' units',30,Y)+txt(231+v*4,379,v+' units',30,P)+
+  txt(208,490,'Old then new. Is new ÷ old above or below one?',33,W);
+ let a=heading('Can double the widths keep the same ratio?')+txt(188,215,'Measured pair',32,T)+txt(726,215,'Both widths doubled',32,P);
+ [[u,v,T],[2*u,2*v,P]].forEach(([w1,w2,c],k)=>{
+  const x=191+540*k; a+=line(x,277,x+w1*2,277,c,8)+line(x,349,x+w2*2,349,c,8)+
+   txt(x+w1*2+20,286,w1+' units',25,c)+txt(x+w2*2+20,358,w2+' units',25,c);
+ });
+ return a+txt(640,518,'Will the two ratios agree?',37,Y,'middle',600);
+}
+function draw(k){
+ const lo=Math.floor(k), near=Math.round(k), hi=Math.min(lo+1,ringFlow.length-1), dp=k-lo;
+ const a=ringFlow[lo], b=ringFlow[hi], selected=ringFlow[near];
+ if(typeof a==='number'&&typeof b==='number'&&b===a+1)originalDraw(a+dp);
+ else if(typeof selected==='number')originalDraw(selected);
+ else{
+  coreNode.innerHTML='';copy.innerHTML='';art.innerHTML=holdFrame(selected);
+  art.style.opacity=String(1-ease(Math.abs(k-near)*2));art.setAttribute('transform','');
+  setControl(null);installMath(-1,false);refs.hidden=true;
+ }
+ if((typeof a!=='number'||typeof b!=='number')&&typeof selected==='number')art.style.opacity=String(1-ease(Math.abs(k-near)*2));
  document.querySelector('#stage').dataset.beat=near;
  document.querySelector('#stage').dataset.fraction=k.toFixed(6);
- if(exactly&&lastDraw!==near){lastDraw=near;window.dispatchEvent(new CustomEvent('rings-beat',{detail:{index:near}}));}
+ if(Math.abs(k-near)<.0001&&lastDraw!==near){lastDraw=near;window.dispatchEvent(new CustomEvent('rings-beat',{detail:{index:near}}));}
 }
 function frame(now){
  if(paused){raf=0;return;}
@@ -421,7 +460,7 @@ function frame(now){
  if(r<1){raf=requestAnimationFrame(frame)}else{q=goal;draw(q);raf=0}
 }
 function go(i,navigating=false){
- const v=clamp(Math.round(i),0,31);
+ const v=clamp(Math.round(i),0,ringFlow.length-1);
  navi.update(v);
  goal=v;cancelAnimationFrame(raf); raf=0;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(q-v)>1.65 || Math.abs(q-v)<.0001){
@@ -441,13 +480,13 @@ function replay(){
 }
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input,button,a'))return;
- if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();go(goal===31?0:goal+1)}
+ if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();go(goal===ringFlow.length-1?0:goal+1)}
  if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(goal-1)}
  if(e.key==='Home'){e.preventDefault();go(0)}
- if(e.key==='End'){e.preventDefault();go(31)}
+ if(e.key==='End'){e.preventDefault();go(ringFlow.length-1)}
  if(e.key.toLowerCase()==='p'){e.preventDefault();pauseToggle()}
  if(e.key.toLowerCase()==='r'){e.preventDefault();replay()}
 });
-window.RingsStage={go,get state(){return {q,goal,paused}},pause:pauseToggle,replay,beats};
+window.RingsStage={go,get state(){return {q,goal,paused}},pause:pauseToggle,replay,beats,flow:ringFlow};
 draw(0);
 })();
