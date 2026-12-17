@@ -30,6 +30,7 @@ window.ProjectionControls = (() => {
     track.className = 'projection-seek';
     const range = document.createElement('input');
     range.type = 'range';
+    range.dataset.guilloche = 'off';
     range.min = 0;
     range.max = count - 1;
     range.step = 1;
