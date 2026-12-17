@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Sampling a temperature profile</title>
+<link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="katex/projection.css">
+<link rel="stylesheet" href="stage.css">
+<script src="projection.js"></script>
+<script src="citations.js"></script>
+<script src="katex/katex.min.js"></script>
+<script src="soundings.js"></script>
+<script src="lecture.js" defer></script>
+<script src="guilloche.js" defer></script>
+</head>
+<body>
+<main id="stage" aria-label="Temperature measurement and restored observations" tabindex="-1">
+<canvas id="plot" aria-describedby="accessible"></canvas>
+<div id="accessible" class="sr" aria-live="polite"></div>
+<h1 id="title">Sampling a temperature profile</h1>
+<section id="equation" hidden></section>
+<section id="bibliography" aria-label="References and credits" hidden>
+<h2>References and credits</h2><div id="links"></div><p id="credit"></p>
+</section>
+</main>
+<section id="actions">
+<div id="ballot" hidden role="group" aria-label="Record a prediction"></div>
+<div id="lab" hidden><input type="range" id="sweep" aria-label="Reading selection" min="1" max="10" step="1" value="1"></div>
+</section>
+</body>
+</html>

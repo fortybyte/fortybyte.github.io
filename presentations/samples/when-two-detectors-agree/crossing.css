@@ -1,0 +1,63 @@
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+#stage{position:absolute;left:50%;top:calc(50% - var(--dock-shift,0px));width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--zoom,.1));touch-action:pan-y}
+#plate,#math,#credits{position:absolute;width:100%;height:100%;inset:0}
+#plate{display:block}
+#math{pointer-events:none}
+#math>div{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-align:center}
+.katex-display{margin:0!important}
+#dock{position:fixed;transform:translate(-50%,-50%);z-index:10;left:50%;text-align:center}
+#sweep{display:block;width:100%;height:44px;min-height:44px;min-width:52px;cursor:pointer;margin:0;color:#ffd54a;--g-paper:#111111;--g-ink:#f2f0e9;--g-thread:#86d8ca;--g-pin:#ffd54a;--g-idle:#77a69a}
+#ballot{display:flex;align-items:center;justify-content:center;gap:clamp(5px,2vw,30px)}
+#ballot button{font:400 clamp(16px,2.5vw,38px)/1.15 var(--projection-font);border:2px solid #777773;border-radius:7px;min-height:44px;min-width:44px;background:transparent;color:var(--projection-ink);cursor:pointer;padding:4px clamp(9px,2vw,38px);white-space:nowrap;touch-action:manipulation}
+#ballot button[aria-pressed=true]{border-color:#ffd54a;color:#ffd54a;box-shadow:0 0 0 2px #ffd54a inset}
+#ballot button:focus-visible{outline:3px dashed #86d8ca;outline-offset:4px}
+@media (forced-colors:active){#ballot button[aria-pressed=true]{border-color:Highlight;border-style:double;border-width:4px}.projection-seek::after,.projection-seek::before{forced-color-adjust:none}}
+#credits{padding:65px 96px;user-select:text}
+#credits h1{font-size:56px;font-weight:600;margin:0 0 64px}
+#sources{font-size:34px}
+#sources li{margin-bottom:47px}
+#credit{font-size:30px;color:var(--projection-muted);margin:34px 0 0 64px;max-width:1300px;line-height:1.34}
+#credit a{color:var(--projection-ink)}
+
+#projection-window{position:fixed;inset:0;overflow:hidden;overflow:clip;contain:strict}
+
+
+/* The projection rail is a native hit strip; artwork remains an independent three-pixel edge. */
+.projection-navigation{height:88px}
+.projection-seek{height:44px}
+.projection-seek input{appearance:none;-webkit-appearance:none;box-sizing:border-box;border:0;padding:0;min-height:44px}
+.projection-seek input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:1px;height:1px;margin:0;border:0}
+.projection-seek input::-webkit-slider-runnable-track{width:100%;height:44px;border:0}
+.projection-seek input::-moz-range-thumb{width:1px;height:1px;border:0}
+.projection-seek input::-moz-range-track{height:44px;border:0}
+
+
+
+#ballot button{-webkit-tap-highlight-color:transparent}
+
+/* Keep ballot system colors paired during the native touch/pressed repaint. */
+@media (forced-colors: active) {
+  #ballot button {
+    forced-color-adjust: none;
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+  }
+  #ballot button[aria-pressed=true] {
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+    box-shadow: none;
+  }
+  #ballot button:focus-visible {
+    outline: 3px solid ButtonText;
+    outline-offset: -3px;
+  }
+  #ballot button[aria-pressed=true]:focus-visible {
+    outline: 3px dashed HighlightText;
+    outline-offset: -5px;
+  }
+}

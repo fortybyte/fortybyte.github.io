@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Same number of bikes, different day</title>
+<link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="katex/projection.css">
+<link rel="stylesheet" href="stage.css">
+<script src="projection.js"></script>
+<script src="citations.js"></script>
+<script src="katex/katex.min.js"></script>
+<script src="traces.js"></script>
+<script src="geometry.js" defer></script>
+<script src="holds.js" defer></script>
+<script src="play.js" defer></script>
+<script src="guilloche.js" defer></script>
+</head>
+<body>
+<div id="space">
+<main id="stage" aria-label="Comparing recorded bike-sharing endpoints with a virtual rack" tabindex="-1">
+<svg id="plot" viewBox="0 0 1280 720" aria-hidden="true"></svg>
+<div id="accessible" class="sr" aria-live="polite"></div>
+<h1 id="title">Same number of bikes, different day</h1>
+<section id="equation" hidden></section>
+<section id="bibliography" aria-label="References and credits" hidden>
+<h2>References and credits</h2><div id="links"></div><p id="credit"></p>
+</section>
+</main>
+</div>
+<section id="actions" aria-label="Scientific controls">
+<div id="ballot" hidden role="group" aria-label="Record a prediction"></div>
+<div id="lab" hidden><input type="range" id="sweep" aria-label="Recorded endpoint" min="0" max="24" step="1" value="3"></div>
+</section>
+</body>
+</html>
