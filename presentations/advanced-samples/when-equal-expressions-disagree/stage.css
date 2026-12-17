@@ -1,0 +1,37 @@
+* {box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#090f16}
+body{color:#f1f0e7}
+main {position:absolute;inset:0}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--scale,1));isolation:isolate}
+#screen{width:100%;height:100%;display:block}
+svg text{font-family:"Fira Sans",sans-serif;fill:var(--projection-ink);font-variant-numeric:tabular-nums}
+svg .ink {fill:#f1f0e7}.teal{fill:#93dccc}.muted{fill:#a8b9bf}.yellow{fill:#f8d160}.red{fill:#fa9b9d}.pink{fill:#e6a2cf}.mono{font-variant-numeric:tabular-nums}
+#math{position:absolute;left:75px;right:75px;top:118px;pointer-events:none;color:#f1f0e7}
+#math .math-line{position:absolute;left:0;right:0;text-align:center;font-size:var(--math-size,39px);line-height:1.5; margin:0}
+#math .step-equation{color:#93dccc}
+#experiment{position:absolute;left:245px;right:245px;top:531px;height:115px;color:#f1f0e7;background:#101e28;padding:10px 22px 2px;border-top:1px solid #54747a}
+#experiment div {display:flex;justify-content:space-between;align-items:baseline;font-size:26px}
+#reading{font-variant-numeric:tabular-nums;color:#f8d160}
+#slider{display:block;margin:0;color:#f8d160;width:100%;height:56px;--g-paper:#101e28;--g-ink:#fcf3df;--g-thread:#ffd54a;--g-pin:#e47875;--g-idle:#75a2aa}
+#experiment #slider[data-guilloche-ready]{height:56px}
+#bibliography{position:absolute;left:114px;right:114px;top:90px;font-size:24px}
+#bibliography h2{font-size:43px;margin:0 0 24px;font-weight:600}
+#bibliography .credit{font-size:21px;max-width:868px;margin-top:22px;color:#bcc5c7}
+#bibliography a{white-space:normal}
+#bibliography p{margin:10px 0}
+.projection-navigation{--projection-ground:#090f16}
+@media(forced-colors:active){
+ #screen svg,#screen{forced-color-adjust:none}
+ #math,#bibliography{forced-color-adjust:auto}
+ #experiment{border:1px solid CanvasText;forced-color-adjust:auto}
+}
+@media print{
+ html,body{width:100%;height:100%;overflow:visible}
+ #stage{left:0;top:0;transform:none;transform-origin:top left;width:1280px;height:720px}
+ *{print-color-adjust:exact}
+}
+@media(forced-colors:active){
+ .projection-seek,.projection-navigation .projection-arrow{forced-color-adjust:none}
+ .projection-navigation .projection-arrow{color:#ffd54a}
+ .projection-seek:focus-within{outline:1px solid #ffd54a}
+}
