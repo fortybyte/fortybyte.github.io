@@ -8,7 +8,9 @@ const sources={
  tum:['J. Sturm et al., TUM RGB-D Benchmark\nSource data and CC BY 4.0', 'https://cvg.cit.tum.de/data/datasets/rgbd-dataset'],
  intr:['TUM RGB-D: data and calibration\nCamera coordinates, depth and Freiburg 3 intrinsics','https://cvg.cit.tum.de/data/datasets/rgbd-dataset/file_formats'],
  seq:['TUM Freiburg 3\nstructure_texture_near sequence','https://cvg.cit.tum.de/data/datasets/rgbd-dataset/download#freiburg3_structure_texture_near'],
- cl:['B. Curless and M. Levoy, SIGGRAPH 1996\n§§3–4, integration and previously unseen regions','https://graphics.stanford.edu/papers/volrange/'],
+ cl:['B. Curless and M. Levoy, SIGGRAPH 1996\nFigure 4: signed distance and weights in separate channels','https://graphics.stanford.edu/papers/volrange/paper_1_level/paper.html'],
+ cl6:['B. Curless and M. Levoy, SIGGRAPH 1996\nFigure 6: empty, near surface, and never observed','https://graphics.stanford.edu/papers/volrange/paper_1_level/paper.html#SECTION00040000000000000000'],
+ vox:['H. Oleynikova et al., Voxblox, IROS 2017\n§§III–V: TSDF integration and Euclidean distance propagation','https://helenol.github.io/publications/iros_2017_voxblox.pdf#page=2'],
  kf:['R. Newcombe et al., KinectFusion, ISMAR 2011\n§4, global volumetric model','https://www.microsoft.com/en-us/research/publication/kinectfusion-real-time-dense-surface-mapping-tracking/'],
  vs:['A. T. Tran and J. Košecká, VarSplat, CVPR 2026\n§§3.1–3.3, Eqs. (4)–(9)',paper+'#S3.SS1'],
  vt:['A. T. Tran and J. Košecká, VarSplat\nTable 3: TUM absolute trajectory error',paper+'#S4.T3'],
@@ -27,18 +29,24 @@ make('Move the coordinate frame','map',0,2,['intr'],'Top-down projection in A co
 make('Which pixel does a voxel ask?','map',1,2,['intr'],'The registered depth image supplies an integer pixel for the projected camera-coordinate point.',[['(u,v)=\\operatorname{round}\\!\\left(f_x\\,x_j/z_j+c_x,\\ f_y\\,y_j/z_j+c_y\\right)',106,705,39]]),
 make('How far behind the first return?','ray',0,2,['cl','kf'],'Numerical comparison along A’s optical axis, positive toward the scene. Predict signed residual before seeing it.'),
 make('The sign comes from subtraction','ray',1,2,['kf'],'Camera A’s signed axial residual is 0.794 minus 1.055304 metres, or minus 261.304 mm.',[['s_j=D_j(u,v)-z_j',109,240,56]]),
-make('Free, local band, unknown','ray',2,3,['cl','kf'],'A valid first return supports modelled free space in front. Near the surface, the negative band is a numerical approximation. Far behind remains unsupported.'),
+make('Free, local band, unknown','ray',2,3,['cl6','kf'],'A valid first return supports modelled free space in front. Near the surface, the negative band is a numerical approximation. Far behind remains unsupported.'),
 make('Clip after deciding eligibility','point',0,2,['cl','kf'],'Both policy branches are computed for the same voxel and two real observations.',[['s_j< -\\mu\\quad\\Longrightarrow\\quad w_j=0',102,685,46]]),
 make('Evidence counts are not signs','point',1,2,['cl','kf'],'A is skipped; B contributes a measured surface at s=0. The mean is zero with weight one, distinct from an empty estimate.',[['F(Q)=\\frac{\\sum_jw_j f_j}{\\sum_jw_j},\\qquad f_j=\\mathrm{clip}(s_j/\\mu,-1,1)',104,686,43]]),
 make('What if every clipped return counts?','point',2,1,['cl','kf'],'If A is incorrectly admitted as −1 and B as 0, the average is −0.5 at the true B return.',[['(-1+0)/2=-0.5',104,693,56]]),
+make('Trace two neighboring samples','jump',0,2,['tum','intr'],'At 1.0275 and 1.0300 m along the same B ray, B still returns 1.115 m. Projection into A moves one pixel. Predict whether either voxel gets a valid A vote.'),
+make('One lookup jumps from missing to foreground','jump',1,2,['tum','intr','cl'],'At (61,315), there is no A data. At (62,315), A sees foreground at 0.802 m, about 169.5 mm in front of the second voxel.'),
+make('Which policy makes a ghost crossing?','jump',2,2,['cl','kf'],'Clipping an ineligible A lookup to minus one cancels B’s positive one at 1.0300 m. Gating the A lookup keeps both samples positive. This zero is cancellation, not a newly observed wall.'),
 make('The fused field along one real ray','trace',0,1,['cl','kf'],'The occlusion-gated baseline on positions along B’s selected ray. The horizontal coordinate is B’s optical-axis depth.'),
 make('Where is the first positive-to-negative crossing?','trace',1,3,['cl','kf'],'The gate-respecting curve crosses at 1.115 m. The curve that clips and accepts hidden observations crosses at 1.030 m.'),
+make('A controlled pose error','pose',0,2,['intr'],'The deliberately moved B pose changes both projected z and the pixel queried; no changes to the recorded depth map.'),
+make('A good sign can come from a bad pose','pose',1,1,['intr'],'A known forward 60 mm pose perturbation moves the lookup, producing a positive 35 mm residual despite fixed world geometry.'),
 make('One gate does not prove a surface','hold',0,2,['tum','intr'],'Frame C was held until after A/B treatment and beam choice. Predict the comparison without seeing the measurement.'),
 make('Compare the held-out return','hold',1,2,['tum','intr'],'The C projection is 1.135 meters, but C measured 1.189, about 54 mm farther. C did not participate in the fit.'),
 make('How often did they agree?','hold',2,3,['tum','intr'],'25 of 36 eligible points with valid C depth agree within 30 mm; two of the 38 projected samples lacked valid C depth.'),
-make('A controlled pose error','pose',0,2,['intr'],'The deliberately moved B pose changes both projected z and the pixel queried; no changes to the recorded depth map.'),
-make('A good sign can come from a bad pose','pose',1,1,['intr'],'A known forward 60 mm pose perturbation moves the lookup, producing a positive 35 mm residual despite fixed world geometry.'),
-make('Projective distance versus shortest distance','oblique',0,2,['cl','kf'],'A geometric section. A camera-axis residual and the nearest Euclidean normal distance need not agree.',[['d_\\perp=|s|\\,|\\hat n\\cdot\\hat z|',98,747,43]]),
+make('What would count as clearance?','oblique',0,1,['cl','kf','vox'],'On an intentionally constructed central-ray slice, compare the yellow optical-axis residual to the true shortest path to the plane. Predict the direction of the shortest segment.'),
+make('The surface sets the direction','oblique',1,2,['vox'],'The normal is at 60 degrees to the camera axis. A 100 mm axial distance is only 50 mm of normal clearance.',[['d_\\perp=100\\cos(60^\\circ)\\,\\mathrm{mm}=50\\,\\mathrm{mm}',103,739,43]]),
+make('One surface, two map products','oblique',2,1,['vox'],'Voxblox integrates measured range data into a TSDF first, then propagates distances to give an ESDF. A bounded TSDF residual is not planning clearance.'),
+make('A complete map can still have bad poses','handoff',0,2,['intr','vp'],'The recorded B depth image stays fixed while the pose changes the pixel queried. VarSplat’s following photometric comparison is about estimating the alignment, not defining a new sign for the voxel.'),
 make('What is uncertain in a modern map?','var',0,2,['vs','vc'],'VarSplat learns appearance variance for its splats. This is a different object than a voxel’s signed geometric residual.'),
 make('One color mean, two uncertainty sources','var',1,2,['vs'],'One-channel, two-splat mathematical example. Equal weights combine within-splat variance and between-splat variation.',[['V=\\underbrace{\\sum_iw_i\\sigma_i^2}_{\\text{within}}+\\underbrace{\\sum_iw_i(c_i-\\bar c)^2}_{\\text{between}}',88,700,40]]),
 make('Same mean, different uncertainty','var',2,2,['vs'],'Both model mixtures have mean 0.50 and within variance 0.010, but different means between splats raise total variance to 0.100 in one.'),
@@ -203,19 +211,74 @@ function pose(p,q,t){
  text('Shift forward',976,421,37,DIM);text('60 mm',976,487,76,Y,'left',600);
  fade(m,()=>{text('New residual',976,626,37,DIM);text('+'+mm(C.shift.s[0])+' mm',976,697,68,RED,'left',600)});
 }
-function oblique(){
- text('One voxel, two distances',112,155,60,INK,'left',600);
- const a=[215,490],v=[855,490];
- text('Central ray shown',112,679,32,DIM);
- arrow(a,[1320,490],DIM,3);text('camera z',1360,500,33,DIM);
- path([[650,260],[955,728]],TEAL,8);
- const px=650+(955-650)*(490-260)/(728-260);
- path([[px,490],v],Y,7);
- ring(...v,Y);text('Q',v[0]+18,v[1]+51,40,Y);
- // Use the exact projection of Q to the line segment.
- const ox=650,oy=260,dx=305,dy=468,tt=((v[0]-ox)*dx+(v[1]-oy)*dy)/(dx*dx+dy*dy),n=[ox+tt*dx,oy+tt*dy];
- path([v,n],PINK,5,[7,7]);
- text('axial',846,445,32,Y);text('shortest',877,551,32,PINK);
+function jump(p,q,t){
+ const m=avg(q,p,t), share=clamp((m-.22)*1.33,0,1), answer=clamp((m-1.12)*1.27,0,1);
+ const pair=[1.0275,1.03].map(z=>C.traces[0].find(r=>Math.abs(r[0]-z)<1e-7));
+ const xpos=[595,1075];
+ text('Follow the same ray in B',99,143,60,INK,'left',600);
+ text('2.5 mm detail',1450,145,31,DIM,'right');
+ path([[195,264],[1393,264]],GRID,3);arrow([1250,264],[1393,264],DIM,3);
+ for(let i=0;i<2;i++){
+  const [z,a,b]=pair[i],x=xpos[i];
+  ring(x,264,i?PINK:Y);text(f(z,4)+' m',x,233,35,i?PINK:Y,'center');
+  text('B: ('+b[0]+', '+b[1]+')',x,377,35,TEAL,'center');
+  text('Return: '+f(b[3],3)+' m',x,421,38,TEAL,'center',600);
+  fade(share,()=>{
+   text('A: ('+a[0]+', '+a[1]+')',x,528,35,DIM,'center');
+   text(a[3]?'Return: '+f(a[3],3)+' m':'No return',x,568,38,a[3]?PINK:DIM,'center',600);
+   text('Projected depth: '+f(a[2],3)+' m',x,615,33,i?PINK:DIM,'center')
+  });
+ }
+ fade(answer,()=>{
+  path([[162,634],[1440,634]],GRID,2);
+  text('Clip and average both valid returns',190,703,37,RED);
+  text('1 → 0',xpos[1],703,53,RED,'center',600);
+  text('Discard hidden returns',190,784,37,TEAL);
+  text('1 → 1',xpos[1],784,53,TEAL,'center',600);
+ });
+}
+function oblique(p,q,t){
+ const m=avg(q,p,t), reveal=clamp((m-.21)*1.28,0,1), map=clamp((m-1.2)*1.36,0,1);
+ if(map>.98){
+  text('A surface is not a clearance map.',101,176,63,INK,'left',600);
+  const c=[['Depth returns',TEAL],['Surface (TSDF)',Y],['Clearance (ESDF)',PINK]];
+  for(let i=0;i<3;i++){
+   const x=106+i*513,y=369,col=c[i][1];
+   cs.strokeStyle=col;cs.lineWidth=3;cs.strokeRect(x,y,371,127);
+   text(c[i][0],x+185,y+75,35,col,'center',600);
+   if(i<2)arrow([x+390,y+62],[x+489,y+62],DIM,4);
+  }
+  text('Voxblox propagates Euclidean distances from the recovered surface.',101,705,38,INK);
+  return;
+ }
+ fade(1-map,()=>{
+  text('Where does the shortest ruler hit?',112,155,60,INK,'left',600);
+  const P=[538,448],Q=[978,448],n=[.5,-Math.sqrt(3)/2],T=[Math.sqrt(3)/2,.5];
+  const foot=[Q[0]-220*n[0],Q[1]-220*n[1]];
+  arrow([142,448],[1350,448],DIM,3);text('Camera axis',1360,460,32,DIM);
+  path([[P[0]-T[0]*253,P[1]-T[1]*253],[P[0]+T[0]*545,P[1]+T[1]*545]],TEAL,7);
+  path([P,Q],Y,6);ring(...Q,Y);text('Q',Q[0]+36,Q[1]-24,43,Y);
+  text('100 mm along the camera axis',723,547,35,Y,'center');
+  fade(reveal,()=>{
+   const sx=avg(P[0],foot[0],reveal),sy=avg(P[1],foot[1],reveal);
+   path([Q,[sx,sy]],PINK,5);
+   const edge=18,corner=[foot[0]+n[0]*edge,foot[1]+n[1]*edge];
+   const turn=[corner[0]+T[0]*edge,corner[1]+T[1]*edge];
+   fade(clamp((reveal-.7)/.3,0,1),()=>path([corner,turn,[foot[0]+T[0]*edge,foot[1]+T[1]*edge]],PINK,3));
+   text('50 mm perpendicular',1087,642,35,PINK,'center');
+   outline(foot[0],foot[1],8,TEAL,3)
+  });
+ });
+}
+function alignmentBridge(){
+ pic('B',100,117,820,615,{depth:1,marker:true});
+ const u=C.project.B[0],s=C.shift.s[0];
+ text('Same depth frame',988,256,44,TEAL,'left',600);
+ text('Aligned projection',988,386,35,DIM);
+ text(mm(u[4])+' mm',988,450,58,TEAL,'left',600);
+ text('Perturbed projection',988,548,35,DIM);
+ text('+'+mm(s)+' mm',988,615,58,PINK,'left',600);
+ text('Which pose should the map trust?',988,734,31,INK,'left');
 }
 function vari(p,q,t){
  const m=avg(q,p,t);
@@ -297,7 +360,7 @@ function coverBridge(cur,prev,t){
  pic('A',avg(368,80,u),avg(65,167,u),avg(864,696,u),avg(648,522,u),{depth:1-u,marker:true});
  fade((tau-.42)*1.8,()=>{pic('B',824,167,696,522,{marker:true});text('A',80,138,39,INK,'left',600);text('B',824,138,39,INK,'left',600);});
 }
-const modes={weights:weightScene,merge:mergeScene,focus:mainFocus,views,map:diagram,ray,point,trace,hold:held,pose,oblique,var:vari,result,xfer:transfer,close:last,refs:()=>{}};
+const modes={weights:weightScene,merge:mergeScene,focus:mainFocus,views,map:diagram,ray,point,jump,trace,hold:held,pose,oblique,handoff:alignmentBridge,var:vari,result,xfer:transfer,close:last,refs:()=>{}};
 function visual(cur,prev,t){
  rect(0,0,W,H,BG);
  if(cur.key===prev.key){modes[cur.key](cur.p,prev.p,t)}

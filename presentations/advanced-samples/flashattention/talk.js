@@ -17,7 +17,7 @@ function markup(e){
 function bibliography(){
  const r=document.createElement('section');r.className='refs';r.setAttribute('aria-label','References');
  r.innerHTML='<h1>References and credits</h1><nav id="biblio" aria-label="Source links"></nav>'
-  +'<p class="credit">Benchmarks are reported by their authors. A100 measurements redrawn from Dao et al., 2022, Figure 2; the original including the runtime sweep is linked. BERT matrices: locally recomputed from Google’s Apache-2.0 checkpoint. All other stage artwork is code-rendered; no local GPU benchmark.</p>';
+  +'<p class="credit">Benchmarks are reported by their authors. A100 measurements redrawn from Dao et al., 2022, Figure 2; Flash-Decoding timings use the authors’ batch-8, 8,192-key kernel setting; the BERT split is a CPU replay, not a local benchmark. BERT matrices: locally recomputed from Google’s Apache-2.0 checkpoint. All other stage artwork is code-rendered; no local GPU benchmark.</p>';
  over.replaceChildren(r);
  TalkSources.render(byId('biblio'), TalkSources.collect(D), {columns:3});
 }

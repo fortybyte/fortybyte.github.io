@@ -50,6 +50,30 @@ function bert(a){
    +txt(1425,710,'Output coordinate 2',29,muted,'end')+txt(1425,765,f(o,6),43,white,'end',600),weight);
  return out(h,['Cover: oblique field of first-layer Tiny BERT attention logits.','The highlighted query row separates from the full heatmap.','Two logits as scaled dot products.','Softmax weights for the real first-head query shadow.'][Math.min(3,Math.round(a))]);
 }
+function vote(a){
+ const [s,v,o]=data(A),d=O.dense(s,v),ii=[16,23,5],p=next(a,.24),q=next(a,1.28),prod=next(a,2.22),e=next(a,3.22);
+ const tail=d.y-ii.reduce((x,j)=>x+d.p[j]*v[j],0);
+ let h=title('The “shadow” query');
+ const headers=['Key','Score','Share of total weight','Value','Contribution'];
+ const xx=[272,501,797,1095,1359];
+ headers.forEach((x,j)=>h+=group(mid(xx[j],308,x,27,muted),j<2?1:(j===2?p:j===3?q:prod)));
+ h+=row(146,338,1460,338);
+ for(let k=0;k<3;k++){
+  const j=ii[k],y=406+k*112,c=j===A.queryIndex?yellow:teal;
+  h+=mid(xx[0],y,A.tokens[j],36,c)+num(xx[1],y,f(s[j]),36,c);
+  h+=group(rect(xx[2]-75,y-22,150,26,'#26312e',grey)+rect(xx[2]-75,y-22,150*d.p[j]*p,26,c)
+    +num(xx[2],y+39,f(100*d.p[j],1)+'%',27,c),p);
+  h+=group(num(xx[3],y,f(v[j],3),35,v[j]<0?pink:teal),q)+group(num(xx[4],y,f(d.p[j]*v[j],3),35,v[j]<0?pink:teal),prod);
+ }
+ h+=group(row(145,674,1460,674)+mid(386,746,'Other 24 keys',30,muted)+num(386,799,f(tail,3),36)
+   +mid(1165,746,'Sum of all contributions',30,muted)+num(1165,799,f(o,3),46,yellow),e);
+ return out(h,a<1?'The same three keys from the shadow query, before their normalized shares are shown.':
+  a<2?'Shares are percentages of all 27 keys, not just these three.':
+  a<3?'Now the signed value for each key is shown; consider which contributions will be negative.':
+  a<4?'A key can score high and still contribute negatively because its value coordinate is negative.':
+  'These three contributions plus the other 24 give the same output coordinate as before.');
+}
+
 function bars(s,labels,vals,units,scope,limit,cols=[pink,teal]){
  let h=title(s)+mid(800,208,scope,27,muted);
  for(let j=0;j<vals.length;j++){
@@ -176,6 +200,30 @@ function io(a){
  if(t>0) h+=group(row(550,683,1091,683,teal,2)+rect(mix(550,1000,move),633,84,31,'#1c2a28',yellow,2),t);
  return out(h,a<1?'Materialized score and probability arrays make four trips.':'Each score tile and its weights are consumed on chip. Inputs and final output still cross the boundary.');
 }
+function decode(a){
+ const [s,v]=data(A),d=O.dense(s,v),scan=O.scan(s,v,9);
+ const p=next(a,.27),q=next(a,1.3),hold=1-next(a,2.4);
+ if(a>=2.89){
+  const model=bars('When the unit of work is one query',['FlashAttention 2','Flash-Decoding'],[529.2,56.4],
+    'µs','Authors’ decoding-attention benchmark: batch 8, 8,192 keys',550,[muted,teal]);
+  return out(group(model+mid(800,745,'Kernel timing, not end-to-end generation speed',29,muted),clip((a-2.89)/.11)),
+   'Flash-Decoding benchmark: 529.2 versus 56.4 microseconds, the reported batch-8 and 8,192-key comparison.');
+ }
+ let h=title('One query can hand work to several blocks.');
+ for(let k=0;k<3;k++){
+  const x=138+k*446,c=q>0?[teal,teal,pink][k]:muted,b=scan.blocks[k],w=Math.exp(b.m+Math.log(b.l)-d.logZ);
+  h+=rect(x,247,411,115,'#202b28',c,2)+mid(x+205,298,'Keys '+(1+9*k)+'–'+(9+9*k),33,c);
+  for(let j=0;j<9;j++){const key=j+k*9;h+=dot(x+66+j*35,331,key===A.queryIndex?9:7,key===A.queryIndex?white:c);}
+  h+=group(mid(x+205,419,'Block output',25,muted)+num(x+205,473,f(b.z/b.l,3),49,c),p*hold);
+  h+=group(rect(x+55,529,300,27,'#29332f',grey)+rect(x+55,529,300*w*q,27,c)+
+   mid(x+205,609,f(w*100,1)+'% of total weight',28,k===1?yellow:c),q*hold);
+ }
+ h+=group(mid(800,716,'One global output',31,muted)+num(800,781,f(scan.y,6),53,yellow),q*hold);
+ return out(group(h,hold),a<1?'Split the same checkpoint query over three groups of nine keys. No local output is shown yet.':
+  a<2?'Local averages are displayed; the groups are the same size but each has a different share of the normalizer.':
+  'The checkpoint row is a CPU algebra replay, not an autoregressive benchmark. The merge gives the real dense output.');
+}
+
 function back(a){
  const [s,v]=data(A),dense=O.dense(s,v),js=[12,13,14,15,16,17];
  let h=title('What is enough to replay a tile?')+txt(171,272,'Stored for this row',29,muted)+txt(847,272,'Recovered per key',29,muted);
@@ -268,6 +316,6 @@ function transfer(a){
   M(Z`\frac{-1/2}{1.5}=-\frac13`,993,588,52,yellow,r)]);
 }
 const refs=()=>out('','Navigable source references and data credits.',[],false,true);
-G.FlashRender={bert,measure,local,rebase,proof,lab,kernel,io,back,mask,fp,latest,transfer,refs};
+G.FlashRender={bert,vote,measure,local,rebase,proof,lab,kernel,io,decode,back,mask,fp,latest,transfer,refs};
 })(globalThis);
 
