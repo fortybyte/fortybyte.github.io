@@ -472,10 +472,9 @@ function draw(ctx,p,d=M.initial(),replay=null){
       text(F===6?'Same stripe positions':F===9?'9 frames/s is the lowest offered rate.':'Different stripe positions',800,623,35,C.ink);
     });
     fade(gate(q,36.69,36.99)*(1-gate(q,37.02,37.26)),()=>{
-      caption('Lowest listed rate that distinguishes every constant speed',800,103,C.ink,43);
-      caption('from −200 to +200 cm/s using two successive frames?',800,159,C.ink,43);
-      text('40 cm per repeat',800,281,41,C.mute);
-      text('Assume the belt moves at a constant speed and direction.',800,360,35,C.mute);
+      caption('Lowest listed frame rate that distinguishes',800,103,C.ink,43);
+      caption('every constant velocity in two successive frames?',800,159,C.ink,43);
+      text('40 cm per repeat',800,307,41,C.mute);
       line(275,482,1325,482,C.line,4);line(325,482,1275,482,C.mint,9);
       for(const [x,label] of [[325,'−200 cm/s'],[800,'0'],[1275,'+200 cm/s']]){dot(x,482,11,C.mint);caption(label,x,557,C.ink,38);}
     });

@@ -368,26 +368,24 @@
    }
 
    if(n===41){
-     head('Where did the twelve Peaks votes come from?',51);
-     sub('Reef leaves. All five list Peaks next.');
-     board(P.allP,3,{prefix:'d',gold:null,y:218,pitch:53,step:77,stubH:44,len:12,ring:[7,8,9,10,11],winner:'P',totalX:1433});
-     eq('sum','4\\ \\text{original} + 3\\ \\text{from Kites} + 5\\ \\text{from Reef} = 12',800,493,42,C.ink);
-     line('ledger-rule',91,556,1495,556,C.rule);
-     const r1=P.second.rounds[0];
-     const balance=r=>r.active+' active + '+r.tally.X+' exhausted = '+(r.active+r.tally.X);
-     const tally=r=>[...r.live].map(k=>F[k]+' '+r.tally[k]).join(', ');
-     t('same-first','Count 1: '+tally(r1),93,584,29,C.ink,'left',400,660);
-     t('same-active',balance(r1),807,584,28,C.muted);
-     t('same-out',F[r1.out]+' out',1494,584,29,C.ink,'right',600);
-     line('branch-divider',788,625,788,800,C.rule);
+     const [first,second,last]=P.allP.rounds;
+     const original=first.tally.P, kites=second.tally.P-original, reef=last.tally.P-second.tally.P;
+     const start=403, step=77, pitch=151;
+     board(P.allP,3,{prefix:'d',rows:'MP',gold:null,y:210,pitch,start,step,stubH:54,len:12,
+       ring:second.groups.R,winner:'P',totalX:1433});
+     let from=0;
+     for(const [id,count,origin] of [['P',original,'first choices'],['K',kites,'from Kites'],['R',reef,'from Reef']]){
+       const left=start+from*step-31,right=left+count*step-15,c=id==='R'?C.gold:C.ink;
+       line('span'+id,left,432,right,432,c,3);
+       line('left'+id,left,411,left,432,c,3);line('right'+id,right,411,right,432,c,3);
+       center('from'+id,count+' '+origin,(left+right)/2,482,34,c,600);
+       from+=count;
+     }
+     line('ledger-rule',91,577,1495,577,C.rule);
      for(const [i,set]of [P.second,P.allP].entries()){
-       const x=93+710*i, r2=set.rounds[1], end=set.final, runner=[...end.live].find(k=>k!==end.winner), col=i?C.gold:C.ink;
-       t('branch-name'+i,i?'All three add Peaks':'As submitted',x,633,34,col,'left',600);
-       t('branch-two'+i,'2: '+tally(r2),x,680,29,C.ink);
-       t('branch-out'+i,F[r2.out]+' out',x+624,680,29,col,'right',600);
-       t('branch-account2'+i,balance(r2),x+32,711,25,C.muted);
-       t('branch-three'+i,'3: '+F[end.winner]+' wins '+end.tally[end.winner]+'–'+end.tally[runner],x,753,30,col,'left',600);
-       t('branch-account3'+i,balance(end),x+32,785,25,C.muted);
+       const x=432+736*i,end=set.final,runner=[...end.live].find(k=>k!==end.winner);
+       center('branch-name'+i,i?'Three Peaks fallbacks':'As submitted',x,649,32,C.muted,400);
+       center('branch-score'+i,F[end.winner]+' '+end.tally[end.winner]+'  :  '+end.tally[runner]+' '+F[runner],x,722,46,i?C.gold:C.ink,600);
      }
      return a;
    }
@@ -488,8 +486,8 @@
       return a;
    }
    if(n===42){
-      head('What’s the fewest new names that can make Peaks win?',51);
-      sub('Choose a fallback for each ticket. The draw removes Reef before Peaks if tied for last.',157,C.muted,32);
+      head('How few new names can make Peaks win?',51);
+      sub('If Reef ties for last, the fixed draw removes Reef first.',157,C.muted,32);
       for(let i=0;i<3;i++){
         const y=311+i*142,k=s.triplet[i];
         tag('d'+(16+i),16+i,'K',153,y,83,{h:66,gold:false,focus:s.activeRow===i});
@@ -507,35 +505,39 @@
       line('labsep',1018,601,1494,601);
       t('labout',F[rr.out]+(rr.tie?' leaves by draw.':' leaves.'),1021,649,34,rr.tie?C.pink:C.ink);
       t('labwin',F[end.winner]+' wins: '+end.tally[end.winner]+' of '+end.active,1021,725,38,C.gold,'left',600,500);
-      t('labKey','1–3 select a ticket.   [  ] change the ending.',104,740,31,C.muted);
       return a;
    }
    if(n===43){
-      head('How many edits change the winner?');
-      sub('Ticket 16 is fixed in each block. Read ticket 17 down and ticket 18 across.');
-      const keys='-MRP';
-      for(const [i,x1]of [...keys].entries()){
-        const cx=259+352*i;
-        center('colhdr'+i,'16: '+F[x1],cx,253,34,C.ink,600);
-        for(const [j,x2]of [...keys].entries()){
-           const x=cx-75+j*58, y=361+j*59;
-           center('col'+i+j,x2==='-'?'–':x2,x,307,27,C.muted,600);
-           center('row'+i+j,x2==='-'?'–':x2,cx-134,y,27,C.muted,600);
-           for(const [m,x3]of [...keys].entries()){
-             const run=keySecond[i*16+j*4+m],xx=cx-75+m*58;
-             rect('sq'+run.key,xx,y,51,51,run.winner==='M'?C.deep:'#413719',null,3);
-             center('out'+run.key,run.winner,xx,y,32,matrixTone(run.winner),600);
-           }
+      const columns=[
+        {label:'Moon wins',x:363,right:796,color:C.teal},
+        {label:'With a draw',x:852,right:1122,color:C.pink},
+        {label:'Without a draw',x:1203,right:1488,color:C.gold}
+      ];
+      const outcome=plan=>plan.winner==='M'?0:plan.rounds.some(round=>round.tie)?1:2;
+      const total=[0,0,0];
+      const wins=keySecond.filter(plan=>plan.winner==='P').length;
+      center('peaks',wins+' Peaks wins',1170,56,36,C.ink,600);
+      line('peaks-rule',819,85,1495,85,C.rule);
+      center('added','Names added',199,127,34,C.muted,600);
+      for(const [j,col]of columns.entries()){
+        center('colhdr'+j,col.label,(col.x+col.right)/2,127,30,col.color,600,360);
+      }
+      line('top-rule',91,173,1495,173,C.rule);
+      for(let nAdded=0;nAdded<=3;nAdded++){
+        const plans=keySecond.filter(plan=>plan.key.replaceAll('-','').length===nAdded);
+        const y=243+97*nAdded;
+        center('added'+nAdded,nAdded,199,y,40,C.ink,600);
+        for(const [j,col]of columns.entries()){
+          const group=plans.filter(plan=>outcome(plan)===j);
+          total[j]+=group.length;
+          group.forEach((plan,m)=>dot('plan'+plan.key,col.x+21*m,y,15,col.color));
+          t('count'+nAdded+j,group.length,col.right,y,38,group.length?C.ink:C.muted,'right',600);
         }
       }
-      const peaks=keySecond.filter(r=>r.winner==='P'), p=peaks.length;
-      const tieFree=peaks.filter(r=>!r.rounds.some(x=>x.tie)).length;
-      center('legend','– means Stop.   M is Moon, R is Reef, P is Peaks.',795,593,29,C.muted);
-      center('minimum','One new name can win by draw. Two can win without a draw.',796,644,36,C.ink,600);
-      center('countP',p+' Peaks wins',446,708,44,C.gold,600);
-      center('countM',(keySecond.length-p)+' Moon wins',1151,708,44,C.teal,600);
-      center('countSub',tieFree+' without a draw, '+(p-tieFree)+' with the fixed draw',446,751,28,C.muted,400);
-      center('noprobs','64 plans, not 64 equally likely outcomes.',1141,751,28,C.muted,400);
+      line('sum-rule',91,594,1495,594,C.rule);
+      center('all-plans','Total',199,650,35,C.muted,600);
+      columns.forEach((col,j)=>t('totals'+j,total[j],col.right,650,42,col.color,'right',600));
+      center('noprobs',keySecond.length+' plans, not '+keySecond.length+' equally likely outcomes.',800,764,41,C.ink,600);
       return a;
    }
    if(n===47){

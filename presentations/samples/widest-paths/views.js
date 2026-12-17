@@ -57,7 +57,7 @@
     case 32:top('The upper crossing saves four minutes','The floor is still 7 m on both routes.');equation('4+4+4=12\\qquad 5+6+5=16');break;
     case 33:top('Can a cycle edge make the trip shorter?','D E and E T enter before A B. Link labels are travel times in minutes.');
       o.status=M.timingCase(z.timing===1);o.result='Shortest time: '+o.status.route.time+' min';
-      o.foot='To minimize time, use all links that meet the best floor.';
+      if(z.timing===1)o.foot='The forest can preserve the best floor and miss the fastest route.';
       choices('timing',['Forest only','All qualifying links'],798,291);break;
     case 34:top('A stream must use one pipe. How much can it carry?','The pipes run independently between the same two tanks.');choices('stream',['5 L/s','7 L/s','12 L/s'],776,215);break;
     case 35:top('The best single pipe carries 7 litres per second');equation('\\max\\{5,7\\}=7\\ \\mathrm{L/s}');break;

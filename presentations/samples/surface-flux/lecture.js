@@ -52,7 +52,7 @@ beat('An abstract flow', {...hemi,swirl:0,point:1,z:.35}, read(H('Can flow stay 
 beat('Swirl', {...hemi,z:.35}, read(H('Trace a latitude.'),M(T`\mathbf G=(-y,x,0)`),P('What direction does the field never take?')), [height], undefined, undefined);
 beat('Probe the swirl', {...hemi,z:.73,probe:1}, read(M(T`\hat{\mathbf n}=(x,y,z)`),M(T`\mathbf G\cdot\hat{\mathbf n}=-xy+xy`),live('swirlPhi')), [height], undefined, undefined);
 beat('No crossing anywhere', {...hemi,point:0,probe:0}, read(H('Zero at <strong>every point.</strong>'),M(T`\iint_S 0\,dS=0`,'huge'),P('Would knowing the total alone be enough?')), undefined, undefined, undefined);
-beat('Expansion and downflow', {...grow}, read(H('Change the field, not the dome.'),M(T`\mathbf F=\lambda(x,y,z)-(0,0,2)`,'small'),P('Can we measure the net outward flow?')), [exp], [S.vector,S.div], 1220);
+beat('Expansion and downflow', {...grow}, read(M(T`\mathbf F=\lambda(x,y,z)-(0,0,2)`,'small')), [exp], [S.vector,S.div], 1220);
 beat('Close the boundary', {...grow,cap:1,disk:1,dcy:475}, read(H('What is missing?'),M(T`\partial V=S\cup D`,'huge'),M(T`\hat{\mathbf n}_D=(0,0,-1)`)), [], [S.div], 1380);
 beat('Expansion per volume', {...grow,cap:1,volume:1,dcy:475}, read(M(T`\mathbf F=(\lambda x,\lambda y,\lambda z-2)`,'small'),M(T`\nabla\cdot\mathbf F=\lambda+\lambda+\lambda`,'small'),M(T`=3\lambda`,'huge')), [], [S.div], undefined);
 beat('The whole boundary', {...grow,cap:1,volume:1,dcy:475}, read(M(T`\Phi_{S}+\Phi_D=\iiint_V3\lambda\,dV`,'small'),M(T`=3\lambda\,\frac{2\pi}{3}`),M(T`=2\pi\lambda`,'huge')), [], [S.div], undefined);

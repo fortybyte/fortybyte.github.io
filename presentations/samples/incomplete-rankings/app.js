@@ -91,6 +91,15 @@
  }
  function describe(map){
    const a=['Position '+n+' of '+N+'.'];
+   if(n===43){
+      const phrase=id=>map.get(id).text;
+      a.push(phrase('peaks')+'.');
+      for(let i=0;i<4;i++){
+        a.push(i+(i===1?' name':' names')+' added: '+phrase('count'+i+0)+' Moon '+(i===0?'win':'wins')+', '+phrase('count'+i+1)+' Peaks wins with a draw, '+phrase('count'+i+2)+' without a draw.');
+      }
+      a.push('Totals: '+phrase('totals0')+' Moon wins, '+phrase('totals1')+' Peaks wins with a draw, '+phrase('totals2')+' without.',phrase('noprobs'));
+      spoken.textContent=a.join(' ');return;
+   }
    for(const o of map.values()){
       if(o.kind==='text'&&o.text)a.push(o.text);
       if(o.kind==='ticket'&&o.w>170)a.push('Ranked ticket '+(o.cover?'':o.serial+': ')+Reel.list(o.card,', then '));
@@ -98,7 +107,7 @@
       if(o.kind==='button'&&o.picked)a.push('Selected: '+o.label);
    }
    if(n===38)a.push('The twenty-seven Moon symbols correspond to twenty-seven distinct combinations.');
-   if(n===43)a.push('For each block, the order on both axes is stop, Moon, Reef, Peaks.');
+   if(n===42)a.push('Keys 1, 2 and 3 select a ticket. Brackets change its fallback.');
    spoken.textContent=a.join('. ');
  }
  function settle(){
@@ -148,12 +157,11 @@
    }
  }
  function replay(){
-   hold=null;
    if(n===1){paint(F.scene(2,state),0);direct(frame,1170);return}
    paint(F.scene(n-1,state),0);direct(frame,n===2?1170:950);
  }
  function reset(){
-   const field=F.stateKey(n,state),init=F.init();hold=null;
+   const field=F.stateKey(n,state),init=F.init();
    if(field.startsWith('vote'))delete state.votes[n];
    else state[field]=init[field];
    if(n===42)state.activeRow=0;

@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id), stage=$('stage'),surface=$('plate'),g=surface.getContext('2d'),page=$('page');
 const scene=RotationScene,lab=RotationLab,units=Rigid,real=SofaEvidence;
 const slides=[1,2,3,4,23,24,25,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22];
-const source=['Schöps, Sattler and Pollefeys, ETH3D sofa_shake, BAD SLAM (CVPR 2019)\nReal, synchronized camera/RGB-D benchmark training capture. CC BY-NC-SA 4.0.','https://eth3d.ethz.ch/slam_datasets'];
+const source=['Schöps, Sattler and Pollefeys, ETH3D sofa_shake, BAD SLAM (CVPR 2019)\nReal RGB-D training capture. CC BY-NC-SA 4.0.','https://eth3d.ethz.ch/slam_datasets'];
 const format=['ETH3D SLAM documentation\nAligned depth, pinhole intrinsics and camera-to-world mocap conventions','https://eth3d.ethz.ch/slam_documentation'];
 const reproduce=['ETH3D credit, exact frames, and processed evaluation data','data-credits.html'];
 const sceneTitles=Object.freeze(["Who Turned?","A camera take","Two world histories","The fixed rack","What point did we follow?","Anchor and time","One fit for both plates?","Two independent knobs","Why the complex sum works","A rotation in space","An exact fit, with support","Three marks survive","Zero can hide a dimension","An ambiguous reappearance","A perfect wrong match","TAPIP3D tests the frame","TrackCraft3R tests the address","MoSE3 tests tracks and rigidity","Would you issue this pose?","Error among issued poses","A perfect fit can rotate the wrong world.","References and credits","Did the sofa turn?","Measure in a fixed world","Keep the rejected pairs"]);
@@ -32,10 +32,19 @@ const titleID=n=>slides[n-1];
 const percent=(x,y)=>x+'/'+y;
 const elected=lab.cohort(true);
 const useRe=new Set([2,3,4,11]);
-const paper=(title,scope,metric,rows,sub,note)=>head(title,'small')+
- '<section class="paper"><p class="scope">'+scope+'</p><table><thead><tr><th scope="col">Condition</th><th class="value" scope="col">'+metric+
- '</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td class="value">'+r[1]+'</td></tr>').join('')+
- '</tbody></table><div class="paperSub">'+sub+'</div><small>'+note+'</small></section>';
+// Keep each selected table cell beside a zero-based bar in that study’s units.
+function paper(scope,metric,limit,groups,unit=''){
+ const track=(value)=>'<span aria-hidden="true" style="display:block;height:20px;background:#d7ded9">'+
+   '<span style="display:block;height:100%;background:#26766a;width:'+(100*Number(value)/limit)+'%"></span></span>';
+ const group=([condition,rows])=>'<tbody><tr><th scope="col" style="font-size:30px">'+condition+'</th>'+
+   '<th scope="col" aria-label="Scale"><span aria-hidden="true" style="display:flex;justify-content:space-between;font-weight:400;color:#515a54">'+
+   '<span>0'+unit+'</span><span>'+limit+unit+'</span></span></th><th scope="col" class="value">'+metric+'</th></tr>'+
+   rows.map(([item,value])=>'<tr><th scope="row" style="font-size:32px;font-weight:400">'+item+'</th>'+
+     '<td>'+track(value)+'</td><td class="value">'+value+unit+'</td></tr>').join('')+'</tbody>';
+ return '<section class="paper" style="top:50%;transform:translateY(-54%);min-height:0;padding:32px 47px">'+
+   '<table style="table-layout:fixed"><caption style="text-align:left;font-size:36px;font-weight:600;padding:0 15px 14px">'+scope+'</caption>'+
+   '<colgroup><col style="width:44%"><col><col style="width:14%"></colgroup>'+groups.map(group).join('')+'</table></section>';
+}
 const matte=(t,k='')=>'<div class="heads '+k+'">'+t+'</div>';
 function auditSofa(){
  const record=real.featured,z=record.observations,w=z.map(v=>v.weight);
@@ -50,21 +59,26 @@ function auditSofa(){
 }
 function cases(){
  const pairs=real.pairs;
- return head('Keep the rejected pairs','small')+'<section class="paper"><p class="scope"><strong>ETH3D sofa_shake</strong> &nbsp; / &nbsp; Five held-back 4-interval frame pairs &nbsp; / &nbsp; Issued 2 of 5</p>'+
- '<table><thead><tr><th scope="col">Frames</th><th scope="col">Result</th><th class="value" scope="col">Camera fit</th><th class="value" scope="col">World fit</th></tr></thead><tbody>'+
- pairs.map(z=>'<tr><td>'+z.frame[0]+' → '+z.frame[1]+'</td><td>'+(z.status==='ok'?z.fitN+' fit / '+z.evalN+' reserved':z.status==='mocap_gap'?'No nearby mocap':'Insufficient tracks ('+z.nDepth+')')+'</td><td class="value">'+(z.status==='ok'?num(z.raw_deg,3)+'°':'—')+'</td><td class="value">'+(z.status==='ok'?num(z.world_deg,3)+'°':'—')+'</td></tr>').join('')+
- '</tbody></table><small>Separate 8-interval trial: 1 of 5 issued. Shortening the window was tested on new disjoint pairs.</small></section>';
+ const countIssued=rows=>rows.filter(z=>z.status==='ok').length+' of '+rows.length;
+ return '<section class="paper" style="top:82px;min-height:0"><table>'+
+ '<caption style="font-size:37px;text-align:left;padding:0 15px 16px;font-weight:600">Frames four steps apart in the static ETH3D sofa scene</caption>'+
+ '<thead><tr><th scope="col">Frames</th><th scope="col">Evidence</th><th class="value" scope="col">Camera fit</th><th class="value" scope="col">World fit</th></tr></thead><tbody>'+
+ pairs.map(z=>'<tr><td>'+z.frame[0]+' → '+z.frame[1]+'</td><td>'+(z.status==='ok'?z.fitN+' fit tracks, '+z.evalN+' held out':z.status==='mocap_gap'?'Gap in motion capture':'Too few tracks ('+z.nDepth+')')+'</td><td class="value">'+(z.status==='ok'?num(z.raw_deg,3)+'°':'—')+'</td><td class="value">'+(z.status==='ok'?num(z.world_deg,3)+'°':'—')+'</td></tr>').join('')+
+ '</tbody></table><p style="font-size:31px;margin:25px 15px 0"><strong>'+countIssued(pairs)+' held-back pairs yielded a pose.</strong> At eight frames apart, '+countIssued(real.earlier)+' different pairs did.</p></section>';
 }
 function validation(){
- const rows=[['worldA','Issue every part-only fit'],['residual','Residual check'],['geometry','Residual + geometry'],['evidence','Add frame and ID checks']];
- return head('Error among issued poses','small')+'<section class="validation"><p class="scope">48 synthetic held-out cases. A wrong issued pose has rotation error above 5°.</p>'+
+ const rows=[['worldA','Every part-only fit'],['residual','Residual check'],['geometry','Residual + geometry'],['evidence','Add frame and ID checks']];
+ const columns='grid-template-columns:355px 1fr 119px 317px';
+ return '<section class="validation" style="top:132px"><div class="result" style="'+columns+';font-weight:600">'+
+   '<span>Checks</span><span>'+elected.summary.worldA.total+' held-out simulations</span>'+
+   '<span style="text-align:right">Issued</span><span style="text-align:right">Wrong among issued</span></div>'+
  rows.map(([k,l])=>{
   const a=elected.summary[k], cells=Array.from({length:a.total},(_,i)=>'<i class="'+(i<a.bad?'bad':i<a.issued?'ok':'held')+'"></i>').join('');
   const summary='Issued '+a.issued+' of '+a.total+' poses; '+a.bad+' of '+a.issued+' issued poses exceeded five degrees.';
-  return '<div class="result"><span>'+l+'</span><span class="tape" role="img" aria-label="'+summary+'">'+cells+'</span><strong>'+a.issued+'/'+a.total+' &nbsp; '+a.bad+'/'+a.issued+'</strong></div>';
+  return '<div class="result" style="'+columns+'"><span>'+l+'</span><span class="tape" role="img" aria-label="'+summary+'">'+cells+'</span><strong>'+a.issued+'/'+a.total+'</strong><strong>'+a.bad+'/'+a.issued+'</strong></div>';
  }).join('')+
- '<div class="key"><span class="mint">Correct issued</span><span class="red">Wrong issued</span><span>Withheld</span><span>Counts: coverage, then wrong among issued</span></div>'+
- '<p class="fault">Six wrong poses passed: the supposedly stationary rack moved as one piece.</p></section>';
+ '<div class="key" style="margin-left:375px"><span class="red">Rotation error &gt; '+lab.LOCK.badAngle+'°</span><span class="mint">Within '+lab.LOCK.badAngle+'°</span><span>Withheld</span></div>'+
+ '<p class="fault" style="color:inherit;margin-top:55px">In <span style="color:var(--gold)">all six wrong poses</span> that passed every check, the rack moved as one piece.</p></section>';
 }
 function html(n,s){
  switch(n){
@@ -105,18 +119,19 @@ function html(n,s){
  }
  case 14:return head('Can the marks tell us which was which?','small');
  case 15:return head('Both assignments fit. Only one is true.','small')+bottom('90° rotation error with a zero fit residual');
- case 16:return paper('TAPIP3D: choose a coordinate frame','<strong>Table 5(a)</strong> &nbsp;/&nbsp; LSFOdyssey with provided depth and poses when used','AJ3D ↑',[
-   ['Pixels + depth','63.4'],['3D camera axes','67.1'],['3D with camera motion removed','70.7']],
-   '<span>With world coordinates fixed, N2N: <strong>62.1 → 70.7</strong> (Table 5b)</span>',
-   'Paper’s joint point-position and visibility score. Not a rotation error.');
- case 17:return paper('TrackCraft3R: keep identity and time apart','<strong>Table 3</strong> &nbsp;/&nbsp; Common ViPE geometry, frozen VAE, each row changes one component','AJ ↑',[
-   ['No first-frame content anchor','0.5135'],['No target-time RoPE alignment','0.4450'],['Full frozen-VAE configuration','0.5609']],
-   '<span><strong>Table 4</strong> &nbsp; Separate synthetic-only test: DA3 geometry <strong>0.6005</strong> versus supplied geometry <strong>0.7649</strong></span>',
-   'Reported point score after alignment. Do not pool these rows with a different benchmark or input source.');
- case 18:return paper('MoSE3: tracks are not rigid parts','<strong>Table 3</strong> &nbsp;/&nbsp; iTACO per-pixel rigid pose, reduced training schedule','RRE ↓',[
-   ['Track-only + spatial neighbors','31.11°'],['Track-only + full model’s rigid grouping','24.30°'],['Joint tracks + same rigid grouping','17.27°']],
-   '<span>Last two rows use the same grouping and different learned tracks.</span>',
-   'Reported relative rotation error in degrees, not AJ or synthetic fit residual.');
+ case 16:return paper('TAPIP3D on LSFOdyssey with supplied depth and poses','AJ<sub>3D</sub> ↑',100,[
+   ['3D position and visibility',[
+     ['Pixels + depth','63.4'],['Camera XYZ','67.1'],['World XYZ','70.7']]],
+   ['Attention in world coordinates',[
+     ['Point to neighborhood','62.1'],['Neighborhood to neighborhood','70.7']]]]);
+ case 17:return paper('TrackCraft3R mean tracking scores','AJ ↑',1,[
+   ['Frozen VAE with ViPE across benchmarks',[
+     ['No first-frame anchor','0.5135'],['No target-time RoPE alignment','0.4450'],['Full model','0.5609']]],
+   ['Synthetic scenes only, no retraining',[
+     ['DA3 depth and poses','0.6005'],['Ground-truth depth and poses','0.7649']]]]);
+ case 18:return paper('MoSE3 per-pixel poses on iTACO with reduced training','RRE ↓',40,[
+   ['Relative rotation error',[
+     ['Track-only with nearest neighbors','31.11'],['Track-only with rigid grouping','24.30'],['Joint training with the same grouping','17.27']]]],'°');
  case 19:return head('Would you issue this pose?','small')+col(label('Held-back synthetic fixture')+small('Independent camera checks and tag checks passed.')+
    two(count('Fit RMSE',num(scene.U.fitA.err,3)),count('Second spread ratio',num(scene.U.fitA.spread,4),'mint'))+small('What evidence would you request next?'),'case');
  case 20:return validation();
