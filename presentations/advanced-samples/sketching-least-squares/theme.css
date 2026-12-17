@@ -1,0 +1,22 @@
+:root{color-scheme:dark;--field:#111a24;--paper:#ebf1f3;--muted:#b9cbd4;--teal:#65d8cd;--yellow:#ffe25b;--pink:#f6a9c2;--red:#ff8f86;--line:#546c7c}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;background:#0b1117;color:var(--paper);overflow:hidden;color-scheme:dark}
+body{font-family:"Fira Sans",sans-serif}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--fit,1));background:var(--field);overflow:hidden;isolation:isolate}
+#visual,#fixed,#controls{position:absolute;inset:0;width:100%;height:100%}
+#visual,#fixed{pointer-events:none}
+#controls{pointer-events:none}
+#stage svg text,#visual .code{font-family:"Fira Sans",sans-serif}
+#visual .code{font-variant-numeric:tabular-nums}
+.formula{position:absolute;text-align:center;font-size:31px;line-height:1.4;color:var(--paper);white-space:nowrap}
+.slide-control{pointer-events:auto;position:absolute;display:grid;grid-template-columns:275px minmax(0,1fr);align-items:center;gap:18px;padding:0 8px;font-size:24px;color:var(--paper);min-width:0}
+.slide-control input{width:100%;height:65px;min-width:0;margin:0;accent-color:var(--yellow);cursor:pointer}
+.slide-control input:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}
+.slide-control .read{font-variant-numeric:tabular-nums;color:var(--yellow);margin-left:12px}
+.sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+#sources{position:absolute;inset:66px 85px 69px;text-align:left;z-index:5;overflow:auto}
+#sources h1{font-size:48px;margin:0 0 20px}#sources p,#sources li{font-size:22px;line-height:1.35}#sources li{margin:12px 0}#sources ul{padding-left:30px}#sources a{color:var(--teal)}#sources a:focus-visible{outline:3px solid var(--yellow)}
+@media(forced-colors:active){.slide-control input{forced-color-adjust:auto}.formula{color:CanvasText}.slide-control .read{color:Highlight}}
+#controls .slide-control input[type="range"]{height:65px}
+#controls .slide-control input[type="range"]{--g-paper:#182534;--g-thread:#f4d264;--g-idle:#658698;--g-ink:#eaf3f8;--g-pin:#ff765c}

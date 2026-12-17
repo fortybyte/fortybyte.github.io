@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calibrating Fourier Ptychographic Microscopes | Advanced Science Talks</title>
+<style>
+:root{color-scheme:dark;--gold:#ffdb52;--teal:#6ce6d0;--pink:#ffa8b1}
+*{box-sizing:border-box}body{margin:0;background:#121b25;color:#f5e8cb;font:16px/1.58 system-ui,sans-serif}main{max-width:800px;margin:auto;padding:26px 20px 58px}a{color:var(--teal)}h1{font-size:clamp(2rem,6vw,3.55rem);line-height:1.02;letter-spacing:-.035em;margin:.2em 0}h2{line-height:1.2}p{max-width:70ch}.eyebrow,small{color:#c2d1e4}.instrument{margin:24px 0;padding:18px;border:1px solid #567180;background:#182532;border-radius:12px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label{display:block;font-weight:650}input{height:44px;display:block;width:100%;margin:0;accent-color:var(--gold)}a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:4px}svg{display:block;width:100%;background:#0e1824;border-radius:8px;margin:12px 0;min-height:155px}output{display:block;padding:.67em .8em;min-height:4.5em;border-left:3px solid var(--gold);background:#0e1721}.rail{position:fixed;bottom:0;left:0;height:4px;background:var(--gold);width:100%}.key{display:flex;flex-wrap:wrap;gap:8px 18px}.key span{font-weight:650}.teal{color:var(--teal)}.pink{color:var(--pink)}.gold{color:var(--gold)}@media(max-width:620px){.controls{grid-template-columns:1fr}.instrument{padding:12px}}
+</style>
+<main><a href="../../#advanced-samples">← Advanced Science Talks</a><p class="eyebrow">Interactive companion · synthetic calibration test</p>
+<h1>Calibrating Fourier Ptychographic Microscopes</h1>
+<p>Can two pictures move by the same amount and have a registration algorithm report two different shifts? Start with just motion. Then change the visibility of the two marks without moving either one.</p>
+<section class="instrument" aria-labelledby="test"><h2 id="test">What can a translation-only fit explain?</h2>
+<div class="controls"><label>True shift: <span id="sval"></span><input id="shift" type="range" min="-4" max="4" step=".25" value="1.5"></label><label>Visibility change: <span id="cval"></span><input id="contrast" type="range" min="0" max="100" step="5" value="0"></label></div>
+<div class="key"><span class="teal">━ Reference</span><span class="pink">━ Target</span><span class="gold">┄ Target moved back by its best fit</span></div>
+<svg id="graph" viewBox="0 0 680 280" role="img"></svg>
+<output id="result" for="shift contrast" aria-live="polite"></output></section>
+<h2>Why a known-shift control isn’t the whole test</h2>
+<p>The two invented marks are peaks with overlapping shoulders. The fit moves a copy of the target left or right to minimize squared mismatch with the fixed reference. When only translation changed, it can recover the known shift. When the relative peak heights change, a different shift may align the brighter shoulders at the expense of the marks’ true positions. A residual remains because moving the profile cannot restore those heights.</p>
+<p>No microscope pixels are used here. The full lecture uses a held-angle experiment on real microscope chart images. This companion fixes the true position independently in code and illustrates one reason a translation-only model can fail. For the imaging technique, see <a href="https://doi.org/10.1038/nphoton.2013.187">the original Fourier ptychography paper</a>.</p></main><div class="rail" aria-hidden="true"></div>
+<script>
+const q=s=>document.querySelector(s), gaussian=(x,m,s)=>Math.exp(-.5*((x-m)/s)**2);
+const sample=Array.from({length:241},(_,i)=>-15+i*.125);
+const reference=x=>gaussian(x,-2.15,2)+.77*gaussian(x,2.9,2.9);
+const ref=sample.map(reference), controls=[q('#shift'),q('#contrast')], graph=q('#graph');
+function path(fn){return sample.map((x,i)=>(i?'L':'M')+(32+(x+15)*20.5).toFixed(1)+','+(244-fn(x)*117).toFixed(1)).join(' ');}
+const p=(d,c,dash='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-dasharray="'+dash+'"/>';
+const signed=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(2)+' px';
+function render(){
+ const [s,cp]=controls.map(e=>+e.value),c=cp/100;
+ const target=x=>(1-.74*c)*gaussian(x-s,-2.15,2)+(.77+.43*c)*gaussian(x-s,2.9,2.9);
+ const mse=t=>sample.reduce((v,x,i)=>v+(target(x+t)-ref[i])**2,0)/sample.length;
+ let fit=0,best=Infinity;for(let k=-420;k<=420;k++){let t=k*.025,e=mse(t);if(e<best){fit=t;best=e;}}
+ q('#sval').textContent=signed(s);q('#cval').textContent=cp+'%';
+ graph.innerHTML='<path d="M32 244H647" stroke="#829ab9"/>'+[-10,-5,0,5,10].map(x=>'<path d="M'+(32+(x+15)*20.5)+' 244v6" stroke="#829ab9"/><text x="'+(32+(x+15)*20.5)+'" y="270" text-anchor="middle" fill="#d1e0f3" font-size="14">'+x+'</text>').join('')+p(path(target),'#ffa8b1')+p(path(reference),'#6ce6d0')+p(path(x=>target(x+fit)),'#ffdb52','7 5');
+ graph.setAttribute('aria-label','Profile plot. True shift '+signed(s)+'; fitted shift '+signed(fit)+'.');
+ q('#result').textContent='True shift '+signed(s)+' · fitted shift '+signed(fit)+' · remaining root mean squared mismatch '+Math.sqrt(best).toFixed(4)+'.';
+}
+controls.forEach(e=>e.addEventListener('input',render));render();
+</script></html>
