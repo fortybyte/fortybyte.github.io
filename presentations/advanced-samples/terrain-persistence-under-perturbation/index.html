@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terrain Persistence Under Perturbation</title>
+<link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="katex/projection.css">
+<link rel="stylesheet" href="theme.css">
+<script defer src="projection.js"></script>
+<script defer src="citations.js"></script>
+<script defer src="katex/katex.min.js"></script>
+<script defer src="guilloche.js"></script>
+<script defer src="data.js"></script>
+<script defer src="talk.js"></script>
+</head>
+<body>
+<main aria-label="Terrain Persistence Under Perturbation">
+<div id="screen">
+<svg id="scene" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-label="Terrain, changing elevation thresholds, and persistence diagrams">
+<defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#29404c" stroke-width="1"/></pattern>
+<linearGradient id="titlefade"><stop stop-color="#0d1c25" stop-opacity=".65"/><stop offset=".84" stop-color="#0d1c25" stop-opacity="0"/></linearGradient>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0l10 5-10 5z" fill="context-stroke"/></marker>
+</defs>
+<rect width="1280" height="720" class="background" /><rect width="1280" height="720" fill="url(#grid)" opacity=".36"/>
+<g id="carry"></g><g id="stage"></g>
+</svg>
+<div id="math" hidden></div>
+<form id="controls" hidden aria-label="Terrain experiment">
+<label for="experiment" id="label"></label><output id="reading" for="experiment"></output>
+<input id="experiment" type="range" min="0" max="12" step="1" value="0">
+</form>
+<section id="bibliography" hidden></section>
+</div>
+</main>
+</body>
+</html>
