@@ -10,6 +10,8 @@ const dm=(x)=>((x+180)%360+360)%360-180;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const forced=matchMedia('(forced-colors: active)');
 const src={
+ calibration:['EHT 2019 M87 Paper III, calibration and closure phase definition','https://doi.org/10.3847/2041-8213/ab0c57'],
+ imaging:['EHT 2019 M87 Paper IV, observing coverage and imaging choices','https://doi.org/10.3847/2041-8213/ab0e85'],
 
  origin:['EHT calibrated Stokes I, 2017\n2019-D01-01, ODC PDDL','https://doi.org/10.25739/g85n-f134'],
  raw:['Exact CSV archives and station codes\nEvent Horizon Telescope (2019)','https://github.com/eventhorizontelescope/2019-D01-01'],
@@ -24,8 +26,13 @@ const src={
  transfer:['EHT calibrated Stokes I, 2018\n2024-D01-01, independent observing epoch, ODC PDDL','https://doi.org/10.25739/epm5-r371'],
  codes18:['Exact 2018 station codes and CSV archive\nEvent Horizon Telescope (2024)','https://github.com/eventhorizontelescope/2024-D01-01']
 };
-const N=31;
-const sources=Array.from({length:N},(_,i)=>({sources:i<8?[src.origin,src.raw]:i<17?[src.phi,src.gauge,src.origin]:i<24?[src.model,src.origin,src.transfer]:i<28?[src.new,src.method,src.fig,src.code,src.lic]:i<30?[src.transfer,src.codes18,src.gauge]:[]}));
+const N=37;
+const priorIndices={"0": 0, "1": 1, "2": 2, "3": 3, "6": 4, "7": 5, "8": 6, "9": 7, "11": 8, "12": 9, "13": 10, "14": 11, "15": 12, "16": 13, "17": 14, "18": 15, "19": 16, "21": 17, "22": 18, "23": 19, "24": 20, "25": 21, "26": 22, "27": 23, "28": 24, "29": 25, "30": 26, "31": 27, "34": 28, "35": 29, "36": 30};
+const addedSources={4:[src.origin,src.calibration],5:[src.origin,src.calibration],10:[src.origin,src.calibration],20:[src.imaging,src.origin,src.phi],32:[src.transfer,src.calibration],33:[src.transfer,src.calibration]};
+const sources=Array.from({length:N},(_,k)=>{
+ const i=priorIndices[k];
+ return {sources:addedSources[k]|| (i<8?[src.origin,src.raw]:i<17?[src.phi,src.gauge,src.origin]:i<24?[src.model,src.origin,src.transfer]:i<28?[src.new,src.method,src.fig,src.code,src.lic]:i<30?[src.transfer,src.codes18,src.gauge]:[])};
+});
 function elm(name,attr={},parent=face){const e=document.createElement(name);for(const [k,v] of Object.entries(attr)){if(k==='s')e.textContent=v;else e.setAttribute(k,v)}parent.append(e);return e}
 function svg(p,n,a){const e=document.createElementNS(NS,n);for(const [k,v] of Object.entries(a))e.setAttribute(k,v);p.append(e);return e}
 const stage=(a)=>svg(face,'svg',{viewBox:'0 0 1280 720',class:'plot',role:'img','aria-label':a});
@@ -458,6 +465,82 @@ function transfer(answer=false){
    note('A stable closure is not a unique image.');
  }
 }
+
+// Keep all angular arithmetic on the exact EHT witness, not rounded graphic labels.
+function singleOrientation(){
+ const p=stage('A single 2017 EHT baseline drawn in its two orientations');
+ const z=caseEdge(W,'AA','LM'), rev=caseEdge(W,'LM','AA');
+ hd('Reverse the baseline, reverse its phase');
+ for(const [k,me] of [z,rev].entries()){
+  const x=370+537*k,y=333,co=k?pink:teal;
+  cc(p,x,y,100,'none',rule,2);
+  lin(p,x-130,y,x+129,y,rule);lin(p,x,y-126,x,y+126,rule);
+  const rot=grp(p,{transform:`translate(${x} ${y}) rotate(${-me.p})`});
+  ar(rot,0,0,89,0,co,5);
+  tx(p,x,162,bformat(me.a,me.b),{a:'middle',c:co,cls:'large'});
+  tx(p,x,516,deg(me.p,4),{a:'middle',c:co,cls:'large num'});
+ }
+ eq('V_{ji}=V_{ij}^{*}','low');
+}
+function phaseLedger(reveal){
+ const p=stage('Trace station AA across an outgoing and an incoming measured EHT baseline');
+ hd(reveal?'Add the same station error on both sides':'Follow one station through the loop');
+ const sum=dm(loopMath(loop));
+ const xs=[254,640,1026];
+ loop.forEach((z,i)=>{
+  const x=xs[i],k=i===0?72:i===2?-72:0;
+  const e=tx(p,x,216,"",{a:'middle',c:cols[i],cls:'large'});
+  for(const word of [z.a,' → ',z.b]){
+   const w=svg(e,'tspan',word==='AA'?{fill:yellow}:{});w.textContent=word;
+  }
+  tx(p,x,305,deg(z.p,4),{a:'middle',c:cols[i],cls:'large num'});
+  if(reveal){
+   ar(p,x,333,x,380,rule,3);
+   tx(p,x,426,k===0?'No AA term':(k>0?'+72° at AA':'−72° at AA'),{a:'middle',c:k?yellow:mute,cls:'small'});
+   tx(p,x,492,deg(dm(z.p+k),4),{a:'middle',c:cols[i],cls:'large num'});
+  }
+ });
+ if(reveal){
+  tx(p,640,603,'Loop phase '+deg(sum,4),{a:'middle',c:teal,cls:'large num'});
+ }else{
+  tx(p,640,413,'Station term = first phase minus second phase',{a:'middle',cls:'small',c:mute});
+  lin(p,197,448,1084,448,rule,2);
+  tx(p,640,502,'If AA’s phase moves, which two arrows inherit it?',{a:'middle',cls:'large'});
+ }
+}
+function twoKinds(){
+ const p=stage('Shift one image or add structure that eight sampled coordinates do not constrain');
+ hd('An invariant is not a complete image');
+ for(const [x,a,b,co] of [[95,'Known symmetry','Translation changes phases but not their closed sum.',teal],[689,'Missing information','A new sample may separate two image shapes.',pink]]){
+  rec(p,x,214,497,291,'var(--tint)',rule,2);
+  tx(p,x+32,282,a,{c:co,cls:'large'});
+  const split=b.indexOf(' ',Math.floor(b.length*.55));
+  tx(p,x+32,349,b.slice(0,split),{cls:'small'});tx(p,x+32,386,b.slice(split+1),{cls:'small'});
+ }
+ note('Next, hold the target and the eight sample coordinates fixed.');
+}
+function missingLeg(answer){
+ const p=stage('2018 real three station EHT triangle, hypothetical dropped LM to MG baseline');
+ const xy=[[286,477],[547,185],[809,477]];
+ hd('What if the array loses one baseline?');
+ fin.forEach((z,i)=>{
+  const a=xy[i],b=xy[(i+1)%3],c=i===1?red:cols[i];
+  const d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d);
+  const outside=(from,sgn)=>from.map((n,j)=>n+sgn*d[j]*31/l);
+  const from=outside(a,1), to=outside(b,-1);
+  if(i===1){lin(p,...from,...to,c,3,'9 7');ar(p,to[0]-17*d[0]/l,to[1]-17*d[1]/l,...to,c,3);}
+  else ar(p,...from,...to,c,6);
+  const t=[a[0]*.57+b[0]*.43,a[1]*.57+b[1]*.43];
+  tx(p,t[0]+(i===0?-53:32),t[1]+(i===2?30:-24),i===1?'Unavailable':deg(z.p,4),{a:'middle',c,cls:'small num'});
+ });
+ fin.forEach((z,j)=>{const a=xy[j];cc(p,...a,22,'var(--projection-ground)',ink,2);tx(p,a[0],a[1]+(j===1?-43:58),z.a,{a:'middle',cls:'large'});});
+ if(answer){
+  tx(p,927,260,'No 3-edge loop',{cls:'large',c:red});
+  tx(p,927,320,'Two correlations remain.',{cls:'small'});
+  tx(p,927,362,'Neither is closure phase.',{cls:'small'});
+ }else note('Can the remaining two legs cancel every station term?');
+}
+
 function refs(){
  hd('References and credits');
  const a=elm('div',{class:'references'});TalkSources.render(a,TalkSources.collect(sources),{columns:3});
@@ -467,33 +550,39 @@ function refs(){
 function frame(i){
  intro=null;face.replaceChildren();
  switch(i){
-  case 4:phasorPlot(loop,'station',0,true);gainLaw();note('Add 72° at AA. Which arrows turn, and what does the sum do?');break;
-  case 5:{let p=phasorPlot(loop,'station',0,false);let r=input('phase-gain','AA phase shift',-120,120,0,1,v=>deg(v,0),p);automatic(r,72);break;}
-  case 6:phasorPlot(loop,'edge',0,true);note('Add 35° just to AZ → LM. What changes now?');break;
-  case 7:{let p=phasorPlot(loop,'edge',0,false);let r=input('edge-phase','AZ → LM phase error',-85,85,0,1,v=>deg(v,0),p);automatic(r,35);break;}
-  case 8:bigAggregate();break;
-  case 9:graph('ask');break;
-  case 10:graph('rank');break;
-  case 11:graph('cov');break;
-  case 12:covPlot();break;
-  case 13:amp('ask');break;
-  case 14:amp('amp');break;
-  case 15:translation(false);break;
-  case 16:translation(true);break;
-  case 17:matIntro();break;
-  case 18:nullScene(false);break;
-  case 19:nullScene(true);break;
-  case 20:newCoord();break;
-  case 21:fitProtocol();break;
-  case 22:analyticImages();break;
-  case 23:scores();break;
-  case 24:adScene(false);break;
-  case 25:adScene(true);break;
-  case 26:natureFigure();break;
-  case 27:natureNumbers();break;
-  case 28:transfer(false);break;
-  case 29:transfer(true);break;
-  case 30:refs();break;
+  case 4:singleOrientation();break;
+  case 5:phaseLedger(false);break;
+  case 6:phasorPlot(loop,'station',0,true);gainLaw();note('Add 72° at AA. Which arrows turn, and what does the sum do?');break;
+  case 7:{let p=phasorPlot(loop,'station',0,false);let r=input('phase-gain','AA phase shift',-120,120,0,1,v=>deg(v,0),p);automatic(r,72);break;}
+  case 8:phasorPlot(loop,'edge',0,true);note('Add 35° just to AZ → LM. What changes now?');break;
+  case 9:{let p=phasorPlot(loop,'edge',0,false);let r=input('edge-phase','AZ → LM phase error',-85,85,0,1,v=>deg(v,0),p);automatic(r,35);break;}
+  case 10:phaseLedger(true);break;
+  case 11:bigAggregate();break;
+  case 12:graph('ask');break;
+  case 13:graph('rank');break;
+  case 14:graph('cov');break;
+  case 15:covPlot();break;
+  case 16:amp('ask');break;
+  case 17:amp('amp');break;
+  case 18:translation(false);break;
+  case 19:translation(true);break;
+  case 20:twoKinds();break;
+  case 21:matIntro();break;
+  case 22:nullScene(false);break;
+  case 23:nullScene(true);break;
+  case 24:newCoord();break;
+  case 25:fitProtocol();break;
+  case 26:analyticImages();break;
+  case 27:scores();break;
+  case 28:adScene(false);break;
+  case 29:adScene(true);break;
+  case 30:natureFigure();break;
+  case 31:natureNumbers();break;
+  case 32:missingLeg(false);break;
+  case 33:missingLeg(true);break;
+  case 34:transfer(false);break;
+  case 35:transfer(true);break;
+  case 36:refs();break;
  }
 }
 const isFocus=(e)=>e.target instanceof HTMLElement&&e.target.matches('input,textarea,select,button,a');

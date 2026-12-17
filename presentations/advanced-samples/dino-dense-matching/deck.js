@@ -19,6 +19,8 @@
     license: ['Meta, DINOv3 license', 'https://github.com/facebookresearch/dinov3/blob/main/LICENSE.md'],
     proj: ['Cuttano et al., INSID3, CVPR 2026\n§3.1, Eqs. (3)–(4): noise SVD and projection', paper+'#page=4'],
     eval: ['Cuttano et al., INSID3\n§4.2, Table 2: SPair-71k, not this crop experiment', paper+'#page=7'],
+    lowe: ['D. G. Lowe, IJCV 2004\n§7.1, separation from the next nearest descriptor','https://www.cs.ubc.ca/~lowe/papers/ijcv04.pdf#page=23'],
+    sup: ['Cuttano et al., CVPR 2026 supplement\n§B.2, positional debiasing and semantic correspondence','https://openaccess.thecvf.com/content/CVPR2026/supplemental/Cuttano_INSID3_Training-Free_In-Context_CVPR_2026_supplemental.pdf#page=3'],
     rocket: ['SpaceX, DSCOVR launch photograph\nPublic domain; cropped and tone transformed', photoDocs+'#skimage.data.rocket'],
   };
   const beats = [
@@ -30,15 +32,16 @@
     ['A sixty-four pixel crop shift', 'register-move', []],
     ['The pixels moved', 'raw-labeled', []],
     ['A feature at every patch', 'patch', [S.model]],
-    ['A resemblance score', 'dot', []],
+    ['A resemblance score', 'dot', [S.model]],
+    ['A high score is not a geometric match', 'first-rank', [S.model,S.brick]],
     ['Two independent noise fields', 'noise', [S.proj]],
     ['Same address without a common image', 'noise-raw', []],
     ['A third noise input', 'basis', [S.proj]],
     ['Subtract the component', 'residual', [S.proj]],
     ['Check by multiplying back', 'algebra', []],
     ['Return to the wall', 'rescue-wall', []],
-    ['Remove too much', 'overremove', []],
-    ['Choose the rank', 'calibrate', []],
+    ['Choose the rank', 'calibrate', [S.proj,S.sup]],
+    ['Remove too much', 'overremove', [S.proj]],
     ['Lock the rank before testing', 'freeze', [S.data]],
     ['Five untouched photographs', 'test-raw', []],
     ['The same test after projection', 'test-both', []],
@@ -49,7 +52,9 @@
     ['What the noise still remembers', 'noise-after', []],
     ['A camera that did not move', 'aligned', []],
     ['One last crop', 'last-hold', [S.rocket]],
+    ['Two rankings, no calibration guarantee', 'margin-hold', [S.lowe,S.model]],
     ['One patch off', 'last-answer', []],
+    ['Check the lead, not just the peak', 'margin-reveal', [S.lowe]],
     ['Position can help or hurt', 'end', [S.eval]],
     ['References and credits', 'references', []],
   ].map(([name,mode,sources])=>({name,mode,sources}));
@@ -207,6 +212,42 @@
       '<path d="M143 304A48 48 0 0 0 123 281" stroke="'+yellow+'" stroke-width="1.5" fill="none"/></svg>'+
       '<div class="equation-card">'+mathTag('cosine')+'<p>Choose the highest of 400 scores.</p></div></div>');
   }
+  function ranked(m,k) {
+    return m.maps[k].map((score,i)=>({score,i})).sort((a,b)=>b.score-a.score||a.i-b.i);
+  }
+  function firstRank(){
+    const m=D.opening, a=ranked(m,'0'), position=a.findIndex(q=>q.i===m.truth), colors=[pinkColor,'#ddd8cc','#ddd8cc','#ddd8cc','#ddd8cc',truthColor];
+    const axis=x=>192+(x-.94)*20000;
+    const guides=[.94,.95,.96,.97,.98].map(v=>'<path d="M'+axis(v)+' 40V408" stroke="#364542"/><text x="'+axis(v)+'" y="448" text-anchor="middle">'+v.toFixed(2)+'</text>').join('');
+    const marks=a.slice(0,position+1).map((row,i)=>{
+      const y=66+i*60,c=colors[i]||'#ddd8cc',label=i===0?'Old address':i===position?'True brick':'';
+      return '<text x="163" y="'+(y+10)+'" text-anchor="end" style="fill:'+c+'">'+label+
+       '</text><line x1="'+axis(.94)+'" y1="'+y+'" x2="'+axis(row.score)+'" y2="'+y+'" stroke="'+c+'" stroke-width="3"/>'+
+       '<circle cx="'+axis(row.score)+'" cy="'+y+'" r="7" fill="'+c+'"/>'+
+       '<text x="'+(axis(row.score)+28)+'" y="'+(y+10)+'" style="fill:'+c+'">'+row.score.toFixed(4)+'</text>';
+    }).join('');
+    return section('Where did the correct tile rank?','<div class="new-score-plot"><svg viewBox="0 0 1060 485" role="img" aria-label="In the real brick crop, five tiles beat the geometrically corresponding tile; the original address is first.">'+guides+marks+
+      '<text x="590" y="480" text-anchor="middle">Cosine similarity</text></svg></div>');
+  }
+  function margin(reveal){
+    const m=D.loser, methods=['0','8'], vectors=methods.map(k=>ranked(m,k).slice(0,2)), axis=x=>250+(x-.962)*31500;
+    const guides=[.962,.966,.970,.974,.978,.982].map(v=>'<path d="M'+axis(v)+' 82V350" stroke="#364542"/><text x="'+axis(v)+'" y="400" text-anchor="middle">'+v.toFixed(3)+'</text>').join('');
+    const rows=vectors.map((v,i)=>{
+      const y=151+i*139,[a,b]=v,c=i?pinkColor:truthColor,right=a.i===m.truth,
+       sign=reveal?' <tspan fill="'+(right?truthColor:pinkColor)+'">'+(right?'Correct tile':'Wrong tile')+'</tspan>':'';
+      return '<text x="215" y="'+(y+9)+'" text-anchor="end" fill="'+c+'">'+(i?'Remove 8':'Original')+'</text>'+
+       '<line x1="'+axis(b.score)+'" y1="'+y+'" x2="'+axis(a.score)+'" y2="'+y+'" stroke="'+c+'" stroke-width="6"/>'+
+       '<circle cx="'+axis(b.score)+'" cy="'+y+'" r="9" fill="#111817" stroke="'+c+'" stroke-width="3"/>'+
+       '<circle cx="'+axis(a.score)+'" cy="'+y+'" r="9" fill="'+c+'"/>'+
+       (reveal?'<text x="'+(i?465:720)+'" y="'+(y-31)+'">Lead '+(a.score-b.score).toFixed(4)+sign+'</text>':'');
+    }).join('');
+    const key='<circle cx="476" cy="45" r="8" fill="#e0ded4"/><text x="494" y="54">Winner</text>'+
+      '<circle cx="745" cy="45" r="8" fill="#111817" stroke="#e0ded4" stroke-width="3"/><text x="765" y="54">Runner-up</text>';
+    return section(reveal?'A louder wrong answer':'Which winner is farther ahead?',
+      '<div class="new-score-plot margin-view"><figure><img src="'+src('rocket-thumb')+'" alt="Actual launch photograph used in both score rankings">'+
+      '</figure><svg viewBox="0 0 1105 457" role="img" aria-label="'+(reveal?'On the launch photograph, the debiased peak is higher but its lead is much smaller, and its best tile is wrong.':'The same launch patch has two top-two score pairs.')+'">'+key+guides+rows+
+      '<text x="565" y="440" text-anchor="middle">Cosine similarity</text></svg></div>');
+  }
   function noise() {
     let [x,y]=coords(D.probe.query);
     const nearby=[[64,0],[-64,0],[0,64],[0,-64]].map(([dx,dy])=>'<rect x="'+(x+dx)+'" y="'+(y+dy)+'" width="16" height="16" fill="none" stroke="#0b0e0c" stroke-width="4"/><rect x="'+(x+dx)+'" y="'+(y+dy)+'" width="16" height="16" fill="none" stroke="'+truthColor+'" stroke-width="2"/>').join('');
@@ -333,7 +374,7 @@
       return;
     }
     const views={
-      patch, dot, noise, 'noise-raw':()=>probe(false), basis, residual, algebra,
+      patch, dot, noise, 'first-rank':firstRank, 'margin-hold':()=>margin(false),'margin-reveal':()=>margin(true), 'noise-raw':()=>probe(false), basis, residual, algebra,
       calibrate:calUI, freeze,
       'test-raw':()=>tests(1),'test-both':()=>tests(2),'test-random':()=>tests(3),
       'per-image':perImage,paired,address,'noise-after':()=>probe(true),aligned,

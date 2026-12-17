@@ -144,6 +144,126 @@ window.PPI_SLIDES = [
     ]
   },
   {
+    "scene": "pair",
+    "phase": 0,
+    "seconds": 70,
+    "name": "Representative audit: draw 1",
+    "sources": [
+      [
+        "Angelopoulos et al., mean estimation\n§1.3",
+        "https://arxiv.org/html/2301.09633v4#S1.SS3"
+      ],
+      [
+        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
+        "https://doi.org/10.5281/zenodo.8397451"
+      ]
+    ]
+  },
+  {
+    "scene": "pair",
+    "phase": 1,
+    "seconds": 95,
+    "name": "Paired values",
+    "sources": [
+      [
+        "Angelopoulos et al., mean estimation\n§1.3",
+        "https://arxiv.org/html/2301.09633v4#S1.SS3"
+      ],
+      [
+        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
+        "https://doi.org/10.5281/zenodo.8397451"
+      ]
+    ]
+  },
+  {
+    "scene": "pair",
+    "phase": 2,
+    "seconds": 95,
+    "name": "The first three readings",
+    "sources": [
+      [
+        "Angelopoulos et al., mean estimation\n§1.3",
+        "https://arxiv.org/html/2301.09633v4#S1.SS3"
+      ],
+      [
+        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
+        "https://doi.org/10.5281/zenodo.8397451"
+      ]
+    ]
+  },
+  {
+    "scene": "pair",
+    "phase": 3,
+    "seconds": 115,
+    "name": "A second audit, same population",
+    "sources": [
+      [
+        "Angelopoulos et al., mean estimation\n§1.3",
+        "https://arxiv.org/html/2301.09633v4#S1.SS3"
+      ],
+      [
+        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
+        "https://doi.org/10.5281/zenodo.8397451"
+      ]
+    ]
+  },
+  {
+    "scene": "identity",
+    "phase": 0,
+    "seconds": 100,
+    "name": "Population identity",
+    "sources": [
+      [
+        "Angelopoulos et al., mean estimation\n§1.3",
+        "https://arxiv.org/html/2301.09633v4#S1.SS3"
+      ],
+      [
+        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
+        "https://doi.org/10.5281/zenodo.8397451"
+      ]
+    ]
+  },
+  {
+    "scene": "identity",
+    "phase": 1,
+    "seconds": 115,
+    "name": "The control variate",
+    "sources": [
+      [
+        "Angelopoulos et al., mean estimation\n§1.3",
+        "https://arxiv.org/html/2301.09633v4#S1.SS3"
+      ],
+      [
+        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
+        "https://doi.org/10.5281/zenodo.8397451"
+      ],
+      [
+        "Angelopoulos, Duchi & Zrnic, PPI++\n§2.1: tuning a prediction as a control variate",
+        "https://arxiv.org/pdf/2311.01453#page=3"
+      ]
+    ]
+  },
+  {
+    "scene": "identity",
+    "phase": 2,
+    "seconds": 100,
+    "name": "Design-based variance",
+    "sources": [
+      [
+        "Angelopoulos et al., finite-population inference\nAppendix B and §E.2",
+        "https://arxiv.org/html/2301.09633v4#A2"
+      ],
+      [
+        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
+        "https://doi.org/10.5281/zenodo.8397451"
+      ],
+      [
+        "Angelopoulos, Duchi & Zrnic, PPI++\n§2.1: tuning a prediction as a control variate",
+        "https://arxiv.org/pdf/2311.01453#page=3"
+      ]
+    ]
+  },
+  {
     "scene": "matrix",
     "phase": 0,
     "seconds": 95,
@@ -240,118 +360,6 @@ window.PPI_SLIDES = [
     ]
   },
   {
-    "scene": "pair",
-    "phase": 0,
-    "seconds": 70,
-    "name": "Representative audit: draw 1",
-    "sources": [
-      [
-        "Angelopoulos et al., mean estimation\n§1.3",
-        "https://arxiv.org/html/2301.09633v4#S1.SS3"
-      ],
-      [
-        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
-        "https://doi.org/10.5281/zenodo.8397451"
-      ]
-    ]
-  },
-  {
-    "scene": "pair",
-    "phase": 1,
-    "seconds": 95,
-    "name": "Paired values",
-    "sources": [
-      [
-        "Angelopoulos et al., mean estimation\n§1.3",
-        "https://arxiv.org/html/2301.09633v4#S1.SS3"
-      ],
-      [
-        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
-        "https://doi.org/10.5281/zenodo.8397451"
-      ]
-    ]
-  },
-  {
-    "scene": "pair",
-    "phase": 2,
-    "seconds": 95,
-    "name": "The first three readings",
-    "sources": [
-      [
-        "Angelopoulos et al., mean estimation\n§1.3",
-        "https://arxiv.org/html/2301.09633v4#S1.SS3"
-      ],
-      [
-        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
-        "https://doi.org/10.5281/zenodo.8397451"
-      ]
-    ]
-  },
-  {
-    "scene": "pair",
-    "phase": 3,
-    "seconds": 115,
-    "name": "A second audit, same population",
-    "sources": [
-      [
-        "Angelopoulos et al., mean estimation\n§1.3",
-        "https://arxiv.org/html/2301.09633v4#S1.SS3"
-      ],
-      [
-        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
-        "https://doi.org/10.5281/zenodo.8397451"
-      ]
-    ]
-  },
-  {
-    "scene": "identity",
-    "phase": 0,
-    "seconds": 100,
-    "name": "Population identity",
-    "sources": [
-      [
-        "Angelopoulos et al., mean estimation\n§1.3",
-        "https://arxiv.org/html/2301.09633v4#S1.SS3"
-      ],
-      [
-        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
-        "https://doi.org/10.5281/zenodo.8397451"
-      ]
-    ]
-  },
-  {
-    "scene": "identity",
-    "phase": 1,
-    "seconds": 115,
-    "name": "The control variate",
-    "sources": [
-      [
-        "Angelopoulos et al., mean estimation\n§1.3",
-        "https://arxiv.org/html/2301.09633v4#S1.SS3"
-      ],
-      [
-        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
-        "https://doi.org/10.5281/zenodo.8397451"
-      ]
-    ]
-  },
-  {
-    "scene": "identity",
-    "phase": 2,
-    "seconds": 100,
-    "name": "Design-based variance",
-    "sources": [
-      [
-        "Angelopoulos et al., finite-population inference\nAppendix B and §E.2",
-        "https://arxiv.org/html/2301.09633v4#A2"
-      ],
-      [
-        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
-        "https://doi.org/10.5281/zenodo.8397451"
-      ]
-    ]
-  },
-  {
     "scene": "spread",
     "phase": 0,
     "seconds": 95,
@@ -412,6 +420,102 @@ window.PPI_SLIDES = [
       [
         "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
         "https://doi.org/10.5281/zenodo.8397451"
+      ]
+    ]
+  },
+  {
+    "scene": "stratify",
+    "phase": 0,
+    "seconds": 75,
+    "name": "Spend 40 labels across two bins",
+    "sources": [
+      [
+        "Angelopoulos et al., mean estimation\n§1.3",
+        "https://arxiv.org/html/2301.09633v4#S1.SS3"
+      ],
+      [
+        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
+        "https://doi.org/10.5281/zenodo.8397451"
+      ],
+      [
+        "J. Neyman, JRSS 1934\nStratified random sampling and optimal allocation",
+        "https://doi.org/10.1111/j.2397-2335.1934.tb04184.x"
+      ],
+      [
+        "Eurostat Sampling Guidelines\n§3.5: proportional and optimal allocation, p. 21",
+        "https://ec.europa.eu/eurostat/documents/3859598/5901961/KS-RA-08-003-EN.PDF.pdf/833f7740-0589-47e1-99a5-c14878a2c1a8#page=21"
+      ]
+    ]
+  },
+  {
+    "scene": "stratify",
+    "phase": 1,
+    "seconds": 85,
+    "name": "What the flagged-only audit cannot see",
+    "sources": [
+      [
+        "Angelopoulos et al., mean estimation\n§1.3",
+        "https://arxiv.org/html/2301.09633v4#S1.SS3"
+      ],
+      [
+        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
+        "https://doi.org/10.5281/zenodo.8397451"
+      ],
+      [
+        "J. Neyman, JRSS 1934\nStratified random sampling and optimal allocation",
+        "https://doi.org/10.1111/j.2397-2335.1934.tb04184.x"
+      ],
+      [
+        "Eurostat Sampling Guidelines\n§3.5: proportional and optimal allocation, p. 21",
+        "https://ec.europa.eu/eurostat/documents/3859598/5901961/KS-RA-08-003-EN.PDF.pdf/833f7740-0589-47e1-99a5-c14878a2c1a8#page=21"
+      ]
+    ]
+  },
+  {
+    "scene": "stratify",
+    "phase": 2,
+    "seconds": 100,
+    "name": "One weight for each bin's size",
+    "sources": [
+      [
+        "Angelopoulos et al., mean estimation\n§1.3",
+        "https://arxiv.org/html/2301.09633v4#S1.SS3"
+      ],
+      [
+        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
+        "https://doi.org/10.5281/zenodo.8397451"
+      ],
+      [
+        "J. Neyman, JRSS 1934\nStratified random sampling and optimal allocation",
+        "https://doi.org/10.1111/j.2397-2335.1934.tb04184.x"
+      ],
+      [
+        "Eurostat Sampling Guidelines\n§3.5: proportional and optimal allocation, p. 21",
+        "https://ec.europa.eu/eurostat/documents/3859598/5901961/KS-RA-08-003-EN.PDF.pdf/833f7740-0589-47e1-99a5-c14878a2c1a8#page=21"
+      ]
+    ]
+  },
+  {
+    "scene": "stratify",
+    "phase": 3,
+    "seconds": 100,
+    "name": "Reprice the same 40 labels",
+    "sources": [
+      [
+        "Angelopoulos et al., mean estimation\n§1.3",
+        "https://arxiv.org/html/2301.09633v4#S1.SS3"
+      ],
+      [
+        "Authors’ released predictions and labels\nZenodo 8397451, plankton.npz (CC BY 4.0)",
+        "https://doi.org/10.5281/zenodo.8397451"
+      ],
+      [
+        "J. Neyman, JRSS 1934\nStratified random sampling and optimal allocation",
+        "https://doi.org/10.1111/j.2397-2335.1934.tb04184.x"
+      ],
+      [
+        "Eurostat Sampling Guidelines\n§3.5: proportional and optimal allocation, p. 21",
+        "https://ec.europa.eu/eurostat/documents/3859598/5901961/KS-RA-08-003-EN.PDF.pdf/833f7740-0589-47e1-99a5-c14878a2c1a8#page=21"
       ]
     ]
   },

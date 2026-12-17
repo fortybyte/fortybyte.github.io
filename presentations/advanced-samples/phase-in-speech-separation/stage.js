@@ -4,7 +4,7 @@ const d=window.PHASE, original=d.visual['0'], transferred=d.visual['3'];
 const stage=document.getElementById('stage'),face=document.getElementById('face'),cam=document.getElementById('camera'),camtext=document.getElementById('camtext'),photo=document.getElementById('evidence'),clip=document.getElementById('clipwindow');
 const heading=document.getElementById('entry-heading');let titleFrom=1,titleTo=1,titleNow=1;
 const motion=matchMedia('(prefers-reduced-motion: reduce)');let idx=0, target=null, live=null, from=null, animation=0, startTime=0, paused=false, pauseStarted=0,audio=null, audioKey='';
-const count=33;
+const count=38;
 const clamp=(a,l,h)=>Math.min(h,Math.max(a,l)), lerp=(a,b,p)=>(1-p)*a+p*b, e=p=>p*p*(3-2*p);
 const fix=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,'−');
 const t=(x,y,w,c='',a='start')=>'<text x="'+x+'" y="'+y+'" class="'+c+'" text-anchor="'+a+'">'+w+'</text>';
@@ -18,6 +18,8 @@ const main=q=>'<svg class="front" viewBox="0 0 1280 720" aria-label="Projected e
 const prompt=(q,c='')=>'<div class="prompt '+c+'">'+q+'</div>';
 const mat=(q,c='')=>'<div class="math '+c+'" data-tex="'+encodeURIComponent(q)+'"></div>';
 const sourceMap={
+ consistency:['Wisdom et al., Differentiable Consistency Constraints (ICASSP 2019), §§2–3','https://doi.org/10.1109/ICASSP.2019.8682783'],
+ phasebook:['Le Roux et al., The Phasebook (ICASSP 2019), §2','https://doi.org/10.1109/ICASSP.2019.8682587'],
  corpus:['Panayotov et al., LibriSpeech (OpenSLR SLR12, CC BY 4.0)','https://www.openslr.org/12/'],
  mix:['Cosentino et al., LibriMix controlled mixtures (2020)','https://arxiv.org/abs/2005.11262'],
  dft:['Griffin and Lim, waveform estimation from modified STFT (1984)','https://doi.org/10.1109/TASSP.1984.1164317'],
@@ -27,7 +29,11 @@ const sourceMap={
  derr:['Rodrigues et al., phase and weak supervision (ICASSP 2026)','https://www.cmsworkshops.com/ICASSP2026/view_paper.php?PaperNum=13530&bare=1'],
  derrpaper:['Rodrigues et al., authors’ full manuscript, §§3–4','https://arxiv.org/html/2511.17346v1#S3'],
  aud:['Named archive sample IDs and all traces (local media credits)','MEDIA-CREDITS.md']};
-const onSlide=i=>{
+const priorIndices={"0": 0, "1": 1, "2": 2, "3": 3, "4": 4, "6": 5, "7": 6, "8": 7, "10": 8, "11": 9, "12": 10, "13": 11, "14": 12, "15": 13, "16": 14, "17": 15, "18": 16, "21": 17, "22": 18, "23": 19, "24": 20, "25": 21, "26": 22, "27": 23, "28": 24, "29": 25, "30": 26, "31": 27, "32": 28, "33": 29, "34": 30, "36": 31, "37": 32};
+const addedSources={5:['corpus','phasebook'],9:['corpus','phasebook'],19:['corpus','consistency'],20:['corpus','consistency'],35:['corpus','aud','phasebook']};
+const onSlide=k=>{
+ if(addedSources[k])return addedSources[k].map(x=>sourceMap[x]);
+ const i=priorIndices[k];
  const sourceKeys=i<=2?['corpus','aud']:i<=11?['corpus','mix']:i<=20?['dft','corpus']:i<=24?['sisdr','corpus']:i<=26?['sips','venue']:i===27?['derr','derrpaper']:i<=31?['corpus','aud']:Object.keys(sourceMap);
  return sourceKeys.map(k=>sourceMap[k]);
 };
@@ -164,6 +170,39 @@ function paper(){
 }
 function references(){return '<section id="sources" aria-label="References and credits"><h2>References and credits</h2><ol>'+TalkSources.collect(Array.from({length:count},(_,i)=>({sources:onSlide(i)}))).map(([n,url])=>'<li><a href="'+url+'"'+(url.startsWith('http')?' target="_blank" rel="noopener"':'')+'>'+n+'</a></li>').join('')+'</ol></section>';}
 const ctrl=(id,label,min,max,step,val)=>'<div class="science-control"><label for="'+id+'">'+label+'</label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"><output for="'+id+'" id="'+id+'-out"></output></div>';
+
+function normalizeCue(){
+ const a=original, g=branchData(a);
+ return main(t(642,142,'Use the mixture as the ruler','lg','middle')+
+ t(642,220,a.tms+' ms, '+fix(a.hz,1)+' Hz','muted','middle')+
+ line(252,357,1021,357)+line(340,357,935,357,'yellowStroke','arr-yellow')+
+ circle(340,357,6,'yellowFill')+t(340,405,'0','num muted','middle')+t(935,405,'1','num yellow','middle'))+
+ mat(String.raw`z_1=S_1/Y,\quad z_2=S_2/Y,\quad z_1+z_2=1`);
+}
+function cancellationCue(){
+ const a=original, s=Math.hypot(...a.sNorm),q=Math.hypot(...a.tNorm);
+ const x0=230,w=465,join=x0+s*w,end=x0+(s+q)*w,one=x0+w;
+ return main(t(640,130,'Magnitude alone cannot add the voices','lg','middle')+
+ t(157,207,'Same recorded bin, lengths on a common scale','muted')+
+ line(x0,295,one,295,'yellowStroke','arr-yellow')+t(one+20,305,'Mixture 1.00','num yellow')+
+ line(x0,420,join,420,'tealStroke','arr-teal')+line(join,420,end,420,'pinkStroke','arr-pink')+
+ t((x0+join)/2,393,fix(s,3),'num teal','middle')+t((join+end)/2,393,fix(q,3),'num pink','middle')+
+ t(end+31,430,fix(s+q,3),'num red')+
+ line(one,311,one,476,'yellowStroke thin dash'))+prompt('The arrows need opposing components to add to 1.');
+}
+function splitTrap(answer){
+ const w=original.whole[2], half=w.map(x=>x/2);
+ const i=w.reduce((j,s,k)=>Math.abs(s)>Math.abs(w[j])?k:j,0), x=175+920*i/(w.length-1);
+ return main(t(642,130, answer?'Both outputs can be consistent and wrong':'Could a separator just halve the recording?','lg','middle')+
+ waves([w,half,half],[235,366,493],['Recorded mixture',answer?'Output A: mixture ÷ 2':'Output A',answer?'Output B: mixture ÷ 2':'Output B'],175,920,127,false)+
+ line(x,205,x,546,'yellowStroke thin dash')+(!answer?t(1090,575,'Same time and vertical scales','muted','end'):''))+
+ (answer?mat(String.raw`Y/2+Y/2=Y,\quad P(Y/2)=Y/2`,'secondary'):prompt('Would the outputs sum correctly? Would each be a valid STFT?'));
+}
+function observationForward(){
+ return main(geom(transferred,1)+t(644,535,'Both branches match the local measurements.','muted','middle'))+
+ prompt('A second microphone could add new evidence.');
+}
+
 function build(n){
  switch(n){
  case 0:return '';
@@ -173,32 +212,36 @@ function build(n){
  case 4:return main(img('tile.png',190,208,423,301)+rect(190+423*(original.pick[0]-original.pos[0])/(original.pos[1]-original.pos[0]),208+301*(original.pos[3]-1-original.pick[1])/(original.pos[3]-original.pos[2]),423/(original.pos[1]-original.pos[0]),301/(original.pos[3]-original.pos[2]),'yellowStroke thin')+line(619,357,746,357,'yellowStroke','arr-yellow')+
  t(796,302,original.tms+' ms','num yellow')+t(796,357,fix(original.hz,1)+' Hz','num yellow')+
  t(797,412,'One complex coefficient','muted'))+prompt('A length and an angle');
- case 5:return main(geom(original,0))+prompt('Where could both arrows meet?');
- case 6:return main(geom(original,1))+prompt('Same mixture. Same two lengths.');
- case 7:return main(geom(original,2))+prompt('Borrow both angles from the mixture?');
- case 8:return main(geom(original,3))+mat('x^2+h^2=a^2,\\quad (1-x)^2+h^2=b^2')+mat('x=\\frac{a^2-b^2+1}{2}','secondary');
- case 9:return main(geom(original,4))+mat('h=\\pm\\sqrt{a^2-x^2}')+prompt('How much remains unknown?');
- case 10:return '<div id="dyn"></div>'+ctrl('phase','Shared height (%)',-100,100,1,100);
- case 11:return main(rect(173,141,935,342,'grid')+img('spec.png',174,142,933,339)+rect(482,289,124,78,'yellowStroke thin')+
+ case 5:return normalizeCue();
+ case 6:return main(geom(original,0))+prompt('Where could both arrows meet?');
+ case 7:return main(geom(original,1))+prompt('Same mixture. Same two lengths.');
+ case 8:return main(geom(original,2))+prompt('Borrow both angles from the mixture?');
+ case 9:return cancellationCue();
+ case 10:return main(geom(original,3))+mat('x^2+h^2=a^2,\\quad (1-x)^2+h^2=b^2')+mat('x=\\frac{a^2-b^2+1}{2}','secondary');
+ case 11:return main(geom(original,4))+mat('h=\\pm\\sqrt{a^2-x^2}')+prompt('How much remains unknown?');
+ case 12:return '<div id="dyn"></div>'+ctrl('phase','Shared height (%)',-100,100,1,100);
+ case 13:return main(rect(173,141,935,342,'grid')+img('spec.png',174,142,933,339)+rect(482,289,124,78,'yellowStroke thin')+
  t(644,553,'Choose a branch for every tile?','lg','middle'));
- case 12:return main(stylized());
- case 13:return main(example(0))+prompt('Two illustrative readings of one sample');
- case 14:return main(example(1))+mat('\\widehat{x}=\\frac{w_1d_1+w_2d_2}{w_1^2+w_2^2}')+prompt('Weighted overlap-add');
- case 15:return main(t(306,285,'Candidate','lg','middle')+line(427,273,506,273,'yellowStroke','arr-yellow')+t(641,285,'Synthesize','lg teal','middle')+line(774,273,850,273,'yellowStroke','arr-yellow')+t(988,285,'Reanalyze','lg pink','middle'))+
+ case 14:return main(stylized());
+ case 15:return main(example(0))+prompt('Two illustrative readings of one sample');
+ case 16:return main(example(1))+mat('\\widehat{x}=\\frac{w_1d_1+w_2d_2}{w_1^2+w_2^2}')+prompt('Weighted overlap-add');
+ case 17:return main(t(306,285,'Candidate','lg','middle')+line(427,273,506,273,'yellowStroke','arr-yellow')+t(641,285,'Synthesize','lg teal','middle')+line(774,273,850,273,'yellowStroke','arr-yellow')+t(988,285,'Reanalyze','lg pink','middle'))+
  mat('P=\\mathrm{STFT}\\circ\\mathrm{iSTFT},\\qquad P^2=P')+prompt('A spectrum a single waveform can produce');
- case 16:return main(t(641,203,'Both estimates still add to Y?','xl','middle'))+
+ case 18:return main(t(641,203,'Both estimates still add to Y?','xl','middle'))+
  mat('\\widehat S+\\widehat T=Y','centered')+mat('P(\\widehat S)+P(\\widehat T)=\\,?','secondary');
- case 17:return main(spread());
- case 18:return main(diagnostic())+mat('\\|Z-PZ\\|^2','top')+prompt('Two different questions');
- case 19:return main(t(250,237,'Choose a branch','lg teal','middle')+line(420,228,526,228,'tealStroke','arr-teal')+t(654,237,'Synthesize','lg yellow','middle')+line(778,228,860,228,'pinkStroke','arr-pink')+t(996,237,'Reanalyze','lg pink','middle')+
+ case 19:return splitTrap(false);
+ case 20:return splitTrap(true);
+ case 21:return main(spread());
+ case 22:return main(diagnostic())+mat('\\|Z-PZ\\|^2','top')+prompt('Two different questions');
+ case 23:return main(t(250,237,'Choose a branch','lg teal','middle')+line(420,228,526,228,'tealStroke','arr-teal')+t(654,237,'Synthesize','lg yellow','middle')+line(778,228,860,228,'pinkStroke','arr-pink')+t(996,237,'Reanalyze','lg pink','middle')+
  path('M1000 273 Q1000 349 650 349 Q250 349 250 277','major dash')+t(647,395,'Choose the nearer legal branch','muted','middle')+t(647,564,'Half spectrum: interior bins ×2, DC and Nyquist ×1','sm muted','middle'))+
  mat('Z_{k+1}=\\operatorname{nearest}_{\\{Z_+,Z_-\\}}(PZ_k)')+prompt('If consistency improves, must truth improve?');
- case 20:return '<div id="dyn"></div>'+ctrl('rounds','Measured round',0,6,1,0);
- case 21:return main(t(642,100,'Same recording scale','muted','middle')+
+ case 24:return '<div id="dyn"></div>'+ctrl('rounds','Measured round',0,6,1,0);
+ case 25:return main(t(642,100,'Same recording scale','muted','middle')+
  waves([original.waveTile[0],original.waveTile[3]],[235,383],['Recorded voice 1','Reflected estimate'],168,928,252,false))+audioButtons(1)+mat('\\mathrm{SI\!\!- SDR}=10\\log_{10}\\frac{\\|\\alpha s\\|^2}{\\|\\widehat s-\\alpha s\\|^2},\\quad\\alpha=\\frac{\\langle s,\\widehat s\\rangle}{\\|s\\|^2}');
- case 22:return main(report('held-equal',1))+prompt('Equal RMS before mixing');
- case 23:return main(report('held-stress',1))+prompt('Second source: quieter and cropped 4 ms later');
- case 24:{
+ case 26:return main(report('held-equal',1))+prompt('Equal RMS before mixing');
+ case 27:return main(report('held-stress',1))+prompt('Second source: quieter and cropped 4 ms later');
+ case 28:{
    const H=scopeRaw('held-equal'),AR=H.results['all-positive'].pairMediansCombined[0],R=H.results['random'].pairMediansCombined[0];
    return main(t(642,137,'Both starts fit every local triangle','lg','middle')+
    t(594,239,'Residual (% of pair ref. energy)','sm muted','middle')+t(926,239,'Reference SI-SDR (dB)','sm muted','middle')+
@@ -206,30 +249,31 @@ function build(n){
    t(594,317,fix(100*AR[0]),'num teal','middle')+t(926,317,fix(AR[1]),'num teal','middle')+
    t(594,411,fix(100*R[0]),'num pink','middle')+t(926,411,fix(R[1]),'num pink','middle'))+mat('\\|Z-S\\|^2=\\|PZ-S\\|^2+\\|Z-PZ\\|^2')+prompt('Lower residual need not mean better separation');
  }
- case 25:return main(t(327,150,'Existing separator','lg teal','middle')+t(954,150,'Clean-speech prior','lg pink','middle')+
+ case 29:return main(t(327,150,'Existing separator','lg teal','middle')+t(954,150,'Clean-speech prior','lg pink','middle')+
  t(327,276,'Predictor drift','teal','middle')+t(954,276,'Score denoising','pink','middle')+
  line(345,314,553,427,'tealStroke','arr-teal')+line(936,314,727,427,'pinkStroke','arr-pink')+
  t(643,484,'SIPS sampling step','lg yellow','middle')+t(645,589,'NeurIPS 2026','sm muted','middle'))+mat('\\widehat{v}=P_{\\phi}(y)-y','secondary');
- case 26:return main(paper());
- case 27:return main(t(645,237,'Is observed phase still informative?','xl','middle')+
+ case 30:return main(paper());
+ case 31:return main(t(645,237,'Is observed phase still informative?','xl','middle')+
  t(645,369,'Direct speech plus late reverberation','lg teal','middle')+t(646,483,'Weak supervision, not exact magnitudes','pink','middle')+
  t(645,570,'Rodrigues et al., ICASSP 2026','sm muted','middle'));
- case 28:return main(photoR(transferred))+prompt('The new mixture is fixed.');
- case 29:return main(geom(transferred,10,1,295,314))+prompt('Can these lengths identify the recorded branch?');
- case 30:return main(geom(transferred,11))+prompt('The sum did not tell us which branch was recorded');
- case 31:return main(geom(original,1))+prompt('Which extra measurement would distinguish them?');
+ case 32:return main(photoR(transferred))+prompt('The new mixture is fixed.');
+ case 33:return main(geom(transferred,10,1,295,314))+prompt('Can these lengths identify the recorded branch?');
+ case 34:return main(geom(transferred,11))+prompt('The sum did not tell us which branch was recorded');
+ case 35:return observationForward();
+ case 36:return main(geom(original,1))+prompt('Which extra measurement would distinguish them?');
  default:return references();
  }
 }
 function dyn(){
  const holder=document.getElementById('dyn');
- if(idx===10){
+ if(idx===12){
   const el=document.getElementById('phase'),nn=+el.value,eout=document.getElementById('phase-out');
   const s=original;
   holder.innerHTML=main(geom(s,5,nn/100,314)+t(642,442,Math.abs(nn)===100?'Exact magnitudes':'Mixture still exact','yellow','middle'));
   eout.value=fix(nn,0)+'%';el.setAttribute('aria-valuetext',eout.value);
  }
- if(idx===20){
+ if(idx===24){
   const el=document.getElementById('rounds'),nn=+el.value,eout=document.getElementById('rounds-out'),data=scopeRaw('held-equal');
   holder.innerHTML=main(calcplot(data,nn));
   const v=data.results.random.pairMediansCombined[nn][0];
@@ -258,7 +302,7 @@ function render(){
   katex.render(decodeURIComponent(x.dataset.tex),x,{throwOnError:true,displayMode:true,strict:'ignore'});
  });
  for(const id of ['phase','rounds'])document.getElementById(id)?.addEventListener('input',dyn);
- if(idx===10||idx===20)dyn();
+ if(idx===12||idx===24)dyn();
  for(const bt of face.querySelectorAll('[data-audio]')){
   bt.onclick=()=>{
    const key=bt.dataset.audio, oldKey=audioKey;

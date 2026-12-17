@@ -148,6 +148,7 @@
   function matrix(v) {
     canvas(v?'2014 confusion table: 2,738 false alarms and 4,208 misses':'2014 agreement between human labels and classifier');
     const xx=[354,686],yy=[237,408], ws=306,hs=140;
+    t(107,103,'Archive check',{size:29,c:'yellow',w:600});
     t(674,104,'Classifier',{size:32,anc:'middle',w:600,c:'teal'});
     t(507,183,'Detritus (0)',{size:26,anc:'middle',c:'faint'});
     t(839,183,'Plankton (1)',{size:26,anc:'middle',c:'faint'});
@@ -185,7 +186,7 @@
     };
     if(seek||motion.matches){set(target);return;}
     const begin=performance.now();
-    let base=counterActive && prev===8?counterNow:start;
+    let base=counterActive && L[prev]?.scene==='balance'?counterNow:start;
     counterActive=true;
     function step(now){
       if(tick!==sceneTick){counterActive=false;return;}
@@ -323,6 +324,46 @@
     });
     t(757,473,'Population counts: two 97.5% exact intervals',{size:24,anc:'middle',c:'faint'});
     t(640,595,'95% conservative: '+pc(bounds[0],0)+' to '+pc(bounds[1],2),{size:50,w:600,c:'yellow',anc:'middle'});
+  }
+  function stratify(v){
+    const groups=[{n:b.tn+b.fn,positive:b.fn,label:'Model says detritus',color:'pink'},
+                  {n:b.fp+b.tp,positive:b.tp,label:'Model says plankton',color:'teal'}];
+    const labels=40;
+    const risk=(n0)=>Math.sqrt(groups.reduce((z,g,i)=>{
+      const m=i?labels-n0:n0, p=g.positive/g.n, f=g.n/b.M;
+      return z+f*f*(1-m/g.n)* (g.n/(g.n-1))*p*(1-p)/m;
+    },0));
+    if(v>=3){
+      canvas('Retrospective design-based RMSE under different allocations across 40 labels.');
+      const alloc=[20,Math.round(labels*groups[0].n/b.M),
+        Array.from({length:labels-1},(_,j)=>j+1).reduce((a,n)=>risk(n)<risk(a)?n:a,1)];
+      const sx=ruleAxis({lo:0,hi:3,marks:[0,1,2,3],x0:530,x1:1120,y:563,fmt:z=>z.toFixed(0),lab:'Exact RMSE (percentage points)',full:true});
+      t(100,83,'Same 40 labels', {size:42,w:600});
+      t(1163,138,'Error',{size:23,c:'faint'});
+      const groupsNames=['Even split','By archive size','Oracle allocation'];
+      alloc.forEach((m,i)=>{
+        const y=227+i*119,c=i===2?'yellow':i===1?'teal':'pink', val=100*risk(m);
+        t(98,y,groupsNames[i],{size:30,c});t(98,y+41,m+' / '+(labels-m),{size:28,c:'faint'});
+        ln(sx(0),y,sx(val),y,c,7);circle(sx(val),y,9,c);t(1198,y+9,val.toFixed(2),{size:37,c,anc:'middle',w:600});
+      });
+      t(107,674,'Oracle uses error rates known only after the full label check.',{size:27,c:'faint'});
+      return;
+    }
+    canvas(v?'Plankton rates within the two bins; the larger overlooked bin still contains thousands of positives.':'Study the sizes of the two prediction bins. How should forty labels be allocated?');
+    t(90,99,v===0?'What could a flagged-only audit miss?':'Where should 40 labels go?',{size:56,w:600});
+    groups.forEach((g,i)=>{
+      const x=121+(i*580),y=222;
+      t(x,y,g.label,{size:34,c:g.color});
+      t(x,y+67,ns(g.n),{size:62,w:600,c:g.color});
+      t(x,y+107,'archived images',{size:26,c:'faint'});
+      rect(x,y+144,415,23,'grid',{rx:3});rect(x,y+144,415*g.n/b.M,23,g.color,{rx:3});
+      if(v>0){
+        t(x,y+245,pc(g.positive/g.n,2)+' hand-labeled plankton',{size:33,c:'yellow',w:600});
+        t(x,y+284,ns(g.positive)+' positives when all labels are revealed',{size:25,c:'faint'});
+      }
+    });
+    if(v===2) formula(String.raw`\widehat{\theta}=w_0\,\overline{Y}_{F=0}+w_1\,\overline{Y}_{F=1},\qquad w_h=N_h/N`,562,39);
+    if(v===1)t(641,636,'An audit of only the flagged bin misses the larger bin.',{size:36,anc:'middle',w:600});
   }
   function years(v){
     if(v===0){
@@ -557,7 +598,7 @@
     if(i===0){chartIndex=0;price=1;overlap=0;}
     index=i;sceneTick++;cancelAnimationFrame(anim);
     if(slide.scene!=='hero'){titleAnim.stop();entry.hidden=true;}
-    if(i!==8)counterActive=false;
+    if(slide.scene!=='balance')counterActive=false;
     switch(slide.scene){
       case 'hero':hero(slide.phase,fromHash?-1:prev,seek);break;
       case 'ledger':ledger(slide.phase);break;
@@ -568,6 +609,7 @@
       case 'spread':spread();break;
       case 'coverage':coverage(slide.phase);break;
       case 'exact':exact();break;
+      case 'stratify':stratify(slide.phase);break;
       case 'years':years(slide.phase);break;
       case 'yearlaw':law(slide.phase);break;
       case 'caps':caps();break;
