@@ -1,0 +1,25 @@
+:root{--projection-ground:#0c1116;--projection-yellow:#ffdb56;--projection-rule:#29373f;--g-paper:#0d1722;--g-ink:#e3e3ce;--g-thread:#ffdc56;--g-pin:#f16486;--g-idle:#607f9f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}body{color:#f0eade}
+#screen{position:absolute;inset:0 0 16px;display:grid;place-items:center;overflow:hidden}
+#stage{width:1280px;height:720px;position:absolute;transform:scale(var(--scale,1));transform-origin:center center;background:#111a22;overflow:hidden}
+#visual{position:absolute;inset:0;width:100%;height:100%;font-family:var(--projection-font)}
+#formula,#widget,#paper,#sources{position:absolute;inset:0;pointer-events:none}
+#formula:not(:empty){inset:515px 36px auto;font-size:37px;text-align:center;color:#f1ede1;min-height:66px}
+#formula .katex-display{margin:0}
+#widget{inset:auto 94px 37px;pointer-events:none}
+.control{pointer-events:auto;min-height:84px;display:grid;grid-template-columns:230px 1fr 140px;align-items:center;column-gap:18px;padding:3px 20px;background:#101d2a;border:1px solid #37546b;border-radius:9px}
+.control label,.control output{font-size:26px;font-weight:600}
+.control output{text-align:right;color:#ffdb56;font-variant-numeric:tabular-nums}
+.control input[type=range]{width:100%;height:66px;min-height:66px;margin:0;accent-color:#ffdb56}
+.control input[type=range]:focus-visible{outline:2px solid #ffdb56;outline-offset:4px}
+#paper{top:125px;left:237px;right:237px;bottom:102px;display:grid;place-items:center}
+#paper[hidden],#sources[hidden]{display:none}
+#paper img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;box-shadow:0 0 0 1px #e9e9e9}
+#sources{inset:78px 106px 86px;padding:24px 38px;pointer-events:auto;background:#0d1722;border:1px solid #4e697e}
+#sources h2{font-size:47px;margin:0 0 23px}
+#sources ol{font-size:23px;line-height:1.3}
+#sources aside{margin-top:31px;color:#bcd2dc;font-size:22px;line-height:1.45}
+.sr{clip-path:inset(50%);height:1px;overflow:hidden;position:absolute;width:1px;white-space:nowrap}
+.copy-short{font-kerning:normal}
+@media(forced-colors:active){.control input[type=range]{forced-color-adjust:auto}.projection-seek::after{background:Highlight}}
