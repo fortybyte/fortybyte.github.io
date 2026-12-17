@@ -1,0 +1,17 @@
+:root{--projection-ground:#0b1112}
+body{overflow:hidden;background:#0a1010}
+#stage{position:absolute;top:50%;left:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--s,1));overflow:hidden;transform-origin:center;background:#111d1b;color:#f2eee3}
+#scene{position:absolute;inset:0;width:100%;height:100%;font-family:'Fira Sans',sans-serif}
+#scene text.num{font-variant-numeric:tabular-nums}
+#stage .math{position:absolute;left:120px;top:475px;width:1040px;min-height:65px;text-align:center;display:grid;place-items:center;font-size:32px}
+#stage .math[hidden],#stage [hidden]{display:none!important}
+#tool{position:absolute;left:165px;top:555px;width:950px;height:98px;display:grid;grid-template-columns:200px 570px 174px;column-gap:7px;align-items:center;font-size:23px}
+#tool input{display:block;box-sizing:border-box;width:100%;height:72px;--guilloche-active:#ffd54a;--guilloche-ink:#aac7b9;cursor:ew-resize}
+#tool output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#references{position:absolute;left:96px;right:96px;top:85px;height:535px;font-size:23px}
+#references h2{font-size:40px;margin:0 0 23px;color:#f2eee3}
+#references .talk-sources{grid-template-columns:1fr 1fr;font-size:24px;column-gap:42px}
+#references .talk-sources li{margin-bottom:15px}
+#references a:focus-visible{outline-offset:7px}
+:focus-visible{outline:3px solid #ffd54a;outline-offset:5px}
+@media(forced-colors:active){#tool input{forced-color-adjust:auto;appearance:auto}}
