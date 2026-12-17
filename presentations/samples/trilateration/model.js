@@ -61,7 +61,7 @@ window.Jig = (() => {
     return (c[6]?c[6][Math.round(x)]:nice(x,3))+c[5];
   }
   function stop(n,v) {
-    const early=n<=4, swivel=n>=35, h=n===1?25:n===2?34:n<=3?394:n===4?360+v[4]:360+v[4];
+    const early=n<=4, swivel=n>=35, h=n===1?44:n===2?34:n<=3?394:n===4?360+v[4]:360+v[4];
     const spacing=n===14?10:n===15?v[15]:n===16?2:n===17?v[17]:n===18?5:8;
     const C=n<=20?[n===20?v[20]:0,0]:n<=24?[0,4]:n<=28?[0,.5]:n===29?[0,v[29]]:[0,.75];
     const rot=n===36?v[36]:n===40?45:n===41?v[41]:n===42?v[42]:n===43?45:n===44?8:n===45?0:n===46?v[46]:n>=47?135:0;
@@ -70,8 +70,8 @@ window.Jig = (() => {
     const site=swivel?sites[pos]:C;
     return {
       d:spacing, r:5, s:n>=16&&n<=18?2:5, theta:rot, rho:h,
-      originX:n===1?486:early?414:411,originY:n===1?558:387,
-      k:n===1?131:early?57:n<=12?40:n<=15?33:n<=18?39:n<=26?40:n<35?38:n<47?52:59,
+      originX:n===1?215:early?414:411,originY:n===1?671:387,
+      k:n===1?137:early?57:n<=12?40:n<=15?33:n<=18?39:n<=26?40:n<35?38:n<47?52:59,
       focus:n===1?1:0,face:n===1||n===47?1:0,
       aShift:early?4:0,
       circleA:n>=3&&n<=34?1:0, circleB:n>=6&&n<=34?1:0,

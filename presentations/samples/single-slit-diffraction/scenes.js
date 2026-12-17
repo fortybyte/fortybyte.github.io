@@ -152,13 +152,22 @@ function render(ctx,s,math=()=>{},audit=()=>{}){
  }
  function opening(k,jaw,close=false,leave=0){
   const first=up(k,1,2),pin=up(k,2,3),prep=up(k,3,4),shadow=up(k,6,7),top=up(k,7,8);
-  const y=545-132*first-104*pin-117*prep-20*shadow,scale=1.34-.34*first,theta=-.09*(1-first);
-  const h=252-36*first-50*pin-50*prep-42*shadow;
-  layer(1-leave,()=>plate(800,y,scale,theta,h,jaw,1-.65*prep-.35*shadow,pin));
+  const x=lerp(1066,800,first);
+  const y=508-95*first-104*pin-117*prep-20*shadow,scale=1.27-.27*first,theta=-.48*(1-first);
+  const h=276-60*first-50*pin-50*prep-42*shadow;
+  layer(1-up(k,1,1.72),()=>{
+    const spill=ctx.createRadialGradient(x,y,12,x,y,545);
+    spill.addColorStop(0,'#94ddcb34');spill.addColorStop(.55,'#30494723');spill.addColorStop(1,'#11111100');
+    rect(225,31,1374,829,spill);
+  });
+  layer(1-leave,()=>plate(x,y,scale,theta,h,jaw,1-.65*prep-.35*shadow,pin));
   const X=800+O.x0*17.5, displayWidth=lerp(jaw*4.3,1.75+518.25*top,shadow), left=lerp(585,800-displayWidth/2,shadow), right=left+displayWidth;
   const H=82-57*shadow,Y=593+8*shadow;
   trace.witness=O.fixed(O.x0,jaw);trace.jaw=[left,right,Y];
-  layer(1-up(k,1,1.46),()=>label('Single-slit diffraction',800,137,105,ink,'center',600));
+  layer(1-up(k,1,1.35),()=>{
+    label('Single-slit',89,136,111,ink,'left',600,662);
+    label('diffraction',89,249,111,ink,'left',600,676);
+  });
   layer(pin*(1-up(shadow,.03,.53)),()=>{
     const hy=y-h/2-52-34*(1-prep);bracket(800,X,hy,gold);label('10.0 mm',(X+800)/2,hy-33,30,gold);
     line(800,hy+9,800,y-h/2-3,muted,2,[4,5]);

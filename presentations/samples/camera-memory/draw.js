@@ -151,12 +151,7 @@ function make(ctx,createSurface){
   }
   function coast(){
     const f=unit(p,1,2),d=unit(p,2,3),settle=unit(p,3,4);
-    const rect=shift(shift([584,0,856,810],[197,160,1046,588.375],f),[735,270,307,172.6875],d);
-    if(p<2)opacity(1-unit(p,1,1.43),()=>{
-      txt('When a Model',58,290,66,INK,'left',400,524);
-      txt('Remembers',58,378,75,INK,'left',600,518);
-      txt('the Camera',58,467,75,INK,'left',600,518);
-    });
+    const rect=shift(shift([0,0,1440,810],[197,160,1046,588.375],f),[735,270,307,172.6875],d);
     const intoGrid=unit(p,4,5);
     for(let k=0;k<4;k++){
       const base=[75+k*330,270,307,172.6875];
@@ -167,6 +162,15 @@ function make(ctx,createSurface){
         opacity(settle*(1-unit(p,4.65,5)),()=>box(b[0]-4,b[1]-4,b[2]+8,b[3]+8,null,k<2?COOL:PINK,3));
       });
     }
+    if(p<2)opacity(1-unit(p,1,1.44),()=>{
+      const shade=C.createRadialGradient(1240,139,28,1240,139,613);
+      shade.addColorStop(0,'rgba(8,15,22,.65)');shade.addColorStop(.58,'rgba(8,15,22,.44)');
+      shade.addColorStop(1,'rgba(8,15,22,0)');
+      C.fillStyle=shade;C.fillRect(0,0,W,H);
+      txt('When a Model',1371,108,69,INK,'right',400,596);
+      txt('Remembers',1371,197,100,INK,'right',600,626);
+      txt('the Camera',1371,294,100,INK,'right',600,640);
+    });
     view(2,()=>{prompt('A new cove. Which way does the windsock point?',82,43);});
     view(3,4,()=>{
       prompt('Four frames from one burst',122,47);

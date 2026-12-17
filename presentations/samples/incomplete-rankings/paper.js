@@ -78,24 +78,13 @@
    g.translate(-96,-56);grain(g,260,192,112,k.charCodeAt(0));g.restore();
  }
  function cinema(g){
-   const glow=g.createRadialGradient(1110,433,60,1110,433,651);glow.addColorStop(0,'#4d3420');glow.addColorStop(.5,'#27221e');glow.addColorStop(1,'rgba(18,18,18,0)');g.fillStyle=glow;g.fillRect(442,0,1158,900);
-   for(let i=-2;i<6;i++)local(g,703+i*186,190+100*Math.sin(i*.73),1,.39*Math.cos(i*.73),()=>{
-       box(g,-108,-86,216,172,'#212123','#5c554c',1);
-       miniature(g,'PKMR'[(i+4)%4]);
-       for(let j=0;j<10;j++)for(const y of [-78,65])box(g,-98+20.7*j,y,10,13,'#938b79',null,2);
-   });
-   for(let i=0;i<5;i++)local(g,701+i*208,782-60*Math.cos(i*.89),1,.23*Math.sin(i*.89),()=>{
-     box(g,-110,-84,220,168,'#202126','#464748',2);miniature(g,'RMKPM'[i]);
-     for(let j=0;j<10;j++)for(const y of [-78,65])box(g,-98+20.7*j,y,10,13,'#686659',null,2);
-   });
-   const shade=g.createLinearGradient(250,0,850,0);shade.addColorStop(0,C.bg);shade.addColorStop(.55,'rgba(17,17,17,.99)');shade.addColorStop(1,'rgba(17,17,17,0)');
-   g.fillStyle=shade;g.fillRect(0,0,860,900);
-   for(let i=0;i<5;i++)local(g,1070+i*17,494+16*i,1,(i-2)*.09,()=>{
-     g.shadowColor='#070808aa';g.shadowBlur=18;g.shadowOffsetY=9;
-     box(g,-310,-114,620,228,['#639496','#ccd6c5','#daa183','#a0a1a6','#87bdba'][i],null,10);
-     g.shadowBlur=0;g.shadowOffsetY=0;box(g,-295,-98,590,196,null,'#3e453f',5,4);
-     stroke(g,[[214,-91],[214,91]],'#2c4346',2,[5,4]);mark(g,'KRPMP'[i],251,0,27,'#1a2c30')
-   });
+   const spill=g.createRadialGradient(732,530,53,747,540,750);
+   spill.addColorStop(0,'#564733');spill.addColorStop(.49,'#24211c');spill.addColorStop(1,'#111111');
+   g.fillStyle=spill;g.fillRect(0,0,1600,900);
+   for(let j=0;j<42;j++){
+     const d=(j*7.13)%32;g.fillStyle=j%2?'#f6e3b311':'#0a07091f';
+     g.fillRect(201+d,419+8*j,1198-d*1.3,1.15);
+   }
  }
  const perforate=(g,w,h,r)=>{
    const X=w/2,Y=h/2;g.beginPath();g.moveTo(-X+r,-Y);g.lineTo(X-r,-Y);g.quadraticCurveTo(X,-Y,X,-Y+r);g.lineTo(X,-r);g.arc(X,0,r,-pi/2,pi/2,true);g.lineTo(X,Y-r);g.quadraticCurveTo(X,Y,X-r,Y);g.lineTo(-X+r,Y);g.quadraticCurveTo(-X,Y,-X,Y-r);g.lineTo(-X,r);g.arc(-X,0,r,pi/2,-pi/2,true);g.lineTo(-X,-Y+r);g.quadraticCurveTo(-X,-Y,-X+r,-Y);g.closePath();

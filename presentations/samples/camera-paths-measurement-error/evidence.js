@@ -93,8 +93,8 @@ function ticks(id,x,y,k,len){
 function origin(id,x,y,c){disk(id,x,y,9,c,2);line(id+'a',x-15,y,x+15,y,c,2);line(id+'b',x,y-15,x,y+15,c,2)}
 function intro(n,v){
  if(n===1){
-  route('trace05',m.ref,868,315,32,-12,1,teal,false,6);
-  for(const [i,a] of ['Comparing','visual–inertial','trajectories'].entries())txt('title'+i,a,64,248+i*75,69,ivory,'left',600);
+  route('trace05',m.ref,655,411,28,-12,.76,teal,false,5.7);
+  txt('title','Comparing visual–inertial trajectories',640,102,61,ivory,'center',600);
   return
  }
  if(n===2){route('trace05',m.ref,610,343,31,0,0);return}

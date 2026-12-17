@@ -28,7 +28,7 @@ const beats=[];
 function beat(name,scene,html,controls=[],sources=[S.vector],motion=870){
   beats.push({n:beats.length+1,name,scene,html,controls,sources,motion});
 }
-beat('Surface flux', {...base,opening:1,tilt:25,ox:923,oy:640,scale:507,beta:.53,elev:.42}, '<div class="type">Surface<br>flux</div>', [], [S.vector], 1720);
+beat('Surface flux', {...base,opening:1,tilt:34,ox:850,oy:770,scale:565,beta:.62,elev:.48}, '<div class="type">Surface flux</div>', [], [S.vector], 1720);
 beat('A rain test', {...double,tilt:32,rain:0}, pair('Which roof catches more rain?',aTitle,bTitle), [labTilt], [S.vector], 1840);
 beat('The vertical paths', {...double,rain:0,paths:1,projection:1,witness:1}, pair('Which drops hit the roof?',aTitle,bTitle), [labTilt], undefined, undefined);
 beat('Collection at 60°', {...double,rain:0,paths:1,projection:1}, pair('How much, at 2 m/s straight down?',aTitle+live('rainA','measure'),bTitle+live('rainB','measure')), [labTilt], undefined, undefined);

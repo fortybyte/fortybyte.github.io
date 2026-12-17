@@ -53,8 +53,9 @@ function painter(c){
     let witness=null,patch=null,baseProjection=null;
     alpha(v.opening,()=>{
       // Stainless rails, reflection and a bolted lower brace distinguish the physical canopy.
-      aura([1100,406],733,'rgba(55,119,127,.34)');
-      const bands=lin([0,590],[0,863],[[0,'rgba(40,81,89,0)'],[.46,'rgba(26,53,62,.9)'],[1,'rgba(17,17,17,0)']]);
+      const seam=point(A,B,.418);
+      aura(vec(seam,-14,-156),552,'rgba(53,108,116,.31)');
+      const bands=lin([0,590],[0,863],[[0,'rgba(28,47,51,0)'],[.46,'rgba(25,43,46,.67)'],[1,'rgba(17,17,17,0)']]);
       c.fillStyle=bands;c.fillRect(389,577,1240,334);
       c.fillStyle=lin([389,0],[776,0],[[0,ground],[1,'rgba(17,17,17,0)']]);c.fillRect(389,577,395,334);
       for(let i=0;i<95;i++){
@@ -62,9 +63,13 @@ function painter(c){
         alpha(rnd(i+3)*.26,()=>line([x,y],[x+17+32*rnd(i+33),y-3],teal,.8));
       }
       // Distant streaks come from a fixed projectile field. They do not encode a rate.
-      for(let i=0;i<315;i++){
-        const x=683+rnd(i)*941,y=frac(rnd(i*3+11)+t*.45)*(900+65)-70,l=6+Math.pow(rnd(i+721),3)*57;
-        alpha(.07+.33*rnd(i+620),()=>line([x,y],[x,y+l],teal,.6+1.6*rnd(i+332)));
+      for(let i=0;i<224;i++){
+        const x=580+rnd(i)*975,y=frac(rnd(i*3+11)+t*.45)*965-70,l=7+Math.pow(rnd(i+721),3)*54;
+        const falloff=clamp((x-560)/420,0,1);
+        alpha((.08+.42*rnd(i+620))*falloff,()=>{
+          line([x,y],[x,y+l],i%5?'#70aaa6':'#d3f4e5',.55+1.8*rnd(i+332));
+          if(i%9===0)disk([x,y+l+2],1.1+rnd(i+50)*1.8,'#9dd2c8');
+        });
       }
       const feet=[[0,.05,0],[d,.05,h],[d,.95,h],[0,.95,0]];
       for(const [x,y,z] of feet.slice().reverse()){
@@ -133,9 +138,15 @@ function painter(c){
         for(let x=.005;x<1;x+=.01){
           alpha(.04+.13*Math.pow(cos(x*2*pi*8),2),()=>line(at(x,0),at(x,1),'#dcfffb',2))
         }
-        for(let i=0;i<410;i++){
-          const u=rnd(i+300),w=rnd(728+i),where=at(u,w);
-          alpha(.11+.50*rnd(i),()=>line(where,at(Math.max(0,u-.016*rnd(i+1)),w),'#e2f7ff',.4+rnd(9+i)*1.2))
+        for(let i=0;i<435;i++){
+          const u=rnd(i+300),w=rnd(728+i),where=at(u,w),v=.35+1.7*rnd(i+900);
+          alpha(.11+.50*rnd(i+615),()=>{
+            line(where,at(Math.max(0,u-.016*rnd(i+1)),w),'#d4f2ef',.4+rnd(9+i)*1.2);
+            if(i%4===0){
+              disk(vec(where,1.25,1.5),v+1,'rgba(0,13,18,.65)');
+              disk(where,v,'#b3d5ca');
+            }
+          });
         }
       });
       for(let i=1;i<8;i++){

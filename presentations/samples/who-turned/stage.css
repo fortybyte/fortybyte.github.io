@@ -9,7 +9,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:
 #plate{z-index:1} #page{z-index:2}
 #page,#plate{position:absolute;inset:0;width:100%;height:100%}
 #page{pointer-events:none}
-#page h1.hero{position:absolute;left:94px;top:318px;font-size:116px;letter-spacing:-.055em;line-height:.97;margin:0;font-weight:600}
+#page h1.hero{position:absolute;right:77px;top:101px;font-size:105px;letter-spacing:-.050em;line-height:1.04;margin:0;font-weight:600;white-space:nowrap}
 #page .top{position:absolute;top:65px;left:86px;right:83px;font-size:69px;line-height:1.06;letter-spacing:-.037em;font-weight:600;margin:0}
 #page .top.small{font-size:61px}
 #page .bottom{position:absolute;top:744px;left:80px;right:80px;text-align:center;font-size:42px;line-height:1.18;text-wrap:balance;letter-spacing:-.021em}

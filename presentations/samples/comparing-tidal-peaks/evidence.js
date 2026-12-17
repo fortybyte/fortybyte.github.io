@@ -70,14 +70,28 @@ const sliceSpan=(data,h=100)=>{
 const routeId='r/tide-day';
 function day(n){
  const title=n===1, close=n===52, win=n===4;
- const params=title?[532,158,686,335,1]:close?[230,170,820,340,.53]:[145,112,1000,430,0];
+ const params=title?[428,224,763,338,1]:close?[230,170,820,340,.53]:[145,112,1000,430,0];
  const box=(p,count=1440,min=-200,max=2100,i,v)=>[p[0]+p[2]*i/count,p[1]+p[3]*(max-v)/(max-min)];
  const O=tide.opening;
  item(routeId,params,p=>{
   const [x,y,w,h,dep]=p;
   const arr=O.map(([stamp, ,h])=>{const [hour,min]=stamp.split(':').map(Number);return box(p,1440,-200,2100,60*hour+min,h)});
   const pts=arr.map(([X,Y],i)=>[X+27*dep*Math.sin(i/230*6),Y+dep*50*(i/239-.5)]);
-  if(dep>.001){
+  if(dep>.001&&n<=2){
+   ctx.save();ctx.globalAlpha*=dep;
+   const bottom=y+h+36;
+   const fade=ctx.createLinearGradient(0,y-20,0,bottom);
+   fade.addColorStop(0,'#1c4641');fade.addColorStop(.55,'#12312e');fade.addColorStop(1,'#111111');
+   ctx.beginPath();ctx.moveTo(...pts[0]);for(const q of pts.slice(1))ctx.lineTo(...q);
+   ctx.lineTo(pts.at(-1)[0],bottom);ctx.lineTo(pts[0][0],bottom);ctx.closePath();
+   ctx.fillStyle=fade;ctx.fill();ctx.clip();
+   for(let i=1;i<=9;i++){
+    const d=10+i*13;
+    stroke(pts.map(([X,Y])=>[X,Y+d]),i%3===0?'rgba(134,216,202,.24)':'rgba(134,216,202,.105)',i%3===0?1.35:.95);
+   }
+   ctx.restore()
+  }
+  if(dep>.001&&n>2){
    ctx.save();ctx.globalAlpha*=dep;
    const base=pts.map(([a,b],i)=>[a+13,b+dep*(32+60*O[i][2]/2100)]);
    for(let i=1;i<pts.length;i++){
@@ -92,11 +106,11 @@ function day(n){
    stroke(base,'#3e6d63',1.2);ctx.restore()
   }
   stroke(pts,teal,n===1?5.3:4.2);
-  if(dep>.01)for(let i=0;i<240;i+=11){ctx.save();ctx.globalAlpha*=dep;dot(...pts[i],3.2,paper);dot(...pts[i],2.15,gold);ctx.restore()}
+  if(dep>.01&&n>2)for(let i=0;i<240;i+=11){ctx.save();ctx.globalAlpha*=dep;dot(...pts[i],3.2,paper);dot(...pts[i],2.15,gold);ctx.restore()}
  });
  if(title){
-  txt('titleA','Comparing',67,232,67,ivory,'left',600);
-  txt('titleB','tidal peaks',67,309,67,ivory,'left',600);
+  txt('titleA','Comparing',75,220,72,ivory,'left',600);
+  txt('titleB','tidal peaks',75,308,73,ivory,'left',600);
   return
  }
  if(n===2||close)return;

@@ -65,23 +65,21 @@ function chord(i){
  const x=p=>9+83*p,y=c=>i===25?34-c*7.8:31-c*11.5;
  const prim=z.upper.find(x=>x[0]===.0135);
  if(i===1){
-   const world=(r,j)=>r.map(([u,v],k)=>{
-    const h=portrait?8:39;
-    return [h+u*(portrait?78:55)+j*1.7,(portrait?60:48)+(j-1)*11+u*12+v*(portrait?4.7:8)]
-   });
-   const p=world(E[1].upper,0),last=world(E[1].lower,1),zero=world(E[0].upper,2);
-   for(const [k,r,c] of [['up',p,A],['down',last,P],['n',zero,'#436860']]){
-    const b=r.map(([x,y])=>[x,y+(portrait?10:15)]);
-    path(k+'shadow',r.concat(b.slice().reverse()),'none',0,c===A?'#12443a':'#263734',true,.40);
-    path(k+'rim',r,c,c===A?5.7:3.7);
-    for(let m=0;m<r.length;m++){
-     line(k+'line'+m,...r[m],...b[m],c,1.6).opacity=.43;
-     point(k+'point'+m,...r[m],c,3.6)
-    }
+   const lo=portrait?12:43, wide=portrait?75:49, center=portrait?58:51;
+   const X=u=>lo+wide*u;
+   const thick=u=>5*.12*(.2969*Math.sqrt(u)-.126*u-.3516*u*u+.2843*u*u*u-.1036*u*u*u*u);
+   const Y0=(u,s)=>center+(u-.35)*(portrait?12:12)+s*thick(u)*wide*2.55;
+   const sweep=Array.from({length:91},(_,k)=>(k/90)**1.7);
+   const upper=sweep.map(u=>[X(u),Y0(u,-1)]),lower=sweep.map(u=>[X(u),Y0(u,1)]);
+   path('aero-shadow',upper.map(([u,v])=>[u+1,v+5]).concat(lower.slice().reverse().map(([u,v])=>[u+1,v+5])),'none',0,'#253b36',true,.75);
+   path('aero-profile',upper.concat(lower.slice().reverse()),'#859b93',3.2,'#243635',true);
+   path('chord-model',sweep.map(u=>[X(u),Y0(u,0)]),'#7f8880',1.6,'none',false,.65,'6 6');
+   for(const [key,rows,c,side]of [['up',z.upper,A,-1],['lo',z.lower,P,1]]){
+     rows.forEach(([u],k)=>point(key+'tap'+k,X(u),Y0(u,side),c,4.8));
    }
-   point('pin',...p[0],Y,9);
-   if(portrait){T('t1','A Pivot for',7,12,60,I,'start',89,true);T('t2','Two Angles',7,22,60,I,'start',89,true)}
-   else{T('t1','A Pivot for',6,31,73,I,'start',36,true);T('t2','Two Angles',6,47,73,I,'start',36,true)}
+   point('pin',X(prim[0]),Y0(prim[0],-1),Y,9);
+   if(portrait){T('t1','A Pivot for',8,13,63,I,'start',87,true);T('t2','Two Angles',8,25,63,I,'start',87,true)}
+   else{T('t1','A Pivot for',7,40,72,I,'start',33,true);T('t2','Two Angles',7,53,73,I,'start',34,true)}
    return
  }
  T('cp','Pressure coefficient',8,8,36,M,'start',68);

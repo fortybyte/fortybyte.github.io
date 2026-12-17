@@ -208,22 +208,20 @@ function receiptBounds(k,yes){
 
 
 function gallery(){
- const title=compact?68:55;
- for(let d=27;d>=0;d--){
-  const t=jan[d],inset=175+6.7*d, dx=25.5, y0=422-7.28*d, key=tag(t);
-  for(let i=0;i<24;i++){
-   const x=inset+i*dx, hh=(t[i]-16000)*.012, base=y0+i*.48, top=base-hh;
-   const q=clip((t[i]-19000)/11000),c=d===0?teal:q>.72?pink:q>.45?'#aab7bf':'#72c8bd';
-   bar('veil'+d+'/'+i,x,top,dx+.55,hh+2,dark,.96);
-   bar('b'+key+'/'+i,x,top,dx,hh,d===0?'#6cd5c6':c,d===0?.24:.09);
-   stroke('e'+key+'/'+i,x,top,x+dx,top,c,d===0?3.3:1.6,false,d===0?1:.38+.56*q);
-   const next=(t[i+1]||t[i])-t[i];
-   stroke('hem'+d+'/'+i,x+dx,top,x+dx,i===23?base:top+.48-.012*next,c,d===0?2.3:1.45,false,.8);
-   if(!d)stroke('cap'+i,x,top+2,x,base,teal,1.2,false,.42);
-  }
+ const x=compact?65:348,w=compact?797:548,base=compact?354:365,h=compact?163:190;
+ const scale=30000,dx=w/24,backShift=compact?22:32;
+ for(let k=2;k>0;k--){
+   const date=jan[k],off=backShift*k,y=base+15*k;
+   const points=date.map((v,i)=>[x+i*dx+off,y-h*v/scale]);
+   for(let i=0;i<24;i++){
+    const [u,z]=points[i];bar('stack-sheet'+k+'/'+i,u,z,dx-1.5,y-z,k===1?'#20433e':'#233438',k===1?.68:.49);
+    stroke('stack-core'+k+'/'+i,u,z,u+dx-2,z,k===1?'#477b71':'#45656d',1.65,false,.80);
+   }
  }
- tx('title0',45,46,'Daily Electricity',title,ink,'left',506,true);
- tx('title1',45,107,'Demand',title,ink,'left',320,true);
+ bar('demand-plinth',x-10,base+2,w+19,15,'#263330',.93);
+ row(first,'fixed',base,h,{scale,x,w,axis:false});
+ tx('title0',55,compact?69:112,'Daily Electricity',compact?61:62,ink,'left',compact?873:810,true);
+ tx('title1',55,compact?144:176,'Demand',compact?64:69,ink,'left',550,true);
 }
 function clockface(t,k,center=198,rad=119){
  const a=at(t,k);

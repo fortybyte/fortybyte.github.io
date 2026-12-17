@@ -371,11 +371,12 @@
    const masks=(h,rect,opt={})=>add('sheet'+h,sheet,{h,turn:0,pack:0,mask:0,focus:0,area:0,clip:0,region:0,one:0,tint:0,...rect,...opt});
    const pattern=(h,rect,opt={})=>add('band'+h,bandGuides,{h,mode:0,region:0,...rect,...opt});
    if(n===1){
-     const r=P?Math.min(.488*W,.33*H):Math.min(.30*W,.48*H);
-     masks(1,{x:P?gx:W*.714,y:P?H*.65:H*.50,w:2*r,z:r},{turn:1});
-     const x=P?W*.08:W*.07,y=P?H*.18:H*.39,s=P?Math.min(W*.112/B,2.55):Math.min(W*.061/B,2.42);
-     text('title1','Measuring',x,y,s,ink,W*(P?.84:.39),'left',true);
-     text('title2','Sea Ice on Maps',x,y+s*B*1.11,s,ink,W*(P?.87:.405),'left',true);
+     const r=P?Math.min(.455*W,.34*H):Math.min(.29*W,.49*H);
+     masks(1,{x:P?gx:W*.333,y:P?H*.405:H*.484,w:2*r,z:r},{turn:1});
+     const x=P?gx:W*.615,y=P?H*.73:H*.57,s=P?Math.min(W*.096/B,2.36):Math.min(W*.057/B,2.42);
+     const align=P?'center':'left',width=W*(P?.9:.335);
+     text('title1','Measuring',x,y,s,ink,width,align,true);
+     text('title2','Sea Ice on Maps',x,y+s*B*1.19,s,ink,width,align,true);
    }
    if(n>=2&&n<=5){
      if(n===3){

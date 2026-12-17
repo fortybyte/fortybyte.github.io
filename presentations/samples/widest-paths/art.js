@@ -102,12 +102,13 @@ function terrain(g,makeCanvas,amount){
  for(const id of ['S','T'])signal(g,...P[id],1.2+.24*(1-amount),id==='S'?1:-1);
 }
 function atlas(g,makeCanvas,t,mode=0){
- const intro=clamp(t-1),u=smooth(intro),s=lerp(.665,1,u),x=lerp(515,0,u),y=lerp(160,0,u);
+ const intro=clamp(t-1),u=smooth(intro),s=lerp(2.22,1,u),x=lerp(163,0,u),y=lerp(-555,0,u);
  g.save();g.translate(x,y);g.scale(s,s);terrain(g,makeCanvas,u);g.restore();
  if(t<2){
-   let gradient=g.createLinearGradient(0,0,695,0);gradient.addColorStop(0,'#071416');gradient.addColorStop(.47,'#09191e');gradient.addColorStop(1,'#09191e00');
-   branch(g,1-span(intro,.1,.8),()=>box(g,0,0,700,900,gradient));
-   branch(g,1-span(intro,0,.34),()=>{label(g,'Widest',82,380,126,C.chalk,'left',600);label(g,'paths',82,506,126,C.chalk,'left',600);});
+   const shade=g.createLinearGradient(590,345,1255,777);
+   shade.addColorStop(0,'#07141600');shade.addColorStop(.74,'#07151bdc');shade.addColorStop(1,'#071319');
+   branch(g,1-span(intro,.07,.80),()=>box(g,0,0,1600,900,shade));
+   branch(g,1-span(intro,0,.34),()=>label(g,'Widest paths',1494,720,123,C.chalk,'right',600,850));
  }
  let grad=g.createLinearGradient(0,0,0,225);
  grad.addColorStop(0,'#091516ed');grad.addColorStop(1,'#09151600');

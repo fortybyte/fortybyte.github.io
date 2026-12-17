@@ -49,20 +49,26 @@ function compose(n,v){
   return which.map(a=>at(a,k));
  }
  function clock(){
-  const mid=925,center=363;
-  const arc=(r,t)=>{const a=t/2650*2*Math.PI-Math.PI/2;return[mid+r*Math.cos(a),center+r*Math.sin(a)]};
-  for(let k=22;k>=0;k--){
-   PAIR.forEach((cell,j)=>{
-    const r=295-9.85*k-4.58*j,[lo,hi]=endpoints(at(cell,k)),c=color(cell);
-    const p=(t)=>arc(r,t),idx=k+'-'+cell;
-    path('trail'+idx,over(0,64,a=>p(lo*(a/64))),c,k===0?3.8:2.1,k===0?.58:.18+.46*(22-k)/22);
-    path('span'+idx,over(0,20,a=>p(point(lo,hi,a/20))),c,k===0?7:3.2);
-    if(!k){dot('A'+cell,...p(lo),4.7,c,FLOOR,2.4);dot('Z'+cell,...p(hi),4.7,c,c,2.4)}
-    else dot('riv'+idx,...p(hi),1.4,c,c,1.4);
-   })
+  const cx=932,cy=342, base=2650;
+  const xy=(r,t)=>{const a=t/base*2*Math.PI-Math.PI/2;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  const circle=(key,r,c,w)=>path(key,over(0,120,j=>xy(r,base*j/120)),c,w);
+  circle('dial-edge-1',262,'#40544f',2.1);circle('dial-edge-2',252,'#293630',1.5);
+  circle('dial-hub',32,'#303c39',2);
+  for(let j=0;j<48;j++){
+   const t=j*base/48;
+   line('dial-index-'+j,...xy(j%4===0?234:241,t),...xy(247,t),j%4===0?'#596360':'#323b39',j%4===0?2.3:1.1);
   }
-  txt('lead1',80,319,'Battery voltage',73,INK,'start',600);
-  txt('lead2',80,407,'and crossing times',59,INK,'start',600)
+  PAIR.forEach((cell,j)=>{
+   const r=j?139:191,[lo,hi]=endpoints(at(cell,0)),c=color(cell);
+   const p=t=>xy(r,t);
+   circle('dial-path-'+cell,r,'#374440',2.25);
+   path('trail0-'+cell,over(0,64,k=>p(lo*k/64)),c,3,.32);
+   path('span0-'+cell,over(0,20,k=>p(point(lo,hi,k/20))),c,10);
+   dot('A'+cell,...p(lo),10,c,FLOOR,4);
+   dot('Z'+cell,...p(hi),10,c,c,4);
+  });
+  txt('lead1',86,277,'Battery voltage',76,INK,'start',600);
+  txt('lead2',86,364,'and crossing times',62,INK,'start',600)
  }
  function interval(k,opts={}){
   const rows=casePair(k),[x0,x1]=[222,1106],lo=Math.min(...rows.map(a=>a[3])),hi=Math.max(...rows.map(a=>a[4]));

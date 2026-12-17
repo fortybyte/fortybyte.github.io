@@ -58,7 +58,24 @@ function arrow(k,x,y,u,v,c=I,w=4){
 const hue=(e,id)=>colors[e.jobs.findIndex(x=>x.id===id)];
 const timeTo=(max,x=263,w=1085)=>t=>x+w*t/max;
 const elapsed=o=>1000*o;
+function eventTickets(){
+ const e=E[0],xs=[827,1045,1258],ys=[319,270,357],wid=168;
+ for(let j=0;j<e.jobs.length;j++){
+  const a=e.jobs[j],x=xs[j],y=ys[j],c=colors[j],h=206+38*Math.log10(a.c/389);
+  box('jacket'+j,x-24,y,wid,h,c,.13);
+  lTicket('side'+j,x-24,y,x-24,y+h,c,3.5,.74);
+  for(let k=0;k<Math.min(11,Math.ceil(a.c/385));k++)
+   lTicket('token'+j+'-'+k,x-4,y+22+k*15,x+wid-43,y+22+k*15,c,2,.36);
+  line('event'+a.id,x,y+h,x,682,c,3.3,.8);
+  point('obs'+a.id,x,y+h,10,c);
+ }
+ line('arrAxis',791,682,1452,682,R,3);
+ b('a',132,360,107,'Who goes',I,'left');
+ b('b',132,486,121,'next?',I,'left');
+}
+function lTicket(k,x,y,u,v,c,w,a){line(k,x,y,u,v,c,w,a)}
 function front(n){
+ if(n===1){eventTickets();return}
  const ending=n===45,e=E[0],x=ending?122:828,w=ending?638:658,y=450;
  const rr=ending?'short':'fifo',tm=t=>x+t*w/e.span;
  for(const [j,a]of e.rule[rr].entries()){

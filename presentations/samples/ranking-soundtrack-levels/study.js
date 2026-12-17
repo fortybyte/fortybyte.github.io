@@ -122,27 +122,23 @@ function layout(n){
 }
 
 function spool(t,j){
- const cx=mix(1140,885,t),top=mix(145,338,t),gap=mix(155,288,t),span=5.47*(1-t);
- const L=mix(305*5.47,1110,t),R=L/span, r=R-gap*j,scale=mix(284,350,t),col=j?P:M;
- const point=(u,z)=>{
-  if(1-t<1e-7)return [cx+L*(u-.5),top+gap*j-z];
-  let a=(u-.5)*span;return [cx+(r+z)*Math.sin(a),top+gap*j+r*2*Math.sin(a/2)**2-z*Math.cos(a)];
- };
+ const cx=mix(800,885,t),top=mix(481,338,t),gap=mix(248,288,t);
+ const L=mix(1390,1110,t),scale=mix(339,350,t),col=j?P:M;
+ const point=(u,z)=>[cx+L*(u-.5),top+gap*j-z];
  const rail=(u1,u2,z1,z2,c,width,alpha=1)=>{
   ctx.beginPath();ctx.moveTo(...point(u1,z1));ctx.lineTo(...point(u2,z2));
   ctx.strokeStyle=c;ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.stroke();
  };
  for(let i=0;i<200;i++){
   let h=scale*X[5][j].raw[i],u=(i+.5)/200;
-  rail(i/200,(i+1)/200,0,0,col,mix(5,3,t),.88);
-  if(h>0)rail(u,u,0,h,col,(L-j*gap*span)/200*.72,.99);
-  if(i%10===0)rail(i/200,i/200,-6,-mix(19,8,t),col,2.2,.70*(1-t));
+  rail(i/200,(i+1)/200,0,0,col,3,.82);
+  if(h>0)rail(u,u,0,h,col,L/200*.72,.98);
  }
  ctx.globalAlpha=1;
 }
 function introduce(n,value){
  if(n===1){
-  ['Ranking','soundtrack levels','from visual change'].forEach((s,i)=>txt('subject'+i,s,83,337+i*92,76,INK,'left',600));return;
+  ['Ranking soundtrack levels','from visual change'].forEach((s,i)=>txt('subject'+i,s,105,119+i*97,92,INK,'left',600));return;
  }
  const x=330,w=1110,step=w/200,scale=n<=4?350:1370;
  const unit=n<=4?'Share of hash bits changed':n===5?'Mean change per 0.4 s':'Mean change per 8 s';

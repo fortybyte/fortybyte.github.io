@@ -22,11 +22,11 @@ const bird=(n,x,y,w,h,crop)=>framePic('pigeon',n,x,y,w,h,crop);
 const feet=[237,321,330,220],full=[0,0,900,600];
 function opening(q){
  const z=over(q,1,2),s=over(q,2,3);
- const hero=[662,53,847,688],single=[263,51,1074,716],side=[57,118,720,480];
+ const hero=[150,43,1300,615],single=[263,51,1074,716],side=[57,118,720,480];
  const box=interpolate(interpolate(hero,single,z),side,s);
- const crop=interpolate(interpolate([72,0,739.42,600],feet,z),full,s);
+ const crop=interpolate(interpolate([27,149,841,398],feet,z),full,s);
  paint(1-over(q,1.01,1.38),()=>{
-   ['Testing','temporal','evidence','in video'].forEach((line,k)=>text(line,76,222+k*119,104,ivory,'left',600));
+   mid('Testing temporal evidence in video',800,754,78,ivory,600);
  });
  if(q<=3){
    const n=Math.round(mix(15,activeValue(3),over(q,2.58,3)));

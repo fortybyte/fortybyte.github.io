@@ -45,41 +45,23 @@ function timebar(s,key,x0,x1,y,text=true){
  s.line(key+'axis',x0,y,x1,y,P.line,2);
 }
 function ring(s){
- const cx=927,cy=355,R=276;
- function xy(j,r){const a=j*Math.PI/48-Math.PI/2;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
- let crescent='';
- for(let r=285;r>=78;r-=6){
-  const k=Math.round(r/6);
-  s.dot('machined'+k,cx,cy,r,'none',k%4===0?'#45453b':k%3===0?'#333637':'#252726',k%4===0?2.6:1.1);
- }
- s.dot('rim',cx,cy,286,'none','#747665',3.5);
- s.dot('hub-shadow',cx+7,cy+7,60,'#0a0b0b','#252a29',3);
- s.dot('hub',cx,cy,60,'#212729','#596365',3.6);
- s.dot('hub-inner',cx-2,cy-3,42,'#121818','#747b73',1.6);
- s.dot('hub-axle',cx-2,cy-3,16,'#080a0a','#797e76',2.8);
- for(let k=0;k<12;k++){
-  const j=k*8;
-  const [a,b]=xy(j,63),[c,d]=xy(j,180);
-  s.line('spoke'+k,a,b,c,d,'#383b38',k%3===0?3:1.9);
-  const [x,y]=xy(j,47);s.dot('bolt'+k,x,y,2,'#a4a697');
- }
- for(let j=0;j<96;j++){
-  const [x,y]=xy(j,283),[a,b]=xy(j,j%24===0?262:j%4===0?267:274);
-  s.line('dial'+j,x,y,a,b,j%24===0?'#bfb59b':j%4===0?'#646c63':'#353b37',j%24===0?2.5:1.5);
- }
+ const x0=633,x1=1193;
+ s.box('pass0',x0-47,167,x1-x0+81,136,'#192724','#334640',8,{'stroke-width':2});
+ s.box('pass1',x0-28,343,x1-x0+81,136,'#251e26','#493447',8,{'stroke-width':2});
  for(const d of [0,1]){
-  const r=d===0?249:196;
-  s.dot('arc'+d,cx,cy,r,'none',d===0?'#3a7670':'#734e65',5.2);
-  for(const k of caseData[d].occupied){
-   const b=bins(d)[k],a=(k+.5)*Math.PI/48-Math.PI/2;
-   const [x,y]=xy(k+.5,r), base=(b[0]+b[1]);
-   s.dot('pulse'+d+':'+k,x,y,k===1&&d===0?7:3.8+base*.8,k===1&&d===0?P.gold:color(d),'none');
-   for(const [q,sign] of [[0,-1],[1,1]]){
-    if(b[q]){const [u,v]=xy(k+.5,r+sign*(5+6*b[q]));s.line('pulse-streak'+d+':'+k+':'+q,x,y,u,v,k===1&&d===0?P.gold:color(d),4,{opacity:.73});}
-   }
+  const y=d===0?236:409, inset=d===0?0:19, at=k=>x0+inset+(x1-x0)*k/96;
+  s.line('rail'+d,at(0),y,at(96),y,P.line,2);
+  for(let k=0;k<=96;k+=4){
+   const xx=at(k);s.line('railmark'+d+':'+k,xx,y-10,xx,y+10,'#4d5a53',k%24===0?2.6:1.1)
   }
+  for(const k of caseData[d].occupied){
+   const v=bins(d)[k],x=at(k+.5),hot=d===0&&k===1,c=hot?P.gold:color(d);
+   s.dot('pulse'+d+':'+k,x,y,hot?7:4.4,c,'none');
+   for(const [q,sign] of [[0,1],[1,-1]])if(v[q])
+    s.line('pulse-streak'+d+':'+k+':'+q,x,y,x,y+sign*(14+9*v[q]),c,2.8,{opacity:.87});
+  }
+  if(d===0)s.dot('selected-ring',at(1.5),y,12,'none',P.gold,2.2);
  }
- s.dot('selected-ring',...xy(1.5,249),12,'none',P.gold,2.2);
 }
 function ribbon(s,days,{signs=false,select=false,footer=true,summary=true}={}){
  const x0=188,x1=1160,y0=237,h=174;

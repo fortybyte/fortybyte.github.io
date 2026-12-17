@@ -104,13 +104,12 @@ function trajectories(Z,upto=Z.t1,which=748,quiet=false){
 const X0=f=>185+(f-600)*1.235;
 function atlas(n,s){
  if(n===1||n===2){
-  const cover=n===1,x=cover?f=>800+(f-ret.ft(150))*5.5:X0,y=cover?519:444;
-  if(cover)push('paper','grain',[1600,900],ground);
-  road('lane',y,x,cover?747:568,cover?1110:1700,cover?198:124,cover?1:0);
+  const cover=n===1,x=cover?f=>517+(f-ret.ft(150))*7.0:X0,y=cover?549:444;
+  road('lane',y,x,cover?841:568,cover?1097:1700,cover?258:124,cover?1:0);
   for(const u of tracks){
-   const p=x(u.ft(150));auto('a'+u.id,p,y,cover?101:24,u.id===748?teal:cover?'#aebbb7':pale,u.id===748);
+   const p=x(u.ft(150));auto('a'+u.id,p,y,cover?149:24,u.id===748?teal:cover?'#aebbb7':pale,u.id===748);
   }
-  if(cover){text('cover','Traffic waves on I-80',800,199,104,ink,'center');}
+  if(cover){text('cover','Traffic waves on I-80',142,243,111,ink,'left',600);}
   else{
    ruler('wide',566,x,[600,800,1000,1200,1400,1600]);
    label('origin','15 s after 17:02',185,221,34,pale,'left');
@@ -120,7 +119,7 @@ function atlas(n,s){
    label('travel','Downstream',1297,221,34,pale,'right');arr('down',1321,221,1420,221,pale,4,12);
    text('read748',num(ret.ft(150))+' ft',a,680,45,teal);
   }
-  description=cover?'A twin-striped car is centered among neighbors in a reconstructed lane.':'Front-center positions of ten selected neighbors. Car 748 is marked by twin stripes.';
+  description=cover?'A twin-striped car sits among neighboring tracked cars in a reconstructed lane.':'Front-center positions of ten selected neighbors. Car 748 is marked by twin stripes.';
  }else if(n===3){
   const t=s.track;
   for(const [i,when,y]of [[0,150,260],[1,t,540]]){

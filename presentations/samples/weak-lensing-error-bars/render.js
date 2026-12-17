@@ -61,13 +61,14 @@ function scene(n,v,animatedRadius){
  // Spatial variation: one illustrated relief is built directly from the 89 RMS values.
  if(n<=7||n===52){
   const title=n===1,final=n===52;
-  const bound=title?776:n===3?553:n===6?585:final?570:687;
-  const jump=title?490:n===3?390:n===6?365:final?390:n===4?438:n===5?456:n===7?426:513;
-  const left=title?70:175,right=title?1530:1458;
+  const bound=title?735:n===3?553:n===6?585:final?570:687;
+  const jump=title?555:n===3?390:n===6?365:final?390:n===4?438:n===5?456:n===7?426:513;
+  const left=title?99:175,right=title?1501:1458;
   const px=i=>left+(right-left)*i/88,py=a=>bound-jump*a/.022, shape=j=>T.strips[j].map((t,i)=>[px(i),py(t)]);
   const original=shape(1); values.peak=[px(65),py(T.strips[1][65])];
   if(title){
-   m('hero',800,179,'Error bars for weak lensing',93,C.w,false,'The title names the inference tool and measurement, leaving the first task for the live speaker.');
+   m('hero',109,152,'Error bars for',96,C.w,false,'The title names the inference tool and measurement, leaving the first task for the live speaker.','start');
+   m('hero2',109,252,'weak lensing',96,C.w,false,'Completes the catalogue title.','start');
   }else{
    vertical('strip',py,left,right,[0,.01,.02],t=>t?fix(t,2):'0');
    key('srms',left+1,py(.022)-11,'RMS convergence κ',C.m,'start');
@@ -75,21 +76,12 @@ function scene(n,v,animatedRadius){
    key('sunit',800,bound+87,'Strip number  (32′ each)');
   }
   poly('field',[[px(0),bound],...original,[px(88),bound]],'none',0,'url(#fade)',1);
-  if(title){
-    const palette=['#173533','#244a43','#3b745f','#71b4a4','#326c64','#4d988b','#7bcabb','#50978f','#315851','#306a63','#183e38'];
-    let sums=srange(89).map(()=>0);
-    for(let j=0;j<11;j++){
-      const bottom=sums.map((s,i)=>[px(i),py(s)]);
-      sums=sums.map((s,i)=>s+T.layer[i][j]);
-      const top=sums.map((s,i)=>[px(i),py(s)]);
-      poly('layer'+j,[...top,...bottom.reverse(),top[0]],'#101e1e',1.4,palette[j],.94);
-    }
-  }
+
   for(let i=0;i<89;i++){
     const h=bound-original[i][1];
     line('depth'+i,px(i),bound,px(i),bound-h,title?'#8be8d7':C.c,title?1.8:2,'',title?.12:.10);
   }
-  poly('profile',original,C.c,5);
+  poly('profile',original,C.c,title?7:5);
   if(n===3||n===4){
    const j=n===3?v-1:65,a=T.strips[1][j];values.probe=a;
    line('probe',px(j),bound,px(j),py(a),C.y,3,'6 7');

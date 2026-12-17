@@ -22,10 +22,10 @@ function patch(g,x,y,side,kind='target',a=1,crop=1){
   }
 }
 painters.atlas=(g,p,ctl)=>{
- const a=ramp(p,.04,1),b=ramp(p,2,3),x=mix(mix(735,88,a),148,b),y=mix(mix(87,71,a),112,b),w=mix(mix(754,1424,a),588,b),h=mix(mix(611,657,a),588,b);
+ const a=ramp(p,.04,1),b=ramp(p,2,3),x=mix(mix(67,88,a),148,b),y=mix(mix(38,71,a),112,b),w=mix(mix(1466,1424,a),588,b),h=mix(mix(615,657,a),588,b);
  const sw=mix(559,481,a)*Math.pow(8/481,b),sh=sw*h/w;
  g.draw(1,c=>{c.imageSmoothingEnabled=sw>200;c.drawImage(globe(),460-sw/2,356-sh/2,sw,sh,x,y,w,h)});
- g.mark('Error in\nFluid Forecasts',84,388,91,ink,'left',1-ramp(p,0,.36));
+ g.mark('Error in Fluid Forecasts',1434,741,85,ink,'right',1-ramp(p,0,.36),'text',600);
  const enter=ramp(p,1,1.8),z=8*w/sw,rx=x+w/2-z/2,ry=y+h/2-z/2;
  const ring=enter*(1-ramp(p,2.64,2.97));
  g.rect(rx-4,ry-4,z+8,z+8,gold,4,ring);

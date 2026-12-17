@@ -106,8 +106,9 @@
    }
    if(n<=4||n===46){
      if(n===1){
-       add('cinema','titleArt',0,0,{z:-2});t('cover1','Ballot',98,373,119,C.ink,'left',600,530);t('cover2','exhaustion',98,503,119,C.ink,'left',600,624);
-       ballot(15,1114,422,675,{rot:-.182,texture:1,cover:true});return a;
+       add('cinema','titleArt',0,0,{z:-2});
+       t('cover1','Ballot exhaustion',800,184,119,C.ink,'center',600,1250);
+       ballot(15,796,557,1060,{rot:-.112,texture:1,cover:true});return a;
      }
      const finish=n===46;
      head(finish?'What did ticket 15 actually say?':n===2?'One screening. Four films.':n===3?'Both films are still in. Where does this vote count?':'One ticket counts for one film at a time.',n===3?49:54);

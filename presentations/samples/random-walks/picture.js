@@ -73,19 +73,19 @@ function lightfield(){
   const origin=mix(670,720,pitch),d=mix(57,116,pitch);
   const pp=(x,t,z=0)=>{
     const q=.59+.028*t;
-    const tx=964+(t-8)*9+q*(x*45+z*220),ty=105+t*30+z*(90+t*5)+x*10;
+    const tx=221+t*61+q*(x*16+z*101),ty=441+(t-8)*9+z*(133+t*2.8)+x*26;
     return [mix(tx,origin+d*x,intro),mix(ty,154+mix(26,77,pitch)*t,intro)];
   };
   layer(1-u(1,.13,.86),()=>{
-    const g=c.createRadialGradient(1033,401,30,1033,401,660);g.addColorStop(0,'#153b38');g.addColorStop(.62,'#11201e');g.addColorStop(1,C.bg);box(197,0,1260,810,g);
+    const g=c.createRadialGradient(832,499,25,832,499,780);g.addColorStop(0,'#183c3a');g.addColorStop(.55,'#122421');g.addColorStop(1,C.bg);box(0,0,1440,810,g);
     for(let j=0;j<M.cloud.length;j++){
       const z=(j/195-.5)*1.88, path=M.cloud[j],points=samplePath(path,16,(x,t)=>pp(x,t,z));
-      const alpha=.1+.36*(1-Math.abs(z));
-      layer(alpha,()=>{poly(points,j%9===0?'#dee9d7':j%4===0?'#4e9f9d':'#75d5c5',.85+(j%7)*.24);const [ex,ey]=points[16];dot(ex,ey,1.1+j%6*.37,'#c4edea')});
+      const alpha=.047+.195*(1-Math.abs(z));
+      layer(alpha,()=>{poly(points,j%9===0?'#d9e5d3':j%4===0?'#4e9f9d':'#75d5c5',1.05+(j%7)*.22);const [ex,ey]=points[16];dot(ex,ey,1.1+j%6*.34,'#c4edea')});
     }
-    const fade=c.createLinearGradient(240,0,805,0);fade.addColorStop(0,C.bg);fade.addColorStop(.37,'rgba(17,17,17,.96)');fade.addColorStop(1,'rgba(17,17,17,0)');box(0,0,805,810,fade)
+    const fade=c.createLinearGradient(0,90,0,370);fade.addColorStop(0,C.bg);fade.addColorStop(.32,'rgba(17,17,17,.91)');fade.addColorStop(1,'rgba(17,17,17,0)');box(0,0,1440,370,fade)
   });
-  layer(1-u(1,0,.46),()=>{txt('Random',98,309,139,C.ink,'left',1);txt('Walks',98,453,139,C.ink,'left',1)});
+  layer(1-u(1,0,.38),()=>txt('Random Walks',91,156,122,C.ink,'left',1));
   const prev=samplePath(A,end,(x,t)=>pp(x,t)),[px,py]=prev[prev.length-1];
   layer(u(1,.7,1)*(1-u(4,.07,.34)),()=>{
     for(let k=0;k<=16;k+=4){

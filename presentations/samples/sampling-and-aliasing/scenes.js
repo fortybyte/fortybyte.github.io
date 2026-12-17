@@ -120,10 +120,18 @@ function draw(ctx,p,d=M.initial(),replay=null){
   function caption(s,x,y,color=C.ink,sz=36){text(s,x,y,sz,color,600);}
   function cover(q){
     const a=gate(q,1.13,1.72),b=gate(q,2.28,2.78),h=gate(q,3.26,3.85),k=from(q,6);
-    const x=mix(mix(1210,246,a),353,b),y=mix(mix(464,395,a),425,b),r=mix(mix(382,142,a),242,b);
+    const x=mix(mix(536,246,a),353,b),y=mix(mix(509,395,a),425,b),r=mix(mix(420,142,a),242,b);
     assembly(x,y,r,1-gate(q,1.24,1.71));
-    fade(1-gate(q,1,1.21),()=>{text('Sampling',92,343,104,C.ink,600,'left');text('and Aliasing',92,464,104,C.ink,600,'left');});
+    fade(1-gate(q,1,1.43),()=>{
+      const v=c.createLinearGradient(745,0,1350,0);
+      v.addColorStop(0,'rgba(17,17,17,0)');v.addColorStop(1,C.ground);
+      c.fillStyle=v;c.fillRect(745,0,856,900);
+    });
     fade(1-gate(q,3.02,3.34),()=>{framePins(x,y,r+17,gate(q,1.79,2));wheel(x,y,r,0,1,1-gate(q,1.28,1.74));});
+    fade(1-gate(q,1,1.21),()=>{
+      text('Sampling',1495,260,106,C.ink,600,'right');
+      text('and Aliasing',1495,375,98,C.ink,600,'right');
+    });
     for(let j=1;j<4;j++)fade(gate(q,1.70+.072*(j-1),1.85+.072*(j-1))*(j>1?1-gate(q,2.02,2.32):1),()=>{
       const X=j===1?mix(mix(246+369*j,1247,b),800,h):246+369*j,Y=j===1?mix(y,414,h):395,R=j===1?mix(r,230-36*k,h):142;
       framePins(X,Y,R+17,1-h);wheel(X,Y,R,-j/6);

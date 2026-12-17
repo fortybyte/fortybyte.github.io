@@ -320,6 +320,11 @@ window.Loom=(()=>{
     }
     g.save();g.lineJoin='round';g.lineCap='round';g.fillStyle=ground;g.fillRect(0,0,1440,810);
     layer(p.visual,cellFrame);
+    layer(1-phase(time,1.04,1.53),()=>{
+      const spill=g.createLinearGradient(722,0,1120,0);
+      spill.addColorStop(0,'#11111100');spill.addColorStop(1,'#111111');
+      g.fillStyle=spill;g.fillRect(722,0,718,810);
+    });
     const extras={txt,tag,seg,circ,layer,dim,poly,grad,rim,diamond,colors};
     if(window.Side) window.Side.draw(g,p,extras);
     g.restore();

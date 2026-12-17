@@ -82,7 +82,7 @@ function validation(){
 }
 function html(n,s){
  switch(n){
- case 1:return '<h1 class="hero">Who<br>Turned?</h1>';
+ case 1:return '<h1 class="hero">Who Turned?</h1>';
  case 2:return head('Did the plate turn in the world?','small');
  case 3:return head('Two world histories, one sensor trace','small');
  case 4:return head('The fixed rack','small')+col(tex(String.raw`x_c=dK^{-1}[u,v,1]^\mathsf{T}`,'large')+tex(String.raw`x_w=R_c^\mathsf{T}(x_c-b_c)`,'large')+

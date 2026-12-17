@@ -108,19 +108,33 @@ function canvasSize(){
  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0)
 }
 function physical(p,t){
- const x0=portrait?.07*W:.53*W,x1=portrait?.93*W:.976*W,y0=portrait?.31*B:.07*B,y1=.92*B;
- const s={x:blend(x0,x1,(p[1]+40)/340),y:blend(y1,y0,p[0]/1630)};
+ const x0=portrait?.19*W:.56*W,x1=portrait?.82*W:.88*W,y0=portrait?.24*B:.12*B,y1=.91*B;
+ const s={x:blend(x0,x1,(p[1]-58)/80),y:blend(y1,y0,(p[0]-100)/1500)};
  const e={x:blend(.18*W,.88*W,(p[1]-60)/75),y:blend(.87*B,.14*B,(p[0]-100)/1500)};
  return {x:blend(s.x,e.x,t),y:blend(s.y,e.y,t)}
 }
 function opener(t,arrival){
  const px=portrait?ui*.94:ui*.83,r=ui*.21;
  title.hidden=t>.38;title.style.opacity=String(1-ease(t/.38));
- if(t<.86){ctx.save();ctx.globalAlpha=(1-ease(t/.56));ctx.lineWidth=.75;ctx.strokeStyle='rgba(116,185,181,.21)';ctx.fillStyle='rgba(213,250,244,.23)';
-  for(const section of RECORDS.profiles){
-   let first=true;ctx.beginPath();for(const p of section){let h=physical(p,t);if(first)ctx.moveTo(h.x,h.y);else ctx.lineTo(h.x,h.y);first=false}ctx.stroke();
-   for(const p of section){const h=physical(p,t);ctx.fillRect(h.x-1,h.y-1,1.6,1.6)}
-  }ctx.restore()
+ if(t<.84){
+  const veil=1-ease(t/.82), points=choices.M.map(p=>physical(p,t));
+  const px0=portrait?W*.10:W*.52, px1=portrait?W*.89:W*.96;
+  ctx.save();ctx.globalAlpha=veil;
+  for(let k=5;k>=0;k--){
+   const [low,high]=[160+k*230,160+(k+1)*230];
+   const yl=physical([low,80],t).y,yh=physical([high,80],t).y,height=yl-yh;
+   const cut=ctx.createLinearGradient(px0,0,px1,0);
+   cut.addColorStop(0,'rgba(90,133,128,0)');
+   cut.addColorStop(.17,k%2===0?'rgba(50,93,84,.21)':'rgba(82,104,112,.22)');
+   cut.addColorStop(.93,k%2===0?'rgba(66,122,110,.33)':'rgba(70,104,117,.28)');
+   cut.addColorStop(1,'rgba(75,107,104,.04)');
+   ctx.fillStyle=cut;ctx.fillRect(px0,yh,px1-px0,height);
+   line(px0+W*.048,yh,px1-W*.017,yh,'#405651',1.1,[],.84);
+  }
+  for(let k=0;k<points.length;k+=2){
+   const p=points[k];line(p.x,p.y,px1-W*.025,p.y,'#3f6760',1,[],.52);
+  }
+  ctx.restore()
  }
  const a=ease((t-.68)/.32), thick=Math.max(1.9,ui*.126);
  if(a>0){

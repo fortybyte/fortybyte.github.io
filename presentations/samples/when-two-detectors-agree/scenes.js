@@ -59,7 +59,26 @@ function paired(q,k=0,phase=1,sz={}){
  if(sz.labels!==false){b('Hname',x0-36,y0,46,'H1',A,'right');b('Lname',x0-36,y1,46,phase<0?'−L1':'L1',B,'right');}
  if(sz.axis!==false)xaxis('tx',y1+110,x0,x1,[-125,0,125],-125,125,{f:x=>String(x).replace('-','−'),label:'Milliseconds from window center'});
 }
+function soundFilm(){
+ const h=E.H, L=E.L_extended.slice(40,1064),rangeMax=Math.max(range(h),range(E.L_extended));
+ const xa=237,xb=1422,last=xb-(xb-xa)/h.length;
+ const ys=[499,645];
+ for(let i=0;i<2;i++){
+  const y=ys[i],c=i===0?A:B;
+  rec('plate'+i,xa-19,y-57,xb-xa+38,114,c,.10);
+  for(let j=0;j<16;j++){
+   const z=xa+(xb-xa)*j/15;
+   l('rule'+i+':'+j,z,y-52,z,y+52,c,.9,.17)
+  }
+ }
+ l('Hline',xa,ys[0],xb,ys[0],R,2);l('Lline',xa,ys[1],xb,ys[1],R,2);
+ wave('H',h,xa,last,ys[0],80,A,rangeMax);
+ wave('L',L,xa,last,ys[1],80,B,rangeMax);
+ b('l1',146,236,90,'When Two',I,'left');
+ b('l2',146,338,93,'Detectors Agree',I,'left');
+}
 function cover(n){
+ if(n===1){soundFilm();return}
  const h=E.H,L=E.L_extended.slice(10,1034),r=Math.max(range(h),range(L));
  const x0=n===1?793:130,x1=n===1?1510:764, y=n===1?439:434;
  wave('H',h,x0,x1,y,111,A,r);

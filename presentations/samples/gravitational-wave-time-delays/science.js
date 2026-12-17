@@ -7,10 +7,10 @@ function compose(n,votes,controls){
  const msTx=k=>sign(ms(k),3)+' ms';
  const aSig=n>=4&&n<30?window.PILOT?.draws:null;
  if(n===1){
-   const side=port?box(Full.x,Full.y+Full.h*.31,Full.w,Full.h*.59):box(W*.45,H0*.044,W*.509,H0*.908);
+   const side=port?box(W*.036,H0*.38,W*.928,H0*.30):box(W*.083,H0*.305,W*.834,H0*.616);
    ribbon(side);
-   const t=port?box(W*.055,H0*.045,W*.89,H0*.25):box(W*.058,H0*.18,W*.395,H0*.63);
-   words('title',t,port?'Gravitational-wave<br>time delays':'Gravitational-wave<br>time delays',Math.min(port?W/11.15:W/16.81,H0*.14));
+   const t=port?box(W*.055,H0*.14,W*.89,H0*.19):box(W*.068,H0*.067,W*.864,H0*.203);
+   words('title',t,port?'Gravitational-wave<br>time delays':'Gravitational-wave time delays',Math.min(port?W/11.25:W/16.3,H0*.125));
  }
  if(n===2){
    ribbon(left(.012,.95));

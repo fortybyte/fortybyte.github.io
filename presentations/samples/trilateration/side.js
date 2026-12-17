@@ -77,7 +77,7 @@ window.Side=(()=>{
     layer(ha,()=>{
       switch(n){
         case 1:
-          txt('Trilateration',75,119,93,white,600,'left',true,865);
+          txt('Trilateration',1366,591,107,white,600,'right',false,732);
           break;
         case 2:
           head('Where can the', 'eyelet go?',179);

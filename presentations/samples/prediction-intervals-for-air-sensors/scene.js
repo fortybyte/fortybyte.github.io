@@ -82,23 +82,24 @@ function draw(beat,val){
 function field(i){
  const days=Object.entries(D.hours),j=2;
  if(i===1){
-   if(portrait){T('title1','Prediction Intervals',7,11,55,I,'start',88,true);T('title2','for Air Sensors',7,19,55,I,'start',88,true)}
-   else{T('title1','Prediction',6,30,76,I,'start',36,true);T('title2','Intervals for',6,45,76,I,'start',36,true);T('title3','Air Sensors',6,60,76,I,'start',36,true)}
+   if(portrait){T('title1','Prediction Intervals',7,13,59,I,'start',86,true);T('title2','for Air Sensors',7,22,59,I,'start',86,true)}
+   else{T('title1','Prediction Intervals',6.4,22,76,I,'start',87,true);T('title2','for Air Sensors',6.4,35,67,I,'start',86,true)}
  }
  if(i<=4){
  for(let a=days.length-1;a>=0;a--){
-  if(i!==1&&a!==j)continue;
+  if(a!==j)continue;
   const [day,v]=days[a];const k='d'+a;
-  const xt=u=>i===1?(portrait?4+u*2.87+a*2.12:42+u*1.70+a*1.29):(9+82*u/23);
-  const yt=(u,t)=>i===1?(portrait?89-u*.32-a*2.36-t*.042:90-u*.45-a*2.8-t*.052):(77-t*.051);
+  const xt=u=>i===1?(portrait?9+u*3.56:35+u*2.55):(9+82*u/23);
+  const yt=(u,t)=>i===1?(portrait?84-t*.039:77-t*.028):(77-t*.051);
   const pts=v.map((r,u)=>[xt(u),yt(u,r[0])]);
   const ground=v.map((r,u)=>[xt(u),yt(u,0)]);const ink=a===j?A:'#6ab0a7';
-  path(k+'s',pts.concat(ground.slice().reverse()),'none',0,a===j?'#174a43':'#113330',true,i===1?.82:.42);
+  if(i!==1)path(k+'s',pts.concat(ground.slice().reverse()),'none',0,a===j?'#174a43':'#113330',true,.42);
+  else rect('rack-base',xt(0)-1.5,yt(0,0)-.7,xt(23)-xt(0)+3,2.6,'#313b38',0);
   for(let t=0;t<24;t++){
-    const x=xt(t);line(k+'f'+t,x,yt(t,0),x,yt(t,v[t][0]),ink,i===1?1.35:2).opacity=i===1?.35:.28;
+    const x=xt(t);line(k+'f'+t,x,yt(t,0),x,yt(t,v[t][0]),ink,i===1?(portrait?5:8):2).opacity=i===1?.57:.28;
   }
-  path(k+'e',pts,ink,a===j?5:2,'none',false,a===j?1:.72);
-  for(let u=0;u<24;u++)point(k+'p'+u,...pts[u],ink,i===1?1.75:4.5);
+  path(k+'e',pts,ink,i===1?2.4:5,'none',false,i===1?.57:1);
+  for(let u=0;u<24;u++)point(k+'p'+u,...pts[u],ink,i===1?(portrait?4.5:6):4.5);
   if(i>=2){
    T('clock','Recorded hour',50,92,31,M);
    for(const t of [0,500,1000])T('vertical'+t,t,7.1,77-t*.051,24,M,'end',6.6);

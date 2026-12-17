@@ -6,7 +6,7 @@ body{--pink:#f5a4bf;--error:#ff806b;--teal:var(--projection-cool);--gold:var(--p
 #world{display:block}
 #text{pointer-events:none}
 #text>div{position:absolute}
-#text .type{left:92px;top:300px;font-size:145px;letter-spacing:-.039em;line-height:.91;font-weight:600;margin:0}
+#text .type{left:87px;top:89px;font-size:119px;letter-spacing:-.048em;line-height:1;font-weight:600;margin:0;white-space:nowrap}
 #text .question{font-size:58px;letter-spacing:-.036em;line-height:1.04;width:100%;text-align:center;top:51px;left:0}
 #text .left,#text .right{width:686px;left:68px;text-align:center;font-size:38px;letter-spacing:-.02em;top:664px}
 #text .right{left:846px}

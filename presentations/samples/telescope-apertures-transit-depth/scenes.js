@@ -96,9 +96,9 @@ function compose(n,controlValue){
  if(n<=2){
   scene.alt='An unmarked eleven by eleven TESS detector image of a bright patch. Averages of two time windows.';
   if(n===1){
-   stamp(I,'base',873,114,60,{ticks:false});
-   T('title1',75,379,'Aperture dilution',83,INK,'start',600);
-   T('title2',75,490,'in TESS photometry',80,INK,'start',600)
+   stamp(I,'base',116,85,102,{ticks:false,zoom:7});
+   T('title1',928,347,'Aperture dilution',75,INK,'start',600);
+   T('title2',928,438,'in TESS photometry',62,INK,'start',600)
   }else stamp(I,'base',436,73,66,{ticks:false});
  }else if(n<=4){
   const o=stamp(I);
