@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Off-Policy Click Estimates</title>
+<link rel="stylesheet" href="projection.css"><link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="katex/projection.css"><link rel="stylesheet" href="theme.css">
+<script defer src="projection.js"></script><script defer src="citations.js"></script>
+<script defer src="katex/katex.min.js"></script><script defer src="guilloche.js"></script>
+<script defer src="data.js"></script><script defer src="stage.js"></script>
+</head>
+<body>
+<main aria-label="Presentation" id="fit"><div id="stage">
+<svg id="graphic" role="img" aria-labelledby="graphic-title" width="1600" height="900" viewBox="0 0 1600 900">
+<title id="graphic-title">Off-Policy Click Estimates</title>
+<defs>
+<linearGradient id="fieldGround" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#122326"/><stop offset="1" stop-color="#262923"/></linearGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#929b94" stroke-opacity=".19"/></pattern>
+<pattern id="stripes" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(42)"><path d="M0 0V10" stroke="#f6d391" stroke-opacity=".64" stroke-width="3"/></pattern>
+</defs><g id="atlas" hidden></g><g id="g"></g>
+</svg>
+<section id="formulas" aria-label="Mathematical relationships" hidden><div id="eq"></div><div id="eq-sub"></div></section>
+<section id="experiment" aria-label="Interactive experiment" hidden>
+<label id="control-label" for="testing"></label><input id="testing" type="range" min="0" max="100" step="1" value="0" aria-describedby="control-ticks">
+<div id="control-ticks"><span></span><span></span><span></span></div>
+</section>
+<section id="references" aria-labelledby="references-title" hidden>
+<h1 id="references-title">References and credits</h1><div id="sources"></div>
+<p>Charts use grouped observed data and code. The two-world diagrams are invented. No individual customer records are included.</p>
+<p><a href="method.html">Method, assumptions and licenses</a></p>
+</section>
+</div></main>
+</body></html>
