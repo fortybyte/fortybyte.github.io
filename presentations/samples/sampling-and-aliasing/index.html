@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; font-src 'self' file: data:; style-src 'self' file: 'unsafe-inline'; img-src data:; connect-src 'none'; media-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>Sampling and Aliasing</title>
+<link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="katex/projection.css">
+<link rel="stylesheet" href="deck.css">
+<script src="../../pca/guilloche.js" defer></script>
+<script defer src="projection.js"></script>
+<script defer src="citations.js"></script>
+<script defer src="katex/katex.min.js"></script>
+<script defer src="model.js"></script>
+<script defer src="talk.js"></script>
+<script defer src="scenes.js"></script>
+<script defer src="controller.js"></script>
+</head>
+<body>
+<main id="stage" aria-label="Sampling and Aliasing">
+  <canvas id="stagePicture" width="1600" height="900" role="img" aria-label="Machined wheel with a forked gold spoke."></canvas>
+  <div id="typeset"></div>
+  <section id="settings" aria-label="Change the experiment" hidden></section>
+  <button id="play" hidden aria-keyshortcuts="T">Watch 1 s slowly</button>
+  <section id="transport" aria-label="Slow-motion replay" hidden>
+    <button id="resume">Pause</button>
+    <button id="backFrame" aria-keyshortcuts="[">Previous half-gap</button>
+    <button id="nextFrame" aria-keyshortcuts="]">Next half-gap</button>
+    <button id="exitReplay" aria-keyshortcuts="Escape">Close replay</button>
+  </section>
+  <section id="credits" hidden aria-labelledby="creditTitle">
+    <h1 id="creditTitle">References and credits</h1>
+    <div id="bibliography" aria-label="References" role="region"></div>
+    <p>All frames are simulations of constant motion with instantaneous exposures. The gold stripe and belt are drawn from geometry, not camera footage.</p>
+    <p><a href="fonts/OFL.txt" target="_blank" rel="noopener noreferrer">Fira Sans</a> and <a href="katex/LICENSE" target="_blank" rel="noopener noreferrer">KaTeX</a> with <a href="katex/FONT-LICENSE" target="_blank" rel="noopener noreferrer">local fonts</a> are bundled for offline projection.</p>
+  </section>
+</main>
+<div id="messages" class="sr" role="status" aria-live="polite"></div>
+<noscript>This local presentation needs JavaScript. Open index.html in a browser with JavaScript enabled.</noscript>
+</body>
+</html>

@@ -1,0 +1,45 @@
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:relative}
+[hidden]{display:none!important}
+#stage{position:absolute;top:50%;left:50%;width:1440px;height:810px;transform-origin:50% 50%;overflow:hidden;background:var(--projection-ground);isolation:isolate;opacity:0}
+#stage[data-fonts=ready]{opacity:1}
+#drawing{position:absolute;inset:0;width:1440px;height:810px;touch-action:none;user-select:none;display:block}
+#equations{position:absolute;inset:0;pointer-events:none}
+.formula{position:absolute;left:1103px;transform:translate(-50%,-50%) scale(var(--fit,1));transform-origin:center;white-space:nowrap;display:block;width:max-content;line-height:1}
+.formula .katex{font-size:1em}
+.formula .katex-display{margin:0}
+#control{position:absolute;left:837px;top:596px;width:520px;height:51px;display:grid;grid-template-columns:1fr auto;align-items:center;font-weight:600;font-size:31px}
+#control output{color:var(--projection-yellow);font-variant-numeric:tabular-nums}
+#knob,.projection-seek input{
+  --g-paper:#141311;
+  --g-ink:#f2e9ce;
+  --g-thread:#ffd54a;
+  --g-pin:#86d8ca;
+  --g-idle:#a9a797;
+  color:var(--projection-yellow);
+  accent-color:var(--projection-yellow);
+  direction:ltr;
+}
+/* The input lives outside the scaled stage, so its hit area is always 44px.
+   It is aligned to the label/output by play.js, including letterboxed views. */
+#knob{position:absolute;z-index:4;display:block;height:44px;margin:0;opacity:1}
+#knob:focus-visible{outline:2px solid var(--projection-cool);outline-offset:-1px}
+/* Keep the skill's functional navbar and replace only the seek appearance.
+   The real timeline and 2 native chevrons own separate 44px slots. */
+.projection-navigation{align-items:flex-end}
+.projection-seek{height:44px;left:14px;right:114px}
+.projection-seek::before,.projection-seek::after{content:none}
+.projection-seek input{height:44px;opacity:1}
+.projection-seek:focus-within{outline:none}
+.projection-seek input:focus-visible{outline:2px solid var(--projection-cool);outline-offset:-1px}
+@media(forced-colors:active){
+  #knob,.projection-seek input{appearance:auto;background:none;color:CanvasText}
+  #knob:focus-visible,.projection-seek input:focus-visible{outline-color:Highlight}
+}
+#credits{position:absolute;left:134px;top:64px;width:1192px;font-size:31px}
+#credits h1{font-size:55px;font-weight:600;margin:0 0 38px}
+#bibliography li{margin-bottom:30px}
+#credits p{font-size:25px;color:var(--projection-muted);margin:9px 0;line-height:1.34}
+#credits p:first-of-type{border-top:1px solid var(--projection-rule);padding-top:23px;margin-top:27px;color:var(--projection-ink)}
+.reader{position:absolute;inset:0 auto auto 0;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;margin:0}

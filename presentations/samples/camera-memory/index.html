@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>When a Model Remembers the Camera</title>
+<link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="katex/projection.css">
+<link rel="stylesheet" href="stage.css">
+<script src="../../pca/guilloche.js" defer></script>
+</head><body>
+<main id="stage" aria-label="When a Model Remembers the Camera" data-fonts="loading" data-settled="false">
+  <canvas id="display" width="2160" height="1215" role="img" aria-describedby="reading"></canvas>
+  <div id="equations"></div>
+  <div id="actions" hidden role="group" aria-label="Choices"></div>
+  <section id="credits" hidden aria-label="References and credits">
+    <h1>References and credits</h1>
+    <div id="bibliography" role="region" aria-label="Sources in order of use"></div>
+    <p>All photos, sites and readings are simulated. The scores come from the local experiment.</p>
+    <p><a href="fonts/OFL.txt" target="_blank" rel="noopener">Fira Sans</a> and <a href="katex/LICENSE" target="_blank" rel="noopener">KaTeX</a> with <a href="katex/FONT-LICENSE" target="_blank" rel="noopener">embedded math fonts</a></p>
+  </section>
+  <p id="reading" class="sr" aria-live="polite"></p>
+</main>
+<div id="alert" role="status" hidden></div>
+<script src="projection.js"></script>
+<script src="citations.js"></script>
+<script src="katex/katex.min.js"></script>
+<script src="model.js"></script>
+<script src="lesson.js"></script>
+<script src="draw.js"></script>
+<script src="controller.js"></script>
+</body></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Surface Flux: Which Roof Catches More Rain?</title>
+<link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="katex/projection.css">
+<link rel="stylesheet" href="stage.css">
+<script src="../../pca/guilloche.js" defer></script>
+<script src="projection.js"></script>
+<script src="citations.js"></script>
+<script src="katex/katex.min.js"></script>
+</head>
+<body>
+<main id="stage" aria-label="Surface flux lecture">
+  <canvas id="world" width="1600" height="900" role="img" aria-label="Rain on a sloping roof"></canvas>
+  <div id="text"></div>
+  <section id="controls" aria-label="Model controls" hidden></section>
+  <section id="credits" hidden>
+    <h1>References and credits</h1>
+    <div id="bibliography" aria-label="References" role="region"></div>
+    <p>The roof study, rain and flow diagrams are original calculations in <a href="geometry.js" target="_blank" rel="noopener">geometry.js</a> and <a href="model.js" target="_blank" rel="noopener">model.js</a>. They illustrate ideal fields, not observations.</p>
+    <p><a href="fonts/OFL.txt" target="_blank" rel="noopener">Fira Sans</a> and <a href="katex/FONT-LICENSE" target="_blank" rel="noopener">math fonts</a> retain their individual licenses. <a href="katex/LICENSE" target="_blank" rel="noopener">KaTeX</a> under MIT. Navigation and citation styles from Immersive Science Talks.</p>
+  </section>
+</main>
+<div id="announcement" class="sr" aria-live="polite"></div>
+<dialog id="contents" aria-labelledby="contents-title"><div class="top"><h2 id="contents-title">Surface flux</h2><button class="exit" aria-label="Close contents">Close</button></div><div id="chapters"></div><p>← / → step &nbsp; R reset view &nbsp; P pause motion &nbsp; C contents</p></dialog>
+<script src="model.js"></script>
+<script src="lecture.js"></script>
+<script src="motion.js"></script>
+<script src="geometry.js"></script>
+<script src="present.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Single-slit diffraction</title>
+<link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="katex/projection.css">
+<link rel="stylesheet" href="lecture.css">
+<script src="../../pca/guilloche.js" defer></script>
+<script defer src="projection.js"></script>
+<script defer src="citations.js"></script>
+<script defer src="katex/katex.min.js"></script>
+<script defer src="optics.js"></script>
+<script defer src="lecture.js"></script>
+<script defer src="scenes.js"></script>
+<script defer src="run.js"></script>
+</head><body>
+<main id="stage" aria-label="Single-slit diffraction" tabindex="-1">
+  <canvas width="1600" height="900" id="bench" role="img" aria-label="Computed diffraction pattern on a model detector"></canvas>
+  <div id="math" aria-live="off"></div>
+  <section id="knob" aria-label="Experiment" hidden>
+    <label id="knob-label" for="dial"></label>
+    <input type="range" id="dial" min="0" max="100" autocomplete="off">
+    <output for="dial" id="reading"></output>
+  </section>
+  <section id="credits" aria-label="References and credits" hidden>
+    <h1>References and credits</h1>
+    <div id="bibliography" aria-label="References" role="region"></div>
+    <div class="colophon">The detector, waves and radio receiver are computed models. The detector strip uses a fixed contrast stretch. The graph and readings are linear.</div>
+    <div class="attribution">Fira Sans: <a href="fonts/OFL.txt" target="_blank" rel="noopener noreferrer">SIL Open Font License</a>. Math: <a href="katex/LICENSE" target="_blank" rel="noopener noreferrer">KaTeX</a> and <a href="katex/FONT-LICENSE" target="_blank" rel="noopener noreferrer">its fonts</a>.</div>
+  </section>
+</main>
+<div class="sr" id="status" role="status" aria-atomic="true"></div>
+<dialog id="help"><h2>Single-slit diffraction</h2>
+<p>Space or → advances. ← steps back. Home and End go to the first and last views. P pauses or continues a move. R replays a transition. Shift + R starts over.</p>
+<p>When a control appears, drag it or use ↑ and ↓. Tab focuses a slider for finer changes. Esc returns focus to the presentation.</p>
+<p>M switches motion on or off. F toggles full screen.</p>
+<button type="button" id="dismiss">Return to the talk</button>
+</dialog>
+<noscript>This local teaching demonstration needs JavaScript enabled.</noscript>
+</body></html>
+

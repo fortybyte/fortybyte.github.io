@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <meta name="color-scheme" content="dark">
+ <title>Trilateration</title>
+ <link rel="stylesheet" href="projection.css">
+ <link rel="stylesheet" href="citations.css">
+ <link rel="stylesheet" href="katex/projection.css">
+ <link rel="stylesheet" href="loom.css">
+ <script defer src="projection.js"></script>
+ <script defer src="citations.js"></script>
+ <script defer src="katex/katex.min.js"></script>
+ <script defer src="model.js"></script>
+ <script defer src="guide.js"></script>
+ <script defer src="loom.js"></script>
+ <script defer src="side.js"></script>
+ <script defer src="play.js"></script>
+ <script defer src="../../pca/guilloche.js"></script>
+</head>
+<body>
+ <main id="stage" aria-label="Trilateration, interactive presentation" data-fonts="loading" data-settled="false">
+  <canvas width="1440" height="810" id="drawing" role="img" aria-label="A notched eyelet, a brass peg and a taut thread">The board needs a browser with Canvas and JavaScript.</canvas>
+  <div id="equations"></div>
+  <div id="control" hidden>
+   <label id="caption" for="knob"></label><output id="amount" for="knob"></output>
+  </div>
+  <section id="credits" hidden aria-labelledby="credit-title">
+   <h1 id="credit-title">References and credits</h1>
+   <div id="bibliography"></div>
+   <p>Original board, drawings and calculations. All dimensions describe a fictional model.</p>
+   <p>Fira Sans by Mozilla and Telefonica, SIL Open Font License. Equations set with KaTeX.</p>
+  </section>
+ </main>
+ <input id="knob" hidden type="range" min="0" max="1" step="1" value="0" aria-label="Current experiment">
+ <p class="reader" id="status" aria-live="polite" aria-atomic="true"></p>
+ <noscript>Enable JavaScript in your browser to operate the sewing board.</noscript>
+</body>
+</html>

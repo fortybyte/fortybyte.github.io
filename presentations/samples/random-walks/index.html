@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file: data:; img-src 'self' file: data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Random Walks</title>
+  <link rel="stylesheet" href="projection.css">
+  <link rel="stylesheet" href="citations.css">
+  <link rel="stylesheet" href="katex/projection.css">
+  <link rel="stylesheet" href="stage.css">
+  <script src="../../pca/guilloche.js" defer></script>
+  <script defer src="projection.js"></script>
+  <script defer src="citations.js"></script>
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="walk.js"></script>
+  <script defer src="runbook.js"></script>
+  <script defer src="picture.js"></script>
+  <script defer src="session.js"></script>
+</head>
+<body>
+  <main id="stage" aria-label="Random Walks, interactive lecture" data-fonts="loading" data-settled="false">
+    <canvas width="1440" height="810" id="field" role="img" aria-label="Random walks on a one-dimensional rail"></canvas>
+    <div id="math"></div>
+    <section id="options" aria-label="Experiment controls" hidden></section>
+    <section id="end" hidden>
+      <h1>References and credits</h1>
+      <div id="bibliography" aria-label="Sources" role="region"></div>
+      <footer>Original calculations and programmed graphics. Selected path seed: 243249.<br>Fira Sans under the SIL Open Font License. KaTeX under the MIT License.</footer>
+    </section>
+  </main>
+  <div id="status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
+<title>Widest paths</title>
+<link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="katex/projection.css">
+<link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="bay.css">
+<script src="../../pca/guilloche.js" defer></script>
+<script defer src="projection.js"></script>
+<script defer src="katex/katex.min.js"></script>
+<script defer src="citations.js"></script>
+<script defer src="model.js"></script>
+<script defer src="references.js"></script>
+<script defer src="art.js"></script>
+<script defer src="views.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="player.js"></script>
+</head>
+<body>
+<main id="stage" data-fonts="pending" data-settled="false" aria-label="Widest paths, interactive projection">
+<canvas id="bay" width="1600" height="900" role="img" aria-describedby="description"></canvas>
+<div id="math"></div>
+<div id="controls"></div>
+<section id="refs" hidden>
+<h1>References and credits</h1>
+<div id="links"></div>
+<p>The bay, pipes and brightness scores are invented. A pixel step takes the lower of its two scores.</p>
+<p>Original Canvas illustrations. Local type: Fira Sans (OFL) and KaTeX (MIT, bundled font licenses).</p>
+</section>
+<p id="description" class="sr" aria-live="polite" aria-atomic="true"></p>
+</main>
+<noscript>Enable JavaScript to run the local model.</noscript>
+</body></html>

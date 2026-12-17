@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who Turned? | World-Space Rotation</title>
+<link rel="stylesheet" href="projection.css"><link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="katex/projection.css"><link rel="stylesheet" href="stage.css">
+<script src="projection.js" defer></script><script src="citations.js" defer></script>
+<script src="katex/katex.min.js" defer></script><script src="../../pca/guilloche.js" defer></script>
+<script src="rigid.js" defer></script><script src="experiment.js" defer></script>
+<script src="real-data.js" defer></script><script src="scene.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<main id="stage" aria-label="Who Turned? World-space motion research prototype">
+<section id="capture" hidden aria-label="Two original ETH3D benchmark frames">
+<img id="eth-a" src="real/5094.490954.png" alt="Close view of a red sofa cushion, original ETH3D frame 205">
+<img id="eth-b" src="real/5094.638408.png" alt="Second view of a red sofa cushion, original ETH3D frame 209">
+</section>
+<canvas id="plate" width="1600" height="900" role="img" aria-label="An original simulated inspection cartridge with two separately rotating parts."></canvas>
+<div id="page"></div>
+<div id="realAudit" hidden><button type="button" id="refit" aria-pressed="false">Refit with Horn</button></div>
+<div id="clock" hidden role="group" aria-label="Choose target time">
+<button type="button" id="t1" aria-pressed="true">Time 1</button>
+<button type="button" id="t2" aria-pressed="false">Time 2</button>
+</div>
+<div id="lab" hidden>
+<div class="segmented" role="group" aria-label="Coordinate frame">
+<button type="button" id="camera" aria-pressed="true">Sensor</button>
+<button type="button" id="world" aria-pressed="false">Rack</button>
+</div>
+<div class="slider"><label for="weight">Second plate weight</label><output id="weightValue" for="weight"></output>
+<input type="range" id="weight" min="0" max="1" step="0.01" value="1"></div>
+</div>
+<div id="rail" hidden>
+<div class="slider"><label for="twist">Extra twist</label><output id="twistValue" for="twist"></output>
+<input type="range" id="twist" min="-180" max="180" step="1" value="60"></div>
+<div class="slider"><label for="offset">Mark off the rail</label><output id="offsetValue" for="offset"></output>
+<input type="range" id="offset" min="0" max=".3" step=".01" value="0"></div>
+</div>
+<div id="vote" hidden role="group" aria-label="Vote on issuing a world rotation">
+<button type="button" id="issue" aria-pressed="false">Issue pose</button>
+<button type="button" id="hold" aria-pressed="false">Hold pose</button>
+</div>
+<section id="sources" hidden aria-label="References and credits">
+<h1>References and credits</h1><div id="refs"></div>
+<p>Original cartridge, sensor renderings, trajectories and holdout generated in code. Paper results are selected table cells, not measurements from the prototype.</p>
+<p><a href="fonts/OFL.txt" target="_blank" rel="noopener">Fira Sans (OFL)</a>
+<a href="katex/LICENSE" target="_blank" rel="noopener">KaTeX (MIT)</a>
+<a href="katex/FONT-LICENSE" target="_blank" rel="noopener">KaTeX fonts</a>
+<span>Guilloché C2 controls</span></p>
+</section>
+</main>
+<div role="status" class="sr" aria-live="polite" id="status"></div>
+</body>
+</html>
+
