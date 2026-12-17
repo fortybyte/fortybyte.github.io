@@ -1,0 +1,24 @@
+Visual provenance and licenses
+
+Microscope images:
+WHOI Plankton Identification Gallery, Woods Hole Oceanographic Institution.
+Chaetoceros socialis (IFCB5_2012_100_153012_00085) and detritus (IFCB1_2006_361_000315_00003).
+https://whoigit.github.io/whoi-plankton/
+https://github.com/WHOIGit/whoi-plankton/blob/master/LICENSE
+Unmodified embedded grayscale images. These are illustrative IFCB fields and are not joined to any released predictions.
+The WHOI repository MIT notice is preserved in media/WHOI-LICENSE.txt.
+
+Original released measurement arrays:
+Angelopoulos, Bates, Fannjiang, Jordan & Zrnic, Prediction-Powered Inference: Data Sets.
+Zenodo 8397451, https://doi.org/10.5281/zenodo.8397451, CC BY 4.0, plankton.npz.
+Published MD5 eef06bf07c231755b7ebf437ae3f26be;
+verified SHA-256 b6e44b67805bd0f5df8e71a6ca5b1436e8bd6756a79de1c365de0e24788b00a1.
+All charts other than the ICLR MSE figure were rendered by deck.js from released counts or explicitly labeled teaching assumptions.
+The image grid summarizes the measured positive share; display ordering is not a date, location, or record identifier.
+
+ICLR panel:
+Cowen-Breen, Agarwal, Bates, Cohen, Eisenstein, Globerson & Fisch, Multiple-Prediction-Powered Inference (ICLR 2026), Figure 1 experimental row (b), MSE panel.
+https://arxiv.org/html/2603.27414v1#S6.F1 (CC BY 4.0 arXiv copy).
+Cropped from printed page 10 of the ICLR proceedings PDF. Native content and colors unchanged; all axis markings and the legend retained.
+
+Fira Sans and KaTeX licenses are bundled in common/ alongside the assets.

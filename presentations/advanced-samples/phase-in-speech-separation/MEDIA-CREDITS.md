@@ -1,0 +1,6 @@
+# Media and licenses
+
+LibriSpeech test-clean is supplied by [OpenSLR SLR12](https://www.openslr.org/12/) and licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), LibriSpeech © 2014 Vassil Panayotov. Citation: Vassil Panayotov, Guoguo Chen, Daniel Povey and Sanjeev Khudanpur, *LibriSpeech: an ASR corpus based on public domain audio books*, ICASSP 2015 ([DOI](https://doi.org/10.1109/ICASSP.2015.7178964)).
+Opening, waveform, real-datum complex diagram, and spectrum views come from recordings 6930-75918-0000 and 1320-122617-0003. See `data.js` for the transfer source IDs; the Evidence bundle lists all originals and checksums in `input/selected/MANIFEST.json`. Offsets, phase reflections, branch choices, WOLA projection and sample sums are teaching modifications, not original speaker playback or measurements of shared room acoustics. Clips are 16 kHz crops, shared gain with no limiting or lossy codec, and use PCM with no network requests. Visual evidence is drawn using the same inputs and reviewed even with audio disabled.
+
+No external image or audio was generated. Local Fira Sans, Guilloché controls and KaTeX assets retain their respective source metadata and font/license files. No paper figure image is reused. The three table rows in the research chapter are transcribed results, with exact attribution; the teaching plot is a custom rendering.

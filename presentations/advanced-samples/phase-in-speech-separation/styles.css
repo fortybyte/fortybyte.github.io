@@ -1,0 +1,26 @@
+@font-face{font-family:Fira;src:url(fonts/FiraSans-Regular.ttf)}@font-face{font-family:Fira;src:url(fonts/FiraSans-SemiBold.ttf);font-weight:650}
+:root{--ink:#ecf0e8;--mute:#91a9ae;--rule:#34434a;--teal:#65ded1;--yellow:#ffd54a;--red:#ff897a;--pink:#eca7d9;--bg:#101819}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1011;color:var(--ink);font-family:Fira,system-ui,sans-serif}*{box-sizing:border-box}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;overflow:hidden;background:var(--bg);transform-origin:center;outline:none;isolation:isolate}
+#face,#camera,#camtext{position:absolute;inset:0;width:1280px;height:720px}#camera{pointer-events:none}#camtext{pointer-events:none}#camtext svg{width:100%;height:100%}#face{isolation:isolate;will-change:opacity}svg.front{position:absolute;inset:0;font-size:23px}svg text{font-family:Fira,system-ui,sans-serif;font-size:23px;fill:var(--ink);letter-spacing:.035px}
+svg text.sm{font-size:18px}svg text.lg{font-size:38px}svg text.xl{font-size:49px;font-weight:650}
+svg text.num{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:22px}
+svg text.muted{fill:var(--mute)}svg text.teal{fill:var(--teal)}svg text.yellow{fill:var(--yellow)}svg text.pink{fill:var(--pink)}svg text.red{fill:var(--red)}
+svg path.trace,svg line.trace,svg polyline.trace{fill:none;stroke:var(--teal);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+svg .grid{stroke:var(--rule);fill:none;stroke-width:1.4}svg .major{stroke:var(--mute);stroke-width:1.5;fill:none}svg .yellowStroke{stroke:var(--yellow);fill:none;stroke-width:3}svg .tealStroke{stroke:var(--teal);fill:none;stroke-width:4}svg .pinkStroke{stroke:var(--pink);fill:none;stroke-width:4}svg .redStroke{stroke:var(--red);fill:none;stroke-width:3}svg .dash{stroke-dasharray:9 8}
+svg .trace.pinkStroke{stroke:var(--pink)}svg .trace.yellowStroke{stroke:var(--yellow)}
+svg .tealFill{fill:var(--teal)}svg .pinkFill{fill:var(--pink)}svg .redFill{fill:var(--red)}svg .yellowFill{fill:var(--yellow)}svg .mutedFill{fill:var(--mute)}
+svg .thin{stroke-width:1.5}svg .faint{opacity:.58}svg .dimmer{opacity:.34}
+#title{position:absolute;left:114px;top:240px;width:405px;font-size:67px;line-height:1.015;font-weight:650;letter-spacing:-2.6px;margin:0}
+.math{position:absolute;top:455px;left:153px;width:974px;text-align:center;font-size:36px;line-height:1.25;white-space:nowrap}
+.math.centered{top:239px;font-size:45px}.math.secondary{top:541px;font-size:30px}.math.top{top:72px;font-size:28px}
+.prompt{position:absolute;left:110px;right:110px;bottom:84px;text-align:center;font-size:30px;line-height:1.15;pointer-events:none;color:var(--ink)}
+.prompt.top{top:85px;bottom:auto}.prompt.large{font-size:46px}
+.science-control{position:absolute;bottom:109px;left:188px;width:904px;min-height:60px;display:grid;align-items:center;grid-template-columns:174px 530px 165px;gap:12px;font-size:18px}
+.science-control input{width:100%;height:59px;min-height:59px;margin:0;accent-color:var(--yellow)}.science-control input:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+output{font-family:ui-monospace,monospace;color:var(--yellow);font-size:16px}
+.audio-controls{position:absolute;left:241px;bottom:102px;display:flex;gap:14px}.audio-controls button{border:1px solid var(--rule);background:#172329;color:var(--ink);border-radius:3px;min-height:47px;padding:8px 15px;font-size:19px}.audio-controls button:focus-visible{border-color:var(--yellow);outline:2px solid var(--yellow)}.audio-controls button[aria-pressed=true]{color:var(--yellow);border-color:var(--yellow)}
+#sources{position:absolute;left:143px;right:143px;top:75px;font-size:23px;line-height:1.25}#sources h2{font-size:39px;margin:0 0 26px}#sources ol{padding-left:32px}#sources li{padding:6px 0}#sources a{color:var(--teal);text-underline-offset:5px}
+.projection-seek{bottom:0!important}.projection-seek input{background:none!important;min-height:24px!important}.projection-seek::after{background:#ffd54a!important}
+.open-label{font-size:21px}
+@media(forced-colors:active){:root{--ink:CanvasText;--mute:CanvasText;--rule:CanvasText;--teal:CanvasText;--yellow:Highlight;--red:LinkText;--pink:VisitedText;--bg:Canvas}body,#stage{background:Canvas}svg .faint{opacity:.85}.projection-seek::after{background:CanvasText!important}.audio-controls button{background:ButtonFace;color:ButtonText}.audio-controls button[aria-pressed=true]{border:2px solid Highlight}.science-control input{forced-color-adjust:auto}}

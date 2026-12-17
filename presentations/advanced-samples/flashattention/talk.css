@@ -1,0 +1,21 @@
+:root{--ink:#f2f0e9;--mute:#bdbbb5;--teal:#86d8ca;--yellow:#ffd54a}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#080a09}
+#viewport{position:fixed;inset:0}#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale,1));transform-origin:center;overflow:hidden;background:#111111}
+#picture,#overlay,#interactive{position:absolute;inset:0;width:100%;height:100%}
+#overlay,#interactive{pointer-events:none}#overlay a,#interactive>*{pointer-events:auto}
+#picture text{font-family:"Fira Sans",Arial,sans-serif;font-variant-numeric:tabular-nums}#picture .tab{font-family:ui-monospace,monospace}
+#sr{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.math{position:absolute;white-space:nowrap;font-size:38px;color:var(--ink);line-height:1.35}.math .katex{font-size:1em}
+.refs{position:absolute;left:110px;top:80px;width:1370px;color:var(--ink);pointer-events:auto}.refs h1{font-weight:600;font-size:58px;margin:0 0 34px}
+.refs .talk-sources{gap:22px;color:var(--ink);font-size:26px;line-height:1.25}.refs .talk-sources ol{margin:0 15px 0 0;padding-left:31px}.refs .talk-sources li{margin-bottom:18px}
+.refs .talk-sources a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}.refs .talk-sources .locator{color:var(--mute);font-size:.8em}
+.refs .credit{margin-top:32px;font-size:22px;line-height:1.45}.refs a:focus-visible,#interactive button:focus-visible{outline:3px solid var(--yellow);outline-offset:5px}
+#labcontrols{position:absolute;left:136px;top:667px;display:flex;gap:70px;align-items:center;color:var(--ink);font-size:25px}
+#labcontrols button{font:inherit;color:var(--ink);border:1px solid #697273;background:#1b201f;border-radius:3px;min-height:70px;padding:8px 22px;cursor:pointer}
+#labcontrols button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+#labcontrols label{display:flex;align-items:center;gap:21px;font-weight:600}#labcontrols input{height:75px;width:267px}#labcontrols output{min-width:39px;font-variant-numeric:tabular-nums}
+.notes-overlay{position:fixed;inset:24px auto auto 24px;max-width:640px;max-height:72vh;overflow:auto;background:#17211f;color:#fafaf0;border:1px solid #5e6a68;padding:20px;z-index:103}
+.notes-overlay button{font:inherit;float:right}[hidden]{display:none!important}
+@media (forced-colors:active){#picture{forced-color-adjust:none}.projection-seek::before{background:CanvasText}.projection-seek::after{background:Highlight}#labcontrols button{forced-color-adjust:auto}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+

@@ -1,0 +1,42 @@
+:root{--bg:#101516;--ink:#f4eee0;--muted:#b4c2c2;--rule:#35494a;--blue:#89ded5;--yellow:#ffd54a;--red:#ffa393;--pink:#efa7c5;--projection-ground:var(--bg);--projection-ink:var(--ink);--projection-rule:var(--rule)}
+*{box-sizing:border-box}
+body{margin:0;width:100vw;height:100vh;background:#080c0d;overflow:hidden}
+#stage{position:absolute;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16));left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg);container-type:size;overflow:hidden}
+#scene{width:100%;height:100%;position:relative;isolation:isolate}
+#scene>svg{display:block;width:100%;height:100%;font-family:var(--projection-font);overflow:visible}
+svg text{font-size:22px;fill:var(--ink)}
+svg .m{fill:var(--muted);font-size:19px}
+svg .n{font-family:Consolas,'DejaVu Sans Mono',monospace}
+svg .s{font-size:16px}
+svg .l{font-size:30px;font-weight:600}
+svg .xl{font-size:46px;font-weight:600}
+svg .teal{fill:var(--blue)} svg .pink{fill:var(--pink)} svg .red{fill:var(--red)} svg .yellow{fill:var(--yellow)}
+svg .grid{stroke:var(--rule);stroke-width:1;vector-effect:non-scaling-stroke}
+svg .dash{stroke-dasharray:6 7}
+.title{position:absolute;left:7%;top:27%;width:36%;margin:0;font-size:6.5cqw;line-height:.98;letter-spacing:-.045em;font-weight:600;color:var(--ink);pointer-events:none}
+.plate{position:absolute;left:8%;top:13%;width:84%;bottom:15%;display:grid;place-items:center;text-align:center}
+.plate h2{font-size:4.4cqw;line-height:1.08;max-width:88%;font-weight:600;margin:0 auto}
+.plate strong{font-weight:600;color:var(--yellow)}
+.plate .ka{font-size:3.55cqw;width:100%;margin:0}
+.plate .small{color:var(--muted);font-size:2.3cqw;line-height:1.13;max-width:75%;margin:2cqh auto 0}
+.scale-defs{position:absolute;left:18%;right:18%;top:75%;display:flex;justify-content:space-around;color:var(--muted);font-size:2.35cqw;gap:2cqw}
+.formula-splash{display:flex;flex-direction:column;gap:6cqh;width:100%}
+.science-control{position:absolute;z-index:5;left:21%;top:73%;width:58%;height:max(7cqh,53px);display:grid;grid-template-columns:1fr 4.7em;gap:14px;align-items:center}
+.science-control input{width:100%;margin:0;height:48px;min-height:44px}
+.science-control output{font-family:Consolas,monospace;font-size:max(18px,2cqw);color:var(--yellow);text-align:right}
+#scene .refs{position:absolute;left:11%;right:11%;top:12%;bottom:15%;overflow:auto}
+.refs h2{font-size:3.15cqw;margin:0 0 4cqh}
+.refs .talk-sources{font-size:1.68cqw;color:var(--ink);gap:3cqw}
+.refs .talk-sources a{color:var(--ink)}
+.refs .talk-sources li{margin-bottom:.7cqh}
+.katex-display{margin:0}
+@media(forced-colors:active){
+  #stage{background:Canvas}
+  :root{--ink:CanvasText;--muted:CanvasText;--rule:GrayText;--blue:CanvasText;--pink:LinkText;--red:CanvasText;--yellow:Highlight}
+  svg text{forced-color-adjust:none}
+  svg .grid{stroke:GrayText}
+  svg .tab-point{stroke:CanvasText!important}
+  .science-control input{forced-color-adjust:auto}
+  #heat-mark{stroke:Highlight!important}
+  .projection-seek::after{background:Highlight}
+}

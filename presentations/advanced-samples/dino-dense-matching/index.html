@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dense Feature Matching</title>
+<link rel="stylesheet" href="projection.css">
+<link rel="stylesheet" href="citations.css">
+<link rel="stylesheet" href="katex/projection.css">
+<link rel="stylesheet" href="stage.css">
+<script defer src="projection.js"></script>
+<script defer src="citations.js"></script>
+<script defer src="guilloche.js"></script>
+<script defer src="katex/katex.min.js"></script>
+<script defer src="data.js"></script>
+<script defer src="deck.js"></script>
+</head>
+<body>
+<main id="screen" aria-label="Dense Feature Matching lecture">
+  <section id="photos" data-layout="cover" aria-label="Photographic evidence">
+    <div class="photo-frame reference">
+      <img id="photo-ref" src="media/brick-ref.png" alt="Crop of a real brick wall">
+      <svg id="ref-marks" viewBox="0 0 320 320" aria-hidden="true"></svg>
+    </div>
+    <div class="photo-frame target">
+      <img id="photo-target" src="media/brick-t3.png" alt="Another camera window over the same brick wall">
+      <svg id="target-marks" viewBox="0 0 320 320" aria-hidden="true"></svg>
+    </div>
+    <h1 id="title">Dense Feature<br>Matching</h1>
+    <div id="photo-key"></div>
+  </section>
+  <section id="registration" hidden>
+    <div id="master">
+      <img id="wall-master" src="media/brick-base.png" alt="The original brick wall shared by the two camera windows">
+      <svg viewBox="0 0 448 448" role="img" id="register-marks" aria-label="Both crop windows share the same highlighted physical spot"></svg>
+    </div>
+    <div id="register-copy"></div>
+  </section>
+  <section id="argument" hidden></section>
+  <div id="live" class="visually-hidden" aria-live="polite"></div>
+</main>
+</body>
+</html>
