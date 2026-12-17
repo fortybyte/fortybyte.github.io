@@ -10,6 +10,7 @@ const fmt=(x,n=2)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:n,max
 const sign=(x,n=2)=>(x<0?'−':'+')+fmt(Math.abs(x),n);
 const bound=(x,min,max)=>Math.min(max,Math.max(min,x));
 const mix=(a,b,p)=>a+(b-a)*p, reduce=matchMedia('(prefers-reduced-motion:reduce)');
+const beatTitle=(group,step)=>slides.find(b=>b.group===group&&b.step===step)?.title;
 const pathKey=(b)=>b.group+'-'+b.step;
 let scene, svg, open, pos=0, seq=0, paused=false, anim, clipCount=0, slideToken=0;
 function ns(tag, attrs={}, parent=svg) {
@@ -198,7 +199,7 @@ function drawOpening(k) {
 const averageOII=(D.lines.OIIb+D.lines.OIIr)/2;
 const RELAB={OII:'[O II] doublet',Lya:'Lyα',Hb:'Hβ',OIIIb:'[O III] 5008',Ha:'Hα'};
 function ruler(k) {
-  heading(slides[3+k].title);
+  heading(beatTitle('ruler',k));
   const L=136,W=1060, m=4968.8, x=v=>L+(v-1000)/6100*W;
   const oo=averageOII, ly=D.lines.Lya;
   const fl=x(m), ys=[235,464];
@@ -234,7 +235,7 @@ function ruler(k) {
   }
 }
 function profile(k) {
-  heading(slides[7+k].title);
+  heading(beatTitle('shape',k));
   const pa={x:134,y:206,w:473,h:296},pb={x:736,y:206,w:473,h:296};
   fluxUnit(pa.x,171);
   const qa=close(pa,A,{err:false,xt:[4960,4968,4976],range:[-.35,4.6]});
@@ -261,7 +262,7 @@ function profile(k) {
 }
 function panelRule(x=757){ln(x,169,x,554,css.line,1);}
 function fit(k) {
-  heading(slides[10+k].title);
+  heading(beatTitle('fit',k));
   const m=A.local.Lya, q=m.trace, select=m.xx[0], x1=4968.0, x2=4974.4;
   const i1=q.x.findIndex(x=>Math.abs(x-x1)<.02),i2=q.x.findIndex(x=>Math.abs(x-x2)<.02);
   const ps={x:134,y:191,w:579,h:313};
@@ -350,7 +351,7 @@ function slider(label, min, max, step, start, update) {
   return {input,refresh};
 }
 function shift(k) {
-  heading(slides[18+k].title);
+  heading(beatTitle('shift',k));
   const p={x:132,y:177,w:1072,h:285}, t=A.local.Lya.grid, q=A.local.OII.grid;
   const g=space(p,[t[0][0],t.at(-1)[0]],[0,1020],{xt:[4961,4965,4969,4973,4977],yt:[0,200,400,600,800,1000],xlabel:'Trial position of the profile (Å)',ylabel:'Profiled χ² on the same pixels'});
   curve(g,t,css.pink,3.1);curve(g,q,css.gold,3.1,'8 5');
@@ -377,7 +378,7 @@ function shift(k) {
   return {input,refresh,sweep:k===0?[18,82,50]:null};
 }
 function rr(k) {
-  heading(slides[20+k].title);
+  heading(beatTitle('rr',k));
   const [o,l]=A.fits, offset=o.chi2;
   const rx=0.00105, lx=.0054;
   if(k===0){
@@ -415,7 +416,7 @@ function rr(k) {
   if(k===4)sub('The pipeline ranks template families. Which photons support their line identifications?',134,580,1030,'callout subtle');
 }
 function hold(k){
-  heading(slides[25+k].title);
+  heading(beatTitle('hold',k));
   const hb=A.holds.Hb, ox=A.holds.OIIIb, t=k===5?ox:hb, base=D.donorTests.Hb;
   if(k===0){
     const P={x:128,y:191,w:1080,h:318}, g=space(P,[3865,9410],[-.7,1.65],{xt:[4000,5000,6000,7000,8000,9000],yt:[-.5,0,.5,1,1.5],xlabel:xlabel(),ylabel:'Flux density (6.4 Å display bins)'});
@@ -488,8 +489,29 @@ function hold(k){
     if(k===5)tx('At the exact Redrock low z: measured '+sign(t.atOfficialZ.sn,2)+'σ.',132,633,{color:css.dim,cls:'chart-caption'});
   }
 }
+function limits(k){
+  heading(k?'All three test the donor, not every oxygen galaxy.':'The donor predicts more than one line.');
+  const fields=['Hb','OIIIb','Ha'], names=['Hβ','[O III]','Hα'];
+  const xr=[0,108], x=z=>426+(z-xr[0])*7.21;
+  for(const [j,q] of fields.entries()){
+    const y=251+j*122, a=A.holds[q], a1=a.detectability, z1=a.sn;
+    tx(names[j],129,y+10,{cls:'chart-title',color:css.gold});
+    tx(fmt(a.center,1)+' Å',222,y+10,{cls:'chart-caption',color:css.dim});
+    ln(x(0),y,x(105),y,css.line,6);
+    ln(x(0),y,x(a1),y,css.gold,7);
+    dot(x(a1),y,6,css.gold);
+    tx(fmt(a1,1)+'σ expected',x(a1),y-19,{cls:'chart-caption',color:css.gold,anchor:'end'});
+    if(k){
+      dot(x(z1),y,10,css.teal,{stroke:'#151716','stroke-width':2});
+      tx(sign(z1,2)+'σ fit',x(0)+6,y+37,{cls:'chart-caption',color:css.teal});
+    }
+  }
+  ln(x(3),211,x(3),521,css.dim,1.5,'4 7');tx('3σ guide',x(3)+15,188,{cls:'chart-caption',color:css.dim});
+  if(k)sub('No comparable excess in these windows. This does not constrain all possible line ratios.',128,610,1073,'callout subtle');
+  else sub('Scale B’s companion ratios by the same [O II] anchor in A. Which window would you check?',128,610,1073,'callout subtle');
+}
 function cont(){
-  heading(slides[32].title);
+  heading(beatTitle('continuum',0));
   const [l,r]=A.cont.points,p={x:160,y:200,w:1028,h:283};
   const g=space(p,[l.lo-10,r.hi+10],[-.04,.07],{xt:[4850,4900,4950,5000,5050,5100],yt:[-.04,-.02,0,.02,.04,.06],xlabel:xlabel(),ylabel:'Weighted mean flux density'});
   for(const [i,v] of A.cont.points.entries()){
@@ -518,7 +540,7 @@ function compareIndependent(target,p,label,k=0) {
   return g;
 }
 function repeat(k){
-  heading(slides[33+k].title);
+  heading(beatTitle('repeat',k));
   const T=k===3?B:A;
   const gg=compareIndependent(T,{x:129,y:202,w:1075,h:240},k===3?'B':'A',0);
   legend('DESI coadd',750,168,css.teal);
@@ -549,7 +571,7 @@ function ranks(target, p, max, count=4) {
   return g;
 }
 function transfer(k){
-  heading(slides[37+k].title);
+  heading(beatTitle('transfer',k));
   const h=C.holds.Hb, weak=.04*C.local.OII.a/h.se;
   if(k===0){
     fluxUnit(137,156);
@@ -607,7 +629,7 @@ function transfer(k){
   }
 }
 function recent(k){
-  heading(slides[43+k].title);
+  heading(beatTitle('recent',k));
   if(k===0){
     math('\\chi^2_F(z)=\\min_c\\left\\|W^{1/2}\\big[f-R\\,T_F(z)c\\big]\\right\\|_2^2',130,185,38);
     const x=[136,494,851], t1=['Stretch and resample','Apply the resolution','Solve the coefficients'];
@@ -648,7 +670,7 @@ function recent(k){
   }
 }
 function recap(){
-  heading(slides[47].title);
+  heading(beatTitle('recap',0));
   const p={x:132,y:177,w:1063,h:260};
   fluxUnit(p.x,150);
   const g=close(p,A,{xt:[4958,4964,4970,4976,4982],yt:[0,1,2],range:[-.35,2.98]});
@@ -667,7 +689,7 @@ function references(k){
   const a=htm('a',null,'Data provenance, required DESI acknowledgments, and processing',cr);a.href='desi-credits.html';a.target='_blank';a.rel='noopener';
   cr.append(document.createElement('br'), document.createTextNode('All figures are redrawn from the released arrays or the explicit numerical models.'));
 }
-const renderers={ruler,shape:profile,fit,shift,rr,hold,continuum:cont,repeat,transfer,recent,recap,refs:references};
+const renderers={ruler,shape:profile,fit,shift,rr,hold,limits,continuum:cont,repeat,transfer,recent,recap,refs:references};
 function build(i){
   ++slideToken;
   const b=slides[i], root=mkScene(b);

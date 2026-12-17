@@ -1,4 +1,5 @@
 window.FISH_SOURCES={
+ selective:['Geifman & El-Yaniv, NeurIPS 2017\n§2.1: coverage and conditional error; classification, not fish tracking','https://proceedings.neurips.cc/paper_files/paper/2017/file/4a8423d5e91fda00bb7e46540e2b0cf1-Paper.pdf#page=2'],
  data:['Sánchez Cano et al., SFISHTRACK\nScientific Data 13, 1181 (2026). §Annotation Validation.','https://doi.org/10.1038/s41597-026-07786-z'],
  zen:['SFISHTRACK source archive\nOriginal frames and segmentation tracks; CC BY 4.0.','https://doi.org/10.5281/zenodo.20617668'],
  amt:['Xiong et al., AquaMambaTrack\n2026. Tables 2, 5, 6, 7 and 9; Fig. 13.','https://www.mdpi.com/2077-1312/14/17/1625#sec4-jmse-14-01625'],
@@ -30,6 +31,8 @@ window.FISH_SCENES=[
  ['A meaningful score has three outcomes','rule',0,0,['evidence']],
  ['Freeze the gate elsewhere','split',0,0,['evidence']],
  ['What did the held recordings say?','counts',0,0,['evidence']],
+ ['What does refusing a label buy?','riskhold',0,0,['evidence','selective']],
+ ['Compare error only among answered probes','riskshow',0,0,['evidence','selective']],
  ['What rejections meant in the held recordings','wrongfits',0,0,['evidence']],
  ['Audit the labels before interpreting the score','qa',0,0,['data','evidence']],
  ['The same frame can cross the gate','register0',0,0,['data','evidence']],

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Search the cycle; check the claim · SAT search &amp; proof size</title><style>
+:root{color-scheme:dark;--bg:#101b1b;--sheet:#182725;--frame:#3b514a;--ink:#f1f3e9;--muted:#bdcbc1;--mint:#90e1cb;--gold:#ffe178;--dim:#899d95}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 67% 0,#253430 0,var(--bg) 40rem);color:var(--ink);font:1.08rem/1.57 system-ui,sans-serif}main{max-width:74rem;margin:auto;padding:1.5rem clamp(1rem,4vw,3.1rem) 4rem}.top{display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:.9rem}a{color:var(--mint);text-underline-offset:.22em}h1,h2,h3{line-height:1.14;letter-spacing:-.025em;margin:0}.eyebrow{color:var(--gold);letter-spacing:.12em;text-transform:uppercase;font-weight:700;font-size:.82rem}.tag{color:var(--muted);font-size:.94rem;margin:1.5rem 0 .45rem}.hero{max-width:48rem;margin:2rem 0 2rem}h1{font-size:clamp(2.5rem,7vw,5.5rem);max-width:16ch}.deck{font-size:clamp(1.1rem,2.4vw,1.36rem);max-width:54ch;color:var(--muted);margin:.75rem 0 0}.lab{background:var(--sheet);border:1px solid var(--frame);border-radius:1rem;padding:clamp(.8rem,2.4vw,1.7rem);display:grid;grid-template-columns:minmax(12.5rem,.72fr) minmax(0,1.8fr);gap:clamp(1rem,3vw,2rem);align-items:start}.lab h2{font-size:1.45rem;margin:0 0 .6rem}.lab p{font-size:1rem;margin:.6rem 0}.lab svg{width:100%;height:auto;border:1px solid var(--frame);background:#121e1e;border-radius:.6rem;display:block;overflow:hidden}input[type=range]{width:100%;height:44px;accent-color:var(--gold);padding:0;margin:0;cursor:ew-resize}label{display:flex;align-items:baseline;justify-content:space-between;gap:.65rem;font-weight:600}.field{margin-top:.8rem}.field:last-of-type{margin-bottom:1.1rem}.check{min-height:44px;align-items:center;justify-content:flex-start}.check input{height:26px;width:26px;accent-color:var(--gold)}.val{font-variant-numeric:tabular-nums;color:var(--gold)}button{padding:.6rem .9rem;min-height:44px;background:transparent;color:var(--ink);border:1px solid var(--dim);border-radius:.4rem;font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.legend{font-size:.89rem!important;color:var(--muted)}.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:.75rem;margin-bottom:.35rem}.nums div{border-top:1px solid var(--frame);padding-top:.5rem;min-width:0}.nums dt{font-size:.82rem;color:var(--muted)}.nums dd{margin:.1rem 0 0;color:var(--mint);font:700 1rem/1.32 ui-monospace,monospace;overflow-wrap:anywhere}.aux{margin:.5rem 0 0;color:var(--muted);font-family:ui-monospace,monospace;font-size:.86rem;overflow-wrap:anywhere}.aux:empty{display:none}.read{max-width:75ch;margin:2.2rem 0 0}.read h2{font-size:1.55rem;margin-bottom:.45rem}.read p{margin:.45rem 0 .75rem}.equation{max-width:100%;border-left:.2rem solid var(--gold);background:#1d2a26;border-radius:0 .4rem .4rem 0;padding:.7rem .9rem;font:650 clamp(.93rem,2.4vw,1.12rem)/1.5 ui-monospace,monospace;overflow-wrap:anywhere}.challenge{margin:2rem 0}.challenge h2{margin-bottom:.55rem}.challenge details{border:1px solid var(--frame);border-radius:.6rem;padding:.25rem .95rem;background:#192823}.challenge summary{color:var(--gold);cursor:pointer;min-height:44px;padding:.55rem 0;outline-offset:.18rem}.challenge details p{margin:.2rem 0 .7rem}.credit{color:var(--muted);font-size:.97rem}.strike{position:fixed;inset:auto 0 0;height:4px;background:#ffd54a;pointer-events:none}.guide,.grid{stroke:#758b82;stroke-width:1.6}.grid{stroke:#657a73}.curve,.connector{opacity:.78}.dotted{stroke-dasharray:7 7}.strokeA,.strokeB{stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.strokeA{stroke:var(--gold)}.strokeB{stroke:var(--mint)}.main{fill:var(--gold)}.fresh{fill:var(--mint)}.neutral{fill:#637770}.axis,.plot-label,.gold,.mint,.node{font:600 21px/1 system-ui,sans-serif;fill:#c7d5cd}.plot-label{font-weight:750;fill:#eff4ed;font-size:23px}.gold{fill:var(--gold)}.mint{fill:var(--mint)}.node{fill:#172725;font-size:18px}noscript{display:block;margin:.65rem 0;color:var(--gold)}@media(max-width:670px){.lab{grid-template-columns:1fr}.deck{max-width:none}.hero{margin:1.65rem 0}.top{margin-bottom:.6rem}}@media(forced-colors:active){:root{--frame:CanvasText;--ink:CanvasText;--muted:CanvasText;--gold:Highlight;--mint:CanvasText}.guide,.grid,.strokeB,.strokeA{stroke:CanvasText}.strokeA{stroke-dasharray:6 4}.axis,.plot-label,.gold,.mint{fill:CanvasText}.node{fill:Canvas}.main,.fresh,.neutral{fill:CanvasText}.fresh{stroke:Canvas;stroke-width:2}.neutral{stroke:Canvas;stroke-width:3;stroke-dasharray:3 3}.strike{background:Highlight}}
+</style></head>
+<body data-case="sat-search-proof-size"><main>
+<header class="top"><a href="index.html" id="catalog">Back to the guided lesson</a><span class="eyebrow">Interactive companion (synthetic inputs)</span></header>
+<section class="hero"><p class="tag">SAT search &amp; proof size</p><h1>Search the cycle; check the claim</h1><p class="deck">Assign two colors around a cycle. An even cycle comes with a witness; an odd cycle asks for a proof that no assignment works.</p></section>
+<section class="lab" aria-labelledby="lab-label">
+<div><h2 id="lab-label">Coloring and resolution</h2><p>Use one Boolean x for each vertex (true selects the yellow color). For every adjacent pair u, v, require at least one true and at least one false. The path then forces alternate colors; the closing edge is a separate constraint.</p><div class="field"><label for="size">Vertices in the cycle <output id="size-value" class="val" for="size">5</output></label><input id="size" type="range" min="3" max="12" step="1" value="5"></div>
+<div class="field"><label for="step">Vertices colored so far <output id="step-value" class="val" for="step">4</output></label><input id="step" type="range" min="1" max="5" step="1" value="4"></div><button type="button" id="reset">Reset controls</button><noscript>This simulation needs JavaScript; the worked example below can still be read.</noscript></div>
+<div><svg viewBox="0 0 635 300" role="img" aria-labelledby="figure-title"><title id="figure-title">Coloring and resolution visualization</title></svg><p id="reading" class="legend"></p><dl class="nums" id="metrics" aria-live="polite"></dl><p id="extra" class="aux"></p></div>
+</section>
+<section class="read" aria-labelledby="why"><h2 id="why">Why it works</h2><p class="equation">(xᵤ ∨ xᵥ) ∧ (¬xᵤ ∨ ¬xᵥ)</p><p>Fix the first vertex true for visualization. For an unconditional odd-cycle proof, chain implications for both choices of that first vertex. The closing edge rules out each choice. Resolve the two contradictory unit clauses to the empty clause.</p></section>
+<section class="read challenge" aria-labelledby="predict"><h2 id="predict">Make a prediction</h2><p>Walk both a 5-cycle and a 6-cycle. When you reach the last vertex, which graph still has a legal closing edge?</p><details><summary>Check your answer</summary><p>The 6-cycle does: its ends have different colors. The 5-cycle forces equal ends and has no valid two-coloring; flipping every color just flips both equal ends.</p></details></section>
+<section class="read credit" aria-labelledby="limits"><h2 id="limits">What this example leaves out</h2><p>This Boolean exercise concerns abstract graphs, not software or security. The checked resolution proof is a simple witness of unsatisfiability, not a minimum proof or a benchmark of solver workloads.</p><p><a href="https://doi.org/10.4230/LIPIcs.CP.2026.21">Dold et al., End-to-End Certified Graph Colouring (CP 2026)</a>. The paper studies proof logging and independent verification for general graph coloring. The tiny hand-checkable cycle proof here uses ordinary propositional resolution, not the paper’s full proof system.</p></section>
+</main><div class="strike" aria-hidden="true"></div><script>
+'use strict';
+const svg=document.querySelector('svg');
+const vals=Object.fromEntries([...document.querySelectorAll('input')].map(e=>[e.id,e]));
+const $=id=>document.getElementById(id), fmt=(v,k=2)=>Math.abs(v)<10**(-k)/2?(0).toFixed(k):Number(v).toFixed(k);
+const NS='http://www.w3.org/2000/svg';
+const add=(tag,a={},t)=>{const e=document.createElementNS(NS,tag);for (const [k,v] of Object.entries(a))e.setAttribute(k,v);if(t!==undefined)e.textContent=t;svg.appendChild(e);return e;};
+function tx(x,y,t,cls='axis',anchor='start'){return add('text',{x,y,class:cls,'text-anchor':anchor},t);}
+function line(x1,y1,x2,y2,cls='guide'){return add('line',{x1,x2,y1,y2,class:cls});}
+function dot(cx,cy,cls='fresh',r=9){return add('circle',{cx,cy,r,class:cls});}
+function rect(x,y,width,height,cls='fresh'){return add('rect',{x,y,width:Math.max(0,width),height,rx:3,class:cls});}
+function shape(ps,cls){return add('polyline',{points:ps.map(p=>p.join(',')).join(' '),class:cls,fill:'none'});}
+function metrics(entries,caption){const box=$('metrics');box.replaceChildren(...entries.map(([label,value])=>{const d=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;d.append(dt,dd);return d;}));$('reading').textContent=caption;}
+function sat(v){
+ const n=v.size,x=vals.step;
+ x.max=String(n);
+ if(Number(x.value)>n)x.value=String(n);
+ const step=Number(x.value), edges=n%2===0?'opposite':'equal';
+ const counter= n%2===1;
+ const xy=Array.from({length:n},(_,i)=>[310+205*Math.cos(-Math.PI/2+2*Math.PI*i/n),149+105*Math.sin(-Math.PI/2+2*Math.PI*i/n)]);
+ for(let i=0;i<n;i++){
+  const a=xy[i],b=xy[(i+1)%n];line(...a,...b,i===n-1?'strokeA dotted':'grid');
+ }
+ for(let i=0;i<n;i++){
+  const [a,b]=xy[i];dot(a,b,i>=step?'neutral':i%2?'fresh':'main',16);
+  tx(a,b+7,String(i),'node','middle');
+ }
+ const all=step===n;
+ letsProof: {
+  if(!all) { $('extra').textContent=''; break letsProof; }
+  if(!counter){
+   const cols=Array.from({length:n},(_,i)=>i%2===0);
+   const ok=cols.every((a,i)=>a!==cols[(i+1)%n]);
+   $('extra').textContent=ok?'Checked all '+n+' edges against this explicit coloring.':'Witness check failed.';
+   break letsProof;
+  }
+  // Clause literals are signed 1-based Boolean variable IDs. Add only checked resolutions.
+  const originals=[];
+  for(let i=0;i<n;i++){const u=i+1,w=(i+1)%n+1;originals.push([u,w],[-u,-w]);}
+  const proof=[...originals];
+  const norm=a=>[...new Set(a)].sort((u,w)=>u-w);
+  function resolve(a,b,pivot,result){
+   const A=a.includes(pivot)&&b.includes(-pivot)?a:b;
+   const B=A===a?b:a;
+   if(!A.includes(pivot)||!B.includes(-pivot))throw Error('missing pivot');
+   const actual=norm([...A.filter(x=>x!==pivot),...B.filter(x=>x!==-pivot)]);
+   if(JSON.stringify(actual)!==JSON.stringify(norm(result)))throw Error('bad resolvent');
+   proof.push(actual);return actual;
+  }
+  function rule(i,sign){return originals[2*i+(sign>0?1:0)];}
+  function branch(sign){
+   let d=rule(0,sign);
+   for(let i=1;i<n-1;i++){
+    const p=sign*(i%2?-1:1)*(i+1);
+    d=resolve(d,rule(i,Math.sign(p)),p,[-sign,sign*(i%2?1:-1)*(i+2)]);
+   }
+   return resolve(d,rule(n-1,sign),sign*n,[-sign]);
+  }
+  const left=branch(1),right=branch(-1);resolve(left,right,1,[]);
+  $('extra').textContent='Independently checked resolution: '+(proof.length-originals.length)+' derived clauses, ending in the empty clause.';
+ }
+ metrics([['Graph',n+'-cycle'],['Propagated path',step+' of '+n],['Closing edge',!all?'Not checked yet':edges+' colors · '+(counter?'conflict':'valid')]],
+ 'Gold and mint mark the two chosen colors. The dotted edge closes the loop and is checked after the final vertex is assigned.');
+}
+const selected=sat;
+function render(){
+ const v=Object.fromEntries(Object.entries(vals).map(([k,e])=>[k,e.type==='checkbox'?e.checked:Number(e.value)]));
+ for(const node of [...svg.children])if(node.nodeName!=='title') node.remove();
+ selected(v);
+ for(const [k,e] of Object.entries(vals)){const out=$(k+'-value');if(out)out.textContent=e.type==='checkbox'?(e.checked?'On':'Off'):e.value;}
+}
+for(const e of Object.values(vals))e.addEventListener('input',render);
+$('reset').addEventListener('click',()=>{for(const e of Object.values(vals)){if(e.type==='checkbox')e.checked=e.defaultChecked;else {if(e.id==='step')e.max='5';e.value=e.defaultValue;}}render();});
+render();
+</script></body></html>

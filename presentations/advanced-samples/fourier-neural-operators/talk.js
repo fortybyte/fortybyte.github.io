@@ -52,6 +52,7 @@ function eq(e,x,y,px,alpha=1,center=true){if(alpha>.01)E.push({e,x,y,px,alpha,ce
 const LINKS={
   archive:['PDEBench Datasets, DaRUS V8\nBurgers, file 268190 (CC BY 4.0)','https://doi.org/10.18419/DARUS-2986'],
   pde:['Takamoto et al., PDEBench (NeurIPS 2022)\n§3 and Appendix D','https://arxiv.org/abs/2210.07182'],
+  alias:['S. A. Orszag, J. Atmospheric Sciences 1971\nAliasing and filtering of generated high modes','https://journals.ametsoc.org/abstract/journals/atsc/28/6/1520-0469_1971_028_1074_oteoai_2_0_co_2.xml'],
   original:['Li et al., Fourier Neural Operator (ICLR 2021)\n§4 and §5','https://openreview.net/forum?id=c8P9NQVtmnO'],
   crop:['Gao et al., Discretization-invariance? (ICLR 2025)\n§4.1 and §4.3: CROP','https://proceedings.iclr.cc/paper_files/paper/2025/file/313829757739365201b5adb3a1cbd9bd-Paper-Conference.pdf'],
   false:['Sakarvadia et al., The False Promise of Zero-Shot Super-Resolution (ICLR 2026)\n§3 and §4.2','https://openreview.net/pdf?id=hkF7ZM7fEp'],
@@ -62,9 +63,10 @@ const scenes=[
  ['Opening','opening',['Opening','Follow the front','Unmarked comparison','Check the archived state','Operator task'],['archive','pde','original']],
  ['Same input across grids','grids',['Periodic trace','Keep the band','Change the grid','Reveal the retained coefficients','Add actual measurements'],['archive','crop','false']],
  ['Resampling','fourier',['Correct padding','Why the scale matters','Compare in the same space'],['original','limits']],
- ['Noncommuting activation','mixing',['One mode','Square the mode','Predict the alias','Fold on 15 samples','Unfold on a finer grid','Test another harmonic'],['crop','original']],
+ ['Noncommuting activation','mixing',['One mode','Square the mode','Predict the alias','Fold on 15 samples','Unfold on a finer grid','Test another harmonic'],['crop','original','alias']],
  ['Actual layer','tap',['Fourier block','Before GELU','After GELU','Measure the discrepancy'],['original','crop','limits']],
  ['Matched inference','pairs',['Match the input','Run at 15 then resample','Run directly at 127','Compare one held-out pair','Read the penalty'],['archive','limits']],
+ ['One front, two kinds of error','spatial',['Keep a seventeen-sample window around the front','Measure the errors there','Ask where the rest of the error goes'],['archive','pde']],
  ['Hard test','cohort',['A comparison per trajectory','Find the mean','Bootstrap rows','Check a second fit'],['archive']],
  ['Error in two bands','energy',['Project the residual','Add squared energies','Read both terms','Check the spectrum'],['limits','false']],
  ['New input information','native',['Keep the route fixed','Replace only the input band','Test the resolutions'],['archive','false']],
@@ -85,9 +87,12 @@ const overview=(p)=>{
   s+=`<image href="trajectory.png" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" opacity="${1-.57*d}"/>`;
   s+=text(x,155,'Fourier Neural Operators Across Grids',65,C.ink,{a:1-a,bold:true});
   s+=group(line(x,cut,x+w,cut,C.yellow,.9,2)+circ(fx,cut,9,C.yellow,1,'#111111')+text(x+w-12,cut-14,'t = 0.50',23,C.yellow,{anchor:'end'}),a*(1-d*.72));
+  s+=group(line(x-24,y+12,x-24,y+h-18,C.muted,1,2)+path('M '+(x-31)+','+(y+h-29)+'L '+(x-24)+','+(y+h-17)+'L '+(x-17)+','+(y+h-29),C.muted,2)+
+    text(x-37,y+41,'Time',23,C.muted,{anchor:'end'}),a);
+
   const xx=116, yy=492, H=219, cap=rangeMax(D.truth,work.fine.example,work.low.example);
   s+=group(axes(xx,yy,w,H,cap,'x in one period','u'),a);
-  s+=group(line(fx,cut,fx,yy+H,C.yellow,.47,1,'4 6')+circ(fx,yy+H/2-D.truth[Math.floor(O.frontPhase*127)]*H/(2*cap),7,C.yellow,.7),a*(1-c)*.9);
+  s+=group(line(fx,cut,fx,yy+H,C.yellow,.47,1,'4 6')+circ(fx,yy+H/2-D.truth[Math.floor(O.frontPhase*127)]*H/(2*cap),7,C.yellow,.7),a*(1-c*.36)*.9);
   s+=series(D.truth,xx,yy,w,H,cap,C.teal,a*(1-b+c),'',3,cut,q);
   s+=series(work.low.example,xx,yy,w,H,cap,C.pink,b*(1-.78*d),'7 7',2.5);
   s+=series(work.fine.example,xx,yy,w,H,cap,C.blue,b*(1-.78*d),'',2.5);
@@ -247,6 +252,36 @@ function pairs(p){
   if(d<.98)eq(scaleEq`E=\frac{\|\hat y-y\|_2}{\|y\|_2}`,1286,778,36,c*(1-d));
   return s;
 }
+function spatial(p){
+ const w=8, pos=Math.floor(O.frontPhase*D.truth.length), n=D.truth.length, X=132,Y=259,H=340,Wd=1300;
+ const x1=X+(pos-w-.5)*Wd/n,x2=X+(pos+w+.5)*Wd/n;
+ const q=held(p,1), t=held(p,2);
+ const err=pred=>pred.map((v,i)=>(v-D.truth[i])**2);
+ const fraction=e=>e.slice(pos-w,pos+w+1).reduce((a,b)=>a+b,0)/e.reduce((a,b)=>a+b,0);
+ const pools=[err(work.low.example),err(work.fine.example)], fractions=pools.map(fraction);
+ let s=desc('One front, two kinds of error','A 17-point window around the marked front occupies 13.4 percent of the grid. The fraction of squared error in that window depends on the route and the rest of the trajectory.');
+ s+=title('Does the front explain the whole error?');
+ s+=group(rect(x1,Y,x2-x1,H,C.yellow,.17)+pairCurves(D.truth,work.low.example,work.fine.example,{y:Y,h:H})+
+    line(x1,Y,x1,Y+H,C.yellow,.7,2,'6 8')+line(x2,Y,x2,Y+H,C.yellow,.7,2,'6 8')+
+    text((x1+x2)/2,227,'17 of 127 points',28,C.yellow,{anchor:'middle'})+
+    label(135,183,'Reference',C.teal)+label(459,183,'15 then resample',C.pink,'7 7')+
+    label(982,183,'Direct at 127',C.blue),1-t);
+ if(q>.01)s+=group(text(136,780,'Share of squared error at this front',30,C.ink)+
+    text(835,786,p100(fractions[0],1),55,C.pink,{bold:true})+text(1194,786,p100(fractions[1],1),55,C.blue,{bold:true}),q*(1-t));
+ if(t>.01){
+  s+=group(text(153,225,'Same squared-error budget, split by position',32,C.muted)+
+     text(580,304,'In the marked window',30,C.yellow)+text(1155,304,'Elsewhere',30,C.muted),t);
+  for(let j=0;j<2;j++){
+    const y=390+171*j,c=j?C.blue:C.pink,f=fractions[j], l=778*f*t;
+    s+=group(text(458,y+19,j?'Direct at 127':'15 then resample',39,c,{anchor:'end'})+
+       rect(535,y-22,778,55,'#41484a')+rect(535,y-22,l,55,C.yellow)+
+       text(538+l/2,y+17,p100(f,1),30,'#171719',{anchor:'middle',bold:true})+
+       text(535+(l+778)/2,y+17,p100(1-f,1),30,C.ink,{anchor:'middle'}),t);
+  }
+  s+=group(text(153,758,'One archived trajectory. A larger share need not mean a larger absolute error.',28,C.muted),t);
+ }
+ return s;
+}
 function cohort(p){
   const a=held(p,1),b=held(p,2),c=held(p,3);
   const V=work.fine.values.map((v,i)=>100*(v-work.low.values[i]));
@@ -392,7 +427,7 @@ function transfer(p){
   }
   return s;
 }
-const render={opening:overview,grids,fourier,mixing,tap,pairs,cohort,energy,native,methods,transfer,credits:()=>''};
+const render={opening:overview,grids,fourier,mixing,tap,pairs,spatial,cohort,energy,native,methods,transfer,credits:()=>''};
 function sceneParams(v){
   const base=Math.floor(clamp(v,0,beats.length-1)), j=beats[base], next=beats[Math.min(base+1,beats.length-1)];
   const amount=v-base;

@@ -196,6 +196,7 @@ function scatter(d,aa,bb,x,y,w,h,o={}){
   const dx=p(d.obs[0]),dy=q(d.obs[1]);
   s('path',{d:`M${dx} ${dy-12} L${dx+12} ${dy} L${dx} ${dy+12} L${dx-12} ${dy} Z`,fill:C.ink,stroke:'#111','stroke-width':2},ev);
  }
+ return {X:p,Y:q};
 }
 function twoScatter(d,a,b,extreme=false,obs=false,what=''){
  const R=d.arms[a];let L=d.arms[b];
@@ -363,6 +364,33 @@ function apparent(id,m){
       circle(ev,x(vals[j]),y,8,[C.teal,C.pink,C.yellow][j]);
    });
    text(ev,800,723,`47-pair score: original ${fmt(R.variogram,3)} mm, shuffle ${fmt(L.variogram,3)} mm`,{size:34,align:'middle'});break;
+ }
+ case 'ecc-hold':case 'ecc-result':{
+   const reveal=id==='ecc-result', aa=R.A.map(x=>.8*x),bb=R.B.map(x=>1.2*x);
+   head(reveal?'Keep the pairing, change the amounts':'Can amounts change without a new pairing?');
+   const mx=10*Math.ceil((Math.max(...aa,...R.A)+1)/10),my=10*Math.ceil((Math.max(...bb,...R.B)+1)/10);
+   const o={mx,my,yLabel:true}, xx=176, yy=256,ww=540,hh=355;
+   const left=scatter(d,R.A,R.B,xx,yy,ww,hh,o);
+   const mark=(plot,A,B,j,sub)=>{
+     const x=plot.X(A[j]),y=plot.Y(B[j]),c=j?C.pink:C.yellow;
+     circle(ev,x,y,10,'none',c,2.6);
+     text(ev,x+(j?13:-13),y-12,sub,{size:21,align:j?'start':'end',cl:j?'pink':'yellow'});
+   };
+   mark(left,R.A,R.B,0,'M1');mark(left,R.A,R.B,2,'M3');
+   text(ev,xx+ww/2,200,'Archived members',{size:36,align:'middle',cl:'teal',weight:600});
+   if(reveal){
+     const right=scatter(d,aa,bb,909,yy,ww,hh,{...o,yLabel:false});
+     text(ev,1179,200,'Same members after rescaling',{size:36,align:'middle',cl:'pink',weight:600});
+     const both=(x,y)=>x.reduce((a,v,i)=>a+Number(v>d.thresholds[0]&&y[i]>d.thresholds[1]),0);
+     foot('Above both original cutoffs: '+both(R.A,R.B)+' / 31 → '+both(aa,bb)+' / 31 after rescaling.');
+     mark(right,aa,bb,0,'M1');mark(right,aa,bb,2,'M3');
+   } else {
+     text(ev,1155,360,'A amounts × 0.8',{size:46,align:'middle',cl:'teal'});
+     text(ev,1155,451,'B amounts × 1.2',{size:46,align:'middle',cl:'pink'});
+     text(ev,1155,523,'Keep the member IDs',{size:29,align:'middle',cl:'muted'});
+     foot('Illustrative scaling, not a fitted weather forecast.');
+   }
+   break;
  }
  case 'frontier1':
    head('WeatherNext 3 tests multiple pooling scales');

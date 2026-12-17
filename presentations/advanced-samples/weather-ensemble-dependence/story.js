@@ -8,7 +8,8 @@
  const tex=['NHC tropical cyclone report\nAlberto, 19–20 June 2024','https://www.nhc.noaa.gov/data/tcr/AL012024_Alberto.pdf#page=1'];
  const crps=['Gneiting & Raftery, JASA (2007)\n§4.2 and Eq. 21: CRPS','https://doi.org/10.1198/016214506000001437'];
  const vg=['Scheuerer & Hamill, Monthly Weather Review (2015)\n§3, Eq. 7: variogram score','https://repository.library.noaa.gov/view/noaa/22327'];
- const nxt=['S. Rasp et al., WeatherNext 3 (v2, December 2026)\n§4.6 and Fig. 7: pooled skill and artifacts','https://arxiv.org/html/2609.03582v2#S4.SS6'];
+ const ecc=['Schefzik, Thorarinsdottir & Gneiting, Statistical Science (2013)\nEnsemble copula coupling, §3: reusing dependence ranks','https://arxiv.org/abs/1302.7149'],
+ nxt=['S. Rasp et al., WeatherNext 3 (v2, December 2026)\n§4.6 and Fig. 7: pooled skill and artifacts','https://arxiv.org/html/2609.03582v2#S4.SS6'];
  const nxtdocs=['WeatherNext research and benchmarks','https://developers.google.com/weathernext/guides/research'];
  function b(id,title,sources=[],opts={}){return {id,title,sources,...opts}}
  window.WEATHER_STORY=[
@@ -39,6 +40,8 @@
  b('edge','Look at differences across adjacent tiles',[ge,archive,vg]),
  b('variogram','Predict the size of the contrast',[vg]),
  b('varioreveal','Compare contrasts to the analysis',[vg,mr]),
+ b('ecc-hold','Keep ranks while the millimeters change',[ge,archive,ecc]),
+ b('ecc-result','Recalibration is not independent shuffling',[ge,archive,ecc]),
  b('frontier1','WeatherNext 3 tests multiple pooling scales',[nxt,nxtdocs]),
  b('frontier2','The member fields can still have artifacts',[nxt]),
  b('transfermap','Two new footprints in south Texas',[ge,archive,tex]),

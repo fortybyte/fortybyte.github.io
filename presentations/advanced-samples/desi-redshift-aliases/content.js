@@ -10,6 +10,7 @@ window.DESI_CONTENT=(()=>{
     rcode:['DESI software version for Iron\nRedrock 0.17.0; Redrock templates 0.8','https://data.desi.lbl.gov/doc/releases/dr1/software-version/'],
     req:['DESI data license and acknowledgment requirements\nCC BY 4.0 for released DESI data','https://data.desi.lbl.gov/doc/acknowledgments/'],
     rest:['NIST Atomic Spectra Database\nReferences for atomic line identifications, wavelengths shown in vacuum','https://physics.nist.gov/asd'],
+    strong:['Kewley and Dopita, ApJS 142 (2002)\nOptical line strengths depend on abundance and ionization conditions','https://arxiv.org/abs/astro-ph/0206495'],
     het:['Gebhardt et al., ApJ 923:217 (2021)\nHETDEX observations, reductions and detections','https://arxiv.org/abs/2110.04298']
   };
   const sl=[
@@ -45,6 +46,8 @@ window.DESI_CONTENT=(()=>{
     ['hold',4,'The predicted Hβ is absent',['tile']],
     ['hold',5,'The donor’s oxygen line is absent too',['tile']],
     ['hold',6,'A faint companion could still escape',['tile','bailey']],
+    ['limits',0,'Could the donor spectrum transfer?',['tile','vac','strong']],
+    ['limits',1,'Three distinct windows resist the donor analogy',['tile','desiram','strong']],
     ['continuum',0,'This continuum does not settle the identity',['tile','shape']],
     ['repeat',0,'A second telescope sees the feature',['vac','het']],
     ['repeat',1,'Repeating a line is not naming it',['vac','land']],

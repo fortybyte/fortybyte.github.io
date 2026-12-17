@@ -2,6 +2,7 @@
 'use strict';
 const D=window.FORCE_DATA,C={bg:'#131516',ink:'#f1eee6',mute:'#b8b7af',faint:'#595b58',grid:'#363a3b',yellow:'#ffd54a',teal:'#80d8cb',rose:'#ee8ca8',red:'#f38677'};
 const S={
+ painn:['Schütt, Unke & Gastegger, ICML 2021 (PaiNN)\n§3: rotate vector features without rotating scalars','https://proceedings.mlr.press/v139/schutt21a.html'],
  r:['Christensen and von Lilienfeld, Revised MD17 data\nVersion 4, ethanol file 62265733','https://doi.org/10.6084/m9.figshare.12672038.v4'],
  ref:['Christensen and von Lilienfeld, On the role of gradients\n§2 and dataset discussion','https://arxiv.org/pdf/2007.09593'],
  learn:['Fu et al., Learning Smooth and Expressive Interatomic Potentials\nICML 2025, §3 and §5.1, Table 1','https://proceedings.mlr.press/v267/fu25h.html'],
@@ -13,10 +14,11 @@ const S={
 };
 const chapters=[
  ['Frame and force','intro',[['Equivariant Forces and Energy Conservation','r'],['One configuration','r'],['Quantum reference force','r','ref'],['Two force heads','r']]],
- ['Held-out force scores','score',[['One dot per held conformation','r'],['Frame-by-frame result','r'],['Force errors in native units','r']]],
- ['Rotate the molecule','rot',[['Prediction before rotating','r'],['Rotate both models','r'],['Test all held configurations','r']]],
+ ['Rotate the molecule','rot',[['Prediction before rotating','r'],['Rotate both models','r','painn'],['Test all held configurations','r']]],
  ['Stretch two bonds','path',[['Two independent shape changes','r'],['One closed track','r'],['Work along the first leg','r'],['After one lap','r'],['Compare both heads','r'],['Reverse and halve','r'],['Same loop across 256 frames','r']]],
+ ['A four-leg energy account','ledger',[['Predict what the four path segments add up to','r','bigi'],['Subtract the return work on the same axes','r','bigi'],['Small imbalance, distinct from large forces','r','bigi']]],
  ['A scalar or a vector head','derive',[['Forces from pair distances','r'],['Why both rotate correctly','r'],['Remove only one matrix part','r'],['Build the energy','r'],['The curl test in two coordinates','r','bigi'],['A local prediction for a small loop','r','bigi']]],
+ ['Held-out force scores','score',[['One dot per held conformation','r'],['Frame-by-frame result','r'],['Force errors in native units','r']]],
  ['What time stepping changes','energy',[['The energy we can compare','r'],['Find the extra power','r'],['Predict the time-step test','r'],['Thirty femtoseconds','r'],['Halve the step','r'],['Account for the remaining change','r'],['Compare two initial states','r']]],
  ['Published tests','paper',[['MPTrj and SPICE test scores','learn'],['Actual eSEN drift curves','learn','fig','license'],['Published comparison on CO₂','orb']]],
  ['Unseen transfer','transfer',[['Another held ethanol configuration','r'],['Estimate the local curl','r'],['State the prediction','r'],['Check the exact result','r'],['One result does not predict the other','r']]],
@@ -253,6 +255,26 @@ function loopDistribution(){
  const Hh=Q.X(V[0]);s+=circle(Hh,681,6,C.yellow)+label(Hh+21,687,'First frame',C.yellow);
  return s;
 }
+function ledger(p){
+ const rise=H(p,1), total=H(p,2), cfg=loop0.configs[1], en=loop0.configs[0], names=['Move u forward','Move v forward','Return u','Return v'];
+ const X=x=>1005+177*x;
+ let s=title(p<.95?'Which force head must sum to zero?':'Same molecule at the start and finish');
+ s+=molecule(W,352,423,115,{moves:1,names:true,mark:.96});
+ s+=key(615,199,'Potential head',C.teal)+key(1015,199,'Direct head',C.rose);
+ s+=line(X(0),235,X(0),668,C.mute,2);
+ for(let i=0;i<4;i++){
+  const y=292+94*i;
+  s+=text(619,y-29,names[i],25,C.mute);
+  for(const [j,model,color] of [[0,en,C.teal],[1,cfg,C.rose]]){
+   const n=model.edges[i],z=lerp(0,n,rise), yy=y+j*24;
+   s+=g(line(X(0),yy,X(z),yy,color,8)+text(X(z)+(n<0?-13:13),yy+8,signed(n,3),25,color,{align:n<0?'end':'start'}),rise);
+  }
+ }
+ s+=g(label(578,713,'Net work over all four legs (kcal/mol)')+
+   text(672,780,'≈ 0',54,C.teal,{weight:600})+
+   text(1055,780,signed(cfg.end,5),54,C.rose,{weight:600}),total);
+ return s;
+}
 function derive(p){
  const i=Math.round(p);let s='';
  if(i===0){
@@ -363,7 +385,7 @@ function transfer(p){
  text(1319,Q.Y(xx.end)+11,signed(xx.end,3),38,C.yellow,{weight:600})+
  key(221,770,'Energy change',C.yellow)+key(620,770,'Integrated skew work',C.rose,'7 7');
 }
-const scenes={intro,score,rot,path,derive,energy,paper,transfer,refs:()=>''};
+const scenes={intro,score,rot,path,ledger,derive,energy,paper,transfer,refs:()=>''};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let sel=0,at=0, raf=0, tween=null, stopped=false;
 const isControl=n=>n instanceof Element&&n.closest('input,button,textarea,select,a,[contenteditable=true]');

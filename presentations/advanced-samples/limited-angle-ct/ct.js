@@ -4,6 +4,8 @@ const D=window.CT_MEASUREMENTS, W=D.walnut, C=D.cheese;
 const st=document.querySelector('#stage'), panel=document.querySelector('#panel'), carrier=document.querySelector('#wa'), title=document.querySelector('#title'), live=document.querySelector('#live');
 const palette={ink:'#efeee8',mute:'#b7c2bd',line:'#3d4c47',gold:'#ffd54a',teal:'#8fe0ce',pink:'#f6a6b4',red:'#f99c86',measured:'#efeee8',grid:'#25332f'};
 const s={
+ slice:['A. Kak and M. Slaney, SIAM CT text\n§3.2: projection and Fourier slice geometry','https://epubs.siam.org/doi/abs/10.1137/1.9780898719277.ch3'],
+ qv:['E. T. Quinto, SIAM J. Math. Anal. (1993)\nBoundary orientations stably visible with limited data','https://epubs.siam.org/doi/abs/10.1137/0524069'],
  fbp:['FIPS walnut archive\nCC BY 4.0, GroundTruthReconstruction.mat','https://zenodo.org/records/1254206'],
  wal:['Hämäläinen et al., walnut geometry and vector order\np. 6, Figure 3','https://arxiv.org/pdf/1502.04064#page=6'],
  fit:['Hämäläinen et al., source ridge baseline\np. 8, 20 dispersed views','https://arxiv.org/pdf/1502.04064#page=8'],
@@ -42,6 +44,8 @@ const b=[
  ['Recover an invisible component','null-project',[s.repro]],
  ['Choose the stripe amplitude','morph',[s.repro]],
  ['The dimension comes from actual rays','dimension',[s.repro]],
+ ['Which directions does an angle constrain?','slice-hold',[s.slice,s.qv]],
+ ['What is absent in the narrow spectrum?','slice-reveal',[s.slice,s.qv]],
  ['A finite ambiguity is not a theorem about all CT','fourier',[s.cl,s.final]],
  ['Which omitted angle should we measure?','angle-predict',[s.repro]],
  ['A prespecified rule for an extra view','angle-score',[s.repro]],
@@ -185,6 +189,38 @@ function cheeseAngles(){
  g+=text(w/2,y+11,'15 retained','angle','middle');
  return svg(g,w,h,'Carved cheese, 15 angles along one arc, and two new candidate test angles');
 }
+function slicePicture(reveal){
+ const cx=532,cy=184,r=136,w=684,h=365,loc=(a,mag)=>[cx+Math.cos(a)*mag,cy-Math.sin(a)*mag], rad=a=>a*Math.PI/180;
+ let body='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="#121917" stroke="#687574"/>';
+ body+=text(532,25,'Spatial frequency','angle','middle');
+ const normal=rad(36), p0=loc(normal,-r),p1=loc(normal,r);
+ body+=line(...p0,...p1,'line','style="stroke:'+palette.gold+';stroke-width:4"');
+ for(let i=0;i<=57&&reveal;i+=3){
+  const a=rad(i),A=loc(a,-r),B=loc(a,r);
+  body+=line(...A,...B,'line','style="stroke:'+palette.teal+';stroke-width:1.1;opacity:.57"');
+ }
+ const strip=(x,y,a,c)=>{
+  const xx=Math.cos(a)*100, yy=-Math.sin(a)*100;
+  return line(x-xx,y-yy,x+xx,y+yy,'line','style="stroke:'+c+';stroke-width:4"');
+ };
+ const v=rad(36+90),c2=rad(116+90);
+ body+=text(171,25,'Ideal parallel geometry','angle','middle');
+ body+=strip(167,161,v,reveal?palette.gold:palette.ink)+strip(167,245,c2,reveal?palette.pink:palette.ink);
+ const c=Math.cos(v),s=Math.sin(v);
+ for(const offset of [-27,27]){
+   const bx=52+offset*Math.cos(normal),by=212-offset*Math.sin(normal),xx=c*57,yy=-s*57;
+   body+=line(bx-xx,by-yy,bx+xx,by+yy,'line','style="stroke:#a8b7b6;stroke-width:1.75;stroke-dasharray:4 5"');
+ }
+ body+=text(53,318,'Parallel rays','','middle');
+ body+=text(168,93,'Boundary A','','middle')+text(168,320,'Boundary B','','middle');
+ body+=line(279,45,279,327,'line','style="stroke:#344544"');
+ if(reveal){
+  const n0=loc(rad(116),-r),n1=loc(rad(116),r);
+  body+=line(...n0,...n1,'line','style="stroke:'+palette.pink+';stroke-width:2.7;stroke-dasharray:6 8"');
+  body+=text(532,352,'20 normal angles from 0° through 57°','angle','middle');
+ }
+ return svg(body,w,h,reveal?'In the ideal parallel-beam example, the restricted set samples frequencies normal to A, not to B. This is not a direct Fourier transform of the fan-beam walnut scans.':'An ideal parallel-beam example. A 36-degree detector normal fixes one Fourier slice. Decide which of two slanted boundaries has that normal.');
+}
 function runScene(k){
  const own=(w)=>pct(W.err[w].retained_tight);
  const ownD=(w)=>pct(W.err[w].retained_spaced);
@@ -216,6 +252,8 @@ function runScene(k){
  case 'null-project':return h('Remove everything the retained rows can see')+wrap(collection([frame('seed','Stripe proposal g'),frame('null','Invisible part z')])+el('div','stage-foot',eq('z\\;\\propto\\;(I-V_rV_r^\\top)g',false)),'wide');
  case 'morph':return morphHold();
  case 'dimension':return h('The finite matrix has room for invisible changes')+formulation(['A_K\\in\\mathbb R^{1640\\times6724}','\\dim\\ker(A_K)\\geq6724-1640=5084'],'Nonnegativity can still cut the feasible set.');
+ case 'slice-hold':return h('Which boundary can this view resolve?')+wrap(slicePicture(false));
+ case 'slice-reveal':return h('Angle coverage governs edge visibility')+wrap(slicePicture(true)+el('div','sub','Frequency directions are perpendicular to the corresponding edges; the finite walnut test used the actual scanning operator.'));
  case 'fourier':return h('Continuous inversion is a different claim')+formulation(['\\mathcal F_s[\\mathcal Rf](\\theta,\\omega)=\\widehat f(\\omega\\theta)','\\text{Open wedge} \\nRightarrow \\text{stable inversion}'],'Ideal parallel-beam data; compact-support uniqueness does not give stability.');
  case 'angle-predict':return h('Where should the next view go?')+wrap(collection([frame('hyp-a','A'),frame('hyp-b','B')])+el('div','stage-foot','Choose before seeing the omitted detector data.'),'wide');
  case 'angle-score':return h('Choose the view where the forecasts disagree')+wrap(angleBars());
