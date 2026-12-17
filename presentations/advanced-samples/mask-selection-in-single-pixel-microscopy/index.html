@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mask Selection in Single-Pixel Microscopy</title>
+<link rel="stylesheet" href="projection.css"><link rel="stylesheet" href="katex/projection.css"><link rel="stylesheet" href="citations.css"><link rel="stylesheet" href="stage.css">
+<script defer src="projection.js"></script><script defer src="citations.js"></script><script defer src="katex/katex.min.js"></script><script defer src="guilloche.js"></script><script defer src="data.js"></script><script defer src="sources.js"></script><script defer src="talk.js"></script>
+</head><body><main aria-label="Mask Selection in Single-Pixel Microscopy"><div id="stage">
+<svg id="screen" viewBox="0 0 1280 720" role="img" aria-label="Optical target, complementary masks, and measured rank comparisons">
+<defs><radialGradient id="ground" cx="74%" cy="42%" r="82%"><stop stop-color="#13242c"/><stop offset=".56" stop-color="#0d171e"/><stop offset="1" stop-color="#080e15"/></radialGradient></defs>
+<rect width="1280" height="720" fill="url(#ground)"/>
+<g id="trace" aria-hidden="true"><rect id="trace-rim" rx="8" fill="#11232c" stroke="#769c99" stroke-width="2"/><image id="cover-trace" href="measured/row0-full.png" preserveAspectRatio="xMidYMid meet"/></g>
+<g id="scenes"></g>
+</svg>
+<div id="math" class="math" hidden></div>
+<section id="probe" aria-label="Measured reconstruction control" hidden><label for="budget">Mask-pair budget</label><input id="budget" type="range" min="0" max="7" step="1" value="3"><output id="budget-read" for="budget">512 pairs</output></section>
+<div id="refs" hidden><h2>References and credits</h2><div id="refs-list"></div><a id="method" href="method.html">Data and replay methods</a></div>
+</div></main></body></html>

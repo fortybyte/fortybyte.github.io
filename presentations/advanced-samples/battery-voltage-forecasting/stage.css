@@ -1,0 +1,45 @@
+:root{--projection-ground:#10151a;--projection-ink:#f5f1e7;--projection-muted:#aebbc2;--projection-cool:#8ce4d4;--projection-yellow:#ffd65a;}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:#090d11}
+#screen{width:1440px;height:810px;background:#10151a;position:absolute;top:0;left:0;overflow:hidden;transform-origin:0 0}
+#plate{position:absolute;width:100%;height:100%;inset:0;display:block}
+svg text{font-family:"Fira Sans",Arial,sans-serif;font-weight:400;paint-order:stroke;stroke:#10151a;stroke-width:2;stroke-linejoin:round}
+svg text.digits{font-variant-numeric:tabular-nums}
+.title{position:absolute;top:112px;left:108px;max-width:1200px;font-size:88px;line-height:.98;letter-spacing:-2.5px;font-weight:600;pointer-events:none;text-shadow:0 2px 6px #10151a}
+.formula{position:absolute;left:95px;right:95px;top:160px;color:var(--projection-ink);font-size:32px;text-align:center}
+.formula .katex-display{margin:.62em 0}
+.formula.high{top:21px;font-size:31px}
+.formula.low{top:632px;font-size:26px}
+.control{position:absolute;left:178px;right:148px;bottom:69px;display:grid;grid-template-columns:210px minmax(250px,1fr) 160px;gap:16px;align-items:center;min-height:68px;padding:2px 16px;color:#f5f1e7;font-size:29px}
+.control input{width:100%;height:66px;margin:0;accent-color:var(--projection-yellow)}
+.control output{text-align:right;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+#refs{position:absolute;inset:96px 128px;background:#10151a}
+#refs h1{font-size:60px;margin:0 0 35px}
+#refs p{font-size:23px;line-height:1.43;max-width:970px}
+#refs a{color:#e4ebe9;text-decoration-color:#80b8ab}
+#refs a:focus-visible{outline:3px solid #ffd65a}
+#bibliography{font-size:27px;padding:0}
+.projection-navigation{--projection-clearance:55px}
+.projection-navigation .projection-seek{height:12px}
+.projection-navigation .projection-seek::before,.projection-navigation .projection-seek::after{height:4px}
+/* Preserve contrast for the empirical figure, not just its painted curves. The
+   separate stage plate, labels, active curves and reference page retain one
+   luminous-on-dark palette. The experiment remains a native adaptive range. */
+@media (forced-colors:active){
+  html,body{forced-color-adjust:none;background:#090d11}
+  #screen{forced-color-adjust:none;background:#10151a;color:#f5f1e7}
+  #plate,.title,.formula,#refs{forced-color-adjust:none}
+  #refs a{text-decoration:underline;outline-color:#ffd65a}
+  #range{forced-color-adjust:auto;accent-color:auto}
+  .control label{grid-area:1/1}
+  .control #range{grid-area:1/2;z-index:1;outline:none!important}
+  .control output{grid-area:1/3}
+  .control::before{content:"";grid-area:1/2;height:27px;margin:0 -7px;
+    align-self:center;background:#f5f1e7;border-radius:5px;pointer-events:none}
+  .control:focus-within::before{outline:3px solid #ffd65a;outline-offset:3px}
+  .projection-navigation .projection-seek::after{forced-color-adjust:none;background:#ffd65a}
+}
+.control{bottom:59px;min-height:75px;--g-paper:#603c20;--g-ink:#fff2ce;--g-thread:#e9b254;--g-pin:#ff9168;--g-idle:#91adad}
+.control input#range{height:74px}

@@ -1,0 +1,37 @@
+:root{color-scheme:dark;--projection-ground:#080e15}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#05090d}
+[hidden]{display:none!important}
+main{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--fit,1));transform-origin:center;background:#080e15;overflow:hidden}
+#screen{width:100%;height:100%;position:absolute;inset:0}
+#screen text{font-family:"Fira Sans",sans-serif;font-weight:400;fill:#f2f0e9;font-variant-numeric:tabular-nums}
+#screen text.f600{font-weight:600}
+#screen image{image-rendering:pixelated}
+.math{position:absolute;text-align:center;white-space:nowrap;color:#ecefe7;font-size:44px;pointer-events:none}
+.math .katex{font-size:1em}.math .katex-display{margin:0}
+#probe{position:absolute;left:105px;right:105px;bottom:86px;height:68px;display:grid;align-items:center;grid-template-columns:235px 1fr 145px;gap:20px;font-size:27px;--g-paper:#152832;--g-ink:#8cddd0;--g-thread:#ffd54a;--g-idle:#728688;--g-pin:#faf4dc}
+#probe input{width:100%;height:66px;margin:0}
+#probe output{text-align:right;font-variant-numeric:tabular-nums;color:#ffd54a}
+#refs{position:absolute;left:150px;right:145px;top:85px;color:#f2f0e9}
+#refs h2{font-size:45px;margin:0 0 25px}
+#refs .talk-sources{font-size:26px;gap:38px}
+#refs li{padding-bottom:13px}
+#refs a{color:#9fddd4;text-underline-offset:.2em}
+#method{display:inline-block;margin-top:26px;font-size:25px}
+@media (forced-colors:active){
+ /* Scientific color encodes sign and method. Keep the plot + its ink together, not a system
+    foreground on this authored backdrop. The input, reference links and presenters remain native. */
+ #screen,#math{forced-color-adjust:none}
+ #screen>rect{fill:#0a131b}
+ #screen [stroke="#4e626b"]{stroke:#9eafb8;stroke-width:2.4}
+ #screen [fill="#ffd54a39"]{fill:#806320}
+ #math{color:#fff6e8}
+ #refs,#probe{color:CanvasText;background:Canvas}
+ #refs{box-shadow:0 0 0 12px Canvas;top:76px}
+ #refs .talk-sources{font-size:25px}
+ #refs a{color:LinkText}
+ #probe output{color:CanvasText}
+ #probe input{forced-color-adjust:auto}
+ .projection-navigation .projection-arrow{forced-color-adjust:none;background:#0a131b;color:#ffd54a}
+ .projection-seek{forced-color-adjust:none}
+}
