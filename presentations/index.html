@@ -183,7 +183,7 @@
     </section>
     <section aria-labelledby="advanced-samples">
     <h2 id="advanced-samples">Advanced Science Talks</h2>
-    <p>Interactive lessons using original studies, real observations, and reproducible comparisons. Full decks open directly; use the arrow keys or the yellow bar to advance. Entries marked preview have a short interactive example, rather than the full lecture.</p>
+    <p>Interactive lessons using original studies, real observations, and reproducible comparisons. Full decks open directly; use the arrow keys or the yellow bar to advance. Entries marked companion are standalone interactive examples, not the full lectures.</p>
     <table aria-labelledby="advanced-samples">
       <thead><tr><th scope="col">Presentation</th><th scope="col">What it explores</th></tr></thead>
       <tbody>
@@ -197,23 +197,26 @@
         <tr><th scope="row"><a href="advanced-samples/equivariant-forces/">Equivariant Forces</a></th><td>Test energy-derived forces against alternatives on actual molecular trajectories.</td></tr>
         <tr><th scope="row"><a href="advanced-samples/weather-ensemble-dependence/">Weather Ensembles</a></th><td>Compare marginal weather forecasts with the joint events they imply.</td></tr>
         <tr><th scope="row"><a href="advanced-samples/fish-identity-memory/">Identity Memory in Fish Tracking</a></th><td>Use difficult crossings in real footage to test whether tracks retain identity.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/gravitational-wave-reweighting/">Gravitational-Wave Posterior Reweighting</a> <small>(preview)</small></th><td>Test what happens when a new prior places weight on very few samples.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/rank-one-lora/">Geometry of Rank-One LoRA</a> <small>(preview)</small></th><td>Trace how low-rank changes propagate through fitted model weights.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/speculative-decoding/">Speculative Decoding</a> <small>(preview)</small></th><td>Follow acceptance and correction on an actual draft-token trace.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/metric-scale/">Metric Scale in Visual Reconstruction</a> <small>(preview)</small></th><td>Find what scale cannot be fixed by image reprojection alone.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/recurrent-memory/">Recurrent Memory</a> <small>(preview)</small></th><td>Trace when a new write changes a previously stored association.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/zero-noise-extrapolation/">Zero-Noise Extrapolation</a> <small>(preview)</small></th><td>Compare how different noise schedules change extrapolation and uncertainty.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/flow-matching/">Flow Matching</a> <small>(preview)</small></th><td>Compare targets that imply the same flow but differ in training variance.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/gravitational-wave-reweighting/">Gravitational-Wave Posterior Reweighting</a> <small>(companion)</small></th><td>Adjust a toy prior and inspect how a handful of draws dominate.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/rank-one-lora/">Geometry of Rank-One LoRA</a> <small>(companion)</small></th><td>Change a rank-one update and see which input directions it leaves untouched.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/speculative-decoding/">Speculative Decoding</a> <small>(companion)</small></th><td>Test why rejected guesses need a correction distribution.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/metric-scale/">Metric Scale in Visual Reconstruction</a> <small>(companion)</small></th><td>Change the entire scene scale without changing its projected image.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/recurrent-memory/">Recurrent Memory</a> <small>(companion)</small></th><td>Test when changing one key also corrupts an earlier association.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/zero-noise-extrapolation/">Zero-Noise Extrapolation</a> <small>(companion)</small></th><td>Trade off residual bias against noise amplification.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/flow-matching/">Flow Matching</a> <small>(companion)</small></th><td>Compare the same vector field learned from targets with different variance.</td></tr>
         <tr><th scope="row"><a href="advanced-samples/quantization-low-light/">Quantization in Low Light</a></th><td>Follow quantization errors through measured camera data.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/free-running-circuits/">Free-Running Circuit Models</a> <small>(preview)</small></th><td>Use the measured Silverbox circuit to test long free-running forecasts.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/free-running-circuits/">Free-Running Circuit Models</a> <small>(companion)</small></th><td>Compare one-step error with the error that feeds back into a rollout.</td></tr>
         <tr><th scope="row"><a href="advanced-samples/nvfp4-activation-grouping/">Grouping Activations in NVFP4</a></th><td>Hold bit budget steady and test how groups change downstream errors.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/online-irregular-forecasts/">Online Forecasts from Irregular Measurements</a> <small>(preview)</small></th><td>Separate evidence available before a forecast from later measurements.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/earthquake-phase-association/">Earthquake Phase Association</a> <small>(preview)</small></th><td>Test how real arrival picks can produce competing event groupings.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/online-irregular-forecasts/">Online Forecasts from Irregular Measurements</a> <small>(companion)</small></th><td>Catch a forecast that accidentally uses a reading from its future.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/earthquake-phase-association/">Earthquake Phase Association</a> <small>(companion)</small></th><td>Test competing hypothetical events against arrival order and timing.</td></tr>
         <tr><th scope="row"><a href="advanced-samples/closure-phase/">Closure Phase in Radio Astronomy</a></th><td>Find what real interferometer samples can and cannot distinguish.</td></tr>
         <tr><th scope="row"><a href="advanced-samples/phase-in-speech-separation/">Phase in Speech Separation</a></th><td>Compare a frequency-domain residual with measured separation quality.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/sat-search-proof-size/">SAT Search and Proof Size</a> <small>(preview)</small></th><td>On fixed clauses, compare search effort with independently checked proof bytes.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/octree-geometry-coding/">Octree Geometry Coding</a> <small>(preview)</small></th><td>Compare ideal coding cost with actual bytes and exact decoded geometry.</td></tr>
-        <tr><th scope="row"><a href="advanced-samples/prefix-caching-queue-delay/">Prefix Caching and Queue Delay</a> <small>(preview)</small></th><td>Use real request traces to compare simulated median and tail delay.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/sat-search-proof-size/">SAT Search and Proof Size</a> <small>(companion)</small></th><td>Compare work during search with what an independently checked certificate contains.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/octree-geometry-coding/">Octree Geometry Coding</a> <small>(companion)</small></th><td>Inspect actual coded bits and decode the same invented geometry.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/prefix-caching-queue-delay/">Prefix Caching and Queue Delay</a> <small>(companion)</small></th><td>Follow a small queue where cached requests help the median and hurt the tail.</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/transit-clocks-and-limb-asymmetry/">Transit Clocks and Limb Asymmetry</a> <small>(companion)</small></th><td>Can a later clock look like a different atmosphere?</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/road-graph-repair/">Road Graph Repair</a> <small>(companion)</small></th><td>Does repairing the road create a route that never existed?</td></tr>
+        <tr><th scope="row"><a href="advanced-samples/rainfall-runoff-memory/">Rainfall–Runoff Memory</a> <small>(companion)</small></th><td>Can a better daily fit get the total water wrong?</td></tr>
       </tbody>
     </table>
     </section>

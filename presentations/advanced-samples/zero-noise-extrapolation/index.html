@@ -1,1 +1,92 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zero-Noise Extrapolation · Talk preview</title><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#151b18;color:#f3f2e7;font:1.1rem/1.6 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:2.2rem 1.3rem 4rem}h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.07}h2{font-size:1.25rem}a{color:#c1ebda}small{color:#f7d75a;text-transform:uppercase;letter-spacing:.08em}details{margin-top:1.5rem;border:1px solid #879289;border-radius:.4rem;padding:1rem}summary{cursor:pointer;color:#ffe16c;padding:.3rem;min-height:44px}a:focus-visible,summary:focus-visible{outline:2px solid #ffe16c;outline-offset:4px}footer{position:fixed;inset:auto 0 0;height:4px;background:#ffd54a}</style><main><p><a href="../../#advanced-samples">All advanced talks</a></p><small>Interactive preview</small><h1>Zero-Noise Extrapolation</h1><h2>When can trying to remove bias make an estimate noisier?</h2><p>Zero-noise extrapolation combines estimates at amplified noise levels. Cancellation can reduce bias under a model while magnifying measurement noise.</p><p>If the extrapolate is 2a − b and independent a and b each have variance 1, what is its variance?</p><details><summary>Reveal the result</summary><p>Five. The weights square in the variance, so reducing modeled bias is not the same thing as increasing precision.</p></details></main><footer aria-hidden="true"></footer></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zero-noise extrapolation · Companion lab</title><style>:root{color-scheme:dark;--paper:#19221f;--card:#202c27;--ink:#f4f3e5;--sub:#c2d0c7;--line:#557167;--gold:#ffd54a;--teal:#83dbba;--rose:#f29c90}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.58 system-ui,sans-serif}
+main{max-width:72rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 4rem}
+header{max-width:55rem;margin:1.8rem 0 2rem}p{margin:.65rem 0}a{color:var(--teal)}a:hover{text-decoration-thickness:3px}
+.eyebrow,dt{color:var(--gold);text-transform:uppercase;font:650 .78rem/1.15 system-ui;letter-spacing:.09em}
+h1,h2{margin:.3rem 0 .75rem;font-family:Georgia,serif;line-height:1.07;font-weight:normal}
+h1{font-size:clamp(2.5rem,6.4vw,5rem);letter-spacing:-.035em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem)}
+.lead{font-size:1.2rem;max-width:65ch}
+.scope,sup{font-size:.89rem;color:var(--sub)}
+#lab,.proof{background:var(--card);border:1px solid var(--line);border-radius:.55rem;padding:clamp(.9rem,2.5vw,1.8rem)}
+.labHead{display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;gap:.55rem}
+.labHead h2{margin-bottom:.1rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(15rem,1fr);gap:1.25rem}
+@media(max-width:770px){.grid{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;min-width:0}
+#chart{display:block;width:100%;height:auto;height:clamp(13.5rem,36vw,23rem);background:#171f1c;border:1px solid var(--line);border-radius:.45rem}
+figcaption{padding:.45rem 0;font-size:.87rem;color:var(--sub)}
+#controls{align-self:start;margin:.5rem 0 0}
+.control{border-top:1px solid var(--line);padding:.55rem 0}
+.control label{display:flex;justify-content:space-between;gap:.5rem;font-weight:650}
+.control input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--gold)}
+.control input[type=checkbox]{height:1.25rem;width:1.25rem;accent-color:var(--gold);flex-shrink:0}
+.control label.choice{display:flex;align-items:center;justify-content:flex-start;min-height:44px;cursor:pointer}
+output{color:var(--gold);white-space:nowrap}
+dl#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.2rem,1fr));gap:.65rem;margin:.55rem 0 0}
+dl#metrics>div{border-left:2px solid var(--gold);padding:.45rem .62rem;background:#19231e}
+dd{margin:.35rem 0 0;font:700 clamp(1.1rem,2.5vw,1.6rem)/1.2 system-ui}
+button,summary{font:inherit;cursor:pointer}
+button{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:.35rem;min-height:44px;padding:.25rem .75rem}
+button:hover,summary:hover{border-color:var(--gold)}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.proof{margin-top:1.2rem}
+.proof h2,p.math{margin:.35rem 0}
+.proof-main{max-width:76ch}
+p.math{padding:.6rem .8rem;background:#19231e;border-left:2px solid var(--teal);font:1.1rem/1.55 Georgia,serif;overflow-wrap:anywhere}
+details{margin:.8rem 0 .2rem;border-top:1px solid var(--line);padding-top:.45rem}
+summary{display:list-item;min-height:44px;color:var(--gold);padding:.25rem .4rem}
+.research{padding:.7rem .1rem 0;margin-top:1rem;max-width:78ch}
+.research h2{margin-bottom:.35rem}
+.footerRail{height:4px;background:var(--gold);position:fixed;inset:auto 0 0}
+svg text{fill:var(--ink);font:500 13.25px system-ui}
+svg .hint{fill:var(--sub);font-size:11.2px}
+svg .a{fill:var(--teal);stroke:var(--teal)}
+svg .b{fill:var(--rose);stroke:var(--rose)}
+svg .strong{fill:var(--gold);stroke:var(--gold)}
+svg .gridline{stroke:var(--line);stroke-width:1.15;fill:none}
+svg .dash{stroke-dasharray:5 4}
+svg .outline{fill:none}
+@media(forced-colors:active){svg text,svg .hint{fill:CanvasText}svg .a,svg .b,svg .strong{fill:LinkText;stroke:CanvasText}svg .outline,svg .gridline{fill:none;stroke:CanvasText} .footerRail{background:Highlight}}
+</style></head><body>
+<main><nav aria-label="Site navigation"><a href="../../#advanced-samples">All advanced talks</a></nav><header><p class="eyebrow">Advanced science · Interactive companion</p><h1>Zero-noise extrapolation</h1><p class="lead">A weighted difference can cancel a modeled drift, but the same weights amplify sampling error. Learn when the extrapolated value is actually closer.</p>
+<p class="scope">An original synthetic lab, not the full offline lecture. It uses no underlying experimental samples or recordings.</p></header>
+<section id="lab" aria-labelledby="lab-title"><div class="labHead"><h2 id="lab-title">Trade bias against shot noise</h2><button id="reset" type="button">Reset controls</button></div><div class="grid"><figure><svg id="chart" viewBox="0 0 520 246" role="img" aria-labelledby="figtitle figdesc"></svg><figcaption id="caption"></figcaption></figure><div id="controls"><div class="control"><label for="lam">Second noise multiplier λ <output for="lam" id="out-lam"></output></label><input type="range" id="lam" min="1.25" max="4" step="0.05" value="2" data-fixed="2" data-unit="×"></div><div class="control"><label for="b">Quadratic curvature <output for="b" id="out-b"></output></label><input type="range" id="b" min="-0.028" max="0.028" step="0.001" value="0.01" data-fixed="3" data-unit=""></div><div class="control"><label class="choice" for="optimal"><input type="checkbox" id="optimal">Allocate shots to minimize extrapolation variance</label></div></div></div><dl id="metrics" aria-live="polite"></dl></section>
+<section class="proof" aria-labelledby="reason"><div class="proof-main"><h2 id="reason">Why it happens</h2><p class="math">R = (λ m̂<sub>1</sub> − m̂<sub>λ</sub>)/(λ − 1). MSE = squared bias + variance.</p><p>The weights sum to one and cancel the linear noise term; quadratic curvature b contributes intercept bias −λb. Independent sampling variances add after multiplication by squared weights. Here the raw estimator uses all 800 shots at multiplier 1. Giving it fewer would confound allocation with mitigation.</p><h3>Make a prediction</h3><p>Can linear bias be canceled exactly while the mitigation still increases RMSE?</p><details><summary>Reveal the reasoning</summary><p>Yes. Set curvature to zero and move the second multiplier close to one. The extrapolated estimator is unbiased, but both weights grow large, and their squared contributions can outweigh the raw bias. Variance-aware shot allocation helps without removing the cost of closely spaced measurements.</p></details></div></section>
+<section class="research"><h2>What the research tests</h2><p><a href="https://arxiv.org/abs/2611.16971" rel="noreferrer">Harris, Lively &amp; Schuhmacher, November 2026 bnZNE preprint</a> study benchmarked-noise mitigation on quantum circuits. This smooth synthetic mean curve and shot model are not measurements or a replication.</p></section></main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
+const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const f=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,"−"), div=(x,d)=>x/d, sum=a=>a.reduce((z,x)=>z+x,0);
+const label=(x,y,s,c="")=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}">${esc(s)}</text>`;
+const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+const dash=(x,y,X,Y,c="gridline")=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" class="${c}"/>`;
+const bar=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,h)}" rx="2" class="${c}"/>`;
+const poly=(xs,c)=>`<polyline points="${xs.map(([x,y])=>`${x},${y}`).join(" ")}" class="${c}" stroke-width="2.6" fill="none"/>`;
+function show(draw){
+ const inputs=[...document.querySelectorAll("#controls input")], svg=$("#chart"), refs=$("#metrics");
+ const run=()=>{
+   const p=Object.fromEntries(inputs.map(el=>[el.id,el.type==="checkbox"?el.checked:Number(el.value)]));
+   for(const el of inputs.filter(e=>e.type==="range")) {
+     const output=$("#out-"+el.id);
+     output.value=Number(el.value).toFixed(Number(el.getAttribute("data-fixed")))+el.getAttribute("data-unit");
+   }
+   const {graph,metric,caption,desc}=draw(p);
+   svg.innerHTML=`<title id="figtitle">Synthetic evaluation</title><desc id="figdesc">${esc(desc)}</desc>${graph}`;
+   refs.innerHTML=metric.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+   $("#caption").textContent=caption;
+ };
+ $("#controls").addEventListener("input",run);
+ $("#reset").addEventListener("click",()=>{
+   inputs.forEach(e=>e.type==="checkbox"?e.checked=e.defaultChecked:e.value=e.defaultValue);run();
+ });
+ run();
+}
+
+show(({lam,b,optimal})=>{
+ const N=800, m0=.62, mu=l=>m0-.08*l+b*l*l, m1=mu(1), m2=mu(lam), w1=lam/(lam-1), w2=-1/(lam-1), a=w1*Math.sqrt(1-m1*m1), z=-w2*Math.sqrt(1-m2*m2), n1=optimal?Math.round(N*a/(a+z)):N/2, n2=N-n1;
+ const zl=w1*m1+w2*m2, eRaw=(m1-m0)**2+(1-m1*m1)/N, vary=a*a/n1+z*z/n2, eZ=(zl-m0)**2+vary;
+ const X=x=>48+102*x,Y=y=>145-137*y, p=[[0,zl],[lam,m2]].map(([x,y])=>[X(x),Y(y)]), points=Array.from({length:41},(_,i)=>[X(i/10),Y(mu(i/10))]);
+ const graph=dash(X(0),196,X(4.1),196)+dash(X(0),34,X(0),196)+poly(points,"a outline")+poly(p,"strong outline dash")+circle(X(0),Y(m0),5,"a")+circle(X(0),Y(zl),5,"strong")+[1,lam].map(l=>circle(X(l),Y(mu(l)),5,"b")).join("")+[0,1,2,3,4].map(l=>label(X(l),214,l,"hint")).join("")+label(264,233,"Noise multiplier  ·  green: true curve  ·  gold: extrapolate","hint");
+ return {graph,metric:[["Raw RMSE",f(Math.sqrt(eRaw),4)],["Extrapolated RMSE",f(Math.sqrt(eZ),4)],["Shot split (1 : λ)",n1+" : "+n2]],caption:"Predicted means, not observed traces. Both comparators use the same total budget of 800 independent ±1 shots.",desc:"True zero-noise mean 0.62, extrapolated mean "+f(zl,3)+", raw mean "+f(m1,3)+"."};
+});
+</script></body></html>

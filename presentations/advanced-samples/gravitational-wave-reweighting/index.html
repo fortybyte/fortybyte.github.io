@@ -1,1 +1,90 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gravitational-Wave Posterior Reweighting · Talk preview</title><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#151b18;color:#f3f2e7;font:1.1rem/1.6 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:2.2rem 1.3rem 4rem}h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.07}h2{font-size:1.25rem}a{color:#c1ebda}small{color:#f7d75a;text-transform:uppercase;letter-spacing:.08em}details{margin-top:1.5rem;border:1px solid #879289;border-radius:.4rem;padding:1rem}summary{cursor:pointer;color:#ffe16c;padding:.3rem;min-height:44px}a:focus-visible,summary:focus-visible{outline:2px solid #ffe16c;outline-offset:4px}footer{position:fixed;inset:auto 0 0;height:4px;background:#ffd54a}</style><main><p><a href="../../#advanced-samples">All advanced talks</a></p><small>Interactive preview</small><h1>Gravitational-Wave Posterior Reweighting</h1><h2>Does a bigger posterior sample always give more usable information?</h2><p>A new prior can concentrate most of the total weight on a few archived samples. The effective sample size is the square of the total weight divided by the sum of squared weights.</p><p>Compare four equal weights [1, 1, 1, 1] with [4, 0, 0, 0]. Which has more effective samples?</p><details><summary>Reveal the result</summary><p>Effective sample size is 4 for the first and 1 for the second. Both lists contain four entries.</p></details></main><footer aria-hidden="true"></footer></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gravitational-wave posterior reweighting · Companion lab</title><style>:root{color-scheme:dark;--paper:#19221f;--card:#202c27;--ink:#f4f3e5;--sub:#c2d0c7;--line:#557167;--gold:#ffd54a;--teal:#83dbba;--rose:#f29c90}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.58 system-ui,sans-serif}
+main{max-width:72rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 4rem}
+header{max-width:55rem;margin:1.8rem 0 2rem}p{margin:.65rem 0}a{color:var(--teal)}a:hover{text-decoration-thickness:3px}
+.eyebrow,dt{color:var(--gold);text-transform:uppercase;font:650 .78rem/1.15 system-ui;letter-spacing:.09em}
+h1,h2{margin:.3rem 0 .75rem;font-family:Georgia,serif;line-height:1.07;font-weight:normal}
+h1{font-size:clamp(2.5rem,6.4vw,5rem);letter-spacing:-.035em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem)}
+.lead{font-size:1.2rem;max-width:65ch}
+.scope,sup{font-size:.89rem;color:var(--sub)}
+#lab,.proof{background:var(--card);border:1px solid var(--line);border-radius:.55rem;padding:clamp(.9rem,2.5vw,1.8rem)}
+.labHead{display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;gap:.55rem}
+.labHead h2{margin-bottom:.1rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(15rem,1fr);gap:1.25rem}
+@media(max-width:770px){.grid{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;min-width:0}
+#chart{display:block;width:100%;height:auto;height:clamp(13.5rem,36vw,23rem);background:#171f1c;border:1px solid var(--line);border-radius:.45rem}
+figcaption{padding:.45rem 0;font-size:.87rem;color:var(--sub)}
+#controls{align-self:start;margin:.5rem 0 0}
+.control{border-top:1px solid var(--line);padding:.55rem 0}
+.control label{display:flex;justify-content:space-between;gap:.5rem;font-weight:650}
+.control input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--gold)}
+.control input[type=checkbox]{height:1.25rem;width:1.25rem;accent-color:var(--gold);flex-shrink:0}
+.control label.choice{display:flex;align-items:center;justify-content:flex-start;min-height:44px;cursor:pointer}
+output{color:var(--gold);white-space:nowrap}
+dl#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.2rem,1fr));gap:.65rem;margin:.55rem 0 0}
+dl#metrics>div{border-left:2px solid var(--gold);padding:.45rem .62rem;background:#19231e}
+dd{margin:.35rem 0 0;font:700 clamp(1.1rem,2.5vw,1.6rem)/1.2 system-ui}
+button,summary{font:inherit;cursor:pointer}
+button{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:.35rem;min-height:44px;padding:.25rem .75rem}
+button:hover,summary:hover{border-color:var(--gold)}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.proof{margin-top:1.2rem}
+.proof h2,p.math{margin:.35rem 0}
+.proof-main{max-width:76ch}
+p.math{padding:.6rem .8rem;background:#19231e;border-left:2px solid var(--teal);font:1.1rem/1.55 Georgia,serif;overflow-wrap:anywhere}
+details{margin:.8rem 0 .2rem;border-top:1px solid var(--line);padding-top:.45rem}
+summary{display:list-item;min-height:44px;color:var(--gold);padding:.25rem .4rem}
+.research{padding:.7rem .1rem 0;margin-top:1rem;max-width:78ch}
+.research h2{margin-bottom:.35rem}
+.footerRail{height:4px;background:var(--gold);position:fixed;inset:auto 0 0}
+svg text{fill:var(--ink);font:500 13.25px system-ui}
+svg .hint{fill:var(--sub);font-size:11.2px}
+svg .a{fill:var(--teal);stroke:var(--teal)}
+svg .b{fill:var(--rose);stroke:var(--rose)}
+svg .strong{fill:var(--gold);stroke:var(--gold)}
+svg .gridline{stroke:var(--line);stroke-width:1.15;fill:none}
+svg .dash{stroke-dasharray:5 4}
+svg .outline{fill:none}
+@media(forced-colors:active){svg text,svg .hint{fill:CanvasText}svg .a,svg .b,svg .strong{fill:LinkText;stroke:CanvasText}svg .outline,svg .gridline{fill:none;stroke:CanvasText} .footerRail{background:Highlight}}
+</style></head><body>
+<main><nav aria-label="Site navigation"><a href="../../#advanced-samples">All advanced talks</a></nav><header><p class="eyebrow">Advanced science · Interactive companion</p><h1>Gravitational-wave posterior reweighting</h1><p class="lead">A different prior can change the answer without adding a single observational sample. See four equal contributors turn into effectively one.</p>
+<p class="scope">An original synthetic lab, not the full offline lecture. It uses no underlying experimental samples or recordings.</p></header>
+<section id="lab" aria-labelledby="lab-title"><div class="labHead"><h2 id="lab-title">Concentrate the weights</h2><button id="reset" type="button">Reset controls</button></div><div class="grid"><figure><svg id="chart" viewBox="0 0 520 246" role="img" aria-labelledby="figtitle figdesc"></svg><figcaption id="caption"></figcaption></figure><div id="controls"><div class="control"><label for="r">Weight ratio between adjacent draws <output for="r" id="out-r"></output></label><input type="range" id="r" min="1" max="8" step="0.1" value="3" data-fixed="1" data-unit="×"></div><div class="control"><label for="cut">Event: rank at least <output for="cut" id="out-cut"></output></label><input type="range" id="cut" min="1" max="3" step="1" value="2" data-fixed="0" data-unit=""></div><div class="control"><label class="choice" for="clip"><input type="checkbox" id="clip">Cap the highest weight at its neighbor</label></div></div></div><dl id="metrics" aria-live="polite"></dl></section>
+<section class="proof" aria-labelledby="reason"><div class="proof-main"><h2 id="reason">Why it happens</h2><p class="math">p′(θ | d) ∝ p(θ | d) · π′(θ) / π(θ);  ESS = (Σw)<sup>2</sup> / Σw<sup>2</sup>.</p><p>The likelihood stays fixed. An empirical event probability is the weight on the event divided by all weight. Squaring in ESS makes a few dominant draws count more. At ratio 1, each synthetic draw has the same weight, so ESS = 4. This index does not correct for correlation between draws or certify that they cover relevant regions.</p><h3>Make a prediction</h3><p>What if the revised prior puts most of its mass in a region absent from all four draws?</p><details><summary>Reveal the reasoning</summary><p>Reweighting cannot place mass on a draw that never occurred. Compare with independent sampling under the revised prior and check support. Even an increased ESS after clipping does not validate the original target, because clipping changes the weights and usually changes the estimand.</p></details></div></section>
+<section class="research"><h2>What the research tests</h2><p><a href="https://arxiv.org/abs/2612.23189" rel="noreferrer">LVK, GWTC-6.0 population properties (December 2026)</a> reports population inference from real merging compact binaries. The four draws here are not LVK observations, and event-level weight ESS alone is not a catalog-level inference check.</p></section></main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
+const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const f=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,"−"), div=(x,d)=>x/d, sum=a=>a.reduce((z,x)=>z+x,0);
+const label=(x,y,s,c="")=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}">${esc(s)}</text>`;
+const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+const dash=(x,y,X,Y,c="gridline")=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" class="${c}"/>`;
+const bar=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,h)}" rx="2" class="${c}"/>`;
+const poly=(xs,c)=>`<polyline points="${xs.map(([x,y])=>`${x},${y}`).join(" ")}" class="${c}" stroke-width="2.6" fill="none"/>`;
+function show(draw){
+ const inputs=[...document.querySelectorAll("#controls input")], svg=$("#chart"), refs=$("#metrics");
+ const run=()=>{
+   const p=Object.fromEntries(inputs.map(el=>[el.id,el.type==="checkbox"?el.checked:Number(el.value)]));
+   for(const el of inputs.filter(e=>e.type==="range")) {
+     const output=$("#out-"+el.id);
+     output.value=Number(el.value).toFixed(Number(el.getAttribute("data-fixed")))+el.getAttribute("data-unit");
+   }
+   const {graph,metric,caption,desc}=draw(p);
+   svg.innerHTML=`<title id="figtitle">Synthetic evaluation</title><desc id="figdesc">${esc(desc)}</desc>${graph}`;
+   refs.innerHTML=metric.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+   $("#caption").textContent=caption;
+ };
+ $("#controls").addEventListener("input",run);
+ $("#reset").addEventListener("click",()=>{
+   inputs.forEach(e=>e.type==="checkbox"?e.checked=e.defaultChecked:e.value=e.defaultValue);run();
+ });
+ run();
+}
+
+show(({r,cut,clip})=>{
+ const weights=[1,r,r**2,clip?r**2:r**3], norm=weights.map(x=>x/sum(weights)), ess=1/sum(norm.map(x=>x*x)), p=sum(norm.slice(cut));
+ const graph=[33,79,125,171].map((y,i)=>label(48,y+10,'Rank '+i,'hint')+dash(78,y+6,433,y+6)+bar(78,y-3,345*norm[i],18,i>=cut?'a':'b')+label(468,y+10,f(norm[i]*100,1)+'%')).join('')+label(262,228,"Green weights count toward the event","hint");
+ return {graph,metric:[["Event probability",f(100*p,1)+"%"],["Nominal draws","4"],["Weight-based ESS",f(ess,2)]],caption:clip?"Clipping can change the target distribution; it is not a more precise computation of the original prior.":"Exactly four synthetic draws. Only normalized weights change.",desc:"Ranks 0 through 3, normalized weights "+norm.map(x=>f(100*x,1)+" percent").join(", ")+"."};
+});
+</script></body></html>

@@ -1,1 +1,94 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Geometry of Rank-One LoRA · Talk preview</title><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#151b18;color:#f3f2e7;font:1.1rem/1.6 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:2.2rem 1.3rem 4rem}h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.07}h2{font-size:1.25rem}a{color:#c1ebda}small{color:#f7d75a;text-transform:uppercase;letter-spacing:.08em}details{margin-top:1.5rem;border:1px solid #879289;border-radius:.4rem;padding:1rem}summary{cursor:pointer;color:#ffe16c;padding:.3rem;min-height:44px}a:focus-visible,summary:focus-visible{outline:2px solid #ffe16c;outline-offset:4px}footer{position:fixed;inset:auto 0 0;height:4px;background:#ffd54a}</style><main><p><a href="../../#advanced-samples">All advanced talks</a></p><small>Interactive preview</small><h1>Geometry of Rank-One LoRA</h1><h2>Can the same starting function learn in different directions?</h2><p>A frozen matrix can receive a rank-one update uvᵀ. Setting one factor to zero makes the initial update zero even if the other factor is not zero.</p><p>If u is zero and v is nonzero, which factor can receive a first-order gradient through the product?</p><details><summary>Reveal the result</summary><p>u can; v cannot at that point. A zero-valued update need not have zero gradient in both factors.</p></details></main><footer aria-hidden="true"></footer></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Geometry of rank-one LoRA · Companion lab</title><style>:root{color-scheme:dark;--paper:#19221f;--card:#202c27;--ink:#f4f3e5;--sub:#c2d0c7;--line:#557167;--gold:#ffd54a;--teal:#83dbba;--rose:#f29c90}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.58 system-ui,sans-serif}
+main{max-width:72rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 4rem}
+header{max-width:55rem;margin:1.8rem 0 2rem}p{margin:.65rem 0}a{color:var(--teal)}a:hover{text-decoration-thickness:3px}
+.eyebrow,dt{color:var(--gold);text-transform:uppercase;font:650 .78rem/1.15 system-ui;letter-spacing:.09em}
+h1,h2{margin:.3rem 0 .75rem;font-family:Georgia,serif;line-height:1.07;font-weight:normal}
+h1{font-size:clamp(2.5rem,6.4vw,5rem);letter-spacing:-.035em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem)}
+.lead{font-size:1.2rem;max-width:65ch}
+.scope,sup{font-size:.89rem;color:var(--sub)}
+#lab,.proof{background:var(--card);border:1px solid var(--line);border-radius:.55rem;padding:clamp(.9rem,2.5vw,1.8rem)}
+.labHead{display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;gap:.55rem}
+.labHead h2{margin-bottom:.1rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(15rem,1fr);gap:1.25rem}
+@media(max-width:770px){.grid{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;min-width:0}
+#chart{display:block;width:100%;height:auto;height:clamp(13.5rem,36vw,23rem);background:#171f1c;border:1px solid var(--line);border-radius:.45rem}
+figcaption{padding:.45rem 0;font-size:.87rem;color:var(--sub)}
+#controls{align-self:start;margin:.5rem 0 0}
+.control{border-top:1px solid var(--line);padding:.55rem 0}
+.control label{display:flex;justify-content:space-between;gap:.5rem;font-weight:650}
+.control input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--gold)}
+.control input[type=checkbox]{height:1.25rem;width:1.25rem;accent-color:var(--gold);flex-shrink:0}
+.control label.choice{display:flex;align-items:center;justify-content:flex-start;min-height:44px;cursor:pointer}
+output{color:var(--gold);white-space:nowrap}
+dl#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.2rem,1fr));gap:.65rem;margin:.55rem 0 0}
+dl#metrics>div{border-left:2px solid var(--gold);padding:.45rem .62rem;background:#19231e}
+dd{margin:.35rem 0 0;font:700 clamp(1.1rem,2.5vw,1.6rem)/1.2 system-ui}
+button,summary{font:inherit;cursor:pointer}
+button{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:.35rem;min-height:44px;padding:.25rem .75rem}
+button:hover,summary:hover{border-color:var(--gold)}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.proof{margin-top:1.2rem}
+.proof h2,p.math{margin:.35rem 0}
+.proof-main{max-width:76ch}
+p.math{padding:.6rem .8rem;background:#19231e;border-left:2px solid var(--teal);font:1.1rem/1.55 Georgia,serif;overflow-wrap:anywhere}
+details{margin:.8rem 0 .2rem;border-top:1px solid var(--line);padding-top:.45rem}
+summary{display:list-item;min-height:44px;color:var(--gold);padding:.25rem .4rem}
+.research{padding:.7rem .1rem 0;margin-top:1rem;max-width:78ch}
+.research h2{margin-bottom:.35rem}
+.footerRail{height:4px;background:var(--gold);position:fixed;inset:auto 0 0}
+svg text{fill:var(--ink);font:500 13.25px system-ui}
+svg .hint{fill:var(--sub);font-size:11.2px}
+svg .a{fill:var(--teal);stroke:var(--teal)}
+svg .b{fill:var(--rose);stroke:var(--rose)}
+svg .strong{fill:var(--gold);stroke:var(--gold)}
+svg .gridline{stroke:var(--line);stroke-width:1.15;fill:none}
+svg .dash{stroke-dasharray:5 4}
+svg .outline{fill:none}
+@media(forced-colors:active){svg text,svg .hint{fill:CanvasText}svg .a,svg .b,svg .strong{fill:LinkText;stroke:CanvasText}svg .outline,svg .gridline{fill:none;stroke:CanvasText} .footerRail{background:Highlight}}
+</style></head><body>
+<main><nav aria-label="Site navigation"><a href="../../#advanced-samples">All advanced talks</a></nav><header><p class="eyebrow">Advanced science · Interactive companion</p><h1>Geometry of rank-one LoRA</h1><p class="lead">The same zero-valued adapter can learn faster or slower on its first step, depending on which nonzero factor was already pointing where.</p>
+<p class="scope">An original synthetic lab, not the full offline lecture. It uses no underlying experimental samples or recordings.</p></header>
+<section id="lab" aria-labelledby="lab-title"><div class="labHead"><h2 id="lab-title">Rotate a rank-one update</h2><button id="reset" type="button">Reset controls</button></div><div class="grid"><figure><svg id="chart" viewBox="0 0 520 246" role="img" aria-labelledby="figtitle figdesc"></svg><figcaption id="caption"></figcaption></figure><div id="controls"><div class="control"><label for="angle">Orientation of nonzero factor v <output for="angle" id="out-angle"></output></label><input type="range" id="angle" min="0" max="90" step="1" value="33" data-fixed="0" data-unit="°"></div><div class="control"><label for="eta">Learning rate η <output for="eta" id="out-eta"></output></label><input type="range" id="eta" min="0.1" max="2.4" step="0.05" value="0.6" data-fixed="2" data-unit=""></div></div></div><dl id="metrics" aria-live="polite"></dl></section>
+<section class="proof" aria-labelledby="reason"><div class="proof-main"><h2 id="reason">Why it happens</h2><p class="math">L = ½‖uv<sup>T</sup> − A‖<sub>F</sub><sup>2</sup>; at u = 0: ∇<sub>u</sub>L = −Av, ∇<sub>v</sub>L = 0; ΔW after one step = ηAvv<sup>T</sup>.</p><p>A is the desired dense change diag(2, 1), and v is a unit vector. At u = 0 all angles start with the identical map. One simultaneous gradient step changes the loss by ½ η(η − 2)‖Av‖². Aligning with a stronger direction helps only while that expression is negative.</p><h3>Make a prediction</h3><p>Does aligning with the strongest direction guarantee an improvement? Find a setting where stronger alignment hurts.</p><details><summary>Reveal the reasoning</summary><p>Set η above 2. Then η(η−2) is positive: a larger ‖Av‖² makes the first step worse. At η = 1, the angle near 0° instead gives the larger improvement. This exact local result does not characterize a trained model’s later nonlinear trajectory.</p></details></div></section>
+<section class="research"><h2>What the research tests</h2><p><a href="https://proceedings.mlr.press/v306/zhao26o.html" rel="noreferrer">Zhao, Han &amp; Hovy, ICML 2026</a> study geometry-guided initialization for extremely low-rank updates. This 2×2 example isolates orientation; it does not reproduce their model-scale results.</p></section></main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
+const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const f=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,"−"), div=(x,d)=>x/d, sum=a=>a.reduce((z,x)=>z+x,0);
+const label=(x,y,s,c="")=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}">${esc(s)}</text>`;
+const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+const dash=(x,y,X,Y,c="gridline")=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" class="${c}"/>`;
+const bar=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,h)}" rx="2" class="${c}"/>`;
+const poly=(xs,c)=>`<polyline points="${xs.map(([x,y])=>`${x},${y}`).join(" ")}" class="${c}" stroke-width="2.6" fill="none"/>`;
+function show(draw){
+ const inputs=[...document.querySelectorAll("#controls input")], svg=$("#chart"), refs=$("#metrics");
+ const run=()=>{
+   const p=Object.fromEntries(inputs.map(el=>[el.id,el.type==="checkbox"?el.checked:Number(el.value)]));
+   for(const el of inputs.filter(e=>e.type==="range")) {
+     const output=$("#out-"+el.id);
+     output.value=Number(el.value).toFixed(Number(el.getAttribute("data-fixed")))+el.getAttribute("data-unit");
+   }
+   const {graph,metric,caption,desc}=draw(p);
+   svg.innerHTML=`<title id="figtitle">Synthetic evaluation</title><desc id="figdesc">${esc(desc)}</desc>${graph}`;
+   refs.innerHTML=metric.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+   $("#caption").textContent=caption;
+ };
+ $("#controls").addEventListener("input",run);
+ $("#reset").addEventListener("click",()=>{
+   inputs.forEach(e=>e.type==="checkbox"?e.checked=e.defaultChecked:e.value=e.defaultValue);run();
+ });
+ run();
+}
+
+show(({angle,eta})=>{
+ const r=angle*Math.PI/180, v=[Math.cos(r),Math.sin(r)], Av=[2*v[0],v[1]], D=[eta*Av[0]*v[0],eta*Av[0]*v[1],eta*Av[1]*v[0],eta*Av[1]*v[1]], rr=D.map((x,i)=>x-[2,0,0,1][i]), loss=sum(rr.map(x=>x*x))/2, sense=Av[0]**2+Av[1]**2;
+ const cells=(vals,x0)=>vals.map((x,i)=>{
+   const a=x0+i%2*69,y=62+Math.floor(i/2)*65,w=61,h=57,opacity=.65*Math.min(1,Math.abs(x)/4.8);
+   return bar(a,y,w,h,"gridline outline")+'<g opacity="'+opacity+'">'+bar(a,y,w,h,x<0?"b":"a")+'</g>'+label(a+w/2,y+34,f(x,2));
+ }).join("");
+ return {graph:label(119,37,"First rank-one update")+label(396,37,"Desired dense change")+cells(D,53)+cells([2,0,0,1],331)+dash(253,54,253,197)+label(255,225,"Starting ΔW is zero at every angle; first updates are not.","hint"),
+ metric:[["Initial loss","2.50"],["Loss after one step",f(loss,3)],["‖Av‖²",f(sense,3)]],caption:"Synthetic 2×2 squared-loss problem. The two matrices use the same cell color scale.",desc:"Rank-one update entries "+D.map(x=>f(x,2)).join(", ")+". Target entries 2, 0, 0, 1."};
+});
+</script></body></html>

@@ -1,1 +1,94 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metric Scale in Visual Reconstruction · Talk preview</title><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#151b18;color:#f3f2e7;font:1.1rem/1.6 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:2.2rem 1.3rem 4rem}h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.07}h2{font-size:1.25rem}a{color:#c1ebda}small{color:#f7d75a;text-transform:uppercase;letter-spacing:.08em}details{margin-top:1.5rem;border:1px solid #879289;border-radius:.4rem;padding:1rem}summary{cursor:pointer;color:#ffe16c;padding:.3rem;min-height:44px}a:focus-visible,summary:focus-visible{outline:2px solid #ffe16c;outline-offset:4px}footer{position:fixed;inset:auto 0 0;height:4px;background:#ffd54a}</style><main><p><a href="../../#advanced-samples">All advanced talks</a></p><small>Interactive preview</small><h1>Metric Scale in Visual Reconstruction</h1><h2>Can images fix absolute scale by themselves?</h2><p>In a calibrated pinhole camera, a pixel location depends on coordinate ratios. Scaling both scene coordinates and camera translation by the same positive factor can preserve the observations.</p><p>If camera-space coordinates (x, y, z) all double, what happens to x/z and y/z?</p><details><summary>Reveal the result</summary><p>Neither ratio changes. An independent metric reference can break that ambiguity.</p></details></main><footer aria-hidden="true"></footer></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Metric scale in visual reconstruction · Companion lab</title><style>:root{color-scheme:dark;--paper:#19221f;--card:#202c27;--ink:#f4f3e5;--sub:#c2d0c7;--line:#557167;--gold:#ffd54a;--teal:#83dbba;--rose:#f29c90}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.58 system-ui,sans-serif}
+main{max-width:72rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 4rem}
+header{max-width:55rem;margin:1.8rem 0 2rem}p{margin:.65rem 0}a{color:var(--teal)}a:hover{text-decoration-thickness:3px}
+.eyebrow,dt{color:var(--gold);text-transform:uppercase;font:650 .78rem/1.15 system-ui;letter-spacing:.09em}
+h1,h2{margin:.3rem 0 .75rem;font-family:Georgia,serif;line-height:1.07;font-weight:normal}
+h1{font-size:clamp(2.5rem,6.4vw,5rem);letter-spacing:-.035em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem)}
+.lead{font-size:1.2rem;max-width:65ch}
+.scope,sup{font-size:.89rem;color:var(--sub)}
+#lab,.proof{background:var(--card);border:1px solid var(--line);border-radius:.55rem;padding:clamp(.9rem,2.5vw,1.8rem)}
+.labHead{display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;gap:.55rem}
+.labHead h2{margin-bottom:.1rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(15rem,1fr);gap:1.25rem}
+@media(max-width:770px){.grid{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;min-width:0}
+#chart{display:block;width:100%;height:auto;height:clamp(13.5rem,36vw,23rem);background:#171f1c;border:1px solid var(--line);border-radius:.45rem}
+figcaption{padding:.45rem 0;font-size:.87rem;color:var(--sub)}
+#controls{align-self:start;margin:.5rem 0 0}
+.control{border-top:1px solid var(--line);padding:.55rem 0}
+.control label{display:flex;justify-content:space-between;gap:.5rem;font-weight:650}
+.control input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--gold)}
+.control input[type=checkbox]{height:1.25rem;width:1.25rem;accent-color:var(--gold);flex-shrink:0}
+.control label.choice{display:flex;align-items:center;justify-content:flex-start;min-height:44px;cursor:pointer}
+output{color:var(--gold);white-space:nowrap}
+dl#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.2rem,1fr));gap:.65rem;margin:.55rem 0 0}
+dl#metrics>div{border-left:2px solid var(--gold);padding:.45rem .62rem;background:#19231e}
+dd{margin:.35rem 0 0;font:700 clamp(1.1rem,2.5vw,1.6rem)/1.2 system-ui}
+button,summary{font:inherit;cursor:pointer}
+button{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:.35rem;min-height:44px;padding:.25rem .75rem}
+button:hover,summary:hover{border-color:var(--gold)}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.proof{margin-top:1.2rem}
+.proof h2,p.math{margin:.35rem 0}
+.proof-main{max-width:76ch}
+p.math{padding:.6rem .8rem;background:#19231e;border-left:2px solid var(--teal);font:1.1rem/1.55 Georgia,serif;overflow-wrap:anywhere}
+details{margin:.8rem 0 .2rem;border-top:1px solid var(--line);padding-top:.45rem}
+summary{display:list-item;min-height:44px;color:var(--gold);padding:.25rem .4rem}
+.research{padding:.7rem .1rem 0;margin-top:1rem;max-width:78ch}
+.research h2{margin-bottom:.35rem}
+.footerRail{height:4px;background:var(--gold);position:fixed;inset:auto 0 0}
+svg text{fill:var(--ink);font:500 13.25px system-ui}
+svg .hint{fill:var(--sub);font-size:11.2px}
+svg .a{fill:var(--teal);stroke:var(--teal)}
+svg .b{fill:var(--rose);stroke:var(--rose)}
+svg .strong{fill:var(--gold);stroke:var(--gold)}
+svg .gridline{stroke:var(--line);stroke-width:1.15;fill:none}
+svg .dash{stroke-dasharray:5 4}
+svg .outline{fill:none}
+@media(forced-colors:active){svg text,svg .hint{fill:CanvasText}svg .a,svg .b,svg .strong{fill:LinkText;stroke:CanvasText}svg .outline,svg .gridline{fill:none;stroke:CanvasText} .footerRail{background:Highlight}}
+</style></head><body>
+<main><nav aria-label="Site navigation"><a href="../../#advanced-samples">All advanced talks</a></nav><header><p class="eyebrow">Advanced science · Interactive companion</p><h1>Metric scale in visual reconstruction</h1><p class="lead">A calibrated image can pin down rays without telling you how far along them an object lies. An independent distance changes what you can recover.</p>
+<p class="scope">An original synthetic lab, not the full offline lecture. It uses no underlying experimental samples or recordings.</p></header>
+<section id="lab" aria-labelledby="lab-title"><div class="labHead"><h2 id="lab-title">Scale a two-camera scene</h2><button id="reset" type="button">Reset controls</button></div><div class="grid"><figure><svg id="chart" viewBox="0 0 520 246" role="img" aria-labelledby="figtitle figdesc"></svg><figcaption id="caption"></figcaption></figure><div id="controls"><div class="control"><label for="s">World scale <output for="s" id="out-s"></output></label><input type="range" id="s" min="0.5" max="3" step="0.05" value="1.75" data-fixed="2" data-unit="×"></div><div class="control"><label for="b">Reference baseline <output for="b" id="out-b"></output></label><input type="range" id="b" min="0.3" max="1.3" step="0.05" value="0.8" data-fixed="2" data-unit=" m"></div><div class="control"><label class="choice" for="fixed"><input type="checkbox" id="fixed">Hold the baseline at its measured value</label></div></div></div><dl id="metrics" aria-live="polite"></dl></section>
+<section class="proof" aria-labelledby="reason"><div class="proof-main"><h2 id="reason">Why it happens</h2><p class="math">x<sub>1</sub> = fX/Z; x<sub>2</sub> = f(X − B)/Z; x<sub>1</sub> − x<sub>2</sub> = fB/Z.</p><p>The two pinhole cameras are aligned, have known focal parameter f = 1 in normalized coordinates, and have baseline B. Scaling X, Z, and B together leaves both ratios unchanged. An independently known B makes depth recoverable from disparity in this model.</p><h3>Make a prediction</h3><p>If you double world scale and camera separation, can a perfect reprojection score tell you which world has the true size?</p><details><summary>Reveal the reasoning</summary><p>No. Correspondences, the projection ratios, and the score stay identical. Lock an independently measured baseline and repeat: disparity now changes. A model may still infer scale from known objects or priors, but those priors are additional information.</p></details></div></section>
+<section class="research"><h2>What the research tests</h2><p><a href="https://arxiv.org/abs/2612.22925" rel="noreferrer">Wu et al., GenMap (December 2026 preprint)</a> estimate geometry and metric scale with learned video priors in sparse-view reconstruction. This controlled two-camera example tests observability, not model performance.</p></section></main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
+const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const f=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,"−"), div=(x,d)=>x/d, sum=a=>a.reduce((z,x)=>z+x,0);
+const label=(x,y,s,c="")=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}">${esc(s)}</text>`;
+const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+const dash=(x,y,X,Y,c="gridline")=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" class="${c}"/>`;
+const bar=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,h)}" rx="2" class="${c}"/>`;
+const poly=(xs,c)=>`<polyline points="${xs.map(([x,y])=>`${x},${y}`).join(" ")}" class="${c}" stroke-width="2.6" fill="none"/>`;
+function show(draw){
+ const inputs=[...document.querySelectorAll("#controls input")], svg=$("#chart"), refs=$("#metrics");
+ const run=()=>{
+   const p=Object.fromEntries(inputs.map(el=>[el.id,el.type==="checkbox"?el.checked:Number(el.value)]));
+   for(const el of inputs.filter(e=>e.type==="range")) {
+     const output=$("#out-"+el.id);
+     output.value=Number(el.value).toFixed(Number(el.getAttribute("data-fixed")))+el.getAttribute("data-unit");
+   }
+   const {graph,metric,caption,desc}=draw(p);
+   svg.innerHTML=`<title id="figtitle">Synthetic evaluation</title><desc id="figdesc">${esc(desc)}</desc>${graph}`;
+   refs.innerHTML=metric.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+   $("#caption").textContent=caption;
+ };
+ $("#controls").addEventListener("input",run);
+ $("#reset").addEventListener("click",()=>{
+   inputs.forEach(e=>e.type==="checkbox"?e.checked=e.defaultChecked:e.value=e.defaultValue);run();
+ });
+ run();
+}
+
+show(({s,b,fixed})=>{
+ const B=b*(fixed?1:s), z=4*s, frame=[[-1.2,.75],[.7,.75],[.7,-.55],[-1.2,-.55]];
+ const panels=[0,B].map((cc,i)=>{
+   const sx=136+i*247,sy=131, pts=frame.map(([X,Y])=>[sx+92*(X*s-cc)/z,sy-92*Y*s/z]);
+   return bar(sx-94,53,188,162,"gridline outline")+dash(sx-87,sy,sx+87,sy)+dash(sx,61,sx,208)+poly([...pts,pts[0]],"a outline")+label(sx,34,i?"Camera 2":"Camera 1")+label(sx,234,"Normalized image coordinates","hint");
+ });
+ const delta=B/z, inferred=fixed?b/delta:NaN;
+ return {graph:panels.join(""),metric:[["Physical baseline",f(B,2)+" m"],["Image disparity",f(delta,3)],["Anchored depth",fixed?f(inferred,2)+" m":"Unfixed"]],caption:fixed?"With a fixed baseline, scaling the scene changes disparity.":"Scaling the baseline and scene together leaves both images unchanged.",desc:"Two synthetic calibrated views. Relative shift "+f(delta,3)+". Constructed scene depth "+f(z,2)+" metres."};
+});
+</script></body></html>

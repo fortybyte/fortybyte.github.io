@@ -1,1 +1,94 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Speculative Decoding · Talk preview</title><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#151b18;color:#f3f2e7;font:1.1rem/1.6 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:2.2rem 1.3rem 4rem}h1{font-size:clamp(2.1rem,6vw,3.4rem);line-height:1.07}h2{font-size:1.25rem}a{color:#c1ebda}small{color:#f7d75a;text-transform:uppercase;letter-spacing:.08em}details{margin-top:1.5rem;border:1px solid #879289;border-radius:.4rem;padding:1rem}summary{cursor:pointer;color:#ffe16c;padding:.3rem;min-height:44px}a:focus-visible,summary:focus-visible{outline:2px solid #ffe16c;outline-offset:4px}footer{position:fixed;inset:auto 0 0;height:4px;background:#ffd54a}</style><main><p><a href="../../#advanced-samples">All advanced talks</a></p><small>Interactive preview</small><h1>Speculative Decoding</h1><h2>What happens when a draft offers a token the target gives less weight?</h2><p>Speculative decoding must preserve the target model’s output distribution, not merely keep the draft’s likely tokens.</p><p>If a token has draft probability 0.60 and target probability 0.30, what fraction of proposals for that token can the verifier accept?</p><details><summary>Reveal the result</summary><p>One half: min(1, 0.30/0.60). The rejection branch still needs to redistribute probability correctly.</p></details></main><footer aria-hidden="true"></footer></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Speculative decoding · Companion lab</title><style>:root{color-scheme:dark;--paper:#19221f;--card:#202c27;--ink:#f4f3e5;--sub:#c2d0c7;--line:#557167;--gold:#ffd54a;--teal:#83dbba;--rose:#f29c90}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.58 system-ui,sans-serif}
+main{max-width:72rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 4rem}
+header{max-width:55rem;margin:1.8rem 0 2rem}p{margin:.65rem 0}a{color:var(--teal)}a:hover{text-decoration-thickness:3px}
+.eyebrow,dt{color:var(--gold);text-transform:uppercase;font:650 .78rem/1.15 system-ui;letter-spacing:.09em}
+h1,h2{margin:.3rem 0 .75rem;font-family:Georgia,serif;line-height:1.07;font-weight:normal}
+h1{font-size:clamp(2.5rem,6.4vw,5rem);letter-spacing:-.035em}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem)}
+.lead{font-size:1.2rem;max-width:65ch}
+.scope,sup{font-size:.89rem;color:var(--sub)}
+#lab,.proof{background:var(--card);border:1px solid var(--line);border-radius:.55rem;padding:clamp(.9rem,2.5vw,1.8rem)}
+.labHead{display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;gap:.55rem}
+.labHead h2{margin-bottom:.1rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(15rem,1fr);gap:1.25rem}
+@media(max-width:770px){.grid{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;min-width:0}
+#chart{display:block;width:100%;height:auto;height:clamp(13.5rem,36vw,23rem);background:#171f1c;border:1px solid var(--line);border-radius:.45rem}
+figcaption{padding:.45rem 0;font-size:.87rem;color:var(--sub)}
+#controls{align-self:start;margin:.5rem 0 0}
+.control{border-top:1px solid var(--line);padding:.55rem 0}
+.control label{display:flex;justify-content:space-between;gap:.5rem;font-weight:650}
+.control input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--gold)}
+.control input[type=checkbox]{height:1.25rem;width:1.25rem;accent-color:var(--gold);flex-shrink:0}
+.control label.choice{display:flex;align-items:center;justify-content:flex-start;min-height:44px;cursor:pointer}
+output{color:var(--gold);white-space:nowrap}
+dl#metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.2rem,1fr));gap:.65rem;margin:.55rem 0 0}
+dl#metrics>div{border-left:2px solid var(--gold);padding:.45rem .62rem;background:#19231e}
+dd{margin:.35rem 0 0;font:700 clamp(1.1rem,2.5vw,1.6rem)/1.2 system-ui}
+button,summary{font:inherit;cursor:pointer}
+button{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:.35rem;min-height:44px;padding:.25rem .75rem}
+button:hover,summary:hover{border-color:var(--gold)}
+button:focus-visible,summary:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.proof{margin-top:1.2rem}
+.proof h2,p.math{margin:.35rem 0}
+.proof-main{max-width:76ch}
+p.math{padding:.6rem .8rem;background:#19231e;border-left:2px solid var(--teal);font:1.1rem/1.55 Georgia,serif;overflow-wrap:anywhere}
+details{margin:.8rem 0 .2rem;border-top:1px solid var(--line);padding-top:.45rem}
+summary{display:list-item;min-height:44px;color:var(--gold);padding:.25rem .4rem}
+.research{padding:.7rem .1rem 0;margin-top:1rem;max-width:78ch}
+.research h2{margin-bottom:.35rem}
+.footerRail{height:4px;background:var(--gold);position:fixed;inset:auto 0 0}
+svg text{fill:var(--ink);font:500 13.25px system-ui}
+svg .hint{fill:var(--sub);font-size:11.2px}
+svg .a{fill:var(--teal);stroke:var(--teal)}
+svg .b{fill:var(--rose);stroke:var(--rose)}
+svg .strong{fill:var(--gold);stroke:var(--gold)}
+svg .gridline{stroke:var(--line);stroke-width:1.15;fill:none}
+svg .dash{stroke-dasharray:5 4}
+svg .outline{fill:none}
+@media(forced-colors:active){svg text,svg .hint{fill:CanvasText}svg .a,svg .b,svg .strong{fill:LinkText;stroke:CanvasText}svg .outline,svg .gridline{fill:none;stroke:CanvasText} .footerRail{background:Highlight}}
+</style></head><body>
+<main><nav aria-label="Site navigation"><a href="../../#advanced-samples">All advanced talks</a></nav><header><p class="eyebrow">Advanced science · Interactive companion</p><h1>Speculative decoding</h1><p class="lead">The verifier can keep draft tokens to save work, but it should not change how often the target would emit each token. This lab makes the probability accounting visible.</p>
+<p class="scope">An original synthetic lab, not the full offline lecture. It uses no underlying experimental samples or recordings.</p></header>
+<section id="lab" aria-labelledby="lab-title"><div class="labHead"><h2 id="lab-title">Where rejected probability goes</h2><button id="reset" type="button">Reset controls</button></div><div class="grid"><figure><svg id="chart" viewBox="0 0 520 246" role="img" aria-labelledby="figtitle figdesc"></svg><figcaption id="caption"></figcaption></figure><div id="controls"><div class="control"><label for="m">Draft mix <output for="m" id="out-m"></output></label><input type="range" id="m" min="0" max="100" step="1" value="65" data-fixed="0" data-unit="%"></div><div class="control"><label class="choice" for="naive"><input type="checkbox" id="naive">On rejection, sample directly from the target</label></div></div></div><dl id="metrics" aria-live="polite"></dl></section>
+<section class="proof" aria-labelledby="reason"><div class="proof-main"><h2 id="reason">Why it happens</h2><p class="math">q(x) min(1, p(x)/q(x)) = min(p(x), q(x)). Residual mass: [p(x) − q(x)]<sup>+</sup>.</p><p>For a token proposed by q, the clipped acceptance ratio keeps exactly the overlap. Normalize only the missing target mass on rejection. Total rejection probability equals the sum of missing masses, so this fallback restores p for every token. If rejection never occurs, no residual is needed.</p><h3>Make a prediction</h3><p>Can you use this proof if the verifier reuses target scores from a different accepted prefix?</p><details><summary>Reveal the reasoning</summary><p>Not in general. The proof holds for one common context and its own p. If the accepted prefix changes, the conditional target may change. Compare with the actual complete-context law; the overall acceptance rate is not a correctness test.</p></details></div></section>
+<section class="research"><h2>What the research tests</h2><p><a href="https://proceedings.mlr.press/v202/leviathan23a.html" rel="noreferrer">Leviathan et al., ICML 2023</a> gives the stochastic correction rule. <a href="https://arxiv.org/abs/2610.29210" rel="noreferrer">Lee et al., October 2026 preprint</a> examine when scores computed in earlier tree verification can be reused; the three-token example neither simulates that system nor measures speed.</p></section></main><div class="footerRail" aria-hidden="true"></div><script>"use strict";
+const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const f=(x,n=2)=>Number(x).toFixed(n).replace(/^-/,"−"), div=(x,d)=>x/d, sum=a=>a.reduce((z,x)=>z+x,0);
+const label=(x,y,s,c="")=>`<text x="${x}" y="${y}" text-anchor="middle" class="${c}">${esc(s)}</text>`;
+const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"/>`;
+const dash=(x,y,X,Y,c="gridline")=>`<line x1="${x}" y1="${y}" x2="${X}" y2="${Y}" class="${c}"/>`;
+const bar=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0,h)}" rx="2" class="${c}"/>`;
+const poly=(xs,c)=>`<polyline points="${xs.map(([x,y])=>`${x},${y}`).join(" ")}" class="${c}" stroke-width="2.6" fill="none"/>`;
+function show(draw){
+ const inputs=[...document.querySelectorAll("#controls input")], svg=$("#chart"), refs=$("#metrics");
+ const run=()=>{
+   const p=Object.fromEntries(inputs.map(el=>[el.id,el.type==="checkbox"?el.checked:Number(el.value)]));
+   for(const el of inputs.filter(e=>e.type==="range")) {
+     const output=$("#out-"+el.id);
+     output.value=Number(el.value).toFixed(Number(el.getAttribute("data-fixed")))+el.getAttribute("data-unit");
+   }
+   const {graph,metric,caption,desc}=draw(p);
+   svg.innerHTML=`<title id="figtitle">Synthetic evaluation</title><desc id="figdesc">${esc(desc)}</desc>${graph}`;
+   refs.innerHTML=metric.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+   $("#caption").textContent=caption;
+ };
+ $("#controls").addEventListener("input",run);
+ $("#reset").addEventListener("click",()=>{
+   inputs.forEach(e=>e.type==="checkbox"?e.checked=e.defaultChecked:e.value=e.defaultValue);run();
+ });
+ run();
+}
+
+show(({m,naive})=>{
+ const s=m/100, p=[.5,.3,.2], q=[.20+.50*s,.50-.35*s,.30-.15*s], keep=q.map((x,i)=>Math.min(x,p[i])), accept=sum(keep), rej=Math.max(0,1-accept), inc=p.map((x,i)=>naive?rej*x:Math.max(0,x-q[i])), actual=keep.map((x,i)=>x+inc[i]), tv=sum(actual.map((x,i)=>Math.abs(x-p[i])))/2;
+ const g=[111,261,411].map((x,i)=>{
+   const w=44,y=186,F=211;
+   return bar(x-53,y-F*q[i],28,F*q[i],"outline gridline")+bar(x-15,y-F*keep[i],w,F*keep[i],"a")+bar(x-15,y-F*actual[i],w,F*inc[i],"b")+dash(x-19,y-F*p[i],x+43,y-F*p[i],"strong dash")+label(x,y+26,["A","B","C"][i]);
+ }).join("");
+ const graph=dash(23,187,495,187)+g+label(260,231,"Outline: draft · green: accepted · pink: fallback · gold dash: target","hint");
+ return {graph,metric:[["Accepted mass",f(100*accept,1)+"%"],["Reject and correct",f(100*rej,1)+"%"],["TV from target",f(100*tv,2)+"%"]],caption:naive?"Naive fallback can overweight tokens already represented in kept proposals.":"Accepted mass and missing target mass sum to the original target, token by token.",desc:"Target A B C percentages 50, 30, 20. Produced probabilities "+actual.map(x=>f(100*x,1)+" percent").join(", ")+"."};
+});
+</script></body></html>
