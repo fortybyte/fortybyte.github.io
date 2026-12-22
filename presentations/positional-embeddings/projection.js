@@ -28,8 +28,7 @@ window.ProjectionControls = (() => {
       board.addEventListener(type, event => event.stopPropagation());
     }
 
-    const ink = canvas.getContext('2d');
-    let stroke = null;
+    let ink = null, stroke = null;
     function draw(event) {
       const x = event.offsetX * canvas.width / canvas.clientWidth;
       const y = event.offsetY * canvas.height / canvas.clientHeight;
@@ -45,7 +44,7 @@ window.ProjectionControls = (() => {
       stroke = {id: event.pointerId, x, y};
     }
     canvas.onpointerdown = event => {
-      if (stroke || event.button !== 0) return;
+      if (!visible || stroke || event.button !== 0) return;
       canvas.setPointerCapture(event.pointerId);
       draw(event);
     };
@@ -66,23 +65,22 @@ window.ProjectionControls = (() => {
       }
       visible = !visible;
       stroke = null;
-      if (visible) {
-        if (!board.open) {
-          board.showModal();
-          onBoardChange?.(true);
+      if (visible && !board.open) {
+        board.showModal();
+        if (!ink) {
+          const scale = Math.min(devicePixelRatio, 2);
+          canvas.width = Math.ceil(canvas.clientWidth * scale);
+          canvas.height = Math.ceil(canvas.clientHeight * scale);
+          ink = canvas.getContext('2d');
+          ink.fillStyle = ink.strokeStyle = '#fff';
+          ink.lineCap = 'round';
+          ink.lineWidth = 3 * scale;
         }
-        board.classList.remove('is-white');
-        const scale = Math.min(devicePixelRatio, 2);
-        canvas.width = Math.ceil(canvas.clientWidth * scale);
-        canvas.height = Math.ceil(canvas.clientHeight * scale);
-        ink.fillStyle = ink.strokeStyle = '#fff';
-        ink.lineCap = 'round';
-        ink.lineWidth = 3 * scale;
+        onBoardChange?.(true);
       }
       function finish() {
         if (visible) return;
         board.close();
-        canvas.width = 0;
         onBoardChange?.(false);
       }
       if (reduced.matches) return finish();
