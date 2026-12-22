@@ -1,0 +1,34 @@
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+[hidden]{display:none!important}
+:root{--red:#ff897b;--pink:#f3abc9}
+#stage{position:absolute;top:50%;left:50%;width:1600px;height:900px;transform-origin:center;overflow:hidden;isolation:isolate;user-select:none}
+#field,#plot,#ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ink>div{position:absolute;white-space:nowrap;transform:translate(-50%,-50%)}
+.eq .katex-display{margin:0}.eq .katex{font-size:1em}
+#plot{overflow:visible}#plot text{font-family:var(--projection-font);font-variant-numeric:tabular-nums}
+#plot .mono,.mono{font-family:"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:-.035em}
+#dial{position:absolute;width:700px;height:44px;accent-color:var(--projection-yellow);margin:0;cursor:ew-resize;touch-action:none}
+#refs{position:absolute;inset:76px 82px 90px;font-size:29px}
+#refs .talk-sources{gap:55px}
+#refs li{margin-bottom:28px}
+.credits{position:absolute;bottom:0;left:26px;right:20px;line-height:1.42;font-size:23px;color:var(--projection-muted);border-top:1px solid var(--projection-rule);padding-top:17px}
+.credits a{white-space:nowrap;color:inherit;text-underline-offset:4px}
+dialog{border:1px solid #555;background:#171717;color:inherit;max-width:min(95vw,1040px);max-height:85vh;padding:26px}
+dialog::backdrop{background:#000c}
+#contents>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(95%,290px),1fr));gap:6px}
+#contents button{font:inherit;font-size:18px;text-align:left;color:inherit;background:none;border:0;padding:10px;cursor:pointer}
+#contents button[aria-current=true],#contents button:hover,#contents button:focus-visible{color:var(--projection-yellow);background:#262622}
+#contents header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:25px}
+:focus-visible{outline:2px solid var(--projection-yellow);outline-offset:4px}
+@media print{#stage{position:relative}}
+.projection-seek:has(input.by-pointer),#dial.by-pointer:focus{outline:none}
+#dial{--g-paper:#111111;--g-ink:#f2f0e9;--g-thread:#86d8ca;--g-pin:#ffd54a;--g-idle:#9a98a4;color:#ffd54a}
+#plot .mono{white-space:pre}
+#refs h1{margin:0 0 45px;font-size:42px;font-weight:600}
+
+.emblem{position:absolute;aspect-ratio:1;object-fit:contain;pointer-events:none}
+#ioai{background:#fff}
+#order button{position:absolute;top:276px;width:224px;height:100px;background:none;border:3px solid transparent;border-radius:12px;cursor:pointer;padding:0}
+#order button:hover{border-color:var(--projection-rule)}
+#order button[aria-pressed=true]{border-color:var(--projection-yellow)}

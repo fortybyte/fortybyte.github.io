@@ -1,0 +1,124 @@
+@font-face {
+  font-family: "Fira Sans";
+  src: url("fonts/FiraSans-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Sans";
+  src: url("fonts/FiraSans-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --projection-font: "Fira Sans", Arial, sans-serif;
+  color-scheme: dark;
+  --projection-ground: #111111;
+  --projection-ink: #f2f0e9;
+  --projection-muted: #bdbbb5;
+  --projection-rule: #494946;
+  --projection-yellow: #ffd54a;
+  --projection-cool: #86d8ca;
+  --projection-clearance: 60px;
+}
+
+body {
+  background-color: var(--projection-ground);
+  color: var(--projection-ink);
+  font-family: var(--projection-font);
+}
+
+.projection-navigation {
+  position: fixed;
+  z-index: 100;
+  inset: auto 0 0;
+  height: var(--projection-clearance);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0;
+  padding: 0 14px 0 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.projection-navigation .projection-arrow {
+  appearance: none;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  color: var(--projection-yellow);
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.projection-navigation .projection-arrow:enabled:hover {
+  background: var(--projection-ground);
+  color: var(--projection-yellow);
+}
+
+.projection-navigation .projection-arrow:disabled {
+  opacity: .30;
+  cursor: default;
+}
+
+.projection-arrow svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.projection-navigation .projection-arrow:focus-visible {
+  outline: 2px solid var(--projection-yellow);
+  outline-offset: -2px;
+}
+
+/* The native range owns the hit area; the independent track reaches both edges. */
+.projection-seek {
+  position: absolute;
+  inset: auto 0 0;
+  height: 16px;
+  pointer-events: auto;
+}
+.projection-seek::before, .projection-seek::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--projection-rule);
+}
+.projection-seek::after {
+  right: auto;
+  width: max(3px, var(--projection-position, 0%));
+  background: var(--projection-yellow);
+}
+.projection-seek input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.projection-seek:focus-within {
+  outline: 1px solid var(--projection-yellow);
+  outline-offset: -1px;
+}
+@media print {
+  .projection-navigation { display: none; }
+}

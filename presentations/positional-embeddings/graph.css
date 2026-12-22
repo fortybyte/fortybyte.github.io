@@ -1,0 +1,36 @@
+.pe-graph { position:absolute; inset:0; margin:0; }
+.pe-graph figcaption { position:absolute; left:190px; top:70px; color:var(--projection-muted); font:400 31px/1.2 var(--projection-font); }
+.pe-plot { position:absolute; left:230px; top:200px; width:1200px; height:480px; }
+.pe-plot svg { width:100%; height:100%; overflow:visible; pointer-events:none; }
+.pe-plot path { fill:none; stroke-width:2; }
+.pe-guides { stroke:var(--projection-rule); opacity:.54; }
+.pe-plot .pe-axes { stroke:var(--projection-muted); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
+.pe-plot text {
+  text-anchor:middle; dominant-baseline:central; font-size:37px; font-weight:600;
+  fill:var(--projection-ink);
+}
+.pe-leaders { stroke:var(--projection-cool); }
+.pe-trail { stroke:var(--projection-muted); }
+.pe-graph button { appearance:none; position:absolute; background:none; padding:0; margin:0; color:inherit; font-family:inherit; }
+.pe-point {
+  display:grid; place-items:center; transform:translate(-50%,-50%);
+  width:60px; height:60px; border:0; border-radius:50%;
+  touch-action:none; cursor:grab; overflow:visible;
+}
+.pe-point::before {
+  content:""; width:21px; height:21px; border-radius:50%;
+  background:var(--dot,var(--projection-cool)); position:relative; z-index:1;
+}
+.pe-label {
+  position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font:500 32px/42px var(--projection-font); background:var(--projection-ground);
+}
+.pe-point:is(:focus,:hover) { z-index:1; color:var(--projection-yellow); }
+.pe-point:is(:focus,:hover)::before { background:currentColor; }
+.pe-point:active { cursor:grabbing; }
+.pe-graph .pe-reset {
+  top:62px; right:130px; padding:10px 16px; border:0; border-radius:4px;
+  font:400 26px/1.25 var(--projection-font); color:var(--projection-muted); cursor:pointer;
+}
+.pe-reset:is(:focus-visible,:hover) { color:var(--projection-ink); text-decoration:underline; }
+.pe-keys,.pe-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }

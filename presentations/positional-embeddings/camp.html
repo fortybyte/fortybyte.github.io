@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USAAIO camp examples</title>
+<style>
+:root{color-scheme:dark;font:20px/1.52 system-ui,sans-serif;background:#111;color:#f2f0e9}
+body{max-width:45rem;margin:auto;padding:2rem 1.4rem 5rem}
+a{color:#86d8ca}h1,h2{line-height:1.14}h2{margin-top:2rem}
+section{border-top:1px solid #494946;margin:2rem 0;scroll-margin:1rem}
+.images{display:flex;gap:1rem;flex-wrap:wrap}
+figure{flex:1 1 17rem;margin:0}img{width:100%;height:auto}
+figcaption{font-size:.9rem;color:#bdbbb5}code{color:#ffd54a}
+</style>
+</head>
+<body>
+<a href="index.html">Back to the lecture</a>
+<h1>USAAIO camp, June 2026</h1>
+<section id="digit">
+<h2>Ishihara digit segmentation and recognition</h2>
+<p><a href="statement-digit.png">Original task on page 2</a> (<a href="index.html#16">slide 16</a>)</p>
+<p>In part 1 of the 2026 Round 3 Ishihara problem, each image had two targets, a digit label and a binary mask. The rules prohibited pretrained models. The presenter’s camp submission used a U-Net.</p>
+<p>The lecture reconstructs one RGB example from three views of the same validation image in the presenter’s camp notebook. Each view shows one color channel alongside the mask.</p>
+<div class="images"><figure><img src="five-green.png" alt="Green channel of an Ishihara image and its reference mask, showing a 5."><figcaption>Green channel and reference mask. See the <a href="five-red.png">red</a> and <a href="five-blue.png">blue</a> channels.</figcaption></figure></div>
+<p><a href="index.html#18">See the combined image and mask</a></p>
+</section>
+<section id="generation">
+<h2>Ishihara image generation</h2>
+<p><a href="statement-generation.png">Original task on page 3</a> (<a href="index.html#20">slide 20</a>)</p>
+<p>Part 2 required a diffusion component. Given a digit, the model generated a new image and a matching binary mask. The validation image shows the target style. Matching its individual pixels was never the objective.</p>
+<p>The original camp run used a U-Net conditioned on both digit and diffusion step. It generated at 64 × 64 resolution over 200 reverse steps. The figure below comes from the first request for a 5 in the notebook’s sample batch.</p>
+<figure><img src="five-generated.png" alt="Generated colors and a fragmented mask for the requested digit 5."><figcaption>Original sample output from the presenter’s camp notebook. The mask misses the requested shape.</figcaption></figure>
+<p>In the <a href="index.html#49">time embedding demonstration</a>, both noisy masks come from the same reference 5. The code samples a 64 × 64 grid and applies the notebook’s linear noise schedule to one fixed Gaussian noise sample. These are simulated training inputs. The figure above shows the actual final model output.</p>
+<p><a href="index.html#22">Compare the target style and the generated image</a></p>
+</section>
+</body>
+</html>
