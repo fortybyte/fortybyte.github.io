@@ -119,12 +119,66 @@ function mesh(){
  }
  return donutMesh
 }
+// One sine-first pair accounts for one term in the dot product.
+// The two hands advance together before the other frequencies join them.
+function pairScore(v){
+ const enter=ramp(v,-.62,-.16),out=1-ramp(v,3.02,3.36);
+ const expand=smooth(ramp(v,0,.46)),reduce=smooth(ramp(v,1.24,1.65));
+ const spread=smooth(ramp(v,2.30,2.78)),one=enter*(1-ramp(v,2.02,2.30));
+ const all=ramp(v,2.73,2.96)*out;
+ const gap=63,origin=100*smooth(ramp(v,1.1,1.88))*(1-smooth(ramp(v,2.03,2.57)));
+ const freq=rates(8),X=i=>266+356*i;
+ for(const [i,w] of freq.entries()){
+  const focus=i===2,a=focus?enter*out:all;
+  if(a<=0)continue;
+  const x=focus?mix(304,X(i),spread):X(i),y=430;
+  const r=focus?mix(179,110,spread):110,first=origin*w,second=(origin+gap)*w;
+  const tip=(t,d=r)=>[x+d*cos(t),y-d*sin(t)];
+  math('\\omega_'+i+'='+w,x,focus?mix(117,250,spread):250,39,M,a);
+  circle(x,y,r,a);
+  line(x,y,...tip(first),I,5,a);
+  line(x,y,...tip(second),Y,4,a);
+  dot(...tip(first),10,I,a,B,3);
+  dot(...tip(second),7,Y,a);
+  dot(x,y,4,I,a);
+  if(focus){
+   arc(x,y,r*.7,first,second,Y,4,one*ramp(v,.58,.96));
+   num(...tip(first,r+52),round(origin),36,I,one);
+   num(...tip(second,r+52),round(origin)+gap,36,Y,one);
+   math(tex`\Delta=63`,x,720,44,Y,one)
+  }
+  num(x,611,fmt(cos(gap*w),4),39,C,all);
+  if(i<3)math('+',x+178,611,42,I,all)
+ }
+
+ const cx=1035;
+ math(tex`\alpha=p\,\omega_i`,794,117,45,I,one);
+ math(tex`\beta=(p+\Delta)\,\omega_i`,1232,117,45,Y,one);
+ math(tex`e_i(p)^\top e_i(p+\Delta)`,cx,mix(317,251,expand),50,I,one);
+ const pair=tex`=\begin{bmatrix}\color{#86d8ca}\sin\alpha & \color{#f3abc9}\cos\alpha\end{bmatrix}
+ \begin{bmatrix}\color{#86d8ca}\sin\beta\\\color{#f3abc9}\cos\beta\end{bmatrix}`;
+ math(pair,cx,mix(514,391,expand),46,I,one*(1-ramp(v,1,1.23)));
+ math(tex`={\color{#86d8ca}\sin\alpha\sin\beta}+{\color{#f3abc9}\cos\alpha\cos\beta}`,
+      cx,558,46,I,one*ramp(v,.34,.64)*(1-ramp(v,1,1.23)));
+ math(tex`=\cos(\beta-\alpha)`,cx,mix(697,383,reduce),48,I,one*ramp(v,.71,.99));
+ const cancel=ramp(v,1.71,1.83);
+ const terms=tex`=\cos\!\left(p\omega_i+{\color{#ffd54a}\Delta\omega_i}-p\omega_i\right)`;
+ const crossed=tex`=\cos\!\left(\cancel{p\omega_i}+{\color{#ffd54a}\Delta\omega_i}-\cancel{p\omega_i}\right)`;
+ math(cancel<.5?terms:crossed,cx,521,45,I,one*ramp(v,1.57,1.71));
+ math(tex`=\cos({\color{#ffd54a}\Delta\,\omega_i})`,cx,667,53,I,one*ramp(v,1.83,2));
+
+ math(tex`PE(p)^\top PE(p+\Delta)=\sum_{i=0}^{3} e_i(p)^\top e_i(p+\Delta)=\sum_{i=0}^{3}\cos(\Delta\,\omega_i)`,
+      800,109,44,I,ramp(v,2.50,2.85)*out);
+ math(tex`PE(0)^\top PE({\color{#ffd54a}63})\approx `+fmt(gapScores[gap],4),800,751,46,I,ramp(v,2.91,3)*out)
+}
+
 function distance(u){
- const grow=on(u,1),meet=on(u,2),open=on(u,3),marks=on(u,4);
+ if(u>=2.36&&u<=6.36){pairScore(u-3);return}
+ const grow=on(u,1),meet=on(u,2),open=on(u,7),marks=on(u,8);
  const head=u<=1?mix(6,62,grow):62+meet,near=smooth(ramp(meet,.25,1))*(1-smooth(ramp(open,0,.38)));
  const home=onDonut(0,0),scale=1+1.5*near;
  const view=([x,y,z])=>[mix(x,800+(x-home[0])*scale,near),mix(y,500+(y-home[1])*scale,near),z];
- const leave=1-ramp(open,.24,.5),fly=smooth(ramp(open,.36,.92));
+ const leave=1-ramp(u,2,2.36),fly=smooth(ramp(open,.40,.92));
  if(leave>0){
   const [back,front]=mesh(),tx=near*(800-home[0]*scale)+(1-near)*0,k=mix(1,scale,near);
   svg+='<g transform="translate('+tx+' '+near*(500-home[1]*scale)+') scale('+k+')">';
@@ -156,7 +210,7 @@ function distance(u){
   line(X,chartY(0),X,mix(chartY(0),Z,ramp(open,.86,1)),lift?Y:C,lift?4:3,ramp(open,.86,1)*(lift||.6));
   const special=(p===0||p===63)&&leave>0;
   const px=p>63?X:mix(x,X,fly),py=p>63?Z:mix(y,Z,fly);
-  const alpha=seen*mix(z>0?1:.35,1,fly);
+  const alpha=seen*mix(z>0?1:.35,1,fly)*(leave+ramp(open,.36,.55));
   dot(px,py,mix(special?11:6.5,6,fly),special&&fly<.5?Y:C,alpha);
   if(p===6&&atSix)dot(px,py,10,Y,atSix);
   if(p===0&&atSix)dot(px,py,11,C,atSix);

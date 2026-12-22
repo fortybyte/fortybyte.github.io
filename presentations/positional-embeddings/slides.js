@@ -31,7 +31,7 @@ const slides=[
  scene(bank,'Four frequencies in eight channels',4,'pe code',{time:{2:1750},dial:{at:3,min:0,max:12,end:6,x:283,y:765,w:1094,label:'Token position'}}),
  scene(waves,'From circles to waves',2,'pe code',{time:{1:1550}}),
  scene(relativeShift,'A fixed shift of sinusoidal PE is linear',5,'pe code',{time:{1:1700,2:1480,3:1820,4:2240}}),
- scene(distance,'Two clocks and the dot product',5,'pe code',{time:{1:4200,2:2000,3:2300}}),
+ scene(distance,'Two clocks and the dot product',9,'pe code',{time:{1:4200,2:2000,3:1550,4:2100,5:2600,6:2400,7:2250}}),
  scene(implementation,'Building the PyTorch function',4,'pe code'),
  scene(sequence,'Batch-first sequences',4,'pe code',{time:{3:2300}}),
  scene(campTime,'The digit and the denoising step',3,'generation ddpm code',{time:{1:1600,2:1150}}),
