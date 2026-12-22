@@ -10,9 +10,8 @@ function mountGraph(stage) {
   const graph = document.createElement('figure');
   graph.hidden = true;
   graph.className = 'pe-graph';
-  graph.setAttribute('aria-labelledby', 'pe-title');
+  graph.setAttribute('aria-label', 'Positional encoding for short sequences');
   graph.innerHTML = `
-    <figcaption id="pe-title" class="ch">My estimates for short sequences</figcaption>
     <p id="pe-keys" class="pe-keys">Drag or use arrows. Esc to finish.</p>
     <div class="pe-plot">
       <svg viewBox="0 0 1200 480" aria-hidden="true">
