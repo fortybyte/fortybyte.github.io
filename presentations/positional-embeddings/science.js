@@ -85,3 +85,71 @@ function waves(u){
  label(859,820,'Token position p',31,I)
 }
 
+
+// For a column ordered (sin, cos), the minus sign is in the lower left.
+// The clock is drawn in ordinary screen coordinates (cos, -sin).
+function relativeShift(u){
+ const turn=smooth(ramp(u,.06,.78)),expanded=smooth(on(u,2)),stack=smooth(on(u,4));
+ const p=mix(6,4,smooth(ramp(u,3.08,3.80))),k=2,w=rates(8)[0];
+ const cx=299,cy=mix(430,345,stack),r=mix(181,157,stack);
+ const theta=w*p,delta=w*k,tip=theta+turn*delta;
+ const x=(a,d=r)=>cx+d*cos(a),y=(a,d=r)=>cy-d*sin(a);
+ const top=mix(132,99,stack);
+ math(tex`\omega_0=1`,cx,top,44,M);
+ circle(cx,cy,r);
+ // The two colored legs follow the projections from the wave plot.
+ line(cx,cy,x(tip),cy,P,5,1-turn);
+ line(x(tip),cy,x(tip),y(tip),C,5,1-turn);
+ const legs=1-ramp(u,0,.20);
+ math('x=\\cos\\theta',cx+84,cy-40,31,P,legs);
+ math('y=\\sin\\theta',cx+266,cy+34,31,C,legs);
+ line(cx,cy,x(theta),y(theta),I,4);
+ dot(x(theta),y(theta),9,I);
+ if(turn>0){
+  const a=ramp(turn,0,.22),mid=theta+turn*delta/2;
+  arc(cx,cy,.69*r,theta,tip,Y,4,a);
+  line(cx,cy,x(tip),y(tip),Y,5,a);
+  dot(x(tip),y(tip),10,Y,a);
+  math(tex`\delta`,x(mid,.43*r),y(mid,.43*r),40,Y,ramp(turn,.46,.88))
+ }
+ dot(cx,cy,5,I);
+ const sy=mix(730,578,stack);
+ math('p=6',cx,sy,47,I,fade(u,0));
+ const shiftAlpha=ramp(u,.43,.86);
+ // Give the two radii the same two-token separation at a second origin.
+ const stable=1-ramp(u,3.02,3.16)+ramp(u,3.71,3.88);
+ num(cx-114,sy,round(p),47,I,shiftAlpha*stable);
+ num(cx+114,sy,round(p)+k,47,Y,shiftAlpha*stable);
+ arrow(cx-69,sy,cx+72,sy,Y,3,shiftAlpha);
+ math('k=2',cx,sy-35,32,Y,shiftAlpha);
+
+ const key=smooth(ramp(u,.12,.78));
+ math(tex`\theta=p\,\omega_i`,mix(1025,828,key),top,47);
+ math(tex`\delta=k\,\omega_i`,1217,top,47,Y,ramp(u,.4,.85));
+ // Each line moves up only after the preceding form has cleared.
+ const s=tex`{\color{#86d8ca}\sin\theta}`,c=tex`{\color{#f3abc9}\cos\theta}`;
+ const shift=tex`{\color{#ffd54a}\delta}`;
+ const pair=tex`\begin{bmatrix}${s}\\${c}\end{bmatrix}`;
+ const shifted=tex`\begin{bmatrix}\sin(\theta+${shift})\\\cos(\theta+${shift})\end{bmatrix}`;
+ const a=tex`{\color{#ffd54a}\cos\delta}`,b=tex`{\color{#ffd54a}\sin\delta}`;
+ const mb=tex`{\color{#ffd54a}-\sin\delta}`;
+ const sum=tex`\begin{bmatrix}${a}\,${s}+${b}\,${c}\\${mb}\,${s}+${a}\,${c}\end{bmatrix}`;
+ const matrix=tex`{\color{#ffd54a}\begin{bmatrix}\cos\delta&\sin\delta\\-\sin\delta&\cos\delta\end{bmatrix}}`;
+ const product=tex`\underbrace{${matrix}}_{R_i(k)}\;\underbrace{${pair}}_{e_i(p)}`;
+ math(tex`e_i(p)=${pair}`,1025,428,58,I,1-ramp(u,.02,.34));
+ const lhsX=mix(798,754,expanded),row=mix(428,318,expanded);
+ const rowAlpha=ramp(u,.40,.83);
+ math('e_i(p+k)',lhsX-97,row,48,I,rowAlpha);
+ const eqX=lhsX+33;
+ const lift=smooth(ramp(u,2.23,2.78)),last=smooth(ramp(u,3.23,3.78));
+ math('=',eqX,row,48,I,rowAlpha);
+ math(shifted,eqX+186,row,49,I,rowAlpha*(1-ramp(u,2,2.26)));
+ const plusRow=mix(590,318,lift);
+ math('=',eqX,plusRow,48,I,ramp(u,1.57,1.9)*(1-ramp(u,2.15,2.38)));
+ math(sum,eqX+320,plusRow,43,I,ramp(u,1.56,1.93)*(1-ramp(u,3,3.26)));
+ const multiply=mix(590,318,last);
+ math('=',eqX,multiply,48,I,ramp(u,2.69,2.95)*(1-ramp(u,3.15,3.38)));
+ math(product,eqX+319,multiply+39,49,I,ramp(u,2.69,2.97));
+ math(tex`\mathrm{PE}(p+k)=\underbrace{\color{#ffd54a}\operatorname{blockdiag}\!\left(R_0(k),\ldots,R_{D/2-1}(k)\right)}_{M_k}\,\mathrm{PE}(p)`,800,739,43,I,ramp(u,3.71,4))
+}
+

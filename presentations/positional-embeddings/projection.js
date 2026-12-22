@@ -15,7 +15,102 @@ window.ProjectionControls = (() => {
     return button;
   }
 
-  function mount({count, goTo, replayAtEnd = false}) {
+  function mountBoard(onBoardChange) {
+    const board = document.createElement('dialog');
+    board.className = 'projection-board';
+    board.setAttribute('aria-label', 'Drawing board. W for white, B to return to the slide.');
+    const canvas = document.createElement('canvas');
+    board.append(canvas);
+    document.body.append(board);
+    board.oncancel = event => event.preventDefault();
+    for (const type of ['click', 'dblclick', 'pointerdown', 'pointermove', 'pointerup',
+                        'touchstart', 'touchmove', 'touchend', 'wheel']) {
+      board.addEventListener(type, event => event.stopPropagation());
+    }
+
+    const ink = canvas.getContext('2d');
+    let stroke = null;
+    function draw(event) {
+      const x = event.offsetX * canvas.width / canvas.clientWidth;
+      const y = event.offsetY * canvas.height / canvas.clientHeight;
+      ink.beginPath();
+      if (stroke) {
+        ink.moveTo(stroke.x, stroke.y);
+        ink.lineTo(x, y);
+        ink.stroke();
+      } else {
+        ink.arc(x, y, ink.lineWidth / 2, 0, 2 * Math.PI);
+        ink.fill();
+      }
+      stroke = {id: event.pointerId, x, y};
+    }
+    canvas.onpointerdown = event => {
+      if (stroke || event.button !== 0) return;
+      canvas.setPointerCapture(event.pointerId);
+      draw(event);
+    };
+    canvas.onpointermove = canvas.onpointerup = event => {
+      if (event.pointerId === stroke?.id) draw(event);
+    };
+    canvas.onlostpointercapture = canvas.onpointercancel = event => {
+      if (event.pointerId === stroke?.id) stroke = null;
+    };
+
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false, fade;
+    function toggle() {
+      const from = board.open ? getComputedStyle(board).opacity : 0;
+      if (fade) {
+        fade.onfinish = null;
+        fade.cancel();
+      }
+      visible = !visible;
+      stroke = null;
+      if (visible) {
+        if (!board.open) {
+          board.showModal();
+          onBoardChange?.(true);
+        }
+        board.classList.remove('is-white');
+        const scale = Math.min(devicePixelRatio, 2);
+        canvas.width = Math.ceil(canvas.clientWidth * scale);
+        canvas.height = Math.ceil(canvas.clientHeight * scale);
+        ink.fillStyle = ink.strokeStyle = '#fff';
+        ink.lineCap = 'round';
+        ink.lineWidth = 3 * scale;
+      }
+      function finish() {
+        if (visible) return;
+        board.close();
+        canvas.width = 0;
+        onBoardChange?.(false);
+      }
+      if (reduced.matches) return finish();
+      fade = board.animate({opacity: [from, visible ? 1 : 0]},
+                           {duration: 240, easing: 'ease-in-out', fill: 'forwards'});
+      fade.onfinish = finish;
+    }
+
+    function handleBoardKey(event) {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) {
+        if (board.open) event.stopImmediatePropagation();
+        return board.open;
+      }
+      const key = event.key.toLowerCase();
+      const target = event.target;
+      if (!board.open && (key !== 'b' || target?.isContentEditable ||
+          target?.closest?.('textarea, select, input:not([type="range"]), [role="textbox"]'))) return false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (!event.repeat && key === 'b') toggle();
+      if (visible && key === 'w') board.classList.add('is-white');
+      return true;
+    }
+    window.addEventListener('keydown', handleBoardKey, true);
+    return {board, handleBoardKey};
+  }
+
+  function mount({count, goTo, replayAtEnd = false, onBoardChange}) {
     if (!Number.isInteger(count) || count < 1 || typeof goTo !== 'function') {
       throw new TypeError('Projection controls require a positive slide count and a goTo function.');
     }
@@ -65,7 +160,8 @@ window.ProjectionControls = (() => {
       track.style.setProperty('--projection-position', (count === 1 ? 100 : current / (count - 1) * 100) + '%');
     }
     update(0);
-    return {update};
+    const {board, handleBoardKey} = mountBoard(onBoardChange);
+    return {update, get boardOpen() { return board.open; }, handleBoardKey};
   }
   return {mount};
 })();

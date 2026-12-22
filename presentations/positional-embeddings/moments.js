@@ -136,7 +136,7 @@ function distance(u){
   }
   path(shown[0],I,2,.27*leave);path(shown[1],I,3.4,.9*leave);
  }
- // Two clocks from the previous slide
+ // Carry the six from the two-token shift onto the torus.
  for(const [i,rate] of [1,.1].entries()){
   const y=214+286*i,t=head*rate,side=(1-near)*leave;
   dot(152,y,76,G,side,'none',2.5);line(152,y,152+76*cos(t),y-76*sin(t),C,4,side);
@@ -149,6 +149,7 @@ function distance(u){
  for(let v=0;v<=4;v++){line(chartX(0),chartY(v),chartX(lastGap),chartY(v),G,2,axis);num(102,chartY(v),v,30,M,axis)}
  for(let g=0;g<=lastGap;g+=10)num(chartX(g),748,g,29,M,axis);
  label(800,806,'Token gap Δ',32,I,axis);
+ const atSix=1-smooth(ramp(grow,0,.20));
  gapScores.forEach((score,p)=>{
   const key=p===3||p===6||p===63,[x,y,z]=view(onDonut(p,p/10)),X=chartX(p),Z=chartY(score);
   const seen=p>63?ramp(open,.8,1):clamp(head-p+.02,0,.02)*50,lift=key?marks:0;
@@ -157,10 +158,12 @@ function distance(u){
   const px=p>63?X:mix(x,X,fly),py=p>63?Z:mix(y,Z,fly);
   const alpha=seen*mix(z>0?1:.35,1,fly);
   dot(px,py,mix(special?11:6.5,6,fly),special&&fly<.5?Y:C,alpha);
+  if(p===6&&atSix)dot(px,py,10,Y,atSix);
+  if(p===0&&atSix)dot(px,py,11,C,atSix);
   if(lift)dot(X,Z,9,Y,lift);
   if(leave>0&&fly===0){
-   if(p===0)num(x+mix(0,-52,near),y+mix(38,10,near),0,34,Y,leave);
-   if(p===6)num(x+34,y+4,6,30,I,leave*(1-ramp(grow,0,.3)));
+   if(p===0)num(x+mix(0,-52,near),y+mix(38,10,near),0,34,atSix>.5?M:Y,leave);
+   if(p===6)num(x+34,y+4,6,34,Y,atSix);
    if(p===63)num(x+56,y-26,63,38,Y,seen*leave);
    if(p===1)num(x+30,y-26,1,32,I,near*leave)
   }
@@ -272,7 +275,11 @@ function challenge(u){
 }
 // Pick two words to exchange them.
 function mountOrder(stage,redraw,still){
- let picked=null,frame=0;
+ let picked=null,frame=0,start=0;
+ function tick(now){
+  choice.t=still()?1:clamp((now-start)/620);redraw();
+  if(choice.t<1)frame=requestAnimationFrame(tick)
+ }
  const box=document.createElement('div');box.id='order';box.hidden=true;
  const buttons=seq(3,i=>{
   const b=document.createElement('button');b.type='button';b.style.left=slotX(i)-112+'px';
@@ -288,13 +295,17 @@ function mountOrder(stage,redraw,still){
   if(picked!==i){
    cancelAnimationFrame(frame);
    choice.from=[...choice.order];const o=[...choice.order];[o[i],o[picked]]=[o[picked],o[i]];choice.order=o;
-   const start=performance.now();choice.t=still()?1:0;
-   (function tick(now){choice.t=still()?1:clamp((now-start)/620);redraw();if(choice.t<1)frame=requestAnimationFrame(tick)})(start)
+   start=performance.now();tick(start)
   }
   picked=null;name()
  }
  name();
  return {
+  suspend(paused){
+   if(choice.t>=1)return;
+   if(paused)cancelAnimationFrame(frame);
+   else{start=performance.now()-620*choice.t;frame=requestAnimationFrame(tick)}
+  },
   show(visible){box.hidden=!visible;if(!visible&&picked!==null){picked=null;name()}},
   reset(){cancelAnimationFrame(frame);picked=null;choice.order=[0,1,2];choice.from=[0,1,2];choice.t=1;name()}
  }

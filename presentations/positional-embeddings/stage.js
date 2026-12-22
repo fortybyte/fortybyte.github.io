@@ -61,7 +61,7 @@ function demo(spec){
  })
 }
 function go(i,instant=false){
- if(i<0||i>=steps.length)return;
+ if(nav?.boardOpen||i<0||i>=steps.length)return;
  const prev=index;index=i;nav.update(i);stop();
  const {s,b}=steps[i],spec=s.dial&&s.dial.at===b?s.dial:null;
  history.replaceState(null,'','#'+(i+1));
@@ -96,7 +96,17 @@ function replay(){
  if(i===0){go(0,true);return}
  go(i-1,true);go(i)
 }
-nav=ProjectionControls.mount({count:steps.length,goTo:i=>go(i,document.activeElement?.closest('.projection-seek')!=null),replayAtEnd:true});
+let resumeAfterBoard=false;
+nav=ProjectionControls.mount({
+ count:steps.length,goTo:i=>go(i,document.activeElement?.closest('.projection-seek')!=null),replayAtEnd:true,
+ onBoardChange(open){
+  if(open){
+   resumeAfterBoard=!!playing&&!playing.paused;
+   if(resumeAfterBoard)hold()
+  }else if(resumeAfterBoard&&playing?.paused)hold();
+  order.suspend(open)
+ }
+});
 // Preserve the deck's thin navigation rail, with an outline only for keyboard input.
 const seek = document.querySelector('.projection-seek input');
 seek.dataset.guilloche='off';

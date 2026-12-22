@@ -31,7 +31,7 @@ figcaption{font-size:.9rem;color:#bdbbb5}code{color:#ffd54a}
 <p>Part 2 required a diffusion component. Given a digit, the model generated a new image and a matching binary mask. The validation image shows the target style. Matching its individual pixels was never the objective.</p>
 <p>The original camp run used a U-Net conditioned on both digit and diffusion step. It generated at 64 × 64 resolution over 200 reverse steps. The figure below comes from the first request for a 5 in the notebook’s sample batch.</p>
 <figure><img src="five-generated.png" alt="Generated colors and a fragmented mask for the requested digit 5."><figcaption>Original sample output from the presenter’s camp notebook. The mask misses the requested shape.</figcaption></figure>
-<p>In the <a href="index.html#49">time embedding demonstration</a>, both noisy masks come from the same reference 5. The code samples a 64 × 64 grid and applies the notebook’s linear noise schedule to one fixed Gaussian noise sample. These are simulated training inputs. The figure above shows the actual final model output.</p>
+<p>In the <a href="index.html#54">time embedding demonstration</a>, both noisy masks come from the same reference 5. The code samples a 64 × 64 grid and applies the notebook’s linear noise schedule to one fixed Gaussian noise sample. These are simulated training inputs. The figure above shows the actual final model output.</p>
 <p><a href="index.html#22">Compare the target style and the generated image</a></p>
 </section>
 </body>
