@@ -1,0 +1,299 @@
+/* Visual concept and implementation by Claude CLI. Classroom data and checks are local. */
+:root {
+  color-scheme: dark;
+  --bg: #111111;
+  --surface: #171717;
+  --ink: #F2F0E9;
+  --muted: #BDBBB5;
+  --rule: #3A3936;
+  --teal: #86D8CA;
+  --pink: #F5A5CD;
+  --yellow: #FFD54A;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  color: var(--ink);
+  font-family: "Fira Sans", sans-serif;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 4px;
+}
+
+/* Stage */
+
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1600px;
+  height: 900px;
+  overflow: hidden;
+  background: var(--bg);
+  transform: translate(-50%, -50%) scale(var(--fit, 1));
+  transform-origin: center;
+}
+
+#field,
+#layers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#field {
+  display: block;
+}
+
+#layers {
+  pointer-events: none;
+}
+
+#layers > * {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max-content;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+
+#layers .katex {
+  font-size: 1em;
+  white-space: nowrap;
+}
+
+#layers .katex-display {
+  margin: 0;
+}
+
+/* Choices */
+
+#layers .buttons {
+  display: flex;
+  height: 60px;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+#layers .buttons button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 60px;
+  padding: 4px 8px 0;
+  overflow: hidden;
+  border: 0;
+  border-bottom: 4px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#layers .buttons button:hover {
+  color: var(--ink);
+  border-bottom-color: var(--muted);
+}
+
+#layers .buttons button[aria-pressed="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--yellow);
+}
+
+#layers .buttons button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Contents control */
+
+#contents {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 26px;
+  line-height: 1;
+}
+
+#contents:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+#contents svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Chapter menu */
+
+#menu {
+  width: min(820px, calc(100vw - 48px));
+  max-height: min(780px, calc(100dvh - 48px));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+#menu[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#menu::backdrop {
+  background: rgb(0 0 0 / 78%);
+}
+
+#menu .row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 32px 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+#menu .row h1,
+#menu .row h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+#menu .row button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 22px;
+}
+
+#chapters {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 16px;
+}
+
+#chapters button {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  width: 100%;
+  min-height: 56px;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 23px;
+  line-height: 1.3;
+  text-align: left;
+}
+
+#chapters button span {
+  flex: 0 0 2.2em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#chapters button:hover {
+  background: #222220;
+}
+
+#chapters button:focus-visible {
+  outline-offset: -3px;
+}
+
+#chapters button[aria-current="true"],
+#chapters button[aria-current="true"] span {
+  color: var(--yellow);
+}
+
+#chapters button[aria-current="true"] {
+  font-weight: 600;
+}
+
+#references {
+  overflow-y: auto;
+  padding: 16px 32px;
+  border-top: 1px solid var(--rule);
+  font-size: 18px;
+}
+#references summary { cursor: pointer; }
+#bibliography { margin-top: 1em; }
+#references p { color: var(--muted); line-height: 1.5; }
+
+/* Accessibility utilities */
+
+.sr {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #contents:not(:hover):not(:focus-visible),
+  .projection-navigation:not(:has(.projection-arrow:hover, .projection-arrow:focus-visible)) .projection-arrow {
+    opacity: 0 !important;
+  }
+}

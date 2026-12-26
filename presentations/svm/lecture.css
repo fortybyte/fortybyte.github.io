@@ -1,0 +1,38 @@
+:root { --a:#86d8ca; --b:#efaacb; --hot:#ff817a; --focus:var(--projection-yellow) }
+* { box-sizing:border-box }
+body { margin:0; overflow:hidden; touch-action:manipulation }
+#stage { position:absolute; width:1600px; height:900px; left:50%; top:50%; transform:translate(-50%,-50%) scale(var(--fit,1)); overflow:hidden; user-select:none }
+#scene, #copy, .layer { position:absolute; inset:0; width:100%;height:100% }
+#copy { pointer-events:none }
+#copy a, #copy button { pointer-events:auto }
+.sr { position:absolute; width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap }
+.block { position:absolute; transform:translateY(-50%); line-height:1.14; font-size:48px; font-variant-numeric:tabular-nums; text-wrap:balance }
+h1, h2, p { margin:0; font-weight:400 }
+h1 { font-size:118px; line-height:1.02; font-weight:600; letter-spacing:-.033em }
+h2 { font-size:65px; letter-spacing:-.027em; line-height:1.1; font-weight:600 }
+p { font-size:45px; letter-spacing:-.014em; line-height:1.22 }
+.big { font-size:92px; letter-spacing:-.035em; font-weight:600 }
+.big span { font-size:45px; letter-spacing:-.014em; font-weight:400 }
+.a { color:var(--a) }
+.b { color:var(--b) }
+.hot { color:var(--hot) }
+em { font-style:normal; color:var(--focus) }
+.block > * + * { margin-top:36px }
+.block .tight { margin-top:15px }
+.eq { line-height:1.25 }
+.katex { font-size:1em }
+.katex-display { margin:0 }
+.katex-display > .katex { text-align:inherit }
+.eq .katex-display { text-align:inherit }
+.choices { display:flex;gap:18px;align-items:center }
+.choices button { background:none;border:2px solid #77757c;color:#f2f0e9;border-radius:9px; font:400 32px var(--projection-font);padding:10px 24px;min-height:64px;cursor:pointer }
+.choices button[aria-pressed=true] { border-color:var(--focus); color:var(--focus) }
+.choices button:focus-visible,.choices button:hover { outline:3px solid var(--a);outline-offset:5px }
+#refs { font-size:30px; gap:60px;line-height:1.18;text-wrap:initial }
+#refs li { margin:0 0 30px }
+#refs .locator { font-size:25px; margin-top:8px }
+#credits { font-size:25px;line-height:1.35;color:#bdbbb5;text-wrap:initial }
+#credits a { color:inherit }
+
+.block[style*="text-align:center"] .choices { justify-content:center }
+#stage[data-step="15"] #scene, #stage[data-step="16"] #scene, #stage[data-step="17"] #scene { touch-action:none }

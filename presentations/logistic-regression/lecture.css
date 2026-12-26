@@ -1,0 +1,51 @@
+/* Considered paneled lab bench and scrolling proof. Chosen: one open dark field, so labels stay readable over curves, only the current focus glows, and each scene clears before the next. */
+:root{--teal:#86d8ca;--gold:#ffd54a;--pink:#efa5ce;--red:#ff8376;--quiet:#bdbbb5;--rule:#494946;--fg:#f2f0e9;--bg:#111111;--g-paper:#111111;--g-ink:#f2f0e9;--g-thread:#ffd54a;--g-pin:#ffd54a;--g-idle:#787871}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font-family:"Fira Sans",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:0 0;overflow:hidden;background:var(--bg);font-weight:400;text-rendering:geometricPrecision}
+#scene,#scene svg{position:absolute;inset:0;width:100%;height:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+text{font-family:"Fira Sans",Arial,sans-serif;font-variant-numeric:tabular-nums}
+#scene svg text:not([stroke]){stroke:var(--bg);stroke-width:5px;stroke-linejoin:round;paint-order:stroke}
+#scene svg path{stroke-linejoin:round}
+#scene svg circle[stroke="#ffd54a"]{filter:drop-shadow(0 0 7px rgba(255,213,74,.55))}
+.katex{font-size:1em}
+.katex-display{margin:0}
+.place{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;line-height:1.24;text-shadow:0 0 4px #111111,0 0 9px #111111}
+.texbox{display:grid;align-items:center;justify-items:center;width:100%;height:100%;color:var(--fg);line-height:1.24;text-shadow:0 0 4px #111111,0 0 9px #111111}
+b,strong{font-weight:600}
+code,.num,pre{font-family:Menlo,monospace}
+
+#control{position:absolute;top:712px;left:130px;width:1340px;height:76px;display:grid;grid-template-columns:365px minmax(0,1fr) 170px;gap:34px;align-items:center;font-size:32px;line-height:1.12}
+#control[hidden]{display:none}
+#control label{text-align:right;color:var(--quiet)}
+#control input{width:100%;min-width:0;margin:0;color:var(--gold)}
+#control input:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+#control output{font-size:40px;font-weight:600;color:var(--gold);white-space:nowrap}
+
+#contents{width:min(1000px,94vw);max-height:90vh;background:#171716;color:var(--fg);border:1px solid var(--rule);padding:28px 36px;overflow:auto}
+#contents::backdrop{background:rgba(0,0,0,.82)}
+#contents h2{margin:0 0 .7em;font-size:30px;font-weight:600}
+#links{columns:2;gap:32px}
+.bar{display:flex;align-items:baseline;justify-content:space-between}
+button{font:inherit;color:inherit;cursor:pointer}
+#contents button{background:none;border:0;text-align:left;padding:7px 10px;font-size:19px}
+#links button{width:100%;break-inside:avoid;display:block}
+#links span{display:inline-block;color:var(--quiet);width:44px;font-size:17px}
+#contents button:is(:hover,:focus-visible,[aria-current]){color:var(--gold);background:#282826}
+#contents p{line-height:1.55;color:var(--quiet);font-size:17px}
+@media(max-width:680px){#links{columns:1}}
+
+#sources{position:absolute;inset:70px 90px 112px}
+#sources h1{font-size:44px;line-height:1.1;font-weight:600;margin:0 0 24px}
+#bibliography{font-size:27px;line-height:1.18;gap:36px}
+#bibliography ol{padding-inline-start:1.8em}
+#bibliography li{margin:0 0 8px}
+#bibliography .locator{margin-top:4px;font-size:.89em;line-height:1.2}
+
+.credits{position:absolute;inset:88px 150px 120px}
+.credits h1{font-size:52px;line-height:1.15;font-weight:600;margin:0 0 44px}
+.credits p{font-size:32px;line-height:1.4;max-width:1220px;margin:0 0 30px;padding-top:24px;border-top:1px solid var(--rule);text-wrap:pretty}
+.credits a{color:var(--teal);text-underline-offset:.15em}
+.credits strong{color:var(--fg)}
+#scene svg text:not([stroke]):is([fill="#111"],[fill="#111111"]){stroke:none}
