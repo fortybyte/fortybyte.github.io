@@ -1,0 +1,28 @@
+/* Size the containing region to the stage and reserve space below for credits. */
+.talk-sources {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 1em;
+  line-height: 1.3;
+}
+.talk-sources ol {
+  margin: 0;
+  padding-inline-start: 2em;
+  color: var(--projection-muted, #bdbbb5);
+}
+.talk-sources li { margin-block-end: .26em; break-inside: avoid }
+.talk-sources a {
+  color: var(--projection-ink, #f2f0e9);
+  text-decoration-color: var(--projection-rule, #494946);
+  text-underline-offset: .16em;
+  overflow-wrap: anywhere;
+}
+.talk-sources a:is(:hover, :focus-visible) { color: var(--projection-yellow, #ffd54a) }
+
+/* Optional second line for the figure, equation or lecture locator. */
+.talk-sources a:has(.work) {display:block;text-decoration:none}
+.talk-sources .work{display:block;text-wrap:pretty;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:#696962;text-underline-offset:.15em}
+.talk-sources .locator{display:block;text-wrap:pretty;margin-top:.31em;color:#c4c4be;font-size:.89em;line-height:1.28}
+.talk-sources .keep{white-space:nowrap}
+.talk-sources a:is(:focus-visible,:hover) .locator{color:inherit}
