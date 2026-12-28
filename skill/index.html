@@ -15,10 +15,17 @@
       max-width: 600px;
       margin: 0 auto;
       padding: clamp(3rem, 10vh, 6.6rem) 20px 2rem;
+      text-align: center;
     }
     h1 { margin: 0 0 1rem; font-size: 1.15rem; font-weight: 400; }
-    ul { margin: 0; padding: 0; list-style: none; }
-    li + li { margin-top: .7rem; }
+    ul {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
     a { display: inline-block; color: #264889; text-underline-offset: .12em; }
     a:hover { color: #000; }
     a:focus-visible { outline: 2px solid #264889; outline-offset: 4px; }
