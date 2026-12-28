@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Immersive Science Talks · Andy Zhang</title>
+  <meta name="description" content="Download the Immersive Science Talks skill for Claude or Codex. Build interactive talks with offline playback, presenter notes and a drawing board.">
+  <style>
+    :root { color: #302b3d; background: #fff; font: 100%/1.55 system-ui, sans-serif; --link: #3949b1; --rule: #d8d7e1; }
+    body { max-width: 48rem; margin: auto; padding: 0 clamp(1.25rem, 5vw, 3rem) 2rem; }
+    a { color: var(--link); text-underline-offset: .18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible { outline: 3px solid #4555c4; outline-offset: 4px; }
+    nav { display: flex; justify-content: space-between; gap: 1em; border-bottom: 1px solid var(--rule); padding: 1.25rem 0; font-size: .94rem; }
+    nav a:first-child { color: inherit; text-decoration: none; font-weight: 600; }
+    header { margin: clamp(2rem, 6vw, 4rem) 0 2.3rem; }
+    h1 { font: 500 clamp(2.45rem, 7vw, 4rem)/1.07 Georgia, serif; letter-spacing: -.045em; margin: 0 0 1rem; text-wrap: balance; }
+    p { margin: 0; color: #544f62; }
+    header p { max-width: 59ch; font-size: 1.1rem; }
+    section { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1.5rem; border-top: 1px solid var(--rule); padding: 1.45rem 0; }
+    section:last-of-type { border-bottom: 1px solid var(--rule); }
+    h2 { font-size: 1.18rem; margin: 0 0 .35rem; line-height: 1.35; }
+    section p { font-size: .96rem; }
+    section p + p { margin-top: .4rem; }
+    code { color: #302b3d; font-size: .94em; display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+    a[download] { display: inline-flex; box-sizing: border-box; width: 12.5rem; justify-content: center; gap: .65rem; align-items: center; font-size: .95rem; font-weight: 600; padding: .72rem 1rem; background: #4555c4; border: 1px solid #4555c4; color: white; border-radius: .4rem; text-decoration: none; }
+    a[download]:hover { background: #303e9e; }
+    a[download] svg { height: 1.15em; width: 1.15em; }
+    section:last-of-type a[download] { color: var(--link); background: white; }
+    section:last-of-type a[download]:hover { background: #f1f2fc; }
+    footer { padding-top: 1.5rem; font-size: .92rem; }
+    @media (max-width: 42rem) {
+      section { grid-template-columns: 1fr; justify-items: start; gap: 1rem; }
+      header { margin-bottom: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  </svg>
+  <nav aria-label="Site"><a href="/">Andy Zhang</a><a href="/presentations/">Browse presentations →</a></nav>
+  <main>
+    <header>
+      <h1>Immersive Science Talks</h1>
+      <p>Build interactive lectures with Claude or Codex. Present offline with step-by-step animations, a drawing board and private notes.</p>
+    </header>
+    <section aria-labelledby="claude">
+      <div>
+        <h2 id="claude">Claude</h2>
+        <p>In <a href="https://claude.ai/plugins">Claude on the web</a>, upload the Claude ZIP without unzipping it.</p>
+        <p>For Claude Code, extract it into <code>~/.claude/skills/</code> and start your request with <code>/immersive-science-talks</code>.</p>
+      </div>
+      <a href="immersive-science-talks-claude.zip" download aria-label="Download Claude ZIP, 3 MB"><svg aria-hidden="true"><use href="#down"/></svg>Claude ZIP · 3 MB</a>
+    </section>
+    <section aria-labelledby="codex">
+      <div>
+        <h2 id="codex">Codex</h2>
+        <p>Extract the ZIP into <code>~/.agents/skills/</code>. Start a new chat with <code>$immersive-science-talks</code> followed by your request.</p>
+      </div>
+      <a href="immersive-science-talks-codex.zip" download aria-label="Download Codex ZIP, 3 MB"><svg aria-hidden="true"><use href="#down"/></svg>Codex ZIP · 3 MB</a>
+    </section>
+    <section aria-labelledby="both">
+      <div>
+        <h2 id="both">Both versions</h2>
+        <p>Share one file with both ZIPs and a setup guide. Unzip it once, then choose the package for your app.</p>
+      </div>
+      <a href="immersive-science-talks-both.zip" download aria-label="Download both versions, 6.1 MB"><svg aria-hidden="true"><use href="#down"/></svg>Both ZIPs · 6.1 MB</a>
+    </section>
+  </main>
+  <footer><p>Each version includes four example talks. To preview one without installing, extract a single package and open <code>assets/expansion.html</code> inside the skill folder.</p></footer>
+</body>
+</html>
