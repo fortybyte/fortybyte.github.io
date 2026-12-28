@@ -29,7 +29,7 @@
     a { display: inline-block; color: #264889; text-underline-offset: .12em; }
     a:hover { color: #000; }
     a:focus-visible { outline: 2px solid #264889; outline-offset: 4px; }
-    img { display: block; width: 100%; height: auto; }
+    img { display: block; max-width: 100%; height: auto; margin: 0 auto; }
   </style>
 </head>
 <body>
@@ -40,7 +40,15 @@
       <li id="codex"><a href="immersive-science-talks-codex.zip" download>Codex</a></li>
     </ul>
   </main>
-  <img src="balcony.jpg" srcset="balcony.jpg 1800w, balcony-4000.jpg 4000w"
-       sizes="100vw" width="4000" height="1960" alt="">
+  <img src="balcony.webp" width="4000" height="1960" alt="">
+  <script>
+    const artwork = document.querySelector('img');
+    const sourceWidth = Number(artwork.getAttribute('width'));
+    function fitArtwork() {
+      artwork.style.width = Math.floor(sourceWidth / Math.max(1, window.devicePixelRatio || 1)) + 'px';
+    }
+    fitArtwork();
+    window.addEventListener('resize', fitArtwork);
+  </script>
 </body>
 </html>
