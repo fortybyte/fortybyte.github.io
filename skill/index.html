@@ -3,19 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Immersive Science Talks · Andy Zhang</title>
-  <meta name="description" content="Download Immersive Science Talks for Claude and Codex.">
-  <link rel="stylesheet" href="/site.css">
+  <title>Immersive Science Talks</title>
+  <style>
+    body {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: clamp(3rem, 10vh, 6.6rem) 20px;
+      background: #fff;
+      color: #000;
+      font: 1rem/1.6 Georgia, "Times New Roman", serif;
+    }
+    h1 { margin: 0 0 1rem; font-size: 1.15rem; font-weight: 400; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li + li { margin-top: .7rem; }
+    a { display: inline-block; color: #264889; text-underline-offset: .12em; }
+    a:hover { color: #000; }
+    a:focus-visible { outline: 2px solid #264889; outline-offset: 4px; }
+  </style>
 </head>
 <body>
-  <nav aria-label="Main">
-    <a href="/">Andy Zhang</a>
-    <a href="/presentations/">Presentations</a>
-    <a href="/skill/" aria-current="page">Skill</a>
-  </nav>
   <main>
     <h1>Immersive Science Talks</h1>
-    <ul class="downloads">
+    <ul>
       <li id="claude"><a href="immersive-science-talks-claude.zip" download>Download for Claude</a></li>
       <li id="codex"><a href="immersive-science-talks-codex.zip" download>Download for Codex</a></li>
       <li id="both"><a href="immersive-science-talks-both.zip" download>Download both</a></li>
