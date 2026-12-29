@@ -8,7 +8,10 @@
 <meta property="og:title" content="Ember Halo · Exusiai">
 <meta property="og:image" content="https://fortybyte.github.io/exu/first.webp">
 <link rel="icon" href="data:,">
-<link rel="preload" as="image" href="first.webp" fetchpriority="high">
+<link rel="preload" as="image" href="start.webp" fetchpriority="high">
+<link rel="modulepreload" href="renderer.js?v=4">
+<link rel="modulepreload" href="portrait.js?v=4">
+<link rel="modulepreload" href="motion.js?v=2">
 <title>Ember Halo · Exusiai</title>
 <style>
   body {
@@ -24,19 +27,19 @@
     width: min(100vw - 2 * var(--border), (100dvh - 2 * var(--border)) * 4096 / 2652);
     aspect-ratio: 4096 / 2652;
     position: relative;
-    background: center / cover no-repeat url(first.webp);
+    overflow: hidden;
   }
   img, canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pinch-zoom }
-  canvas { opacity: 0; transition: opacity .55s }
+  img[src="start.webp"] { transform: scale(1.041) }
+  canvas { opacity: 0 }
   canvas.live { opacity: 1 }
-  @media (prefers-reduced-motion: reduce) { canvas { transition: none } }
 </style>
 </head>
 <body>
 <main>
-  <img src="Original.webp" width="4096" height="2652" alt="Exusiai stands among rising embers, white wings spread beneath a shining halo." draggable="false">
+  <img src="start.webp" fetchpriority="high" width="4096" height="2652" alt="Exusiai stands among rising embers, white wings spread beneath a shining halo." draggable="false">
   <canvas aria-hidden="true"></canvas>
 </main>
-<script type="module" src="wallpaper.js?v=3"></script>
+<script type="module" src="wallpaper.js?v=4"></script>
 </body>
 </html>

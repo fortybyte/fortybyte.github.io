@@ -1,4 +1,4 @@
-import { bindPortrait, emberDynamics } from './portrait.js';
+import { bindPortrait, emberDynamics } from './portrait.js?v=4';
 
 const surface = `
   out vec2 uv;
@@ -42,15 +42,14 @@ const composite = `
 // Each far-to-near record stores the projected center, z0/z and opacity as
 // UNORM16, then six half floats for the covariance in pinhole coordinates.
 function createCloud({ gl, object, texture, program, buffer, attrib, floating }, fit, splats) {
-  const stride = 20, count = splats.byteLength/stride;
-  if (!count || !Number.isInteger(count)) throw Error('Incomplete splat data.');
+  const stride = 20;
   const pass = program('Gaussian camera', `
     layout(location=0) in vec4 point;
     layout(location=1) in vec3 lxy;
     layout(location=2) in vec3 lz;
     layout(location=3) in vec2 corner;
     uniform vec2 size, travel;
-    uniform float zoom;
+    uniform float zoom, variance;
     flat out vec2 depthOpacity;
     out vec2 sigma;
     void main() {
@@ -59,8 +58,7 @@ function createCloud({ gl, object, texture, program, buffer, attrib, floating },
       vec2 shift = travel * point.z / focal;
       vec3 u = (vec3(lxy.x,0.,0.) + shift.x*lz) * (.001*focal);
       vec3 v = (vec3(lxy.yz,0.) + shift.y*lz) * (.001*focal);
-      // Compensate for retaining one Gaussian per 8-pixel cell.
-      vec2 extent = vec2(dot(u,u), dot(v,v)) + 36.;
+      vec2 extent = vec2(dot(u,u), dot(v,v)) + variance;
       float xx = sqrt(extent.x);
       float yx = dot(u,v) / xx;
       float yy = sqrt(max(extent.y - yx*yx, 1e-8));
@@ -80,7 +78,8 @@ function createCloud({ gl, object, texture, program, buffer, attrib, floating },
 
   const geometry = object('VertexArray');
   gl.bindVertexArray(geometry);
-  buffer(gl.ARRAY_BUFFER, splats);
+  const cloud = object('Buffer');
+  gl.bindBuffer(gl.ARRAY_BUFFER, cloud);
   attrib(0, 4, gl.UNSIGNED_SHORT, stride, 0, 1, true);
   attrib(1, 3, gl.HALF_FLOAT, stride, 8, 1);
   attrib(2, 3, gl.HALF_FLOAT, stride, 14, 1);
@@ -98,8 +97,18 @@ function createCloud({ gl, object, texture, program, buffer, attrib, floating },
     throw Error('Could not allocate the Gaussian depth surface.');
   gl.uniform2fv(pass.u.size, fit.size);
   gl.uniform1f(pass.u.zoom, fit.zoom);
-  let lastX, lastY;
-  return function project(x, y) {
+  let count, lastX, lastY;
+  function replace(records, cell) {
+    count = records.byteLength/stride;
+    if (!count || !Number.isInteger(count)) throw Error('Incomplete splat data.');
+    gl.bindBuffer(gl.ARRAY_BUFFER, cloud);
+    gl.bufferData(gl.ARRAY_BUFFER, records, gl.STATIC_DRAW);
+    gl.useProgram(pass.p);
+    gl.uniform1f(pass.u.variance, (.75*cell)**2);
+    lastX = lastY = undefined;
+  }
+  replace(splats, 64);
+  function project(x, y) {
     if (x === lastX && y === lastY) return depth;
     lastX = x;
     lastY = y;
@@ -116,7 +125,8 @@ function createCloud({ gl, object, texture, program, buffer, attrib, floating },
     gl.bindVertexArray(null);
     gl.disable(gl.BLEND);
     return depth;
-  };
+  }
+  return { project, replace };
 }
 
 export function createRenderer(gl, fit, assets) {
@@ -177,8 +187,10 @@ export function createRenderer(gl, fit, assets) {
     return t;
   }
 
-  function upload(t, image, mask = false) {
-    if ((image.naturalWidth || image.width) !== w || (image.naturalHeight || image.height) !== h) throw Error('Mismatched wallpaper layer.');
+  function upload(key, image, scale = 1) {
+    if ((image.naturalWidth || image.width) !== w/scale || (image.naturalHeight || image.height) !== h/scale)
+      throw Error('Mismatched wallpaper layer.');
+    const t = tex[key], mask = key === 'cuts';
     gl.bindTexture(target, t);
     gl.texImage2D(target, 0, mask ? gl.RGBA8 : gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.generateMipmap(target);
@@ -193,19 +205,19 @@ export function createRenderer(gl, fit, assets) {
 
   gl.disable(gl.DITHER);
   const tex = {};
-  for (const key of ['source', 'plate', 'actor', 'closed', 'EmberLight']) {
+  for (const key of ['source', 'plate', 'actor', 'closed', 'EmberLight', 'cuts']) {
     tex[key] = texture();
-    upload(tex[key], assets[key]);
+    upload(key, assets[key], 4);
   }
-  const portrait = bindPortrait(fit, { gl, tex, assets, object, buffer, attrib, program, texture, upload, sampler });
-  const project = createCloud({ gl, object, texture, program, buffer, attrib, floating }, fit, assets.splats);
+  const portrait = bindPortrait(fit, { gl, tex, object, buffer, attrib, program, texture, sampler });
+  const { project, replace } = createCloud({ gl, object, texture, program, buffer, attrib, floating }, fit, assets.splats);
   const { p: combine, u } = program('Composition', surface, composite);
   gl.uniform2f(u.size, w, h);
   const fbo = object('Framebuffer');
   const layer = texture();
   let width = 0, height = 0;
 
-  return function draw(p) {
+  function draw(p) {
     if (gl.isContextLost()) throw Error('Lost wallpaper context.');
     const dx = p.x * fit.travel[0], dy = p.y * fit.travel[1];
     const depth = project(dx, dy);
@@ -236,5 +248,6 @@ export function createRenderer(gl, fit, assets) {
     sampler(u.cloudDepth, 2, depth);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (resized && gl.getError() !== gl.NO_ERROR) throw Error('Could not render the wallpaper.');
-  };
+  }
+  return { draw, upload, setCloud: data => replace(data, 8) };
 }
