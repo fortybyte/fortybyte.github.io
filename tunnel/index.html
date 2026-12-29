@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="A live illustration of The Tunnel to Summer, the Exit of Goodbyes.">
+<meta property="og:title" content="The Tunnel to Summer">
+<meta property="og:image" content="https://fortybyte.github.io/tunnel/summer.jpg">
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="start.webp" fetchpriority="high">
+<link rel="preload" as="image" href="mask.webp">
+<link rel="preload" as="image" href="behind.webp">
+<link rel="modulepreload" href="scene.js">
+<title>The Tunnel to Summer</title>
+<style>
+  body {
+    margin: 0;
+    background: #fff;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+  }
+  main {
+    --border: clamp(16px, 5vmin, 80px);
+    width: min(100vw - 2 * var(--border), (100dvh - 2 * var(--border)) * 20 / 13);
+    aspect-ratio: 20 / 13;
+    position: relative;
+    overflow: hidden;
+  }
+  img, canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pinch-zoom }
+  img[src="start.webp"] { transform: scale(1.026) }
+  canvas { opacity: 0 }
+  canvas.live { opacity: 1 }
+</style>
+</head>
+<body>
+<main>
+  <img src="start.webp" width="4000" height="2600" alt="A girl stands in a tunnel opening above a blue sea, her hair and sailor collar caught in a summer breeze." draggable="false" fetchpriority="high">
+  <canvas aria-hidden="true"></canvas>
+</main>
+<script type="module" src="summer.js"></script>
+</body>
+</html>
