@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030203">
+<meta name="description" content="Ember Halo · Exusiai. A live wallpaper based on the illustration by asteroid_ill.">
+<meta property="og:title" content="Ember Halo · Exusiai">
+<meta property="og:image" content="https://fortybyte.github.io/exu/first.webp">
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="first.webp" fetchpriority="high">
+<title>Ember Halo · Exusiai</title>
+<style>
+  * { box-sizing: border-box }
+  html { color-scheme: dark; background: #030203; color: white; font: 14px system-ui, sans-serif }
+  body { margin: 0; position: fixed; inset: 0; overflow: hidden; user-select: none }
+  main {
+    width: min(100vw, 154.45dvh); aspect-ratio: 4096/2652;
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    background: center / 100% 100% no-repeat url(first.webp);
+  }
+  @media (orientation: portrait) { main { width: 154.45dvh } }
+  img, canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pinch-zoom }
+  canvas { opacity: 0; transition: opacity .55s }
+  canvas.live { opacity: 1 }
+  footer {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 60px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));
+    background: linear-gradient(transparent, #030203aa);
+    pointer-events: none; opacity: 0; transition: opacity .4s;
+  }
+  footer.visible, footer:has(:focus-visible) { opacity: 1 }
+  footer.visible button, footer:has(:focus-visible) button { pointer-events: auto }
+  small { font-size: 12px; letter-spacing: .02em; color: #fff; text-shadow: 0 1px 4px black }
+  nav { display: flex; gap: 4px }
+  button {
+    background: transparent; border: 0; width: 44px; height: 44px; padding: 11px;
+    border-radius: 50%; cursor: pointer; color: inherit; touch-action: manipulation;
+  }
+  #fit { padding: 0; font: 500 14px system-ui, sans-serif }
+  button:hover, button:focus-visible { background: #ffffff21 }
+  button:focus-visible { outline: 2px solid #fff }
+  svg { display: block; width: 100%; height: 100%; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; fill: none }
+  @media (prefers-reduced-motion: reduce) { canvas, footer { transition: none } }
+  @media (max-width: 370px) { footer { padding-inline: 8px } small { font-size: 11px } nav { gap: 0 } }
+</style>
+</head>
+<body>
+<main>
+  <img src="Original.webp" width="4096" height="2652" alt="Ember Halo by asteroid_ill. Exusiai stands among rising embers, white wings spread beneath a shining halo." draggable="false">
+  <canvas aria-hidden="true"></canvas>
+</main>
+<footer>
+  <small>Illustration by asteroid_ill</small>
+  <nav aria-label="Wallpaper controls">
+    <button id="motion" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+    <button id="fit" hidden></button>
+    <button id="fullscreen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+  </nav>
+</footer>
+<script type="module" src="wallpaper.js"></script>
+</body>
+</html>
