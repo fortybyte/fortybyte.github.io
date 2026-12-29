@@ -1,9 +1,8 @@
 const art = document.querySelector('main');
 const poster = document.querySelector('img');
 const canvas = document.querySelector('canvas');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const W = 4096, H = 2652;
-let playing = !reduced.matches && !navigator.connection?.saveData;
+let playing = true;
 let state = 'still', draw, driver, frame, previous, elapsed = 0, grip;
 let cameraX = 0, cameraY = 0;
 
@@ -103,6 +102,7 @@ async function load() {
     if (state === 'unavailable') return;
     driver = createMotion(rig);
     draw = createRenderer(gl, rig, { source: poster, actor, plate, cuts, closed, EmberLight, splats });
+    driver.press();
     draw(driver.frame(0,0));
     state = 'ready';
     canvas.classList.add('live');
@@ -158,6 +158,5 @@ window.addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', playback);
 window.addEventListener('resize', layout);
-reduced.onchange = () => { playing = !reduced.matches; playback() };
 layout();
 playback();
