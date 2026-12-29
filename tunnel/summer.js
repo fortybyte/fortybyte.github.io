@@ -1,4 +1,4 @@
-import { createScene } from './scene.js';
+import { createScene } from './scene.js?v=2';
 
 const box = document.querySelector('main');
 const poster = document.querySelector('img');

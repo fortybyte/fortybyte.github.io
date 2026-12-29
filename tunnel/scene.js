@@ -229,6 +229,121 @@ void main(){
 }
 `;
 
+const cloth = `
+uniform int part;
+uniform vec4 strand;
+uniform vec3 bend;
+uniform vec3 folds[12];
+
+// Integrate the turning tangent from the anchored root. The transverse offset
+// follows the local tangent so a turn does not stretch a lock across its width.
+vec2 lockOffset(vec2 p){
+  float span=length(strand.zw);
+  vec2 axis=strand.zw/span, normal=vec2(-axis.y,axis.x);
+  float u=dot(p-strand.xy,axis)/span;
+  float radius=.18*span;
+  float v=radius*tanh(dot(p-strand.xy,normal)/radius);
+  float s=max(0.,u-.18);
+  vec3 along=s-vec3(0.,.29,.57);
+  vec3 reach=clamp(along/.18,0.,1.);
+  vec3 arc=span*reach*(along-.09*reach);
+  vec3 angle=clamp(bend,vec3(-.28),vec3(.28));
+  vec3 sine=sin(angle),cosine=cos(angle)-1.;
+  vec3 weight=vec3(arc.x-arc.y,arc.y-arc.z,arc.z);
+  vec3 slope=vec3(reach.x-reach.y,reach.y-reach.z,reach.z);
+  return axis*(dot(weight,cosine)-v*dot(slope,sine))+
+         normal*(dot(weight,sine)+v*dot(slope,cosine));
+}
+
+vec3 pleats(vec2 p){
+  float x=p.x,y=p.y;
+
+  float flare=negateStep(1580.,2050.,x);
+  float drop=mix(590.,475.,flare);
+  float s=clamp((y-1247.)/drop,0.,1.);
+  float pinned=negateStep(2150.,2258.,x)+.33*smoothstep(1670.,1810.,y);
+  float freeEnd=smoothstep(0.,.93,s)*min(pinned,1.);
+  freeEnd*=1.-bell((x-1810.)/70.)*negateStep(1390.,1510.,y);
+  float panel=clamp(8.36+(x-2140.)*10.5/max(400.,y-850.),0.,10.999);
+  int i=int(panel);
+  float w=fract(panel);
+  vec3 f=mix(folds[i],folds[i+1],smoothstep(0.,1.,w));
+  float lift=mix(f.x,f.y,smoothstep(.18,1.,s));
+  float twist=f.z*smoothstep(.42,1.,s);
+  float billow=freeEnd*(.067*lift+.019*twist);
+  vec2 axis=p-vec2(2180.,1240.);
+  vec2 swing=vec2(-axis.y,axis.x)*billow-axis*.5*billow*billow;
+  float fan=freeEnd*(.64+.36*flare);
+  swing.x+=fan*(4.8*twist+2.4*f.x*sin(6.28318*w));
+  swing.y+=fan*(13.8*twist-4.3*lift);
+  float lit=fan*((f.y-f.x)*.033+twist*.039+.018*lift*cos(6.28318*w));
+  return vec3(swing,lit);
+}
+`;
+
+const hem = `
+uniform highp usampler2D lockIds;
+uniform int part;
+
+float hemLine(float x){
+  if(x<1841.)return 1729.-1.87*(x-1822.);
+  if(x<2020.)return 1693.7+.481*(x-1841.)+1.7*smoothstep(1910.,1926.,x);
+  if(x<2100.)return 1792.+.39*(x-2078.);
+  if(x<2146.)return 1800.6-.037*(x-2100.);
+  return 1796.+.306*(x-2146.);
+}
+
+float belowEdge(vec2 p){
+  float x=p.x;
+  float left=smoothstep(1814.,1821.,x)*negateStep(1970.,1978.,x);
+  float right=smoothstep(2072.,2078.,x)*negateStep(2210.,2216.,x);
+  float bottom=x<2020.?1773.+.18*(x-1820.):1815.;
+  bottom=clamp(bottom,1773.,1821.);
+  float line=mix(bottom,hemLine(x),left+right);
+  float aa=.88*exp2(lod);
+  return smoothstep(line-aa,line+aa,p.y);
+}
+
+// The rear lining continues behind the two legs. Its exposed portion grows
+// as the front pleats swing away from the stationary silhouette.
+vec4 lining(vec2 p){
+  float x=p.x;
+  bool left=x<2020.;
+  float edge=left?1770.+.17*(x-1820.):1811.+.04*(x-2079.);
+  float w=left?smoothstep(1805.,1819.,x)*negateStep(1975.,1986.,x)
+              :smoothstep(2063.,2076.,x)*negateStep(2200.,2209.,x);
+  float aa=.85*exp2(lod);
+  float a=w*negateStep(edge-aa,edge+aa,p.y);
+  float depth=edge-p.y;
+  vec3 blue=art(vec2(1810.-.13*(x-1820.),1755.-min(23.,depth*.36)));
+  vec3 fold=art(vec2(2011.+.28*(x-1960.),1792.-min(19.,depth*.4)));
+  vec3 rgb=mix(blue,fold,smoothstep(1816.,1962.,x));
+  rgb*=.94-.13*smoothstep(0.,42.,depth);
+  rgb*=.45+.55*smoothstep(.5,2.7,depth);
+  return vec4(rgb*a,a);
+}
+
+vec4 legs(vec2 p,vec4 original){
+  if(p.y>1823.)return original;
+  bool left=p.x<2020.;
+  float x=p.x, y=p.y;
+  float inner=left?1824.+.052*(y-1729.):2078.1+.192*(y-1793.);
+  float outer=left?1968.2-.233*(y-1756.):2209.-.048*(y-1813.);
+  float aa=.80*exp2(lod);
+  float a=smoothstep(inner-aa,inner+aa,x)*negateStep(outer-aa,outer+aa,x);
+  float feet=smoothstep(left?1798.:1816.,1823.,y);
+  if(a<.001)return original*feet;
+  float inside=clamp(x,left?1833.:2086.,left?1961.:2203.);
+  float edge=hemLine(inside);
+  float dy=y-edge;
+  vec3 skin=art(vec2(inside,edge+8.+.17*max(-dy,0.)));
+  skin*=.95-.07*smoothstep(0.,42.,-dy);
+  skin=mix(skin,art(p),smoothstep(5.,14.,dy)*smoothstep(2.,8.,min(x-inner,outer-x)));
+  skin*=.40+.60*smoothstep(0.,2.7,min(x-inner,outer-x));
+  return mix(vec4(skin*a,a),original,feet);
+}
+`;
+
 const personVert = `
 layout(location=0) in vec2 point;
 out vec2 pixel;
@@ -263,17 +378,15 @@ void main() {
   q.y-=breath*(chest*4.+h*2.6);
   q+=h*vec2(6.5*neck.x,6.*neck.y+2.*sin(.97*t)-5.*attention);
   q.x+=side*chest*breath*1.32;
-  float tail=along*along*(3.-2.*along);
-  float delay=1.86*along+(y-580.)*.0022;
-  float lockPhase=side*.72+y*.0165+wide*.012;
-  float billow=sin(2.67*t-delay)+.43*sin(5.35*t-1.8*delay)+.24*sin(3.95*t-2.24*delay+lockPhase);
-  float wave=sin(2.25*t-2.06*delay+lockPhase*.33)+.62*sin(4.12*t-1.75*delay+lockPhase*.77);
-  vec2 bend=vec2(-20.*wind-11.*billow+3.*wave,
-                 -13.*wind+13.*wave-8.*sin(1.92*t-delay));
-  bend*=tail*tress;
-  q+=bend;
-  q.x-=fringe*(2.9*wind+1.9*sin(t*2.45+.027*x));
-  q.y+=fringe*1.5*sin(3.41*t+.04*x);
+  float tail=smoothstep(0.,1.,along);
+  float phase=1.78*along+.0023*(y-580.)+.61*side;
+  float billow=sin(2.38*t+.46*sin(.88*t)-phase)+.36*sin(4.2*t-1.85*phase);
+  float wave=sin(2.93*t+.37*cos(.57*t)-1.38*phase)+.26*cos(5.62*t-2.15*phase);
+  q+=tail*tress*vec2(-15.*wind-8.*billow,9.*wave-10.*wind+5.*billow);
+  if(part>0)q+=lockOffset(point);
+  float bang=sin(3.74*t+.042*x-.015*y)*.85+.55*sin(5.1*t+.082*x);
+  q.x-=fringe*(3.2*wind+1.65*bang);
+  q.y+=fringe*1.3*sin(3.41*t+.04*x);
   float collar=bell((y-1018.)/56.)*bell((x-2109.)/83.);
   float knot=bell((y-1062.)/68.)*bell((x-2021.)/44.);
   q.y+=collar*(6.*sin(t*4.74-.015*x)-8.*wind)+3.*knot*sin(t*3.62);
@@ -281,18 +394,15 @@ void main() {
   float hem=bell((y-1192.)/71.)*negateStep(130.,228.,wide);
   q.y+=hem*(6.2*sin(t*2.9+.013*x)-5.8*wind);
   q.x-=hem*(6.5*wind);
-  float skirt=smoothstep(1222.,1530.,y)*negateStep(1720.,1900.,y);
-  float flare=negateStep(1650.,2070.,x);
-  float pin=smoothstep(2160.,2280.,x)*negateStep(1520.,1710.,y);
-  float ripple=sin(t*3.63+x*.019+y*.009)+.55*sin(t*5.41+x*.024+y*.004);
-  float sweep=sin(2.17*t+.008*x-.011*y);
-  q.x+=skirt*(1.-pin)*((2.6+13.*flare)*sweep-(5.+15.*flare)*wind+2.*ripple);
-  q.y+=skirt*(1.-pin)*((3.5+5.*flare)*ripple-(3.+18.*flare)*wind+4.*sweep);
+  vec3 cloth=vec3(0.);
+  if(part!=-1&&y>1247.&&y<1850.)cloth=pleats(point);
+  q+=cloth.xy;
   q.x+=arm*(shoulder*2.6-.9*wind);
   q.y+=arm*(2.1*shoulder+2.5*neck.y);
-  float invZ=.407+.017*head+.022*chest+.028*skirt*flare+.019*arm+.022*tress*side;
+  float invZ=.407+.017*head+.022*chest+.028*smoothstep(1247.,1550.,y)*negateStep(1650.,2020.,x)*negateStep(1750.,1830.,y)+.019*arm+.022*tress*side;
   q-=eye*(invZ-anchor);
-  sheen=.052*tress*(wind+wave*.5)+.019*skirt*ripple+.021*chest*breath;
+  sheen=.036*tress*(wind+wave*.5)+cloth.z+.021*chest*breath;
+  if(part>0)sheen+=.11*bend.y*smoothstep(.22,.96, dot(point-strand.xy,strand.zw)/dot(strand.zw,strand.zw));
   gl_Position=vec4((q-center)*zoom/center*vec2(1.,-1.),0.,1.);
 }
 `;
@@ -343,7 +453,17 @@ in float sheen;
 out vec4 color;
 void main(){
   vec3 m=matte(pixel);
+#ifdef PERSON
+  if(part==-2){color=lining(pixel); return;}
+  if(part>=0){
+    ivec2 at=ivec2(floor(pixel))-ivec2(1450,350);
+    int owner=0;
+    if(all(greaterThanEqual(at,ivec2(0)))&&all(lessThan(at,ivec2(1150,850))))owner=int(texelFetch(lockIds,at,0).r);
+    if(part!=owner||m.g<.001||pixel.y>1823.)discard;
+  }
+#else
   if(m.g<.001)discard;
+#endif
   vec3 rgb=art(pixel);
   vec3 sky=under(pixel);
   vec3 edge=abs(rgb-sky);
@@ -367,6 +487,10 @@ void main(){
 #endif
   vec3 premult=clamp(rgb-sky*(1.-a),vec3(0.),vec3(a));
   color=vec4(clamp(premult+varnish*a,vec3(0.),vec3(a)),a);
+#ifdef PERSON
+  if(part<0)color=legs(pixel,color);
+  else if(pixel.y>1685.)color*=1.-belowEdge(pixel);
+#endif
 }
 `;
 
@@ -411,6 +535,103 @@ void main(){
 }
 `;
 
+const lockPaths = [{"name":"west-ribbon","path":"M392 219 L403 251 Q379 270 349 278 L291 304 L182 331 L115 406 L57 401 L70 337 L142 283 L318 255 Z","root":[359,263],"end":[78,387]},{"name":"west-sweep","path":"M321 306 L360 346 L326 392 Q285 409 269 450 L276 514 L277 542 L254 555 L207 577 L151 633 L117 617 L156 549 L224 534 L221 476 L197 438 L261 347 Z","root":[304,382],"end":[142,615]},{"name":"west-lock","path":"M347 370 L375 406 L352 434 L339 447 L329 463 L321 488 L311 520 L300 538 L288 542 L275 536 L275 514 L281 453 L314 411 Z","root":[353,395],"end":[293,537]},{"name":"west-bent","path":"M333 498 L356 566 L271 608 L231 632 L206 651 L188 697 L174 702 L142 677 L156 639 L184 599 L225 571 L255 545 L282 538 L296 534 L304 523 L315 516 Z","root":[314,568],"end":[175,690]},{"name":"west-point","path":"M277 605 L304 588 L330 596 L270 636 L247 662 L228 689 L189 731 L177 714 L201 674 L238 642 Z","root":[260,637],"end":[190,711]},{"name":"west-tail","path":"M267 642 L302 615 L307 638 Q286 669 282 703 L276 754 L264 774 L268 813 L223 815 L219 698 L244 665 Z","root":[279,637],"end":[253,798]},{"name":"west-fringe","path":"M328 721 L369 731 L325 775 L303 786 L268 791 L264 774 L276 754 L302 733 Z","root":[342,736],"end":[268,775]},{"name":"west-shoulder","path":"M350 742 L371 747 L361 778 L349 805 L297 820 L291 787 L331 771 Z","root":[357,766],"end":[306,802]},{"name":"east-ribbon","path":"M867 352 L902 374 L1000 418 L1091 410 L1096 472 L990 467 L909 437 L889 414 Z","root":[888,400],"end":[1074,434]},{"name":"east-outer","path":"M930 482 L952 485 L1056 604 L1051 713 L981 724 L967 690 L1008 656 L984 597 L952 544 Z","root":[948,516],"end":[985,701]},{"name":"east-curl","path":"M921 509 L947 527 L982 617 L966 708 L886 752 L879 744 L879 700 L864 642 L908 645 L937 627 L933 552 Z","root":[936,541],"end":[883,733]},{"name":"east-inner","path":"M901 504 L915 504 L933 545 L929 593 L889 612 L872 586 L902 570 L906 539 Z","root":[921,533],"end":[884,593]},{"name":"east-fork","path":"M772 381 L794 391 L821 425 L835 467 L814 496 L790 453 L770 439 Z","root":[796,421],"end":[816,486]},{"name":"east-filament","path":"M813 429 L835 439 L867 480 L854 512 L833 485 L823 456 Z","root":[833,451],"end":[854,492]},{"name":"east-shoulder","path":"M816 755 L835 758 L835 830 L819 830 L817 767 Z","root":[819,780],"end":[825,815]},{"name":"west-escape","path":"M245 444 L244 462 L206 505 L109 514 L75 463 L112 442 L156 470 L188 462 Z","root":[239,458],"end":[102,466]},{"name":"east-escape","path":"M777 232 C854 245 965 249 983 289 L960 329 L923 311 L941 290 L814 267 L788 251 Z","root":[805,249],"end":[951,303]},{"name":"east-cross","path":"M872 490 L884 491 L911 504 L884 551 L841 581 L823 566 L861 531 Z","root":[882,498],"end":[835,566]},{"name":"east-flick","path":"M783 502 Q824 517 858 519 L925 528 L920 549 L850 542 L800 523 Z","root":[790,508],"end":[910,534]},{"name":"east-flyaway","path":"M967 497 L1021 502 L1017 528 L979 532 Z","root":[961,515],"end":[1008,513]}];
+function mode(speed,drag) {
+  let x=0,v=0;
+  return (input,h)=>{
+    v+=((input-x)*speed*speed-2*drag*speed*v)*h;
+    x+=h*v;
+    return x;
+  };
+}
+
+function cutLocks(gl, mesh) {
+  const w=1150,h=850;
+  const ids=new Uint8Array(w*h);
+  const c=document.createElement('canvas');
+  c.width=w; c.height=h;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  const locks=lockPaths.map(({name,path,root,end},i)=>{
+    const numbers=path.match(/-?[\d.]+/g).map(Number);
+    const xs=numbers.filter((_,k)=>k%2===0),ys=numbers.filter((_,k)=>k%2);
+    const x=Math.min(...xs),y=Math.min(...ys),width=Math.max(...xs)-x,height=Math.max(...ys)-y;
+    ctx.clearRect(x,y,width,height);
+    ctx.fill(new Path2D(path));
+    const alpha=ctx.getImageData(x,y,width,height).data;
+    for(let row=0;row<height;row++)for(let col=0;col<width;col++){
+      if(alpha[(col+row*width)*4+3]>127) ids[x+col+(y+row)*w]=i+1;
+    }
+    const dx=end[0]-root[0],dy=end[1]-root[1];
+    const length=Math.hypot(dx,dy);
+    const phase=i*2.39996;
+    const rate=1.14-.29*Math.min(1,length/300)+.14*Math.sin(phase);
+    const trailing=name==='east-cross'||name==='east-flick'||name==='east-flyaway';
+    const amplitude=trailing?.48:name==='west-sweep'?.80:1;
+    const gridX=1430+7*Math.floor((x+20)/7);
+    const gridY=316+7*Math.floor((y+34)/7);
+    return {name,id:i+1,axis:[1450+root[0],350+root[1],dx,dy],
+      draw:mesh(gridX,gridY,width+10,height+10,7),
+      phase,rate,amplitude,base:mode(11.7*rate,.76),middle:mode(9.4*rate,.58),tip:mode(10.6*rate,.52),
+      bend:new Float32Array(3)};
+  });
+  gl.activeTexture(gl.TEXTURE4);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8UI,w,h,0,gl.RED_INTEGER,gl.UNSIGNED_BYTE,ids);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+  return locks;
+}
+
+function windRig(locks) {
+  const panels=Array.from({length:12},(_,i)=>({
+    belly:mode(7.6+.53*Math.cos(i*1.8),.79),
+    edge:mode(8.8+1.23*Math.sin(i*2.1),.59),
+    curl:mode(12.1+1.92*Math.cos(i*2.4),.62)
+  }));
+  const folds=new Float32Array(3*panels.length);
+  let previous=-1,oldWind=0;
+  return function step({t,wind}){
+    const dt=previous<0?1:Math.min(t-previous,.1);
+    if(dt<=0)return folds;
+    const n=Math.ceil(dt*120),h=dt/n;
+    for(let j=1;j<=n;j++){
+      const time=t-dt+j*h;
+      const breeze=oldWind+(wind-oldWind)*j/n;
+      const pulse=.55*Math.sin(2.01*time+.55*Math.sin(time*.73))+.28*Math.sin(3.75*time-.63);
+      for(const lock of locks){
+        const {phase,axis,bend,rate,amplitude}=lock;
+        const side=axis[0]<2030?-1:1;
+        const local=rate*time;
+        const flutter=.53*Math.sin(local*3.85+phase+.38*Math.sin(time*1.44))+
+                      .34*Math.sin(local*5.98+phase*.81)+.13*Math.sin(local*8.08+phase);
+        const lift=(1+.29*Math.sin(.72*time+phase))*(.58*breeze+.34*pulse);
+        const force=lift+.59*flutter+.21*Math.sin(2.42*time+phase);
+        const sign=axis[3]>.64*Math.abs(axis[2])?1:-side;
+        const scale=sign*amplitude*(.165-.028*Math.cos(phase));
+        const root=lock.base(force*scale,h);
+        const mid=lock.middle(root+.035*sign*amplitude*flutter,h);
+        const tip=lock.tip(mid+.025*sign*amplitude*Math.sin(local*6.9+phase),h);
+        bend[0]=root; bend[1]=mid; bend[2]=tip;
+      }
+      for(let i=0;i<panels.length;i++){
+        const p=panels[i],k=3*i;
+        const delay=(11-i)*.074;
+        const u=time-delay;
+        const front=.54*Math.sin(2.42*u+.53*Math.sin(u*1.15))+.32*Math.sin(3.98*u+.45)+.14*Math.sin(6.2*u-.3);
+        const pressure=.70*breeze+.62*front;
+        const tension=i>0?folds[k-2]:0;
+        folds[k]=p.belly(pressure,h);
+        folds[k+1]=p.edge(.82*folds[k]+.18*tension+.16*Math.sin(5.*u-i*.54),h);
+        folds[k+2]=p.curl(folds[k+1]-folds[k]+.30*Math.cos(6.3*u-i*.85),h);
+      }
+    }
+    oldWind=wind; previous=t;
+    return folds;
+  };
+}
+
 export function createScene(gl, start, mask, behind) {
   const header='#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n'+shared;
   const target=gl.TEXTURE_2D;
@@ -428,7 +649,7 @@ export function createScene(gl, start, mask, behind) {
   }
   const depth=pass('Depth',cameraVert,cameraFrag);
   const horizon=pass('Sea and sky',skyVert,sea+skyFrag);
-  const figure=pass('Portrait',personVert,'#define PERSON\n'+eyes+layerFrag);
+  const figure=pass('Portrait',cloth+personVert,'#define PERSON\n'+eyes+hem+layerFrag);
   const border=pass('Tunnel mouth',frameVert,layerFrag);
   const seeds=pass('Light',dustVert,dustFrag);
 
@@ -486,7 +707,11 @@ export function createScene(gl, start, mask, behind) {
     };
   }
 
-  const actor=mesh(1430,316,1190,2284,7);
+  const locks=cutLocks(gl,mesh);
+  const drive=windRig(locks);
+  const actor=mesh(1430,316,1190,1530,7);
+  const legs=mesh(1745,1625,532,980,7);
+  const lining=mesh(1780,1646,462,182,7);
   const left=mesh(0,0,684,2600,14);
   const right=mesh(2990,0,1010,2600,14);
   for(const p of [depth,horizon,figure,border,seeds]){
@@ -498,11 +723,12 @@ export function createScene(gl, start, mask, behind) {
     const uniforms={};
     for(let i=0;i<gl.getProgramParameter(p.program,gl.ACTIVE_UNIFORMS);i++){
       const name=gl.getActiveUniform(p.program,i).name;
-      uniforms[name]=gl.getUniformLocation(p.program,name);
+      uniforms[name.replace('[0]','')]=gl.getUniformLocation(p.program,name);
     }
-    for(const [i,name] of ['paint','cut','fill','depthField'].entries()){
+    for(const [i,name] of ['paint','cut','fill','depthField','lockIds'].entries()){
       if(uniforms[name])gl.uniform1i(uniforms[name],i);
     }
+    p.uniforms=uniforms;
     p.bind=(state,eye,lod)=>{
       gl.useProgram(p.program);
       for(const key of ['t','shut','wind','attention'])if(uniforms[key])gl.uniform1f(uniforms[key],state[key]);
@@ -536,7 +762,20 @@ export function createScene(gl, start, mask, behind) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     figure.bind(state,eye,lod);
+    const u=figure.uniforms;
+    gl.uniform3fv(u.folds,drive(state));
+    gl.uniform1i(u.part,-2);
+    lining();
+    gl.uniform1i(u.part,-1);
+    legs();
+    gl.uniform1i(u.part,0);
     actor();
+    for(const lock of locks){
+      gl.uniform1i(u.part,lock.id);
+      gl.uniform4fv(u.strand,lock.axis);
+      gl.uniform3fv(u.bend,lock.bend);
+      lock.draw();
+    }
     border.bind(state,eye,lod);
     left();
     right();
