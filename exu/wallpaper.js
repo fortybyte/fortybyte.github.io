@@ -1,48 +1,20 @@
 const art = document.querySelector('main');
 const poster = document.querySelector('img');
 const canvas = document.querySelector('canvas');
-const controls = document.querySelector('footer');
-const motion = document.querySelector('#motion');
-const fit = document.querySelector('#fit');
-const fullscreen = document.querySelector('#fullscreen');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const portrait = matchMedia('(orientation: portrait)');
 const W = 4096, H = 2652;
-let contain = !portrait.matches;
 let playing = !reduced.matches && !navigator.connection?.saveData;
-let state = 'still', draw, driver, frame, previous, elapsed = 0, timeout, grip;
-
-function reveal() {
-  controls.classList.add('visible');
-  clearTimeout(timeout);
-  timeout = setTimeout(() => controls.classList.remove('visible'), 2600);
-}
-
-function button(node, label, path) {
-  node.title = label;
-  node.setAttribute('aria-label', label);
-  if (node === fit) node.textContent = contain ? 'Fill' : 'Fit';
-  else node.querySelector('path').setAttribute('d', path);
-  node.hidden = false;
-}
+let state = 'still', draw, driver, frame, previous, elapsed = 0, grip;
+let cameraX = 0, cameraY = 0;
 
 function layout() {
   const dpr = Math.max(1, devicePixelRatio);
-  const x = innerWidth/W, y = innerHeight/H;
-  const scale = Math.min(1/dpr, contain ? Math.min(x,y) : Math.max(x,y));
-  art.style.width = W*scale + 'px';
-  const width = Math.round(W*scale*dpr);
+  art.style.maxWidth = W/dpr + 'px';
+  const width = Math.round(art.getBoundingClientRect().width*dpr);
   if (canvas.width !== width) {
     canvas.width = width;
-    canvas.height = Math.round(H*scale*dpr);
+    canvas.height = Math.round(width*H/W);
     if (state === 'ready') paint(0);
-  }
-  button(fit, contain ? 'Fill screen' : 'Show full painting');
-  fit.hidden = Math.min(x,y) >= 1/dpr || Math.abs(x-y) < .001;
-  if (document.fullscreenEnabled) {
-    button(fullscreen, document.fullscreenElement ? 'Exit fullscreen' : 'Fullscreen', document.fullscreenElement
-      ? 'M3 8h5V3m8 0v5h5M3 16h5v5m8 0v-5h5'
-      : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6');
   }
 }
 
@@ -50,7 +22,6 @@ function showStill(error) {
   state = 'unavailable';
   cancelAnimationFrame(frame);
   canvas.classList.remove('live');
-  motion.hidden = true;
   draw = driver = null;
   console.warn('Showing the original Ember Halo illustration.', error);
 }
@@ -58,7 +29,7 @@ function showStill(error) {
 function paint(delta) {
   try {
     elapsed = (elapsed + delta) % 1056;
-    draw(driver.frame(elapsed, Math.min(delta,.1)));
+    draw(driver.frame(elapsed, Math.min(delta,.1), cameraX, cameraY));
   } catch (error) {
     showStill(error);
   }
@@ -77,10 +48,9 @@ function playback() {
   cancelAnimationFrame(frame);
   previous = 0;
   if (state === 'unavailable') return;
-  button(motion, playing ? 'Pause motion' : 'Play motion', playing
-    ? 'M8 5v14M16 5v14' : 'M6 4l13 8-13 8z');
   if (!playing || document.hidden) {
     release();
+    centerCamera();
     return;
   }
   if (state === 'still') load().catch(showStill);
@@ -124,14 +94,15 @@ async function load() {
     showStill('This browser does not support the live wallpaper.');
     return;
   }
-  const [{createRenderer}, {createMotion}, rig, actor, plate, cuts, closed, EmberLight] = await Promise.all([
-    import('./renderer.js'), import('./motion.js'), get('portrait.json').then(r => r.json()),
-    actorLayer(), layer('plate.webp'), layer('cuts.webp'), layer('closed.png'), layer('EmberLight.webp')
+  const [{createRenderer}, {createMotion}, rig, actor, plate, cuts, closed, EmberLight, splats] = await Promise.all([
+    import('./renderer.js?v=2'), import('./motion.js?v=2'), get('portrait.json').then(r => r.json()),
+    actorLayer(), layer('plate.webp'), layer('cuts.webp'), layer('closed.png'), layer('EmberLight.webp'),
+    get('cloud.bin').then(r => r.arrayBuffer())
   ]);
   try {
     if (state === 'unavailable') return;
     driver = createMotion(rig);
-    draw = createRenderer(gl, rig, { source: poster, actor, plate, cuts, closed, EmberLight });
+    draw = createRenderer(gl, rig, { source: poster, actor, plate, cuts, closed, EmberLight, splats });
     draw(driver.frame(0,0));
     state = 'ready';
     canvas.classList.add('live');
@@ -140,10 +111,26 @@ async function load() {
     for (const bitmap of [plate, cuts, closed, EmberLight]) bitmap.close();
   }
 }
+function centerCamera() {
+  cameraX = cameraY = 0;
+}
 
 function release() {
   if (grip) driver?.release();
   grip = null;
+}
+
+function point(e) {
+  if (!e.isPrimary || !playing || (e.pointerType === 'touch' && !grip)) return;
+  const box = art.getBoundingClientRect();
+  const axis = t => Math.max(-1, Math.min(1, 2*t-1));
+  cameraX = axis((e.clientX-box.left)/box.width);
+  cameraY = axis((e.clientY-box.top)/box.height);
+  if (!grip) return;
+  const dx = e.clientX-grip.x, dy = e.clientY-grip.y;
+  if (Math.hypot(dx,dy) < 4) return;
+  const span = box.height*.24;
+  driver.drag(Math.tanh(dx/span), Math.tanh(dy/span));
 }
 
 canvas.addEventListener('webglcontextlost', () => showStill('Graphics context lost.'));
@@ -151,40 +138,26 @@ canvas.addEventListener('pointerdown', e => {
   if (!e.isPrimary || e.button !== 0 || !playing || state !== 'ready') return;
   canvas.setPointerCapture(e.pointerId);
   grip = {x:e.clientX, y:e.clientY};
+  point(e);
   driver.press();
 });
-canvas.addEventListener('pointermove', e => {
-  if (!grip || !e.isPrimary) return;
-  const dx = e.clientX-grip.x, dy = e.clientY-grip.y;
-  if (Math.hypot(dx,dy) < 4) return;
-  const span = Math.min(innerWidth,innerHeight)*.24;
-  driver.drag(Math.tanh(dx/span), Math.tanh(dy/span));
+canvas.addEventListener('lostpointercapture', e => {
+  release();
+  if (e.pointerType !== 'mouse') centerCamera();
 });
-canvas.addEventListener('lostpointercapture', release);
-window.addEventListener('blur', release);
-window.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && !grip) reveal() });
-window.addEventListener('pointerdown', reveal);
+window.addEventListener('pointermove', point);
+document.documentElement.addEventListener('pointerleave', centerCamera);
+window.addEventListener('blur', () => { release(); centerCamera() });
 window.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || (e.target.closest('button') && e.key.toLowerCase() !== 'f')) return;
-  if (e.key === ' ' && !motion.hidden) motion.click();
-  else if (e.key === 'Enter' && playing) driver?.press();
-  else if (e.key.toLowerCase() === 'f' && !fullscreen.hidden) fullscreen.click();
-  else return;
-  e.preventDefault();
-  reveal();
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.key === ' ') {
+    e.preventDefault();
+    playing = !playing;
+    playback();
+  } else if (e.key === 'Enter' && playing) driver?.press();
 });
-fit.onclick = () => { contain = !contain; layout() };
-motion.onclick = () => { playing = !playing; playback() };
-fullscreen.onclick = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-  } catch { fullscreen.hidden = true }
-};
-document.addEventListener('fullscreenchange', layout);
 document.addEventListener('visibilitychange', playback);
 window.addEventListener('resize', layout);
-portrait.onchange = () => { contain = !portrait.matches; layout() };
 reduced.onchange = () => { playing = !reduced.matches; playback() };
 layout();
 playback();

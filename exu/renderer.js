@@ -11,7 +11,7 @@ const surface = `
 const composite = `
   ${emberDynamics}
   in vec2 uv;
-  uniform sampler2D actorLayer, plateMap;
+  uniform sampler2D actorLayer, plateMap, cloudDepth;
   uniform vec2 size, travel;
   uniform float capeTime, zoom;
   out vec4 result;
@@ -33,9 +33,91 @@ const composite = `
 
   void main() {
     vec4 actor = texelFetch(actorLayer, ivec2(gl_FragCoord.xy), 0);
-    vec3 background = plateAt(((uv-.5)/zoom + .5)*size + .56*travel);
+    vec4 sampleDepth = texture(cloudDepth, vec2(uv.x, 1.-uv.y));
+    float disparity = mix(.37, .25+.25*sampleDepth.r/max(.0001,sampleDepth.a), smoothstep(.05,.85,sampleDepth.a));
+    vec3 background = plateAt(((uv-.5)/zoom + .5)*size + disparity*travel);
     result = vec4(srgb(actor.rgb + (1.-actor.a)*background), 1.);
   }`;
+
+// Each far-to-near record stores the projected center, z0/z and opacity as
+// UNORM16, then six half floats for the covariance in pinhole coordinates.
+function createCloud({ gl, object, texture, program, buffer, attrib, floating }, fit, splats) {
+  const stride = 20, count = splats.byteLength/stride;
+  if (!count || !Number.isInteger(count)) throw Error('Incomplete splat data.');
+  const pass = program('Gaussian camera', `
+    layout(location=0) in vec4 point;
+    layout(location=1) in vec3 lxy;
+    layout(location=2) in vec3 lz;
+    layout(location=3) in vec2 corner;
+    uniform vec2 size, travel;
+    uniform float zoom;
+    flat out vec2 depthOpacity;
+    out vec2 sigma;
+    void main() {
+      const float focal = 3383.38133;
+      vec2 center = (point.xy - .5) * (size + 256.) - travel * point.z;
+      vec2 shift = travel * point.z / focal;
+      vec3 u = (vec3(lxy.x,0.,0.) + shift.x*lz) * (.001*focal);
+      vec3 v = (vec3(lxy.yz,0.) + shift.y*lz) * (.001*focal);
+      // Compensate for retaining one Gaussian per 8-pixel cell.
+      vec2 extent = vec2(dot(u,u), dot(v,v)) + 36.;
+      float xx = sqrt(extent.x);
+      float yx = dot(u,v) / xx;
+      float yy = sqrt(max(extent.y - yx*yx, 1e-8));
+      sigma = corner * sqrt(max(0., 2.*log(255.*point.w)));
+      vec2 pixel = center + vec2(sigma.x*xx, sigma.x*yx+sigma.y*yy);
+      gl_Position = vec4(pixel * vec2(2.,-2.) * zoom / size, 0., 1.);
+      depthOpacity = vec2(clamp(4.*(point.z-.25), 0., 1.), point.w);
+    }`, `
+    flat in vec2 depthOpacity;
+    in vec2 sigma;
+    out vec4 result;
+    void main() {
+      float alpha = min(.999, depthOpacity.y * exp(-.5*dot(sigma,sigma)));
+      if (alpha < 1./255.) discard;
+      result = vec4(depthOpacity.x*alpha, 0., 0., alpha);
+    }`);
+
+  const geometry = object('VertexArray');
+  gl.bindVertexArray(geometry);
+  buffer(gl.ARRAY_BUFFER, splats);
+  attrib(0, 4, gl.UNSIGNED_SHORT, stride, 0, 1, true);
+  attrib(1, 3, gl.HALF_FLOAT, stride, 8, 1);
+  attrib(2, 3, gl.HALF_FLOAT, stride, 14, 1);
+  buffer(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]));
+  attrib(3, 2, gl.FLOAT, 0, 0);
+  gl.bindVertexArray(null);
+
+  const width = 512, height = Math.round(width * fit.size[1]/fit.size[0]);
+  const fbo = object('Framebuffer'), depth = texture();
+  gl.texImage2D(gl.TEXTURE_2D, 0, floating ? gl.RGBA16F : gl.RGBA8,
+                width, height, 0, gl.RGBA, floating ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, depth, 0);
+  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+    throw Error('Could not allocate the Gaussian depth surface.');
+  gl.uniform2fv(pass.u.size, fit.size);
+  gl.uniform1f(pass.u.zoom, fit.zoom);
+  let lastX, lastY;
+  return function project(x, y) {
+    if (x === lastX && y === lastY) return depth;
+    lastX = x;
+    lastY = y;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, width, height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(pass.p);
+    gl.uniform2f(pass.u.travel, x, y);
+    gl.bindVertexArray(geometry);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+    gl.bindVertexArray(null);
+    gl.disable(gl.BLEND);
+    return depth;
+  };
+}
 
 export function createRenderer(gl, fit, assets) {
   const [w, h] = fit.size;
@@ -79,9 +161,9 @@ export function createRenderer(gl, fit, assets) {
     gl.bufferData(target, data, gl.STATIC_DRAW);
   }
 
-  function attrib(index, count, type, stride, offset, divisor = 0) {
+  function attrib(index, count, type, stride, offset, divisor = 0, normalized = false) {
     gl.enableVertexAttribArray(index);
-    gl.vertexAttribPointer(index, count, type, false, stride, offset);
+    gl.vertexAttribPointer(index, count, type, normalized, stride, offset);
     gl.vertexAttribDivisor(index, divisor);
   }
 
@@ -116,6 +198,7 @@ export function createRenderer(gl, fit, assets) {
     upload(tex[key], assets[key]);
   }
   const portrait = bindPortrait(fit, { gl, tex, assets, object, buffer, attrib, program, texture, upload, sampler });
+  const project = createCloud({ gl, object, texture, program, buffer, attrib, floating }, fit, assets.splats);
   const { p: combine, u } = program('Composition', surface, composite);
   gl.uniform2f(u.size, w, h);
   const fbo = object('Framebuffer');
@@ -125,6 +208,7 @@ export function createRenderer(gl, fit, assets) {
   return function draw(p) {
     if (gl.isContextLost()) throw Error('Lost wallpaper context.');
     const dx = p.x * fit.travel[0], dy = p.y * fit.travel[1];
+    const depth = project(dx, dy);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     const resized = width !== gl.drawingBufferWidth || height !== gl.drawingBufferHeight;
     if (resized) {
@@ -136,8 +220,8 @@ export function createRenderer(gl, fit, assets) {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, target, layer, 0);
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
         throw Error('Could not allocate the portrait surface.');
-      gl.viewport(0, 0, width, height);
     }
+    gl.viewport(0, 0, width, height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     portrait(p, dx, dy);
@@ -149,6 +233,7 @@ export function createRenderer(gl, fit, assets) {
     gl.uniform1f(u.capeTime, p.halo[2]);
     sampler(u.actorLayer, 0, layer);
     sampler(u.plateMap, 1, tex.EmberLight);
+    sampler(u.cloudDepth, 2, depth);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (resized && gl.getError() !== gl.NO_ERROR) throw Error('Could not render the wallpaper.');
   };

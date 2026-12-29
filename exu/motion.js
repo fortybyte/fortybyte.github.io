@@ -46,11 +46,29 @@ export function createMotion(fit) {
     pose.gazeY = y-.38*look+.2*smile;
   }
 
+  function cameraAxis() {
+    let value = 0, velocity = 0;
+    return (target, dt) => {
+      const offset = value - target, decay = Math.exp(-14 * dt);
+      const slope = velocity + 14 * offset;
+      value = target + (offset + slope * dt) * decay;
+      velocity = (velocity - 14 * slope * dt) * decay;
+      if (Math.abs(target - value) < .0005 && Math.abs(velocity) < .006) {
+        value = target;
+        velocity = 0;
+      }
+      return value;
+    };
+  }
+  const pan = cameraAxis(), tilt = cameraAxis();
+
   return {
     press() { age = 0; until = 1.35; initial = lift },
     drag(x,y) { until = Infinity; targetX = x; targetY = y },
     release() { if (until === Infinity) until = Math.max(age,.20); targetX = targetY = 0 },
-    frame(t, delta) {
+    frame(t, delta, x = 0, y = 0) {
+      pose.x = pan(x,delta);
+      pose.y = tilt(y,delta);
       const steps = Math.ceil(delta*120);
       if (age < until+3) for (let i=0; i<steps; i++) step(delta/steps);
       const angle = 2*Math.PI*t/11;
